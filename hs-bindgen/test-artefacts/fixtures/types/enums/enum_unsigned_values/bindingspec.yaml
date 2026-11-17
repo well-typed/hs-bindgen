@@ -17,16 +17,17 @@ hstypes:
       constructor: Uint8_enum
       fields:
       - unwrapUint8_enum
-      ffitype:
-        hsmodule: HsBindgen.Runtime.LibC
-        hsname: Word8
   instances:
   - Bitfield
   - CEnum
   - Eq
   - Generic
   - HasCField
-  - HasFFIType
+  - class: HasFFIType
+    associated:
+    - type: FFIType
+      hsmodule: HsBindgen.Runtime.LibC
+      hsname: Word8
   - HasField
   - HasFieldCompat
   - HasFieldPtr
