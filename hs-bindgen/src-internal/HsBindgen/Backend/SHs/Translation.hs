@@ -89,7 +89,7 @@ translateDecl currentBase macroLang = \case
   Hs.DeclNewtype              x -> translateNewtype               currentBase x
   Hs.DeclDefineInstance       x -> translateDefineInstanceDecl    currentBase x
   Hs.DeclDeriveInstance       x -> translateDeriveInstance        currentBase x
-  Hs.DeclMacroValue           x -> translateMacroValue'             macroLang x
+  Hs.DeclMacroValue           x -> translateMacroValue' currentBase macroLang x
   Hs.DeclForeignImport        x -> translateForeignImportDecl                 x
   Hs.DeclForeignImportWrapper x -> translateForeignImportWrapper              x
   Hs.DeclForeignImportDynamic x -> translateForeignImportDynamic              x
@@ -230,22 +230,33 @@ translateDeriveInstance currentBase deriv = DDerivingInstance DerivingInstance {
 
 translateMacroValue' ::
      Macro.HasTypes l
-  => Macro.Lang l
+  => BaseModuleName
+  -> Macro.Lang l
   -> Hs.MacroBinding l
   -> SDecl
-translateMacroValue' macroLang macro = DBinding $ case macro.value of
+translateMacroValue' currentBase macroLang macro =
+  DBinding $ case macro.value of
     Hs.MacroValueTranslated value ->
       withCLiteralComment $
       macroLang.translateValue
         macro.name
-        (fmap macroIdToHsName value.body)
+        (fmap macroIdToRef value.body)
         macro.comment
     Hs.MacroValueRaw raw ->
       rawMacroBinding macro.name raw macro.comment
   where
-    macroIdToHsName :: Id Final -> Hs.TermName
-    macroIdToHsName namePair =
-        Hs.ExportedName $ Hs.assertNs (Proxy @Hs.NsVar) namePair.hsIdent.name
+    -- | Map a declaration identifier to a term-level reference.
+    --
+    -- A macro of the current base module becomes an unqualified term name
+    -- ('Right'). A macro of another base module becomes a qualified reference
+    -- ('Left'), as 'translateType'' does with 'TExt' for types.
+    macroIdToRef :: Id Final -> Either (Hs.ExtRef Hs.NsVar) Hs.TermName
+    macroIdToRef namePair
+        | namePair.hsIdent.baseModule /= currentBase
+        = Left $ typesModuleRef namePair.hsIdent
+        | otherwise
+        = Right $ Hs.ExportedName $
+            Hs.assertNs (Proxy @Hs.NsVar) namePair.hsIdent.name
 
 -- | Augment a macro binding's Haddock comment with the C literal representation
 -- when the binding body is a character or string literal.
@@ -430,8 +441,8 @@ translateType' mCurrentBase = go
 --
 -- An 'Hs.Identifier' gives the base module of a name, but a reference needs
 -- the module that holds it, which depends on the binding category of its
--- declaration. References from other base modules only target types, which
--- live in the types module ('CType').
+-- declaration. References from other base modules only target types and
+-- macros, and both live in the types module ('CType').
 typesModuleRef ::
      forall ns. (HasCallStack, Hs.SingNamespace ns)
   => Hs.Identifier -> Hs.ExtRef ns

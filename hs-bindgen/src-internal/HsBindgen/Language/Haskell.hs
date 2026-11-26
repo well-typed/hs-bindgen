@@ -154,8 +154,9 @@ instance PrettyForTrace Identifier where
 -- * the backend, when a binding refers to a name of another base module (see
 --   'Identifier').
 --
--- The index is the Haskell 'Namespace' of the name, a type constructor
--- ('NsTypeConstr').
+-- The index is the Haskell 'Namespace' of the name: a type constructor
+-- ('NsTypeConstr'), or a variable for a macro value of another base module
+-- ('NsVar').
 data ExtRef (ns :: Namespace) = ExtRef {
       moduleName :: ModuleName
     , name       :: Name ns
