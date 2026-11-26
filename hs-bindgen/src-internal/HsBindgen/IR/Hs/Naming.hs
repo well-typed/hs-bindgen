@@ -35,7 +35,11 @@ import HsBindgen.Util.Tracer
 -- 'HsBindgen.Config.Prelims.fromBaseModuleName'). Single-header mode can also
 -- put all of them in the one module @Generated@.
 --
--- Single-header mode has one base module, given by @--module@.
+-- A base module is also the scope in which name mangling checks the Haskell
+-- names that it generates for clashes: its names can end up in one module, and
+-- its other modules import its types module whole. Names of different base
+-- modules may coincide. Single-header mode has one base module, given by
+-- @--module@.
 newtype BaseModuleName = BaseModuleName { text :: Text }
   deriving stock (Eq, Generic)
   deriving newtype (IsString, Ord, Show)
@@ -56,7 +60,9 @@ baseModuleNameToString baseModule = Text.unpack baseModule.text
 -- | A name that this @hs-bindgen@ run generates, with the base module that
 -- defines it
 --
--- Name mangling gives every declaration an 'Identifier'.
+-- Name mangling gives every declaration an 'Identifier'. It reports a clash
+-- only between names of one base module, so in library mode two headers can
+-- use the same name (see 'BaseModuleName').
 --
 -- An 'Identifier' does not say which module holds the binding, because that
 -- depends on the binding category: a type goes to the types module, a safe
