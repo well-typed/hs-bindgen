@@ -34,3 +34,22 @@ In particular,
 - we avoid the terms _exclude_, and _skip_.
 - we use the term _omit_ exclusively for the effect of prescriptive binding
   specifications.
+
+Generated code goes to Haskell modules, and we name them at two levels:
+
+- A _module_ (`Hs.ModuleName`) is one Haskell module, which one file defines,
+  such as `Lib.Point.Safe`.
+- A _base module_ (`BaseModuleName`) names a family of modules, one per binding
+  category (see `fromBaseModuleName`). The types module has the name of the base
+  module itself, such as `Lib.Point`, and the other modules add a suffix, such
+  as `.Safe`. Single-header mode has one base module, given by `--module`.
+  Library mode gives each header unit its own, with `--module` as its prefix.
+
+A base module is also the scope in which name mangling checks the names it
+generates for clashes. Name mangling pairs the name of every declaration with
+its base module in an `Hs.Identifier`, and reports a clash only between names
+of one base module. An `Hs.Identifier` does not say which module holds the
+binding, because that depends on the binding category. When a binding refers
+to a name of another base module, the backend turns the identifier into an
+`Hs.ExtRef`, which names the module to import. Binding specifications refer to
+their types by `Hs.ExtRef` as well.
