@@ -408,7 +408,7 @@ translateType currentBase = translateType' (Just currentBase)
 -- whatever module defines it
 --
 -- Use it for text that is never compiled, such as a type signature in a
--- Haddock comment or the input of a generated unique name.
+-- Haddock comment.
 translateTypeLocal :: Hs.Type -> ClosedType
 translateTypeLocal = translateType' Nothing
 
