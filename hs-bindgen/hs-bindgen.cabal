@@ -125,6 +125,8 @@ library internal
     HsBindgen.Backend.Hs.Translation.Structure
     HsBindgen.Backend.Hs.Translation.ToFromFunPtr
     HsBindgen.Backend.Hs.Translation.Union
+    HsBindgen.Backend.HsBoot.AST
+    HsBindgen.Backend.HsBoot.Translation
     HsBindgen.Backend.HsModule.Names
     HsBindgen.Backend.HsModule.Pretty
     HsBindgen.Backend.HsModule.Pretty.CAPI

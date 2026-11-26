@@ -4,6 +4,8 @@ module HsBindgen.Backend
   , BackendMsg(..)
   ) where
 
+import Data.Set qualified as Set
+
 import HsBindgen.Backend.Category
 import HsBindgen.Backend.Category.ApplyChoice
 import HsBindgen.Backend.Hs.AST qualified as Hs
@@ -61,6 +63,7 @@ runBackend tracer config boot frontend = do
             config.backend.uniqueId
             boot.baseModule
             sugars
+            Set.empty
             mempty
             insts
             cDecls

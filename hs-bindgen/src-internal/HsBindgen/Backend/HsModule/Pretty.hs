@@ -11,6 +11,7 @@ import Data.Maybe (maybeToList)
 import Text.SimplePrettyPrint (CtxDoc, Pretty (..), ($$), (<+>), (><))
 import Text.SimplePrettyPrint qualified as PP
 
+import HsBindgen.Backend.HsBoot.Translation (HsBoot (..))
 import HsBindgen.Backend.HsModule.Names
 import HsBindgen.Backend.HsModule.Pretty.CAPI
 import HsBindgen.Backend.HsModule.Pretty.Comment (CommentKind (..))
@@ -33,6 +34,13 @@ instance Pretty HsModule where
     : PP.vcat (map (prettyImport hsModule.qualifiedStyle) hsModule.imports)
     : (prettyCapiWrappers hsModule.rootDirectives hsModule.cWrappers)
     : map pretty hsModule.decls
+
+instance Pretty HsBoot where
+  pretty hsBoot = PP.vsep $
+      PP.vcat (map pretty hsBoot.pragmas)
+    : prettyModuleHeader hsBoot.name []
+    : PP.vcat (map (prettyImport hsBoot.qualifiedStyle) hsBoot.imports)
+    : map pretty hsBoot.decls
 
 -- | Render the module header with an explicit export list
 --
@@ -131,39 +139,46 @@ prettyImportItem resolved
 -- | Pretty-print an import statement, respecting 'QualifiedStyle'
 prettyImport :: QualifiedStyle -> ImportListItem -> CtxDoc
 prettyImport qualStyle = \case
-    UnqualifiedImportListItem name Nothing -> PP.hsep
-      [ "import"
+    UnqualifiedImportListItem src name Nothing -> PP.hsep
+      [ importKeyword src
       , PP.string (Hs.moduleNameToString name)
       ]
-    UnqualifiedImportListItem name (Just ns) -> PP.hsep
-      [ "import"
+    UnqualifiedImportListItem src name (Just ns) -> PP.hsep
+      [ importKeyword src
       , PP.string (Hs.moduleNameToString name)
       , PP.parens . PP.hcat . List.intersperse ", " $ map prettyImportItem ns
       ]
-    QualifiedImportListItem name alias -> case qualStyle of
+    QualifiedImportListItem src name alias -> case qualStyle of
       PreQualified ->
         case alias of
           Just q -> PP.hsep
-            [ "import qualified"
+            [ importKeyword src
+            , "qualified"
             , PP.string (Hs.moduleNameToString name)
             , "as"
             , PP.string q
             ]
           Nothing -> PP.hsep
-            [ "import qualified"
+            [ importKeyword src
+            , "qualified"
             , PP.string (Hs.moduleNameToString name)
             ]
       PostQualified ->
         case alias of
           Just q -> PP.hsep
-            [ "import"
+            [ importKeyword src
             , PP.string (Hs.moduleNameToString name)
             , "qualified"
             , "as"
             , PP.string q
             ]
           Nothing -> PP.hsep
-            [ "import"
+            [ importKeyword src
             , PP.string (Hs.moduleNameToString name)
             , "qualified"
             ]
+  where
+    importKeyword :: ImportSource -> CtxDoc
+    importKeyword = \case
+      NormalImport -> "import"
+      SourceImport -> "import {-# SOURCE #-}"

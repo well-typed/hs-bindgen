@@ -2,6 +2,7 @@
 
 module HsBindgen.Backend.Extensions (
     requiredExtensions,
+    requiredHsBootExtensions,
 ) where
 
 import Data.Set qualified as Set
@@ -9,6 +10,7 @@ import Language.Haskell.TH qualified as TH
 
 import HsBindgen.Backend.Hs.AST (Strategy (..))
 import HsBindgen.Backend.Hs.CallConv (CallConv (..))
+import HsBindgen.Backend.HsBoot.AST
 import HsBindgen.Backend.SHs.AST
 import HsBindgen.Backend.SHs.AST.Expr (FBind (FBind))
 import HsBindgen.Config.Prelims (FieldNamingStrategy (..))
@@ -74,8 +76,23 @@ requiredExtensions fieldNaming = \case
     ext :: TH.Extension -> Set TH.Extension
     ext = Set.singleton
 
+-- | Which GHC language extensions this declaration of a boot file needs.
+--
+-- Abstract data types and instance heads such as @instance C T@ are part of
+-- Haskell 2010, unlike the deriving clauses and instance bodies that their
+-- declarations in the module need.
+requiredHsBootExtensions :: HsBootDecl -> Set TH.Extension
+requiredHsBootExtensions = \case
+    HsBootData _name           -> mempty
+    HsBootTypSyn _name typ     -> typeExtensions typ
+    HsBootInstance _clss _name -> mempty
+    HsBootSig _name params res -> mconcat [
+        foldMap (typeExtensions . (.typ)) params
+      , typeExtensions res.typ
+      ]
+
 -- | Check whether an instance argument has the shape @T a1 ... an@ (type
--- constructor applied to type variables) — anything else requires
+-- constructor applied to type variables). Anything else requires
 -- @FlexibleInstances@.
 --
 -- We don't check that the type variables are distinct: @FlexibleInstances@
@@ -107,7 +124,7 @@ recordExtensions record = foldMap fieldExtensions record.fields
 -- Note that 'OmitFieldPrefixes' /also/ requires @NoFieldSelectors@, but that
 -- is a /disabled/ extension (the negation of the default-on @FieldSelectors@)
 -- and so cannot be represented in the positive 'TH.Extension' set. It is emitted
--- as a module pragma directly; see 'omitFieldPrefixesPragmas' in
+-- as a module pragma directly; see 'fieldNamingPragmas' in
 -- "HsBindgen.Backend.HsModule.Translation".
 omitFieldPrefixesExtensions :: FieldNamingStrategy -> Set TH.Extension
 omitFieldPrefixesExtensions = \case

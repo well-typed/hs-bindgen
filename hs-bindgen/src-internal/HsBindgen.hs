@@ -295,7 +295,14 @@ getBindingsMultiple mrc = do
     config <- getConfig
     let fns = config.frontend.fieldNamingStrategy
     pure $ fmap render <$>
-      translateModuleMultiple fns mrc dirs name (resolveExports tags) decls
+      translateModuleMultiple
+        fns
+        mrc
+        dirs
+        name
+        Set.empty
+        (resolveExports tags)
+        decls
 
 -- | Write bindings to files in provided output directory.
 --

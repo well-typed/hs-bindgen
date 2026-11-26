@@ -75,13 +75,17 @@ generateDeclarations ::
      UniqueId
   -> BaseModuleName
   -> SugarInfos
+  -> Set BaseModuleName
+     -- ^ The source peers of the types module: the base modules whose types
+     -- modules it imports with @{-# SOURCE #-}@. Empty outside an import
+     -- cycle (see 'callbackCategory').
   -> Hs.InstanceMap
   -> [FunPtrInstance] -- ^ In output order
   -> [C.Decl l Final]
   -> (ByCategory_ [Hs.Decl l], Hs.InstanceMap)
-generateDeclarations uniqueId name sugars instanceMap0 insts =
+generateDeclarations uniqueId name sugars sourcePeers instanceMap0 insts =
       first (fmap reverse . foldl' partitionBindingCategories mempty)
-    . generateDeclarations' env instanceMap0 insts
+    . generateDeclarations' env (callbackCategory sourcePeers) instanceMap0 insts
   where
     partitionBindingCategories ::
       ByCategory_ [a] -> WithCategory a  -> ByCategory_ [a]
@@ -100,17 +104,31 @@ data WithCategory a = WithCategory {
   , _withCategoryDecl     :: a
   } deriving (Show)
 
+-- | The category of the code behind callbacks
+--
+-- The conversions of a callback need the @FFIType@ equations of its argument
+-- and result types. A types module with source peers sees their types through
+-- boot files, which cannot carry these equations. So the conversions and the
+-- @ToFunPtr@ and @FromFunPtr@ instances go to 'CCallback' when there are
+-- source peers, and stay in 'CType' otherwise.
+callbackCategory :: Set BaseModuleName -> Category
+callbackCategory sourcePeers
+  | Set.null sourcePeers = CType
+  | otherwise            = CTerm CCallback
+
 generateDeclarations' ::
      HsM.Env
+  -> Category -- ^ The category of the code behind callbacks
   -> Hs.InstanceMap
   -> [FunPtrInstance]
   -> [C.Decl l Final]
   -> ([WithCategory (Hs.Decl l)], Hs.InstanceMap)
-generateDeclarations' env instanceMap0 insts decs =
+generateDeclarations' env callbackCat instanceMap0 insts decs =
     HsM.runHsM env instanceMap0 $ do
-      let -- In the main module, to avoid orphan instances
+      let -- In the types module, to avoid orphan instances, or in the
+          -- callback module (see 'callbackCategory')
           fFIStubsAndFunPtrInstances =
-                   [ WithCategory CType d
+                   [ WithCategory callbackCat d
                    | inst <- insts
                    , d <- ToFromFunPtr.forInstance inst
                    ]

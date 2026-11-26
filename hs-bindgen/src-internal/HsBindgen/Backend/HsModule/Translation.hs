@@ -2,6 +2,7 @@ module HsBindgen.Backend.HsModule.Translation (
     -- * GhcPragma
     GhcPragma (..)
     -- * ImportListItem
+  , ImportSource(..)
   , ImportListItem(..)
     -- * Export list
   , ExportEntry(..)
@@ -13,11 +14,19 @@ module HsBindgen.Backend.HsModule.Translation (
     -- * Translation
   , translateModuleMultiple
   , translateModuleSingle
+    -- * Pragmas and imports, shared with boot files
+  , resolvePragmas
+  , extensionPragma
+  , ImportAcc
+  , importListItems
+  , resolveTypeImports
+  , resolveTypeClassImports
   ) where
 
 import Data.Foldable qualified as Foldable
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
+import Language.Haskell.TH qualified as TH
 
 import HsBindgen.Backend.Category
 import HsBindgen.Backend.Extensions
@@ -51,13 +60,26 @@ newtype GhcPragma = GhcPragma { unGhcPragma :: String }
   ImportListItem
 -------------------------------------------------------------------------------}
 
+-- | Whether an import reads a module or its boot file
+data ImportSource =
+    -- | @import M@
+    NormalImport
+    -- | @import {-# SOURCE #-} M@: the boot file of @M@, which breaks an import
+    -- cycle
+  | SourceImport
+  deriving stock (Eq, Ord)
+
 -- | Import list item
+--
+-- 'resolveImports' sorts imports with this 'Ord' instance. The 'ImportSource'
+-- is the first field, and 'NormalImport' sorts before 'SourceImport', so the
+-- @{-# SOURCE #-}@ imports of each kind come after its normal imports.
 data ImportListItem =
-    QualifiedImportListItem   Hs.ModuleName (Maybe String)
+    QualifiedImportListItem   ImportSource Hs.ModuleName (Maybe String)
     -- An empty import list (@Just []@) means "import instances only", and
     -- differs greatly from having no import list (@Nothing@), which is an open,
     -- unqualified import.
-  | UnqualifiedImportListItem Hs.ModuleName (Maybe [ResolvedName])
+  | UnqualifiedImportListItem ImportSource Hs.ModuleName (Maybe [ResolvedName])
   deriving stock (Eq, Ord)
 
 {-------------------------------------------------------------------------------
@@ -129,16 +151,57 @@ translateModuleMultiple ::
   -> ModuleRenderConfig
   -> [C.RootDirective C.HashIncludeArg]
   -> BaseModuleName
+  -> Set BaseModuleName
+     -- ^ The source peers of the types module: the base modules whose types
+     -- modules it imports with @{-# SOURCE #-}@ (see @sourcePeersOf@). Empty
+     -- outside an import cycle, so always empty in single-header mode.
   -> ([SDecl] -> [ExportEntry])
   -> ByCategory_ ([CWrapper], [SDecl])
   -> ByCategory_ (Maybe HsModule)
-translateModuleMultiple fns mrc dirs moduleBaseName resolveExports declsByCat =
+translateModuleMultiple fns mrc dirs moduleBaseName sourcePeers resolveExports declsByCat =
     mapWithCategory_ go declsByCat
   where
     go :: Category -> ([CWrapper], [SDecl]) -> Maybe HsModule
     go _ ([], []) = Nothing
     go cat xs     = Just $
-      translateModule' fns mrc dirs (Just cat) moduleBaseName resolveExports xs
+        addOrphanPragma cat $
+          translateModule'
+            fns
+            mrc
+            dirs
+            (Just cat)
+            moduleBaseName
+            (sourcePeersOf cat)
+            resolveExports
+            xs
+
+    addOrphanPragma :: Category -> HsModule -> HsModule
+    addOrphanPragma (CTerm CCallback) m = HsModule{
+          pragmas        = "OPTIONS_GHC -Wno-orphans" : m.pragmas
+        , moduleDoc      = m.moduleDoc
+        , name           = m.name
+        , exports        = m.exports
+        , imports        = m.imports
+        , qualifiedStyle = m.qualifiedStyle
+        , rootDirectives = m.rootDirectives
+        , cWrappers      = m.cWrappers
+        , decls          = m.decls
+        }
+    addOrphanPragma _otherCategory m = m
+
+    -- Only a types module has source peers: the peers in its import cycle that
+    -- its types refer to, which it imports with @{-# SOURCE #-}@. Term modules
+    -- (Safe, Unsafe, FunPtr, Global, Callback) can't be in a cycle, so they
+    -- have none.
+    --
+    -- NOTE: With @ghc -c@ (one module at a time), a module whose @FFIType@
+    -- equation reduces through a cycle peer's boot file can fail with
+    -- "Couldn't match type FFIType ...". This affects term modules and any
+    -- types module outside the cycle that uses a cycle member's types. Cabal,
+    -- stack and @ghc --make@ do not have this problem.
+    sourcePeersOf :: Category -> Set BaseModuleName
+    sourcePeersOf CType     = sourcePeers
+    sourcePeersOf (CTerm _) = Set.empty
 
 translateModuleSingle ::
      FieldNamingStrategy
@@ -149,7 +212,7 @@ translateModuleSingle ::
   -> ByCategory_ ([CWrapper], [SDecl])
   -> HsModule
 translateModuleSingle fns mrc dirs name resolveExports declsByCat =
-    translateModule' fns mrc dirs Nothing name resolveExports $
+    translateModule' fns mrc dirs Nothing name Set.empty resolveExports $
       Foldable.fold declsByCat
 
 translateModule' ::
@@ -158,15 +221,20 @@ translateModule' ::
   -> [C.RootDirective C.HashIncludeArg]
   -> Maybe Category
   -> BaseModuleName
+  -> Set BaseModuleName -- ^ Source peers, none for a term module (see
+                        --   @sourcePeersOf@)
   -> ([SDecl] -> [ExportEntry])
   -> ([CWrapper], [SDecl])
   -> HsModule
-translateModule' fns mrc dirs mcat moduleBaseName resolveExports (cWrappers, decs) =
+translateModule' fns mrc dirs mcat moduleBaseName sourcePeers resolveExports (cWrappers, decs) =
     HsModule{
-        pragmas        = resolvePragmas fns mrc.qualifiedStyle cWrappers decs
+        pragmas        = resolvePragmas mrc.qualifiedStyle cWrappers $
+                              fieldNamingPragmas fns
+                           <> Set.map extensionPragma
+                                (foldMap (requiredExtensions fns) decs)
       , moduleDoc      = Nothing
       , exports        = resolveExports decs
-      , imports        = resolveImports moduleBaseName mcat cWrappers decs
+      , imports        = resolveImports moduleBaseName mcat cWrappers sourcePeers decs
       , name           = fromBaseModuleName moduleBaseName mcat
       , qualifiedStyle = mrc.qualifiedStyle
       , rootDirectives = dirs
@@ -178,29 +246,25 @@ translateModule' fns mrc dirs mcat moduleBaseName resolveExports (cWrappers, dec
   Auxiliary: Pragma resolution
 -------------------------------------------------------------------------------}
 
-resolvePragmas :: FieldNamingStrategy -> QualifiedStyle -> [CWrapper] -> [SDecl] -> [GhcPragma]
-resolvePragmas fieldNaming qualStyle wrappers ds =
-    Set.toAscList . mconcat $
-      noImplicitPreludePragma
-        : omitFieldPrefixesPragmas
-        : haddockPrunePragmas
-        : userlandCapiPragmas
-        : qualifiedPostPragma
-        : map (resolveDeclPragmas fieldNaming) ds
+-- | The pragmas of a module or boot file, given those its declarations need
+resolvePragmas ::
+     QualifiedStyle
+  -> [CWrapper]
+  -> Set GhcPragma
+  -> [GhcPragma]
+resolvePragmas qualStyle wrappers declPragmas =
+    Set.toAscList . mconcat $ [
+        noImplicitPreludePragma
+      , haddockPrunePragmas
+      , userlandCapiPragmas
+      , qualifiedPostPragma
+      , declPragmas
+      ]
   where
     -- Generated modules import every name they use; see 'resolveImports'.
     noImplicitPreludePragma :: Set GhcPragma
     noImplicitPreludePragma = Set.singleton "LANGUAGE NoImplicitPrelude"
 
-    -- 'NoFieldSelectors' is the negation of the default-on 'FieldSelectors' and
-    -- so cannot be carried in the positive 'TH.Extension' set (see
-    -- 'HsBindgen.Backend.Extensions.omitFieldPrefixesExtensions'); we emit it as
-    -- a module pragma directly. Without top-level field selectors, an unprefixed
-    -- field name cannot clash with a non-field declaration of the same name.
-    omitFieldPrefixesPragmas :: Set GhcPragma
-    omitFieldPrefixesPragmas = case fieldNaming of
-      AddFieldPrefixes  -> Set.empty
-      OmitFieldPrefixes -> Set.singleton "LANGUAGE NoFieldSelectors"
     userlandCapiPragmas :: Set GhcPragma
     userlandCapiPragmas = case wrappers of
       []  -> Set.empty
@@ -216,11 +280,18 @@ resolvePragmas fieldNaming qualStyle wrappers ds =
       PreQualified  -> Set.empty
       PostQualified -> Set.singleton "LANGUAGE ImportQualifiedPost"
 
-resolveDeclPragmas :: FieldNamingStrategy -> SDecl -> Set GhcPragma
-resolveDeclPragmas fieldNaming decl =
-    Set.map f (requiredExtensions fieldNaming decl)
-  where
-    f ext = GhcPragma ("LANGUAGE " ++ show ext)
+-- | @NoFieldSelectors@ is the negation of the default-on @FieldSelectors@, so
+-- it cannot be carried in the positive 'TH.Extension' set (see
+-- 'HsBindgen.Backend.Extensions.omitFieldPrefixesExtensions'). We emit it as a
+-- module pragma directly. Without top-level field selectors, an unprefixed
+-- field name cannot clash with a non-field declaration of the same name.
+fieldNamingPragmas :: FieldNamingStrategy -> Set GhcPragma
+fieldNamingPragmas = \case
+    AddFieldPrefixes  -> Set.empty
+    OmitFieldPrefixes -> Set.singleton "LANGUAGE NoFieldSelectors"
+
+extensionPragma :: TH.Extension -> GhcPragma
+extensionPragma ext = GhcPragma ("LANGUAGE " ++ show ext)
 
 {-------------------------------------------------------------------------------
   Auxiliary: Import resolution
@@ -231,18 +302,33 @@ resolveImports ::
      BaseModuleName
   -> Maybe Category
   -> [CWrapper]
+  -> Set BaseModuleName -- ^ Source peers, none for a term module
   -> [SDecl]
   -> [ImportListItem]
-resolveImports baseModule cat wrappers ds =
+resolveImports baseModule cat wrappers sourcePeers ds =
     let acc = mconcat $ map resolveDeclImports ds
-    in  Set.toAscList . mconcat $
-            bindingCatImport acc.requireTypes
-          : Set.map (uncurry QualifiedImportListItem) (userlandCapiImport <> acc.qualified)
-          : map (Set.singleton . uncurry mkUImportListItem) (Map.toList acc.unqualified)
-  where
-    mkUImportListItem :: Hs.ModuleName -> Set ResolvedName -> ImportListItem
-    mkUImportListItem m xs = UnqualifiedImportListItem m (Just $ Set.toAscList xs)
+        currentModule = fromBaseModuleName baseModule cat
 
+        -- The modules this module imports with {-# SOURCE #-}: the types
+        -- modules of its source peers, the other types modules of its import
+        -- cycle. A reference to one of their names (TRef or ERef) would add a
+        -- normal qualified import of the same module and close the cycle, so
+        -- 'importListItems' drops it. A term module has no source peers, so
+        -- it imports every module normally.
+        sourceImports :: Set Hs.ModuleName
+        sourceImports = Set.map
+          (\peer -> fromBaseModuleName peer (Just CType))
+          sourcePeers
+
+    in  Set.toAscList . mconcat $ [
+            bindingCatImport acc.requireTypes
+          , Set.map
+              (\m -> QualifiedImportListItem SourceImport m Nothing)
+              sourceImports
+          , Set.map (uncurry (QualifiedImportListItem NormalImport)) userlandCapiImport
+          , importListItems currentModule sourceImports acc
+          ]
+  where
     bindingCatImport :: Bool -> Set ImportListItem
     bindingCatImport requireTypes = case requireTypes of
       False -> mempty
@@ -251,12 +337,31 @@ resolveImports baseModule cat wrappers ds =
         Just CType -> mempty
         _otherCat  ->
           let moduleName = fromBaseModuleName baseModule (Just CType)
-          in  Set.singleton $ UnqualifiedImportListItem moduleName Nothing
+          in  Set.singleton $
+                UnqualifiedImportListItem NormalImport moduleName Nothing
 
     userlandCapiImport :: Set (Hs.ModuleName, Maybe String)
     userlandCapiImport = case wrappers of
       []  -> mempty
       _xs -> Set.singleton (capiModule, Nothing)
+
+-- | The import list items for the names in an accumulator, without the
+-- current module and without the modules it imports with @{-# SOURCE #-}@
+importListItems ::
+     Hs.ModuleName -> Set Hs.ModuleName -> ImportAcc -> Set ImportListItem
+importListItems currentModule sourceImports acc = mconcat [
+      Set.map (uncurry (QualifiedImportListItem NormalImport)) $
+        Set.filter (\(m, _) -> not (suppress m)) acc.qualified
+    , Set.fromList $ map (uncurry mkUImportListItem) $
+        filter (\(m, _) -> not (suppress m)) (Map.toList acc.unqualified)
+    ]
+  where
+    suppress :: Hs.ModuleName -> Bool
+    suppress m = m == currentModule || Set.member m sourceImports
+
+    mkUImportListItem :: Hs.ModuleName -> Set ResolvedName -> ImportListItem
+    mkUImportListItem m xs =
+      UnqualifiedImportListItem NormalImport m (Just $ Set.toAscList xs)
 
 -- | Accumulator for resolving imports
 --
