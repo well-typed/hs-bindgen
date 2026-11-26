@@ -133,6 +133,7 @@ exprExtensions = \case
     EGlobal{} -> mempty
     EBound{} -> mempty
     EFree{} -> mempty
+    ERef{} -> mempty
     ECon{} -> mempty
     EIntegral{} -> mempty
     EUnboxedIntegral{} -> mempty

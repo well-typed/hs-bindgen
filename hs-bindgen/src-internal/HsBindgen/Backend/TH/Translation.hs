@@ -67,6 +67,8 @@ mkRolledExpr :: Guasi q => Env ctx TH.Name -> SExpr ctx -> q TH.Exp
 mkRolledExpr env expr = case expr of
     EGlobal n     -> mkGlobalExpr n
     EFree n       -> TH.varE $ mkHsTermName n
+    ERef (RefExt extRef)  -> lookupExtTerm extRef
+    ERef (RefLocal ident) -> panicOtherBaseModule ident
     EBound x      -> TH.varE (lookupEnv x env)
     ECon n        -> TH.conE $ mkHsName n
     EUnboxedIntegral i -> TH.sigE (TH.litE (TH.IntPrimL i)) (TH.conT ''GHC.Base.Int#)
@@ -523,20 +525,30 @@ panicOtherBaseModule =
 -- See https://github.com/well-typed/hs-bindgen/issues/1622.
 lookupExtType :: Guasi q => Hs.ExtRef Hs.NsTypeConstr -> q TH.Type
 lookupExtType extRef = do
-    mName <- lookupTypeName qualName
+    mName <- lookupTypeName (qualName extRef)
     case mName of
       Just n  -> TH.conT n
       Nothing -> do
           modifyGuasi (putMissingModule extRef.moduleName)
-          TH.conT (TH.mkName qualName)
-  where
-    qualName :: String
-    qualName = concat [
-          Hs.moduleNameToString extRef.moduleName
-        , "."
-        , Text.unpack extRef.name.text
-        ]
+          TH.conT (TH.mkName (qualName extRef))
 
-    putMissingModule :: Hs.ModuleName -> GuasiState -> GuasiState
-    putMissingModule m s = s & #missingModules %~ Set.insert m
+-- | Look up an external (cross-module) term-level reference.
+--
+-- Parallel to 'lookupExtType' for type-level references, except that it does
+-- not check whether the name is in scope: 'Guasi' has no counterpart of
+-- 'lookupTypeName' for values.
+lookupExtTerm :: Guasi q => Hs.ExtRef Hs.NsVar -> q TH.Exp
+lookupExtTerm extRef = do
+    modifyGuasi (putMissingModule extRef.moduleName)
+    TH.varE (TH.mkName (qualName extRef))
 
+-- | The name of an external reference, qualified with its module
+qualName :: Hs.ExtRef ns -> String
+qualName extRef = concat [
+      Hs.moduleNameToString extRef.moduleName
+    , "."
+    , Text.unpack extRef.name.text
+    ]
+
+putMissingModule :: Hs.ModuleName -> GuasiState -> GuasiState
+putMissingModule m s = s & #missingModules %~ Set.insert m

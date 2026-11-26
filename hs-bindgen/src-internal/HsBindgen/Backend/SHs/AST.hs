@@ -75,7 +75,8 @@ import HsBindgen.Language.Haskell qualified as Hs
 -- module. A 'RefLocal' reference gives only the base module of its name (see
 -- 'Hs.Identifier'). The module of that base module that holds the name depends
 -- on the binding category of its declaration. References from other base
--- modules only target types, which live in the types module ('CType').
+-- modules only target types and macro values, and both live in the types
+-- module ('CType').
 refModule :: DeclRef (Hs.ExtRef ns) Hs.Identifier -> Hs.ModuleName
 refModule = \case
     RefExt   extRef -> extRef.moduleName

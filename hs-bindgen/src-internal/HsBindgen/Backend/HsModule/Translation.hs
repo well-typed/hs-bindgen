@@ -359,6 +359,7 @@ resolveExprImports = \case
     EGlobal g -> resolveGlobalImports g
     EBound _x -> mempty
     EFree {} -> mempty
+    ERef ref -> resolveRefImports ref
     ECon _n -> mempty
     EIntegral _ t -> maybe mempty resolveTypeImports t
     EUnboxedIntegral _ -> mempty

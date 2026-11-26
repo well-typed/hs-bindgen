@@ -11,6 +11,7 @@ module HsBindgen.Backend.SHs.Translation.Common (
   , asNaryTApp
     -- * Shift
   , shiftExpr
+  , shiftNExpr
     -- * DeBruijn utilities
   , reverseEnv
   , idxsEnv
@@ -113,6 +114,7 @@ shiftNExpr add = \case
     EGlobal g -> EGlobal g
     EBound idx -> EBound (shiftIdxN add idx)
     EFree tn -> EFree tn
+    ERef x -> ERef x
     ECon c -> ECon c
     EUnboxedIntegral i -> EUnboxedIntegral i
     EIntegral i mct -> EIntegral i mct

@@ -89,7 +89,7 @@ translateDecl currentBase macroLang = \case
   Hs.DeclNewtype              x -> translateNewtype               currentBase x
   Hs.DeclDefineInstance       x -> translateDefineInstanceDecl    currentBase x
   Hs.DeclDeriveInstance       x -> translateDeriveInstance        currentBase x
-  Hs.DeclMacroValue           x -> translateMacroValue'             macroLang x
+  Hs.DeclMacroValue           x -> translateMacroValue' currentBase macroLang x
   Hs.DeclForeignImport        x -> translateForeignImportDecl                 x
   Hs.DeclForeignImportWrapper x -> translateForeignImportWrapper              x
   Hs.DeclForeignImportDynamic x -> translateForeignImportDynamic              x
@@ -230,22 +230,38 @@ translateDeriveInstance currentBase deriv = DDerivingInstance DerivingInstance {
 
 translateMacroValue' ::
      Macro.HasTypes l
-  => Macro.Lang l
+  => BaseModuleName
+  -> Macro.Lang l
   -> Hs.MacroBinding l
   -> SDecl
-translateMacroValue' macroLang macro = DBinding $ case macro.value of
+translateMacroValue' currentBase macroLang macro =
+  DBinding $ case macro.value of
     Hs.MacroValueTranslated value ->
       withCLiteralComment $
       macroLang.translateValue
         macro.name
-        (fmap macroIdToHsName value.body)
+        (fmap macroIdToExpr value.body)
         macro.comment
     Hs.MacroValueRaw raw ->
       rawMacroBinding macro.name raw macro.comment
   where
-    macroIdToHsName :: Id Final -> Hs.TermName
-    macroIdToHsName namePair =
-        Hs.ExportedName $ Hs.assertNs (Proxy @Hs.NsVar) namePair.hsIdent.name
+    -- | The expression that refers to another macro
+    --
+    -- The rule is the one of 'translateType'. A macro of the base module being
+    -- generated is in scope unqualified ('EFree'). A macro of another base
+    -- module prints qualified ('ERef' with 'RefLocal').
+    --
+    -- Issue #423 would add @'ERef' ('RefExt' extRef)@, for a variable that an
+    -- external binding replaces.
+    macroIdToExpr :: Id Final -> ClosedExpr
+    macroIdToExpr declIdPair
+        | ident.baseModule /= currentBase
+        = ERef (RefLocal ident)
+        | otherwise
+        = EFree $ Hs.ExportedName $ Hs.assertNs (Proxy @Hs.NsVar) ident.name
+      where
+        ident :: Hs.Identifier
+        ident = declIdPair.hsIdent
 
 -- | Augment a macro binding's Haddock comment with the C literal representation
 -- when the binding body is a character or string literal.

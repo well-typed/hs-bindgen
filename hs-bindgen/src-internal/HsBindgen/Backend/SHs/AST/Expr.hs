@@ -37,6 +37,8 @@ import HsBindgen.Backend.Hs.Name qualified as Hs
 import HsBindgen.Backend.Level
 import HsBindgen.Backend.SHs.AST.Type
 import HsBindgen.Imports
+import HsBindgen.IR.Hs qualified as Hs
+import HsBindgen.IR.Pass (DeclRef)
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.NameHint
 
@@ -52,6 +54,15 @@ data SExpr ctx =
     EGlobal (Global LvlTerm)
   | EBound (Idx ctx)
   | EFree Hs.TermName
+  | ERef (DeclRef (Hs.ExtRef Hs.NsVar) Hs.Identifier)
+    -- ^ A term that prints qualified with the module that defines it, the
+    -- term-level counterpart of 'TRef'
+    --
+    -- A 'HsBindgen.IR.Pass.RefLocal' term is a macro value of another base
+    -- module of this @hs-bindgen@ run. A 'HsBindgen.IR.Pass.RefExt' term waits
+    -- for issue #423: nothing builds it until a binding specification can give
+    -- a term. A term of the base module being generated is a bare 'EFree'
+    -- instead.
   | ECon (Hs.Name Hs.NsConstr)
   | EUnboxedIntegral Integer
   | EIntegral Integer (Maybe ClosedType)

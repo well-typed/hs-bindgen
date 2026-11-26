@@ -19,6 +19,7 @@ import HsBindgen.Backend.Global
 import HsBindgen.Backend.Hs.Haddock.Documentation qualified as HsDoc
 import HsBindgen.Backend.Hs.Name qualified as Hs
 import HsBindgen.Backend.SHs.AST
+import HsBindgen.Backend.SHs.Translation.Common (shiftNExpr)
 import HsBindgen.Config.MangleCandidate
 import HsBindgen.Errors
 import HsBindgen.Imports
@@ -30,7 +31,7 @@ import HsBindgen.NameHint
 
 translateMacroValue ::
      Hs.Name Hs.NsVar
-  -> Macro.TypecheckedValue CExpr Hs.TermName
+  -> Macro.TypecheckedValue CExpr ClosedExpr
   -> Maybe HsDoc.Comment
   -> Binding
 translateMacroValue name expr comment =
@@ -201,10 +202,12 @@ runtimeFloating = \case
 -------------------------------------------------------------------------------}
 
 translateBody ::
-     CExpr.TypecheckedMacroValueExpr Hs.TermName
+     CExpr.TypecheckedMacroValueExpr ClosedExpr
   -> ClosedExpr
 translateBody (CExpr.TypecheckedMacroValueExpr params body _) =
-    lambdaN (Vec.reverse (identifierToHint <$> params)) (mexpr body)
+    lambdaN
+      (Vec.reverse (identifierToHint <$> params))
+      (mexpr (vecSize params) body)
 
 identifierToHint :: CExpr.Identifier -> NameHint
 identifierToHint nm =
@@ -216,14 +219,18 @@ identifierToHint nm =
     toHint :: Hs.Name Hs.NsVar -> NameHint
     toHint x = NameHint $ Text.unpack x.text
 
-mexpr :: forall ctx. V.Expr ctx Hs.TermName -> SExpr ctx
-mexpr = goExpr
+-- | Translate the body of a macro with @ctx@ parameters
+--
+-- A variable arrives as the closed expression that refers to its macro. The
+-- body uses it under the lambdas of the parameters, so it is shifted past them.
+mexpr :: forall ctx. Size ctx -> V.Expr ctx ClosedExpr -> SExpr ctx
+mexpr size = goExpr
   where
-    goExpr :: V.Expr ctx Hs.TermName -> SExpr ctx
+    goExpr :: V.Expr ctx ClosedExpr -> SExpr ctx
     goExpr = \case
       V.Literal lit       -> goLiteral lit
       V.LocalParam i      -> EBound i
-      V.Var termName args -> eAppN (EFree termName) (map goExpr args)
+      V.Var var args      -> eAppN (shiftNExpr (rzeroAdd size) var) (map goExpr args)
       V.App fun xs        -> eAppN (mfun fun) (Vec.toList (fmap goExpr xs))
 
     goLiteral :: CExpr.ValueLit -> SExpr ctx
