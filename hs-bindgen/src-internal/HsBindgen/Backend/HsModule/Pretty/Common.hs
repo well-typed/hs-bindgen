@@ -23,6 +23,8 @@ import HsBindgen.Backend.HsModule.Names
 import HsBindgen.Backend.SHs.AST
 import HsBindgen.Errors
 import HsBindgen.Imports
+import HsBindgen.IR.Hs qualified as Hs
+import HsBindgen.IR.Pass (DeclRef (..))
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.NameHint
 
@@ -57,7 +59,7 @@ prettyResolvedNamePlain resolved =
         PP.string resolved.string
 
 {-------------------------------------------------------------------------------
-  External references
+  References that print qualified
 -------------------------------------------------------------------------------}
 
 instance Pretty Hs.ModuleName where
@@ -66,11 +68,15 @@ instance Pretty Hs.ModuleName where
 instance Pretty Hs.SomeName where
   pretty = PP.string . Text.unpack . (.text)
 
-instance Pretty Hs.ExtRef where
-  pretty extRef = PP.hcat [
-        pretty extRef.moduleName
+-- | The name of a reference, qualified with the module that defines it (see
+-- 'refModule')
+instance Pretty (DeclRef (Hs.ExtRef ns) Hs.Identifier) where
+  pretty ref = PP.hcat [
+        pretty (refModule ref)
       , PP.char '.'
-      , PP.text extRef.name.text
+      , PP.text $ case ref of
+          RefExt   extRef -> extRef.name.text
+          RefLocal ident  -> ident.name.text
       ]
 
 {-------------------------------------------------------------------------------

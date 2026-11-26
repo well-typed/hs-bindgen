@@ -287,6 +287,7 @@ library internal
     HsBindgen.IR.FunPtrInstance
     HsBindgen.IR.FunSig
     HsBindgen.IR.Hs
+    HsBindgen.IR.Hs.Naming
     HsBindgen.IR.Hs.Type
     HsBindgen.IR.Pass
     HsBindgen.IR.Pass.Ann

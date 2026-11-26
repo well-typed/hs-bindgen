@@ -178,7 +178,7 @@ typeExtensions = \case
     TFun a b    -> typeExtensions a <> typeExtensions b
     TLit _      -> Set.singleton TH.DataKinds
     TStrLit _   -> Set.singleton TH.DataKinds
-    TExt{}      -> Set.empty
+    TRef{}      -> Set.empty
     TBound _    -> Set.empty
     TApp f b    -> typeExtensions f <> typeExtensions b
     TUnit       -> Set.empty

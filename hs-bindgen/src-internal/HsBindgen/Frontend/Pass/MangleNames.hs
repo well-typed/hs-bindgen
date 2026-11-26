@@ -7,7 +7,7 @@ import Data.Set qualified as Set
 
 import HsBindgen.Config.MangleCandidate (MangleCandidate (..))
 import HsBindgen.Config.MangleCandidate qualified as MangleCandidate
-import HsBindgen.Config.Prelims (FieldNamingStrategy)
+import HsBindgen.Config.Prelims (BaseModuleName, FieldNamingStrategy)
 import HsBindgen.Errors
 import HsBindgen.Frontend.Analysis.Typedefs qualified as TypedefAnalysis
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
@@ -63,10 +63,23 @@ import HsBindgen.Util.Tracer (withCallStack)
 
 mangleNames ::
      forall l. (HasCallStack, Macro.HasTypes l)
-  => FieldNamingStrategy
+  => (C.DeclId -> Maybe BaseModuleName)
+     -- ^ The base module of a declaration, if it has one (see
+     -- 'HsBindgen.IR.Hs.Identifier')
+     --
+     -- Every declaration that the pass names has one. A declaration that the
+     -- pass only meets through a typedef may have none: library mode gives no
+     -- base module to a declaration that is not active. It is not active when
+     --
+     -- * it is unusable, for example because it failed to parse or conflicts
+     --   with another declaration, or
+     -- * a prescriptive binding specification omits it.
+     --
+     -- Such a declaration generates nothing.
+  -> FieldNamingStrategy
   -> C.TranslationUnit l ResolveBindingSpecs
   -> (C.TranslationUnit l MangleNames, [AnnMsg MangleNames])
-mangleNames fieldNaming unit = (
+mangleNames lookupBaseModule fieldNaming unit = (
       unit{C.db =
           DeclDB.addDelayedMsgs (map (second DelayedMangleNames) msgs1) $
             runIdentity $
@@ -81,6 +94,14 @@ mangleNames fieldNaming unit = (
   where
     decls :: [C.Decl l ResolveBindingSpecs]
     decls = DeclDB.active DeclDB.AnyOrder unit.db
+
+    -- The base module of a declaration that the pass names. The pass names
+    -- only active declarations, and each of those has a base module, so a
+    -- missing one is a bug. Used by 'nameBaseModule'.
+    baseModuleOf :: C.DeclId -> BaseModuleName
+    baseModuleOf declId = fromMaybe
+        (panicPure $ "mangleNames: no base module for " ++ show declId)
+        (lookupBaseModule declId)
 
     typedefAnalysis :: TypedefAnalysis.TypedefAnalysis
     typedefAnalysis = TypedefAnalysis.fromDecls unit.db.declUseGraph decls
@@ -98,6 +119,28 @@ mangleNames fieldNaming unit = (
     (declsC, squashes, nameMap, nameMapDups, failures1, msgs1) =
       createNames typedefAnalysis mangleCandidateConfig fieldNaming decls
 
+    -- Each squashed typedef, with the type it was squashed into
+    squashTargets :: Map C.DeclId C.DeclId
+    squashTargets = Map.fromList
+      [ (typedefId, s.targetId)
+      | (typedefId, _hsName, s) <- squashes
+      ]
+
+    -- The base module that defines the Haskell name of a declaration. A
+    -- reference to it from another base module imports a module of it. Used
+    -- by 'resolveNames'.
+    --
+    -- A squashed typedef has the Haskell name of the type it is squashed into,
+    -- so it takes that type's base module. In library mode, that type has none
+    -- when it is unusable, or when a prescriptive binding specification omits
+    -- it. Nothing defines the name then, and the typedef keeps its own base
+    -- module. No generated code shows it, but type translation compares the
+    -- identifiers of references before the selection, so it must exist.
+    nameBaseModule :: C.DeclId -> BaseModuleName
+    nameBaseModule dId = case Map.lookup dId squashTargets of
+        Just targetId -> fromMaybe (baseModuleOf dId) (lookupBaseModule targetId)
+        Nothing       -> baseModuleOf dId
+
     -- Traversal 2: detect clashes among all names.
     registry  :: NameRegistry
     failures2 :: [MangleNamesFailure]
@@ -109,7 +152,7 @@ mangleNames fieldNaming unit = (
     -- Traversal 3: resolve references.
     decls3    :: [C.Decl l MangleNames]
     failures3 :: [MangleNamesFailure]
-    (decls3, failures3) = resolveNames nameMap dropped declsC
+    (decls3, failures3) = resolveNames nameBaseModule nameMap dropped declsC
 
     results :: Map C.DeclId (DeclDB.PassResult l MangleNames)
     results = mangleResults decls3 squashes (failures1 ++ failures2 ++ failures3)

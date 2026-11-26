@@ -32,6 +32,8 @@ import HsBindgen.Config.Prelims
 import HsBindgen.Imports
 import HsBindgen.Instances qualified as Inst
 import HsBindgen.IR.C qualified as C
+import HsBindgen.IR.Hs qualified as Hs
+import HsBindgen.IR.Pass (DeclRef)
 import HsBindgen.Language.Haskell qualified as Hs
 
 {-------------------------------------------------------------------------------
@@ -407,7 +409,7 @@ resolveTypeImports = \case
     TFree _ -> mempty
     TLit _n -> mempty
     TStrLit _s -> mempty
-    TExt ref -> resolveExtHsRefImports ref
+    TRef ref -> resolveRefImports ref
     TApp c x -> resolveTypeImports c <> resolveTypeImports x
     TFun a b -> resolveTypeImports a <> resolveTypeImports b
     TBound{} -> mempty
@@ -424,10 +426,11 @@ resolveStrategyImports = \case
     Hs.DeriveStock -> mempty
     Hs.DeriveVia ty -> resolveTypeImports ty
 
-resolveExtHsRefImports :: Hs.ExtRef -> ImportAcc
-resolveExtHsRefImports extRef = ImportAcc{
+-- | Resolve the import of a reference that prints qualified
+resolveRefImports :: DeclRef (Hs.ExtRef ns) Hs.Identifier -> ImportAcc
+resolveRefImports ref = ImportAcc{
       requireTypes = False
-    , qualified    = Set.singleton (extRef.moduleName, Nothing)
+    , qualified    = Set.singleton (refModule ref, Nothing)
     , unqualified  = mempty
     }
 

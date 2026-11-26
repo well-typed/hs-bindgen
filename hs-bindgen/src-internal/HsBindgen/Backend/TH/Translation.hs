@@ -35,6 +35,8 @@ import HsBindgen.Guasi
 import HsBindgen.Imports
 import HsBindgen.Instances as Inst
 import HsBindgen.IR.C qualified as C
+import HsBindgen.IR.Hs qualified as Hs
+import HsBindgen.IR.Pass (DeclRef (..))
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.NameHint
 import HsBindgen.Util.Rational (canBeRepresentedAsRational)
@@ -181,7 +183,8 @@ mkRolledType env ty = case ty of
     TFun a b   -> TH.arrowT `TH.appT` mkType env a `TH.appT` mkType env b
     TLit n     -> TH.litT (TH.numTyLit (toInteger n))
     TStrLit s  -> TH.litT (TH.strTyLit s)
-    TExt extRef -> lookupExtType extRef
+    TRef (RefExt extRef) -> lookupExtType extRef
+    TRef (RefLocal ident) -> panicOtherBaseModule ident
     TBound x   -> TH.varT (lookupEnv x env)
     TFree n    -> TH.varT $ mkHsName n
     TApp f t   -> TH.appT (mkType env f) (mkType env t)
@@ -502,6 +505,15 @@ prettyTupleType env n decls = case compare arity nDecls of
 panicWith :: Show a => String -> a -> b
 panicWith msg x = panicPure $ msg ++ ": " ++ show x
 
+-- | Reject a reference to a name of another base module
+--
+-- Template Haskell uses single-header mode. Name mangling gives every
+-- declaration the one base module of that mode, and the backend translates
+-- for that same base module. So no reference crosses base modules.
+panicOtherBaseModule :: Hs.Identifier -> a
+panicOtherBaseModule =
+    panicWith "Reference to another base module in Template Haskell"
+
 -- | Look up a type name from an external binding spec.
 --
 -- If the name is not in scope, report a helpful error message telling the user
@@ -509,7 +521,7 @@ panicWith msg x = panicPure $ msg ++ ": " ++ show x
 -- cascading type errors.
 --
 -- See https://github.com/well-typed/hs-bindgen/issues/1622.
-lookupExtType :: Guasi q => Hs.ExtRef -> q TH.Type
+lookupExtType :: Guasi q => Hs.ExtRef Hs.NsTypeConstr -> q TH.Type
 lookupExtType extRef = do
     mName <- lookupTypeName qualName
     case mName of

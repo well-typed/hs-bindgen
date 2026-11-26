@@ -72,7 +72,7 @@ runBackend tracer config boot frontend = do
     -- 3. @Hs@ declarations to simple @Hs@ declarations.
     sHsDecls <- cache "sHsDecls" $ do
       macroLang <- boot.macroLang
-      SHs.translateDecls macroLang <$> backendHsDecls
+      SHs.translateDecls macroLang boot.baseModule <$> backendHsDecls
 
     -- 4. Simplify.
     backendFinalDecls <- cache "finalDecls" $ SHs.simplifySHs <$> sHsDecls

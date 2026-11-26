@@ -13,7 +13,6 @@ module HsBindgen.Language.Haskell (
   , Import(..)
     -- * References
   , ExtRef(..)
-  , Ref(..)
     -- * Namespaces
   , Namespace(..)
   , SNamespace(..)
@@ -41,9 +40,11 @@ import HsBindgen.Util.Tracer
   Module names
 -------------------------------------------------------------------------------}
 
--- | Haskell module name
+-- | Haskell module name: the name of the one module that a file defines
 --
 -- Example: @HsBindgen.Runtime.LibC@
+--
+-- Compare 'HsBindgen.IR.Hs.BaseModuleName', the name of a family of modules.
 newtype ModuleName = ModuleName { text :: Text }
   deriving stock (Generic)
   -- 'Show' instance valid due to 'IsString' instance
@@ -82,25 +83,27 @@ data Import =
   References
 -------------------------------------------------------------------------------}
 
--- | External reference
-data ExtRef = ExtRef {
+-- | External reference: a name together with the module that exports it
+--
+-- The module is one that a file defines, so a reference can import it and
+-- qualify the name with it. External references come from binding
+-- specifications and the runtime, which give the module of each of their
+-- types. A name that this @hs-bindgen@ run generates has an
+-- 'HsBindgen.IR.Hs.Identifier' instead, also when another base module holds
+-- it.
+--
+-- The index is the Haskell 'Namespace' of the name. Binding specifications and
+-- the runtime only give type constructors ('NsTypeConstr').
+--
+-- TODO <https://github.com/well-typed/hs-bindgen/issues/423>
+-- A binding specification could also give a term, such as a macro value that a
+-- macro of this @hs-bindgen@ run uses. Its reference would be a variable
+-- ('NsVar').
+data ExtRef (ns :: Namespace) = ExtRef {
       moduleName :: ModuleName
-      -- TODO https://github.com/well-typed/hs-bindgen/issues/423
-      --
-      -- At the moment, we only handle external references to types types. Later
-      -- we may support external references to variables (e.g., in macros).
-    , name       :: Name NsTypeConstr
+    , name       :: Name ns
     }
   deriving stock (Eq, Generic, Ord, Show)
-
--- | Reference
-data Ref =
-    -- | Reference to a name in the local scope
-    RefLocal SomeName
-
-  | -- | Reference to a type in a different module
-    RefExt ExtRef
-  deriving stock (Eq, Show)
 
 {-------------------------------------------------------------------------------
   Namespaces

@@ -88,37 +88,46 @@ data DupAssign =
   | DupScopedName C.DeclId C.ScopedName Hs.SomeName Hs.SomeName
   deriving stock (Show)
 
-fromNames :: [(DeclIdPair, [ScopedNamePair])] -> (NameMap, Maybe (NonEmpty DupAssign))
+fromNames ::
+     [(C.DeclId, Hs.SomeName, [ScopedNamePair])]
+  -> (NameMap, Maybe (NonEmpty DupAssign))
 fromNames names =
-    let action = Foldable.foldlM (uncurry . addNames) emptyNameMap names
+    let action = Foldable.foldlM addNames emptyNameMap names
     in  NE.nonEmpty <$> runState action []
   where
-    addNames :: NameMap -> DeclIdPair -> [ScopedNamePair] -> State [DupAssign] NameMap
-    addNames nameMap pair scopedPairs = do
-      nameMap' <- addDeclIdPair nameMap pair
-      Foldable.foldlM (addScopedNamePair pair) nameMap' scopedPairs
+    addNames ::
+         NameMap
+      -> (C.DeclId, Hs.SomeName, [ScopedNamePair])
+      -> State [DupAssign] NameMap
+    addNames nameMap (declId, hsName, scopedPairs) = do
+      nameMap' <- addDeclName nameMap declId hsName
+      Foldable.foldlM (addScopedNamePair declId) nameMap' scopedPairs
 
-    addDeclIdPair :: NameMap -> DeclIdPair -> State [DupAssign] NameMap
-    addDeclIdPair nameMap pair = case pair.hsName.ns of
+    addDeclName ::
+         NameMap
+      -> C.DeclId
+      -> Hs.SomeName
+      -> State [DupAssign] NameMap
+    addDeclName nameMap declId hsName = case hsName.ns of
         Hs.NsTypeConstr -> do
-          let hsName' = Hs.assertNs (Proxy @Hs.NsTypeConstr)     pair.hsName
-              upd = insertChecked (DupTypeConstr pair.cName) hsName'
-          typeConstrs' <- Map.alterF upd pair.cName nameMap.typeConstrs
+          let hsName' = Hs.assertNs (Proxy @Hs.NsTypeConstr) hsName
+              upd = insertChecked (DupTypeConstr declId) hsName'
+          typeConstrs' <- Map.alterF upd declId nameMap.typeConstrs
           pure $ nameMap & #typeConstrs .~ typeConstrs'
         Hs.NsConstr -> do
-          let hsName' = Hs.assertNs (Proxy @Hs.NsConstr)     pair.hsName
-              upd = insertChecked (DupDataConstr pair.cName) hsName'
-          dataConstrs' <- Map.alterF upd pair.cName nameMap.dataConstrs
+          let hsName' = Hs.assertNs (Proxy @Hs.NsConstr) hsName
+              upd = insertChecked (DupDataConstr declId) hsName'
+          dataConstrs' <- Map.alterF upd declId nameMap.dataConstrs
           pure $ nameMap & #dataConstrs .~ dataConstrs'
         Hs.NsVar -> do
-          let hsName' = Hs.assertNs (Proxy @Hs.NsVar)     pair.hsName
-              upd = insertChecked (DupVar pair.cName) hsName'
-          vars' <- Map.alterF upd pair.cName nameMap.vars
+          let hsName' = Hs.assertNs (Proxy @Hs.NsVar) hsName
+              upd = insertChecked (DupVar declId) hsName'
+          vars' <- Map.alterF upd declId nameMap.vars
           pure $ nameMap & #vars .~ vars'
 
-    addScopedNamePair :: DeclIdPair -> NameMap -> ScopedNamePair -> State [DupAssign] NameMap
-    addScopedNamePair pair nameMap scopedPair = do
-        scopedNames' <- Map.alterF upd1 pair.cName nameMap.scopedNames
+    addScopedNamePair :: C.DeclId -> NameMap -> ScopedNamePair -> State [DupAssign] NameMap
+    addScopedNamePair declId nameMap scopedPair = do
+        scopedNames' <- Map.alterF upd1 declId nameMap.scopedNames
         pure nameMap { scopedNames = scopedNames' }
       where
         upd1 :: Maybe ScopedNameMap -> State [DupAssign] (Maybe ScopedNameMap)
@@ -128,7 +137,7 @@ fromNames names =
           pure $ Just scopedNameMap'
 
         upd2 :: Maybe Hs.SomeName -> State [DupAssign] (Maybe Hs.SomeName)
-        upd2 = insertChecked (DupScopedName pair.cName scopedPair.cName) scopedPair.hsName
+        upd2 = insertChecked (DupScopedName declId scopedPair.cName) scopedPair.hsName
 
     -- | Insert a created name unless there is already a created name present
     insertChecked ::

@@ -20,6 +20,8 @@ import HsBindgen.Backend.Global
 import HsBindgen.Backend.Level
 import HsBindgen.Imports
 import HsBindgen.Instances qualified as Inst
+import HsBindgen.IR.Hs qualified as Hs
+import HsBindgen.IR.Pass (DeclRef)
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.NameHint
 
@@ -41,7 +43,14 @@ data SType ctx =
   | TFun (SType ctx) (SType ctx)
   | TLit Natural
   | TStrLit String
-  | TExt Hs.ExtRef
+  | TRef (DeclRef (Hs.ExtRef Hs.NsTypeConstr) Hs.Identifier)
+    -- ^ A type that prints qualified with the module that defines it
+    --
+    -- A 'HsBindgen.IR.Pass.RefLocal' type belongs to another base module of
+    -- this @hs-bindgen@ run. A 'HsBindgen.IR.Pass.RefExt' type comes from
+    -- outside the @hs-bindgen@ run: it is the type or the FFI type of a
+    -- binding specification. A type of the base module being generated is a
+    -- bare 'TCon' instead.
   | TBound (Idx ctx)
   | TFree (Hs.Name Hs.NsVar)
   | TApp (SType ctx) (SType ctx)
@@ -62,7 +71,7 @@ deriving stock instance Show (SType ctx)
   , TFun
   , TLit
   , TStrLit
-  , TExt
+  , TRef
   , TBound
   , TFree
   , TApps

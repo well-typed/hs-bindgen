@@ -39,7 +39,7 @@ mkHaddocks decl =
         isField = False
       , loc     = decl.info.loc
       , cName   = C.renderDeclId decl.id.cName
-      , hsName  = decl.id.hsName
+      , hsName  = decl.id.hsIdent.name
       , comment = decl.comment
       , params  = []
       }
@@ -54,7 +54,7 @@ mkHaddocksAux decl = Just $
     mempty
       & #title      .~ Just [
                            HsDoc.TextContent "Auxiliary type used by"
-                         , HsDoc.Identifier decl.id.hsName.text
+                         , HsDoc.Identifier decl.id.hsIdent.name.text
                          ]
       & #origin     .~ Just (C.renderDeclId decl.id.cName)
       & #location   .~ Just decl.info.loc
@@ -85,7 +85,7 @@ mkHaddocksDecorateParams decl params =
         isField = False
       , loc     = decl.info.loc
       , cName   = C.renderDeclId decl.id.cName
-      , hsName  = decl.id.hsName
+      , hsName  = decl.id.hsIdent.name
       , comment = decl.comment
       , params  = params
       }
@@ -329,7 +329,7 @@ convertInline = \case
 
   Doxy.Ref (C.CommentRef c mHsIdent _mKind) _displayText ->
     case mHsIdent of
-      Just namePair -> [HsDoc.Identifier namePair.hsName.text]
+      Just namePair -> [HsDoc.Identifier namePair.hsIdent.name.text]
       Nothing       -> [HsDoc.Monospace [HsDoc.TextContent c]]
 
   Doxy.Anchor idText -> [HsDoc.Anchor idText]

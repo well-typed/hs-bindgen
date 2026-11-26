@@ -32,6 +32,7 @@ import HsBindgen.IR.FunSig
 import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.IR.Pass
 import HsBindgen.IR.Translation
+import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
 
@@ -157,24 +158,29 @@ processIndirectField field = pure C.IndirectField{
 
 processTypedef :: C.Typedef MangleNames -> DM l (C.Typedef TranslateTypes)
 processTypedef typedef = do
+    -- The auxiliary newtype is defined next to the typedef
+    baseModule <- asks (.declIdPair.hsIdent.baseModule)
+    let (typ', hs) = translate baseModule
     registerSugarInfoM $ Sugar hs
     pure C.Typedef{
         typ = typ'
       , ann = typedef.ann
       }
   where
-    typ' :: C.TypedefType TranslateTypes
-    -- | The type the newtype wraps
-    hs   :: Hs.Type
-    (typ', hs) = case typedef.typ of
+    -- | The type of the typedef, and the type the newtype wraps
+    translate ::
+         Hs.BaseModuleName
+      -> (C.TypedefType TranslateTypes, Hs.Type)
+    translate baseModule = case typedef.typ of
       C.TypedefFun sig NoAnn ->
         let hsFun = Translation.topLevel (C.TypeFun sig)
         in  (C.TypedefFun (C.coerceTypeFunSig sig) hsFun, hsFun)
       C.TypedefFunIndirect indirections sig auxNames ->
-        let auxHs  = Translation.topLevel (C.TypeFun sig)
-            mainHs = Translation.indirectionsType indirections $
-              Hs.TypRef auxNames.typeConstr
-            types  = AuxTypes{
+        let auxHs    = Translation.topLevel (C.TypeFun sig)
+            auxIdent = Hs.Identifier baseModule (Hs.demoteNs auxNames.typeConstr)
+            mainHs   = Translation.indirectionsType indirections $
+              Hs.TypRef auxIdent
+            types    = AuxTypes{
                 funType  = auxHs
               , mainType = mainHs
               }

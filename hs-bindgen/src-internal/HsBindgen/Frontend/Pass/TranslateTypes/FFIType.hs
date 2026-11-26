@@ -18,7 +18,6 @@ import HsBindgen.Frontend.Pass.TranslateTypes.IsPass.Msg
 import HsBindgen.Frontend.Pass.TranslateTypes.SugarInfo
 import HsBindgen.Frontend.Pass.TranslateTypes.Translation (Pointee (..))
 import HsBindgen.IR.Hs qualified as Hs
-import HsBindgen.Language.Haskell qualified as Hs
 
 type M = ReaderT SugarInfos (Writer [FFITypesMsg])
 
@@ -96,8 +95,8 @@ pointerTo = \case
     PointeeConstObject -> Hs.FFIPtrVoid
     PointeeObject      -> Hs.FFIPtrVoid
 
-lookupSugarInfoM :: Hs.Name Hs.NsTypeConstr -> M SugarInfo
-lookupSugarInfoM name = do
+lookupSugarInfoM :: Hs.Identifier -> M SugarInfo
+lookupSugarInfoM ident = do
     sugars <- ask
-    let sugar = lookupSugarInfo name sugars
-    censor (FFITypesLookupSugarInfo name sugar :) $ pure sugar
+    let sugar = lookupSugarInfo ident sugars
+    censor (FFITypesLookupSugarInfo ident sugar :) $ pure sugar

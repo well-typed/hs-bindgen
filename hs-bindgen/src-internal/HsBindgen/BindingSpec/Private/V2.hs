@@ -185,7 +185,7 @@ instance Default HsTypeSpec where
     , instances = Map.empty
     }
 
-hsSpecFFIType :: HsTypeSpec -> Maybe Hs.ExtRef
+hsSpecFFIType :: HsTypeSpec -> Maybe (Hs.ExtRef Hs.NsTypeConstr)
 hsSpecFFIType hsSpec = do
     oInst <- Map.lookup Inst.HasFFIType hsSpec.instances
     case oInst of

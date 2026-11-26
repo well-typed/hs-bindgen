@@ -32,7 +32,6 @@ import HsBindgen.IR.FunSig
 import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.IR.Pass
 import HsBindgen.IR.Translation
-import HsBindgen.Language.Haskell qualified as Hs
 
 {-------------------------------------------------------------------------------
   Contextual translation
@@ -129,10 +128,8 @@ refType ::
      -- ^ A reference from a C type, from name mangling on (see 'IsPassCompat')
   -> Hs.Type
 refType = \case
-    RefLocal declIdPair ->
-      Hs.TypRef (Hs.assertNs (Proxy @Hs.NsTypeConstr) declIdPair.hsName)
-    RefExt ext ->
-      Hs.ExtBinding ext.hsName ext.cSpec ext.hsSpec
+    RefLocal declIdPair -> Hs.TypRef declIdPair.hsIdent
+    RefExt   ext        -> Hs.ExtBinding ext.hsName ext.cSpec ext.hsSpec
 
 {-------------------------------------------------------------------------------
   Pointers

@@ -57,20 +57,27 @@ class (
   References to declarations
 -------------------------------------------------------------------------------}
 
--- | A reference from a C type to a declaration
+-- | A reference to a declaration
 --
 -- A 'RefLocal' refers to a declaration without an external binding, and holds
--- its 'Id' in the current pass. Its Haskell name, if any, comes from the name
--- mangling of this @hs-bindgen@ run.
+-- what identifies it. Its Haskell name, if any, comes from the name mangling
+-- of this @hs-bindgen@ run.
 --
 -- A 'RefExt' refers to a declaration that an external binding replaces, and
 -- holds that binding. The binding gives the Haskell type that stands for the
 -- declaration, and the module that exports that type.
 --
--- 'ExtBinding' is 'Void' before
+-- A C type refers to a declaration through 'RefId', whose 'RefLocal' holds the
+-- 'Id' of the declaration in the current pass. 'ExtBinding' is 'Void' before
 -- 'HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass.ResolveBindingSpecs', so
 -- every reference is 'RefLocal' until then. That pass turns each reference to
 -- a declaration with an external binding into 'RefExt'.
+--
+-- The backend AST uses 'DeclRef' for the references that print qualified (see
+-- 'HsBindgen.Backend.SHs.AST.Type.SType'). There a 'RefLocal' holds the
+-- 'HsBindgen.IR.Hs.Identifier' of a name of another base module, and a
+-- 'RefExt' holds the 'HsBindgen.Language.Haskell.ExtRef' that a binding
+-- specification gives.
 --
 -- The binding is the first type parameter, so that 'fmap' and 'traverse' act
 -- on the identifier of a 'RefLocal': a pass that renames declarations leaves

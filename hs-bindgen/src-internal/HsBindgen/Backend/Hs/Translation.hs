@@ -113,7 +113,7 @@ generateDeclarations' env insts decs =
         ]
 
 -- | The newtypes with @ToFunPtr@ and @FromFunPtr@ instances
-type FunPtrNewtypes = Set (Hs.Name Hs.NsTypeConstr)
+type FunPtrNewtypes = Set Hs.Identifier
 
 {-------------------------------------------------------------------------------
   Declarations
@@ -188,11 +188,14 @@ opaqueDecs ::
   -> Maybe C.OpaqueSize
   -> HsM [Hs.Decl l]
 opaqueDecs decl spec mSize = do
-    State.modify' $ #instanceMap %~ Map.insert name insts
+    State.modify' $ #instanceMap %~ Map.insert ident insts
     return $ mkDecl : staticSizeDecls
   where
+    ident :: Hs.Identifier
+    ident = decl.id.hsIdent
+
     name :: Hs.Name Hs.NsTypeConstr
-    name = Hs.assertNs (Proxy @Hs.NsTypeConstr) decl.id.hsName
+    name = Hs.assertNs (Proxy @Hs.NsTypeConstr) ident.name
 
     mkDecl :: Hs.Decl l
     mkDecl = Hs.DeclEmpty Hs.EmptyData {
@@ -266,11 +269,14 @@ enumDecs decl enum spec = do
 
     newtypeDec :: HsM.Env -> HsM Hs.Newtype
     newtypeDec env = do
-        Hs.newtypeDec newtypeName newtypeConstr newtypeField Hs.NoOverride
+        Hs.newtypeDec newtypeName newtypeIdent newtypeConstr newtypeField Hs.NoOverride
           newtypeOrigin newtypeComment candidateInsts knownInsts
       where
+        newtypeIdent :: Hs.Identifier
+        newtypeIdent = decl.id.hsIdent
+
         newtypeName :: Hs.Name Hs.NsTypeConstr
-        newtypeName = Hs.assertNs (Proxy @Hs.NsTypeConstr) decl.id.hsName
+        newtypeName = Hs.assertNs (Proxy @Hs.NsTypeConstr) newtypeIdent.name
 
         newtypeConstr :: Hs.Name Hs.NsConstr
         newtypeConstr = enum.names.dataConstr
@@ -323,8 +329,8 @@ enumDecs decl enum spec = do
         ++ primDecl
         : optDecls
         ++ cEnumInstanceDecls
-        ++ Hs.hasFieldCompatDecs nt
-        ++ Hs.hasFieldPtrDecs nt
+        ++ Hs.hasFieldCompatDecs decl.id.hsIdent nt
+        ++ Hs.hasFieldPtrDecs decl.id.hsIdent nt
         ++ valueDecls
         ++ completeDecl
       where
@@ -368,7 +374,7 @@ enumDecs decl enum spec = do
                     }
               }
           , Hs.DeclDeriveInstance Hs.DeriveInstance{
-                strategy = Hs.DeriveVia (Hs.EquivStorable (Hs.TypRef nt.name))
+                strategy = Hs.DeriveVia (Hs.EquivStorable (Hs.TypRef decl.id.hsIdent))
               , clss     = Inst.Storable
               , name     = nt.name
               , comment  = Nothing
@@ -427,7 +433,7 @@ enumDecs decl enum spec = do
         valueDecls = [
               Hs.DeclPatSyn Hs.PatSyn{
                   name    = Hs.assertNs (Proxy @Hs.NsConstr) constant.info.name.hsName
-                , typ     = Hs.TypRef nt.name
+                , typ     = Hs.TypRef decl.id.hsIdent
                 , constr  = Just nt.constr
                 , value   = constant.value
                 , origin  = Origin.EnumConstant constant
@@ -481,7 +487,7 @@ typedefDecs funPtrNewtypes origin comment names hsType = do
   where
     newtypeDec :: HsM.Env -> HsM Hs.Newtype
     newtypeDec env = do
-        Hs.newtypeDec newtypeName newtypeConstr newtypeField Hs.NoOverride
+        Hs.newtypeDec newtypeName newtypeIdent newtypeConstr newtypeField Hs.NoOverride
           origin comment candidateInsts knownInsts
       where
         newtypeConstr :: Hs.Name Hs.NsConstr
@@ -510,19 +516,22 @@ typedefDecs funPtrNewtypes origin comment names hsType = do
           ]
 
     newtypeName :: Hs.Name Hs.NsTypeConstr
-    newtypeName = Hs.assertNs (Proxy @Hs.NsTypeConstr) origin.id.hsName
+    newtypeName = Hs.assertNs (Proxy @Hs.NsTypeConstr) newtypeIdent.name
+
+    newtypeIdent :: Hs.Identifier
+    newtypeIdent = origin.id.hsIdent
 
     -- The instances themselves are generated at the end of the module
     hasFunPtrInstances :: Bool
-    hasFunPtrInstances = newtypeName `Set.member` funPtrNewtypes
+    hasFunPtrInstances = newtypeIdent `Set.member` funPtrNewtypes
 
     -- everything in aux is state-dependent
     aux :: HsM.Env -> Hs.Newtype -> [Hs.Decl l]
     aux env nt =
         Hs.DeclNewtype nt
         : optDecls
-        ++ Hs.hasFieldCompatDecs nt
-        ++ Hs.hasFieldPtrDecs nt
+        ++ Hs.hasFieldCompatDecs newtypeIdent nt
+        ++ Hs.hasFieldPtrDecs newtypeIdent nt
       where
         optDecls :: [Hs.Decl l]
         optDecls = catMaybes [
@@ -582,7 +591,9 @@ typedefFunTypeIndirectionDecs
     auxDeclIdPair = DeclIdPair{
           cName  = origDecl.id.cName
           -- Still refer to the /original/ C decl...?
-        , hsName = Hs.demoteNs auxNames.typeConstr
+        , hsIdent = Hs.Identifier
+            origDecl.id.hsIdent.baseModule
+            (Hs.demoteNs auxNames.typeConstr)
         }
 
     -- TODO <https://github.com/well-typed/hs-bindgen/issues/1379>
@@ -621,11 +632,14 @@ macroDecsTypedef decl macroType spec = do
   where
     newtypeDec :: HsM.Env -> HsM Hs.Newtype
     newtypeDec env = do
-        Hs.newtypeDec newtypeName newtypeConstr newtypeField (Hs.Override macroType.ffiType)
+        Hs.newtypeDec newtypeName newtypeIdent newtypeConstr newtypeField (Hs.Override macroType.ffiType)
           newtypeOrigin newtypeComment candidateInsts knownInsts
       where
+        newtypeIdent :: Hs.Identifier
+        newtypeIdent = decl.id.hsIdent
+
         newtypeName :: Hs.Name Hs.NsTypeConstr
-        newtypeName = Hs.assertNs (Proxy @Hs.NsTypeConstr) decl.id.hsName
+        newtypeName = Hs.assertNs (Proxy @Hs.NsTypeConstr) newtypeIdent.name
 
         newtypeConstr :: Hs.Name Hs.NsConstr
         newtypeConstr = macroType.names.dataConstr
@@ -666,8 +680,8 @@ macroDecsTypedef decl macroType spec = do
     aux env nt =
         Hs.DeclNewtype nt
         : optDecls
-        ++ Hs.hasFieldCompatDecs nt
-        ++ Hs.hasFieldPtrDecs nt
+        ++ Hs.hasFieldCompatDecs decl.id.hsIdent nt
+        ++ Hs.hasFieldPtrDecs decl.id.hsIdent nt
       where
         optDecls :: [Hs.Decl l]
         optDecls = catMaybes [
@@ -807,8 +821,8 @@ constGetter ty decl pureStubName = singleton getterDecl
         , comment = Nothing
         }
 
-    getterName = Hs.assertNs (Proxy @Hs.NsVar) decl.id.hsName
-    getterType = SHs.translateType ty
+    getterName = Hs.assertNs (Proxy @Hs.NsVar) decl.id.hsIdent.name
+    getterType = SHs.translateType decl.id.hsIdent.baseModule ty
     getterExpr = SHs.eBindgenGlobal IO_unsafePerformIO
                 `SHs.EApp` (SHs.eBindgenGlobal PtrConst_peek
                 `SHs.EApp` SHs.EFree pureStubName)
@@ -935,7 +949,7 @@ addressStubDecs decl ty stub runnerNameSpec _spec = do
           Hs.InternalName x -> Just $ HsDoc.uniqueSymbol x
 
         name :: Hs.SomeName
-        name = decl.id.hsName
+        name = decl.id.hsIdent.name
 
         uniquify :: Text -> UniqueSymbol
         uniquify = globallyUnique env.uniqueId env.baseModuleName . Text.unpack
@@ -945,7 +959,7 @@ addressStubDecs decl ty stub runnerNameSpec _spec = do
             HaskellId      -> Hs.ExportedName $ Hs.assertNs (Proxy @Hs.NsVar) name
             GlobalUniqueId -> Hs.InternalName $ uniquify name.text
 
-        runnerType = SHs.translateType stub.typ
+        runnerType = SHs.translateType decl.id.hsIdent.baseModule stub.typ
         runnerExpr = SHs.eBindgenGlobal IO_unsafePerformIO
                     `SHs.EApp` SHs.EFree stubName
 
@@ -1027,7 +1041,7 @@ referencesUntagged = go
 macroVarDecs :: C.Decl l Final -> Hs.MacroValue l -> [Hs.Decl l]
 macroVarDecs decl value = [
       Hs.DeclMacroValue Hs.MacroBinding{
-          name    = Hs.assertNs (Proxy @Hs.NsVar) decl.id.hsName
+          name    = Hs.assertNs (Proxy @Hs.NsVar) decl.id.hsIdent.name
         , value   = value
         , comment = mkHaddocks decl
         }

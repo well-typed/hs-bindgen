@@ -153,7 +153,7 @@ data EmptyData = EmptyData{
 data Newtype = Newtype{
       name      :: Hs.Name Hs.NsTypeConstr
     , constr    :: Hs.Name Hs.NsConstr
-    , ffiType   :: Maybe Hs.ExtRef
+    , ffiType   :: Maybe (Hs.ExtRef Hs.NsTypeConstr)
     , field     :: Field
     , origin    :: Origin.Decl Origin.Newtype
     , instances :: Set Inst.TypeClass

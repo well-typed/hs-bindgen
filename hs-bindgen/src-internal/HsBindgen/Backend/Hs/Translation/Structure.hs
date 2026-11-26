@@ -54,15 +54,18 @@ getDeclsRegular spec decl struct = do
     env <- Reader.ask
     let supInsts = env.supportedInstances.struct
     insts <-
-      getInstances supInsts name struct.fields <$> State.gets (.instanceMap)
+      getInstances supInsts ident struct.fields <$> State.gets (.instanceMap)
     let insts' = Set.insert Inst.Generic insts
         (hsStruct, decls) =
-          getDecls supInsts spec name decl struct insts'
-    State.modify' $ #instanceMap %~ Map.insert name hsStruct.instances
+          getDecls supInsts spec name ident decl struct insts'
+    State.modify' $ #instanceMap %~ Map.insert ident hsStruct.instances
     pure $ Hs.DeclData hsStruct : decls
   where
+    ident :: Hs.Identifier
+    ident = decl.id.hsIdent
+
     name :: Hs.Name Hs.NsTypeConstr
-    name = Hs.assertNs (Proxy @Hs.NsTypeConstr) decl.id.hsName
+    name = Hs.assertNs (Proxy @Hs.NsTypeConstr) ident.name
 
 getDeclsFlam ::
      HasCallStack
@@ -76,15 +79,24 @@ getDeclsFlam flam auxName spec decl struct = do
     env <- Reader.ask
     let supInsts = env.supportedInstances.struct
     insts <-
-      getInstances supInsts auxName struct.fields <$> State.gets (.instanceMap)
+      getInstances supInsts auxIdent struct.fields <$> State.gets (.instanceMap)
     let insts' = insts <> Set.fromList [Inst.Flam_Offset, Inst.Generic]
         (hsStruct, decls) =
-          getDecls supInsts spec auxName decl struct insts'
-    State.modify' $ #instanceMap %~ Map.insert auxName hsStruct.instances
+          getDecls supInsts spec auxName auxIdent decl struct insts'
+    State.modify' $ #instanceMap %~ Map.insert auxIdent hsStruct.instances
     pure $ Hs.DeclData hsStruct : decls ++ [getHasFlamInstanceDecl hsStruct, flamDecl]
   where
+    ident :: Hs.Identifier
+    ident = decl.id.hsIdent
+
+    auxIdent :: Hs.Identifier
+    auxIdent = Hs.Identifier {
+        baseModule = ident.baseModule
+      , name       = Hs.demoteNs auxName
+      }
+
     name :: Hs.Name Hs.NsTypeConstr
-    name = Hs.assertNs (Proxy @Hs.NsTypeConstr) decl.id.hsName
+    name = Hs.assertNs (Proxy @Hs.NsTypeConstr) ident.name
 
     getHasFlamInstanceDecl :: Hs.Struct -> Hs.Decl l
     getHasFlamInstanceDecl hsStruct =
@@ -104,7 +116,7 @@ getDeclsFlam flam auxName spec decl struct = do
         Hs.TypSyn{
             name
           , typ     =
-              Hs.WithFlam flam.typ.hs (Hs.TypRef auxName)
+              Hs.WithFlam flam.typ.hs (Hs.TypRef auxIdent)
           , origin  = Origin.Decl{
               info = decl.info
             , id   = decl.id
@@ -116,12 +128,12 @@ getDeclsFlam flam auxName spec decl struct = do
 
 getInstances ::
      Map Inst.TypeClass Inst.SupportedStrategies
-  -> Hs.Name Hs.NsTypeConstr
+  -> Hs.Identifier
   -> [C.Field Final]
   -> Hs.InstanceMap
   -> Set Inst.TypeClass
-getInstances supInsts structName fields instanceMap =
-    Hs.getInstances instanceMap (Just structName) candidateInsts fieldTypes
+getInstances supInsts structIdent fields instanceMap =
+    Hs.getInstances instanceMap (Just structIdent) candidateInsts fieldTypes
   where
     fieldTypes :: [Hs.Type]
     fieldTypes = (.typ.hs) <$> fields
@@ -133,11 +145,12 @@ getDecls ::
      Map Inst.TypeClass Inst.SupportedStrategies
   -> PrescriptiveDeclSpec
   -> Hs.Name Hs.NsTypeConstr
+  -> Hs.Identifier
   -> C.Decl l Final
   -> C.Struct Final
   -> Set Inst.TypeClass
   -> (Hs.Struct, [Hs.Decl l])
-getDecls supInsts spec structName decl struct insts =
+getDecls supInsts spec structName structIdent decl struct insts =
     ( hsStruct
     , marshalDecls ++ optDecls ++ isStructDecl ++ fieldDecls
     )
@@ -221,7 +234,7 @@ getDecls supInsts spec structName decl struct insts =
                   }
             , if hasStaticSize && hasReadRaw && hasWriteRaw
                 then Just $ Hs.DeclDeriveInstance Hs.DeriveInstance{
-                    strategy = Hs.DeriveVia (Hs.EquivStorable (Hs.TypRef structName))
+                    strategy = Hs.DeriveVia (Hs.EquivStorable (Hs.TypRef structIdent))
                   , clss     = Inst.Storable
                   , name     = structName
                   , comment  = Nothing
@@ -256,17 +269,17 @@ getDecls supInsts spec structName decl struct insts =
 
     fieldDecls :: [Hs.Decl l]
     fieldDecls = flip concatMap (flattenFields struct.fields) $ \field -> concat [
-          hasFieldDecs decl.info hsStruct field
-        , hasFieldCompatDecs decl.info hsStruct field
-        , hasFieldPtrDecs hsStruct field
-        , hasCFieldDecs hsStruct field
-        , hasCBitfieldDecs hsStruct field
+          hasFieldDecs       structIdent decl.info hsStruct field
+        , hasFieldCompatDecs structIdent decl.info hsStruct field
+        , hasFieldPtrDecs    structIdent           hsStruct field
+        , hasCFieldDecs      structIdent           hsStruct field
+        , hasCBitfieldDecs   structIdent           hsStruct field
         ]
 
     isStructDecl :: [Hs.Decl l]
     isStructDecl = [
           Hs.DeclDeriveInstance Hs.DeriveInstance{
-              strategy = Hs.DeriveVia (Hs.IsStructViaReadRaw (Hs.TypRef hsStruct.name))
+              strategy = Hs.DeriveVia (Hs.IsStructViaReadRaw (Hs.TypRef structIdent))
             , clss     = Inst.IsStruct
             , name     = hsStruct.name
             , comment  = Nothing
@@ -304,11 +317,12 @@ getDecls supInsts spec structName decl struct insts =
 
 -- | Class instances for 'GHC.Records.HasField'
 hasFieldDecs ::
-     C.DeclInfo
+     Hs.Identifier
+  -> C.DeclInfo
   -> Hs.Struct
   -> Field
   -> [Hs.Decl l]
-hasFieldDecs info struct field = case field of
+hasFieldDecs structIdent info struct field = case field of
     -- Regular and implicit fields are translated to Haskell record datatype
     -- fields, so they get @HasField@ instances
     RegularField  _ -> []
@@ -322,7 +336,7 @@ hasFieldDecs info struct field = case field of
     fieldComment = mkHaddocksFieldInfo info (getFieldInfo field)
 
     parentType :: Hs.Type
-    parentType = Hs.TypRef struct.name
+    parentType = Hs.TypRef structIdent
 
     fieldName :: Hs.Name Hs.NsVar
     fieldName = Hs.assertNs (Proxy @Hs.NsVar) (getFieldInfo field).name.hsName
@@ -356,11 +370,12 @@ hasFieldDecs info struct field = case field of
 
 -- | Class instances for 'GHC.Records.Compat.HasField'
 hasFieldCompatDecs ::
-     C.DeclInfo
+     Hs.Identifier
+  -> C.DeclInfo
   -> Hs.Struct
   -> Field
   -> [Hs.Decl l]
-hasFieldCompatDecs info struct field = [
+hasFieldCompatDecs structIdent info struct field = [
       Hs.DeclDefineInstance $
         Hs.DefineInstance {
             comment      = fieldComment
@@ -373,7 +388,7 @@ hasFieldCompatDecs info struct field = [
     fieldComment = mkHaddocksFieldInfo info (getFieldInfo field)
 
     parentType :: Hs.Type
-    parentType = Hs.TypRef struct.name
+    parentType = Hs.TypRef structIdent
 
     fieldName :: Hs.Name Hs.NsVar
     fieldName = Hs.assertNs (Proxy @Hs.NsVar) (getFieldInfo field).name.hsName
@@ -413,8 +428,8 @@ hasFieldCompatDecs info struct field = [
         }
 
 -- | Class instances for 'GHC.Records.HasField' for the pointer manipulation API
-hasFieldPtrDecs :: Hs.Struct -> Field -> [Hs.Decl l]
-hasFieldPtrDecs struct field =
+hasFieldPtrDecs :: Hs.Identifier -> Hs.Struct -> Field -> [Hs.Decl l]
+hasFieldPtrDecs structIdent struct field =
     [ Hs.DeclDefineInstance $
         Hs.DefineInstance {
             comment      = Nothing
@@ -424,7 +439,7 @@ hasFieldPtrDecs struct field =
     ]
   where
     parentType :: Hs.Type
-    parentType = Hs.TypRef struct.name
+    parentType = Hs.TypRef structIdent
 
     fieldName :: Hs.Name Hs.NsVar
     fieldName = Hs.assertNs (Proxy @Hs.NsVar) (getFieldInfo field).name.hsName
@@ -444,8 +459,8 @@ hasFieldPtrDecs struct field =
         }
 
 -- | Class instances for 'HsBindgen.Runtime.HasCField.HasCField'
-hasCFieldDecs :: Hs.Struct -> Field -> [Hs.Decl l]
-hasCFieldDecs struct field = case getFieldWidth field of
+hasCFieldDecs :: Hs.Identifier -> Hs.Struct -> Field -> [Hs.Decl l]
+hasCFieldDecs structIdent struct field = case getFieldWidth field of
     Just _w -> []
     Nothing ->
       [ Hs.DeclDefineInstance $
@@ -457,7 +472,7 @@ hasCFieldDecs struct field = case getFieldWidth field of
       ]
   where
     parentType :: Hs.Type
-    parentType = Hs.TypRef struct.name
+    parentType = Hs.TypRef structIdent
 
     fieldName :: Hs.Name Hs.NsVar
     fieldName = Hs.assertNs (Proxy @Hs.NsVar) (getFieldInfo field).name.hsName
@@ -474,8 +489,8 @@ hasCFieldDecs struct field = case getFieldWidth field of
         }
 
 -- | Class instances for 'HsBindgen.Runtime.HasCBitfield.HasCBitfield'
-hasCBitfieldDecs :: Hs.Struct -> Field -> [Hs.Decl l]
-hasCBitfieldDecs struct field = case getFieldWidth field of
+hasCBitfieldDecs :: Hs.Identifier -> Hs.Struct -> Field -> [Hs.Decl l]
+hasCBitfieldDecs structIdent struct field = case getFieldWidth field of
     Nothing -> []
     Just w ->
       [ Hs.DeclDefineInstance $
@@ -487,7 +502,7 @@ hasCBitfieldDecs struct field = case getFieldWidth field of
       ]
   where
     parentType :: Hs.Type
-    parentType = Hs.TypRef struct.name
+    parentType = Hs.TypRef structIdent
 
     fieldName :: Hs.Name Hs.NsVar
     fieldName = Hs.assertNs (Proxy @Hs.NsVar) (getFieldInfo field).name.hsName

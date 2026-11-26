@@ -124,7 +124,7 @@ instance PrettyForTrace Strategy where
 -- | Constraint of an instance
 data Constraint = Constraint {
       clss :: TypeClass
-    , ref  :: Hs.ExtRef
+    , ref  :: Hs.ExtRef Hs.NsTypeConstr
     }
   deriving stock (Eq, Generic, Ord, Show)
 
@@ -138,12 +138,12 @@ data AssociatedType =
         -- NOTE: currently, the RHS of an associated type synonym declaration
         -- can only be an external reference. If we want to support more
         -- generality in the future, than this is where to make that change.
-      , ref :: Hs.ExtRef
+      , ref :: Hs.ExtRef Hs.NsTypeConstr
       }
   deriving stock (Eq, Generic, Ord, Show)
 
 -- | The @FFIType@ associated type for the 'HasFFIType' class
-pattern FFIType :: Hs.ExtRef -> AssociatedType
+pattern FFIType :: Hs.ExtRef Hs.NsTypeConstr -> AssociatedType
 pattern FFIType ref <- AssociatedTypeSyn {ref = ref}
   where FFIType ref = AssociatedTypeSyn (Hs.UnsafeName "FFIType") ref
 
