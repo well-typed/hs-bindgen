@@ -152,8 +152,9 @@ type IsLibraryHeader = RealPath -> Bool
 
 -- | Find which library directory (if any) contains the given header
 --
--- The directories must be canonicalized, as the header path is. Library mode
--- uses this to place declarations.
+-- The directories must be canonicalized, as the header path is. The frontend
+-- uses this to match 'FromLibraryHeaders', and library mode to place
+-- declarations.
 --
 findLibraryDir :: [FilePath] -> RealPath -> Maybe FilePath
 findLibraryDir dirs header =

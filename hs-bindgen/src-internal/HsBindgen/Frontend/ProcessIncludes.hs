@@ -118,8 +118,6 @@ processIncludes ::
         , IsMainHeader
         , IsInMainHeaderDir
         , GetMainHeadersAndInclude
-        , [RealPath]
-          -- ^ Canonical paths of the main headers (from the root header).
         )
 processIncludes unit = do
     root     <- clang_getTranslationUnitCursor unit
@@ -173,7 +171,6 @@ processIncludes unit = do
       , isMainHeader
       , isInMainHeaderDir
       , getMainHeadersAndInclude
-      , map fst mainPathPairs
       )
 
 -- | Function to get the main headers that (transitively) include a path
