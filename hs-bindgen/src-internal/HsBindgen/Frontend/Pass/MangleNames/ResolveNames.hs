@@ -4,7 +4,7 @@ module HsBindgen.Frontend.Pass.MangleNames.ResolveNames (
 
 import Control.Applicative (asum)
 import Control.Monad.Except (ExceptT, MonadError (..), runExceptT)
-import Control.Monad.Reader (Reader, ask, runReader)
+import Control.Monad.Reader (Reader, ask, asks, runReader)
 import Data.Either (partitionEithers)
 import Data.List.NonEmpty qualified as NonEmpty
 import Data.Proxy
@@ -38,17 +38,31 @@ import Doxygen.Parser.Types qualified as Doxy
   'ResolveNamesScopedNameNotMangled' failure.
 -------------------------------------------------------------------------------}
 
-type ResolveM   = Reader NameMap
+data ResolveEnv = ResolveEnv {
+      nameMap        :: NameMap
+      -- | The base module that defines the Haskell name of a declaration,
+      -- which every reference to the declaration carries (see 'Hs.Identifier')
+    , nameBaseModule :: C.DeclId -> Hs.BaseModuleName
+    }
+
+type ResolveM   = Reader ResolveEnv
 type ResolveE a = ExceptT MangleNamesResolutionError ResolveM a
 
 resolveNames ::
      forall l. Macro.HasTypes l
-  => NameMap
+  => (C.DeclId -> Hs.BaseModuleName)
+  -> NameMap
   -> Set C.DeclId
   -> [C.Decl l CreateNames]
   -> ([C.Decl l MangleNames], [MangleNamesFailure])
-resolveNames nameMap dropped decls = (oks, failures)
+resolveNames nameBaseModule nameMap dropped decls = (oks, failures)
   where
+    env :: ResolveEnv
+    env = ResolveEnv{
+        nameMap        = nameMap
+      , nameBaseModule = nameBaseModule
+      }
+
     failures :: [MangleNamesFailure]
     oks      :: [C.Decl l MangleNames]
     (failures, oks) = partitionEithers $ mapMaybe resolveOne decls
@@ -59,7 +73,7 @@ resolveNames nameMap dropped decls = (oks, failures)
     resolveOne decl
       | Set.member decl.id dropped = Nothing
       | otherwise = Just $
-          case runReader (runExceptT (resolveDecl decl)) nameMap of
+          case runReader (runExceptT (resolveDecl decl)) env of
             Left err    -> Left  $ toFailure decl (MangleNamesResolutionError err)
             Right decl' -> Right decl'
 
@@ -70,14 +84,15 @@ resolveDecl ::
 resolveDecl decl =
     withDeclNamespace decl.kind $ \nsProxy -> do
       hsName     <- resolveDeclName nsProxy decl.id
+      hsIdent    <- identifierR decl.id (Hs.demoteNs hsName)
       comment'   <- traverse (resolve decl.id) decl.comment
       enclosing' <- mapM resolveEnclosingRef decl.enclosing
       kind'      <- resolveDeclKind decl.id decl.kind
       pure C.Decl{
           info      = decl.info
         , id        = DeclIdPair{
-              cName  = decl.id
-            , hsName = Hs.demoteNs hsName
+              cName   = decl.id
+            , hsIdent = hsIdent
             }
         , comment   = comment'
         , enclosing = enclosing'
@@ -141,7 +156,7 @@ resolveDeclKind ownerId = \case
 
 lookupTypeR :: C.DeclId -> ResolveE (Hs.Name Hs.NsTypeConstr)
 lookupTypeR declId = do
-    nameMap <- ask
+    nameMap <- asks (.nameMap)
     case lookupType declId nameMap of
       Nothing ->
         throwError $
@@ -150,7 +165,7 @@ lookupTypeR declId = do
 
 lookupDataR :: C.DeclId -> ResolveE (Hs.Name Hs.NsConstr)
 lookupDataR declId = do
-    nameMap <- ask
+    nameMap <- asks (.nameMap)
     case lookupData declId nameMap of
       Nothing ->
         throwError $
@@ -159,7 +174,7 @@ lookupDataR declId = do
 
 lookupVarR :: C.DeclId -> ResolveE (Hs.Name Hs.NsVar)
 lookupVarR declId = do
-    nameMap <- ask
+    nameMap <- asks (.nameMap)
     case lookupVar declId nameMap of
       Nothing ->
         throwError $
@@ -168,20 +183,29 @@ lookupVarR declId = do
 
 lookupScopedNameR :: C.DeclId -> C.ScopedName -> ResolveE Hs.SomeName
 lookupScopedNameR declId scopedName = do
-    nameMap <- ask
+    nameMap <- asks (.nameMap)
     case lookupScopedName declId scopedName nameMap of
       Nothing ->
         throwError $
           ResolveNamesScopedNameNotMangled declId scopedName
       Just hsNm -> pure hsNm
 
+-- | The identifier of a declaration, given its Haskell name
+identifierIn :: ResolveEnv -> C.DeclId -> Hs.SomeName -> Hs.Identifier
+identifierIn env declId = Hs.Identifier (env.nameBaseModule declId)
+
+identifierR :: C.DeclId -> Hs.SomeName -> ResolveE Hs.Identifier
+identifierR declId hsName = asks $ \env -> identifierIn env declId hsName
+
 lookupTypePairR :: C.DeclId -> ResolveE DeclIdPair
-lookupTypePairR declId =
-    (\hsName -> DeclIdPair declId (Hs.demoteNs hsName)) <$> lookupTypeR declId
+lookupTypePairR declId = do
+    hsName <- lookupTypeR declId
+    DeclIdPair declId <$> identifierR declId (Hs.demoteNs hsName)
 
 lookupVarPairR :: C.DeclId -> ResolveE DeclIdPair
-lookupVarPairR declId =
-    (\hsName -> DeclIdPair declId (Hs.demoteNs hsName)) <$> lookupVarR declId
+lookupVarPairR declId = do
+    hsName <- lookupVarR declId
+    DeclIdPair declId <$> identifierR declId (Hs.demoteNs hsName)
 
 lookupScopedNamePairR :: C.DeclId -> C.ScopedName -> ResolveE ScopedNamePair
 lookupScopedNamePairR declId scopedName =
@@ -383,8 +407,8 @@ instance Resolve C.Comment where
 instance Resolve C.CommentRef where
   resolve _ownerId = \case
     C.CommentRef name Nothing mKind -> do
-      nameMap <- ask
-      pure $ C.CommentRef name (searchNameMap nameMap name mKind) mKind
+      env <- ask
+      pure $ C.CommentRef name (searchNameMap env name mKind) mKind
     C.CommentRef name (Just declId) mKind ->
       (\pair -> C.CommentRef name (Just pair) mKind) <$> lookupAnyPair declId
 
@@ -436,8 +460,8 @@ instance Resolve C.TypeFunArg where
 -- * Compound → only tagged kinds, only 'typeConstrs' (3 lookups)
 -- * Member  → ordinary + macro kinds, 'typeConstrs' + 'vars' (4 lookups)
 -- * Nothing → all kinds, per-kind dispatch (7 lookups, fallback)
-searchNameMap :: NameMap -> Text -> Maybe Doxy.RefKind -> Maybe DeclIdPair
-searchNameMap nameMap name = \case
+searchNameMap :: ResolveEnv -> Text -> Maybe Doxy.RefKind -> Maybe DeclIdPair
+searchNameMap env name = \case
     Just Doxy.RefCompound ->
       searchKinds
         [ C.NameKindTagged C.TagKindStruct
@@ -452,7 +476,7 @@ searchNameMap nameMap name = \case
     -- sub-maps via 'lookupByKind'. Return the first match.
     searchKinds :: [C.NameKind] -> Maybe DeclIdPair
     searchKinds kinds = asum
-        [ lookupByKind kind (C.DeclId (C.DeclName name kind) False) nameMap
+        [ lookupByKind env kind (C.DeclId (C.DeclName name kind) False)
         | kind <- kinds
         ]
 
@@ -460,26 +484,29 @@ searchNameMap nameMap name = \case
 --
 -- Tagged names can only be type constructors; ordinary and macro names can be
 -- type constructors or variables.
-lookupByKind :: C.NameKind -> C.DeclId -> NameMap -> Maybe DeclIdPair
-lookupByKind = \case
+lookupByKind :: ResolveEnv -> C.NameKind -> C.DeclId -> Maybe DeclIdPair
+lookupByKind env = \case
     C.NameKindTagged{} -> lookupTypeNs
     _                 -> lookupTypeOrVarNs
   where
-    lookupTypeNs :: C.DeclId -> NameMap -> Maybe DeclIdPair
-    lookupTypeNs declId nameMap =
-        DeclIdPair declId . Hs.demoteNs <$> lookupType declId nameMap
+    pairWith :: C.DeclId -> Hs.SomeName -> DeclIdPair
+    pairWith declId = DeclIdPair declId . identifierIn env declId
 
-    lookupTypeOrVarNs :: C.DeclId -> NameMap -> Maybe DeclIdPair
-    lookupTypeOrVarNs declId nameMap =
-        DeclIdPair declId <$> asum
-          [ Hs.demoteNs <$> lookupType declId nameMap
-          , Hs.demoteNs <$> lookupVar  declId nameMap
+    lookupTypeNs :: C.DeclId -> Maybe DeclIdPair
+    lookupTypeNs declId =
+        pairWith declId . Hs.demoteNs <$> lookupType declId env.nameMap
+
+    lookupTypeOrVarNs :: C.DeclId -> Maybe DeclIdPair
+    lookupTypeOrVarNs declId =
+        pairWith declId <$> asum
+          [ Hs.demoteNs <$> lookupType declId env.nameMap
+          , Hs.demoteNs <$> lookupVar  declId env.nameMap
           ]
 
 lookupAnyPair :: C.DeclId -> ResolveE DeclIdPair
 lookupAnyPair declId = do
-    nameMap <- ask
-    case lookupByKind declId.name.kind declId nameMap of
+    env <- ask
+    case lookupByKind env declId.name.kind declId of
       Nothing ->
         throwError $
           ResolveNamesUnderlyingDeclNotMangled declId $ case declId.name.kind of

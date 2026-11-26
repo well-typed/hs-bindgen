@@ -9,11 +9,14 @@ module HsBindgen.Language.Haskell (
   , moduleNameFromString
   , moduleNameToString
   , moduleNamePath
+    -- * Base module names
+  , BaseModuleName(..)
+  , baseModuleNameToString
     -- * Module imports
   , Import(..)
     -- * References
+  , Identifier(..)
   , ExtRef(..)
-  , Ref(..)
     -- * Namespaces
   , Namespace(..)
   , SNamespace(..)
@@ -41,9 +44,11 @@ import HsBindgen.Util.Tracer
   Module names
 -------------------------------------------------------------------------------}
 
--- | Haskell module name
+-- | Haskell module name: the name of the one module that a file defines
 --
 -- Example: @HsBindgen.Runtime.LibC@
+--
+-- Compare 'BaseModuleName', which names a family of modules.
 newtype ModuleName = ModuleName { text :: Text }
   deriving stock (Generic)
   -- 'Show' instance valid due to 'IsString' instance
@@ -67,6 +72,32 @@ instance PrettyForTrace ModuleName where
   prettyForTrace moduleName = PP.text moduleName.text
 
 {-------------------------------------------------------------------------------
+  Base module names
+-------------------------------------------------------------------------------}
+
+-- | Base module name: the name of a family of modules
+--
+-- The bindings of a base module go to one module per binding category. With
+-- the base module @Generated@, types go to @Generated@, safe imports of
+-- functions to @Generated.Safe@, and so on (see
+-- 'HsBindgen.Config.Prelims.fromBaseModuleName'). Single-header mode can also
+-- put all of them in the one module @Generated@.
+--
+-- Single-header mode has one base module, given by @--module@.
+newtype BaseModuleName = BaseModuleName { text :: Text }
+  deriving stock (Eq, Generic)
+  deriving newtype (IsString, Ord, Show)
+
+instance Default BaseModuleName where
+  def = "Generated"
+
+instance PrettyForTrace BaseModuleName where
+  prettyForTrace baseModule = PP.text baseModule.text
+
+baseModuleNameToString :: BaseModuleName -> String
+baseModuleNameToString baseModule = Text.unpack baseModule.text
+
+{-------------------------------------------------------------------------------
   Module imports
 -------------------------------------------------------------------------------}
 
@@ -82,25 +113,48 @@ data Import =
   References
 -------------------------------------------------------------------------------}
 
--- | External reference
-data ExtRef = ExtRef {
-      moduleName :: ModuleName
-      -- TODO https://github.com/well-typed/hs-bindgen/issues/423
-      --
-      -- At the moment, we only handle external references to types types. Later
-      -- we may support external references to variables (e.g., in macros).
-    , name       :: Name NsTypeConstr
+-- | A name that this @hs-bindgen@ run generates, with the base module that
+-- defines it
+--
+-- Name mangling gives every declaration an 'Identifier'.
+--
+-- An 'Identifier' does not say which module holds the binding, because that
+-- depends on the binding category: a type goes to the types module, a safe
+-- function import to the @Safe@ module, and so on. Only the backend knows the
+-- category. It turns an 'Identifier' of another base module into an 'ExtRef'.
+--
+-- A declaration that a binding specification replaces gets no 'Identifier'.
+-- Its binding holds an 'ExtRef' instead.
+data Identifier = Identifier {
+      baseModule :: BaseModuleName
+    , name       :: SomeName
     }
   deriving stock (Eq, Generic, Ord, Show)
 
--- | Reference
-data Ref =
-    -- | Reference to a name in the local scope
-    RefLocal SomeName
+instance PrettyForTrace Identifier where
+  prettyForTrace identifier = PP.hsep [
+      prettyForTrace identifier.name
+    , "in base module"
+    , prettyForTrace identifier.baseModule
+    ]
 
-  | -- | Reference to a type in a different module
-    RefExt ExtRef
-  deriving stock (Eq, Show)
+-- | External reference: a name together with the module that exports it
+--
+-- The module is one that a file defines, so a reference can import it and
+-- qualify the name with it. External references come from
+--
+-- * binding specifications and the runtime, which give the module of each of
+--   their types, and
+-- * the backend, when a binding refers to a name of another base module (see
+--   'Identifier').
+--
+-- The index is the Haskell 'Namespace' of the name, a type constructor
+-- ('NsTypeConstr').
+data ExtRef (ns :: Namespace) = ExtRef {
+      moduleName :: ModuleName
+    , name       :: Name ns
+    }
+  deriving stock (Eq, Generic, Ord, Show)
 
 {-------------------------------------------------------------------------------
   Namespaces

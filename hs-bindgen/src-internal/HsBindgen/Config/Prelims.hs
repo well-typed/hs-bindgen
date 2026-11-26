@@ -19,11 +19,11 @@ module HsBindgen.Config.Prelims (
   , checkUniqueId
   ) where
 
-import Data.Text qualified as Text
 import Text.SimplePrettyPrint qualified as PP
 
 import HsBindgen.Backend.Category
 import HsBindgen.Imports
+import HsBindgen.Language.Haskell (BaseModuleName (..), baseModuleNameToString)
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Util.Tracer
 
@@ -31,20 +31,11 @@ import HsBindgen.Util.Tracer
   Base module name
 -------------------------------------------------------------------------------}
 
--- | Base module name from which other module names are derived
+-- | The module of a base module that holds the bindings of a category
 --
--- For example, the base module name might be @Generated@, from which we
--- derive @Generated@, @Generated.Safe@, etc.
-newtype BaseModuleName = BaseModuleName { text :: Text }
-  deriving stock (Eq, Generic)
-  deriving newtype (IsString, Show)
-
-instance Default BaseModuleName where
-  def = "Generated"
-
-baseModuleNameToString :: BaseModuleName -> String
-baseModuleNameToString baseModule = Text.unpack baseModule.text
-
+-- A base module names a family of modules, and this function picks the one
+-- module, which a file defines, for a category. 'Nothing' stands for the
+-- single module that holds every category.
 fromBaseModuleName :: BaseModuleName -> Maybe Category -> Hs.ModuleName
 fromBaseModuleName (BaseModuleName base) Nothing =
     Hs.ModuleName base

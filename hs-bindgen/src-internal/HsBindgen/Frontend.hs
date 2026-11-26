@@ -469,7 +469,10 @@ runFrontend tracer config libraryDirs boot = do
     mangleNamesPass <- cache "mangleNames" $ do
       afterResolveBindingSpecs <- resolveBindingSpecsPass
       let (afterMangleNames, msgsMangleNames) =
-            mangleNames config.fieldNamingStrategy afterResolveBindingSpecs
+            mangleNames
+              (const (Just boot.baseModule))
+              config.fieldNamingStrategy
+              afterResolveBindingSpecs
       traceSorted (contramap FrontendMangleNames tracer) msgsMangleNames
       pure afterMangleNames
 

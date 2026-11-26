@@ -22,7 +22,7 @@ import Data.Proxy
 import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.Config.MangleCandidate (MangleCandidate (..))
 import HsBindgen.Config.MangleCandidate qualified as MangleCandidate
-import HsBindgen.Config.Prelims (FieldNamingStrategy (..))
+import HsBindgen.Config.Prelims (BaseModuleName, FieldNamingStrategy (..))
 import HsBindgen.Frontend.Analysis.Typedefs (TypedefAnalysis)
 import HsBindgen.Frontend.Analysis.Typedefs qualified as TypedefAnalysis
 import HsBindgen.Frontend.Pass.MangleNames.Error
@@ -200,7 +200,12 @@ mangleCandidate mc _ cName =
 
 createNames ::
      forall l. Macro.HasTypes l
-  => TypedefAnalysis
+  => (C.DeclId -> BaseModuleName)
+     -- ^ The base module of a declaration that the pass names
+  -> (C.DeclId -> C.DeclId -> BaseModuleName)
+     -- ^ The base module of a squashed typedef, given the typedef and the type
+     -- it is squashed into
+  -> TypedefAnalysis
   -> MangleCandidate Maybe
   -> FieldNamingStrategy
   -> [C.Decl l ResolveBindingSpecs]
@@ -211,7 +216,7 @@ createNames ::
      , [MangleNamesFailure]
      , [(C.DeclId, DelayedMangleNamesMsg)]
      )
-createNames td mc strategy decls = (
+createNames baseModuleOf squashedBaseModule td mc strategy decls = (
       map (snd . snd) successes
     , squashes
     , nameMap
@@ -247,7 +252,8 @@ createNames td mc strategy decls = (
       where
         nameResult :: CreateNamesResult ()
         msgs       :: [DelayedMangleNamesMsg]
-        (nameResult, msgs) = nameForDecl td mc specifiedNames decl
+        (nameResult, msgs) =
+          nameForDecl baseModuleOf td mc specifiedNames decl
 
     failures  :: [MangleNamesFailure]
     squashes  :: [(C.DeclId, Hs.Name Hs.NsTypeConstr, TypedefAnalysis.Squash)]
@@ -261,18 +267,22 @@ createNames td mc strategy decls = (
       ++ map fromSquash squashes
       where
         fromSuccess (declIdPair, (scopedNamePairs, _)) = (declIdPair, scopedNamePairs)
-        fromSquash (cN, hN, _)                         = (declIdPair, scopedNamePairs)
+        fromSquash (cN, hN, s)                         = (declIdPair, scopedNamePairs)
           where
-            declIdPair = DeclIdPair cN (Hs.demoteNs hN)
+            -- The name of a squashed typedef is the name of the type that it
+            -- is squashed into, so it lives in the base module of that type.
+            declIdPair = DeclIdPair cN $
+                Hs.Identifier (squashedBaseModule cN s.targetId) (Hs.demoteNs hN)
             scopedNamePairs = []
 
 nameForDecl ::
-     TypedefAnalysis
+     (C.DeclId -> BaseModuleName)
+  -> TypedefAnalysis
   -> MangleCandidate Maybe
   -> Map C.DeclId (Hs.Name Hs.NsTypeConstr)
   -> C.Decl l ResolveBindingSpecs
   -> (CreateNamesResult (), [DelayedMangleNamesMsg])
-nameForDecl td mc specifiedNames decl =
+nameForDecl baseModuleOf td mc specifiedNames decl =
     withDeclNamespace decl.kind $ \(nsProxy :: Proxy ns) ->
       let mangleNs :: Text -> Either MangleNamesCreationError (Hs.Name ns)
           mangleNs d = runExcept $ mangleCandidate mc nsProxy d
@@ -347,7 +357,8 @@ nameForDecl td mc specifiedNames decl =
     failWith err = (CnFailure $ toFailure decl (MangleNamesCreationError err), [])
 
     getPair :: Hs.SingNamespace ns => Hs.Name ns -> DeclIdPair
-    getPair = DeclIdPair declId . Hs.demoteNs
+    getPair hsName = DeclIdPair declId $
+        Hs.Identifier (baseModuleOf declId) (Hs.demoteNs hsName)
 
     succeedWith :: Hs.SingNamespace ns => Hs.Name ns -> CreateNamesResult ()
     succeedWith n = CnMangled (getPair n) ()
@@ -412,7 +423,7 @@ partitionCreateNamesResults = rev . Foldable.foldl' aux ([], [], [])
     rev (fs, ss, ds) = (reverse fs, reverse ss, reverse ds)
 
 -- | Create the within-declaration names of a declaration whose top-level name
--- ('hsName') has already been chosen in step 1a.
+-- (the @hsIdent@ of its t'DeclIdPair') has already been chosen in step 1a.
 createNamesWithin ::
      Macro.HasTypes l
   => CreateEnv
@@ -420,7 +431,7 @@ createNamesWithin ::
   -> C.Decl l ResolveBindingSpecs
   -> CreateNamesResult ([ScopedNamePair], C.Decl l CreateNames)
 createNamesWithin env declIdPair decl =
-    case runCreate env emptyCreateSt (createDeclKind declIdPair.hsName.text decl.kind) of
+    case runCreate env emptyCreateSt (createDeclKind declIdPair.hsIdent.name.text decl.kind) of
       (Left err, _)   -> CnFailure $ toFailure decl (MangleNamesCreationError err)
       (Right kind, st) -> CnMangled declIdPair (
           st.scopedNames

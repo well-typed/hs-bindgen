@@ -28,7 +28,6 @@ import HsBindgen.IR.FunSig
 import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.IR.Pass
 import HsBindgen.IR.Translation
-import HsBindgen.Language.Haskell qualified as Hs
 
 {-------------------------------------------------------------------------------
   Contextual translation
@@ -139,12 +138,8 @@ refType ::
   -> Maybe Hs.Type
   -> Hs.Type
 refType ref underlying = case ref of
-    RefLocal declIdPair ->
-      Hs.TypRef
-        (Hs.assertNs (Proxy @Hs.NsTypeConstr) declIdPair.hsName)
-        underlying
-    RefExt ext ->
-      Hs.ExtBinding ext.hsName ext.cSpec ext.hsSpec
+    RefLocal declIdPair -> Hs.TypRef declIdPair.hsIdent underlying
+    RefExt   ext        -> Hs.ExtBinding ext.hsName ext.cSpec ext.hsSpec
 
 {-------------------------------------------------------------------------------
   Pointers

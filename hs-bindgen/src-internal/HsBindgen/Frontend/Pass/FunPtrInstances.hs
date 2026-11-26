@@ -153,13 +153,15 @@ processImplicitField field =
 typedefHead :: C.Decl l Select -> C.Typedef Select -> FunPtrHead
 typedefHead decl typedef = case typedef.typ.c of
     C.TypeFun{} ->
-      HeadNewtype
-        (Hs.assertNs (Proxy @Hs.NsTypeConstr) decl.id.hsName)
-        typedef.ann.orig
+      HeadNewtype decl.id.hsIdent typedef.ann.orig
     _otherwise -> case typedef.ann.aux of
       -- TODO <https://github.com/well-typed/hs-bindgen/issues/2369>
       Nothing          -> panicPure "name of auxiliary declaration unavailable"
-      Just (name, nms) -> HeadNewtype name nms
+      -- The auxiliary newtype is defined next to the typedef
+      Just (name, nms) ->
+        HeadNewtype
+          (Hs.Identifier decl.id.hsIdent.baseModule (Hs.demoteNs name))
+          nms
 
 {-------------------------------------------------------------------------------
   Function types
@@ -317,9 +319,9 @@ classified loc pos x = do
 
 -- | Erase the underlying types of references
 --
--- The generated code renders a reference by its name only, so two types that
--- differ only in the underlying types of their references give the same
--- instance. For example, with @typedef struct S S;@ squashed, a use of the
+-- The generated code renders a reference by its identifier only, without its
+-- underlying type, so two types that differ only in the underlying types of
+-- their references give the same instance. For example, with @typedef struct S S;@ squashed, a use of the
 -- typedef translates to @TypRef "S" (Just (TypRef "S" Nothing))@, and a use
 -- of @struct S@ to @TypRef "S" Nothing@.
 --

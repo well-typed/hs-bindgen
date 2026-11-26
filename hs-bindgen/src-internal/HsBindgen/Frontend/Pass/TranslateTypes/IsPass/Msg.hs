@@ -66,8 +66,8 @@ instance IsTrace Level DelayedTranslateTypesMsg where
 
 data FFITypesMsg =
     -- | An external binding did not specify an FFI type
-    FFITypesExtBindingNotSpecified Hs.ExtRef
-  | FFITypesLookupSugarInfo        (Hs.Name Hs.NsTypeConstr) SugarInfo
+    FFITypesExtBindingNotSpecified (Hs.ExtRef Hs.NsTypeConstr)
+  | FFITypesLookupSugarInfo        Hs.Identifier SugarInfo
   deriving stock (Show, Generic)
 
 instance PrettyForTrace FFITypesMsg where
@@ -84,7 +84,7 @@ instance PrettyForTrace FFITypesMsg where
         , PP.show ty
         ]
     where
-      prettyExtRef :: Hs.ExtRef -> PP.CtxDoc
+      prettyExtRef :: Hs.ExtRef Hs.NsTypeConstr -> PP.CtxDoc
       prettyExtRef ref = PP.singleQuotes $ PP.hcat [
             prettyForTrace ref.moduleName
           , "."

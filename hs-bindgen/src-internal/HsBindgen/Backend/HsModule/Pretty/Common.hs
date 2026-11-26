@@ -66,7 +66,7 @@ instance Pretty Hs.ModuleName where
 instance Pretty Hs.SomeName where
   pretty = PP.string . Text.unpack . (.text)
 
-instance Pretty Hs.ExtRef where
+instance Pretty (Hs.ExtRef ns) where
   pretty extRef = PP.hcat [
         pretty extRef.moduleName
       , PP.char '.'

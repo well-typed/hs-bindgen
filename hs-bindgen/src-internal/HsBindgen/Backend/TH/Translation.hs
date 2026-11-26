@@ -509,7 +509,7 @@ panicWith msg x = panicPure $ msg ++ ": " ++ show x
 -- cascading type errors.
 --
 -- See https://github.com/well-typed/hs-bindgen/issues/1622.
-lookupExtType :: Guasi q => Hs.ExtRef -> q TH.Type
+lookupExtType :: Guasi q => Hs.ExtRef Hs.NsTypeConstr -> q TH.Type
 lookupExtType extRef = do
     mName <- lookupTypeName qualName
     case mName of

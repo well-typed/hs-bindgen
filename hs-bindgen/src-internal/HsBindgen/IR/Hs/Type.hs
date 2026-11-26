@@ -53,7 +53,7 @@ data PrimType =
 
 data Type =
     PrimType PrimType
-  | TypRef (Hs.Name Hs.NsTypeConstr)
+  | TypRef Hs.Identifier
       -- | Underlying type (for non-union and non-struct references)
       (Maybe Type)
   | ConstArray Natural Type
@@ -65,7 +65,7 @@ data Type =
   | PtrConst Type
   | IO Type
   | Fun Type Type
-  | ExtBinding Hs.ExtRef BindingSpec.CTypeSpec BindingSpec.HsTypeSpec
+  | ExtBinding (Hs.ExtRef Hs.NsTypeConstr) BindingSpec.CTypeSpec BindingSpec.HsTypeSpec
   | ByteArray
   | SizedByteArray Natural Natural
   | Block Type
@@ -93,7 +93,7 @@ data FFIResType =
   deriving stock (Generic, Show, Eq)
 
 data FFIType =
-    FFIExternal Hs.ExtRef
+    FFIExternal (Hs.ExtRef Hs.NsTypeConstr)
 
     -- * Pointers
   | FFIPtrVoid
@@ -121,7 +121,7 @@ data FFIType =
 -- NOTE: this is very similar logic to
 -- 'HsBindgen.Backend.SHs.Translation.translateFFIType'. We could try to unify
 -- this in the future.
-ffiExtRef :: FFIType -> Hs.ExtRef
+ffiExtRef :: FFIType -> Hs.ExtRef Hs.NsTypeConstr
 ffiExtRef = \case
     FFIExternal r  -> r
     FFIPtrVoid     -> mkExtRef "HsBindgen.Runtime.Support" "PtrVoid"
@@ -141,5 +141,5 @@ ffiExtRef = \case
     FFIPrimCFloat  -> mkExtRef "HsBindgen.Runtime.Support" "CFloat"
     FFIPrimCDouble -> mkExtRef "HsBindgen.Runtime.Support" "CDouble"
   where
-    mkExtRef :: Hs.ModuleName -> Text -> Hs.ExtRef
+    mkExtRef :: Hs.ModuleName -> Text -> Hs.ExtRef Hs.NsTypeConstr
     mkExtRef moduleName typeName = Hs.ExtRef moduleName (Hs.UnsafeName typeName)

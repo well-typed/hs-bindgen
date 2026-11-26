@@ -244,7 +244,7 @@ data HsNewtypeRep = HsNewtypeRep {
     }
   deriving stock (Show, Eq, Ord, Generic)
 
-data HsFFIType = HsFFIType { unwrap :: Hs.ExtRef }
+data HsFFIType = HsFFIType { unwrap :: Hs.ExtRef Hs.NsTypeConstr }
   deriving stock (Show, Eq, Ord, Generic)
 
 instance Default HsNewtypeRep where

@@ -424,7 +424,7 @@ resolveStrategyImports = \case
     Hs.DeriveStock -> mempty
     Hs.DeriveVia ty -> resolveTypeImports ty
 
-resolveExtHsRefImports :: Hs.ExtRef -> ImportAcc
+resolveExtHsRefImports :: Hs.ExtRef ns -> ImportAcc
 resolveExtHsRefImports extRef = ImportAcc{
       requireTypes = False
     , qualified    = Set.singleton (extRef.moduleName, Nothing)
