@@ -402,7 +402,7 @@ translateType currentBase = translateType' (Just currentBase)
 -- whatever module defines it
 --
 -- Use it for text that is never compiled, such as a type signature in a
--- Haddock comment or the input of a generated unique name.
+-- Haddock comment.
 translateTypeLocal :: Hs.Type -> ClosedType
 translateTypeLocal = translateType' Nothing
 
@@ -441,8 +441,14 @@ translateType' mCurrentBase = go
 --
 -- An 'Hs.Identifier' gives the base module of a name, but a reference needs
 -- the module that holds it, which depends on the binding category of its
--- declaration. References from other base modules only target types and
--- macros, and both live in the types module ('CType').
+-- declaration. References from other base modules only target types
+-- ('Hs.TypRef') and macro values, and both live in the types module ('CType').
+-- 'HsBindgen.Backend.Hs.Translation.declCategories' gives the categories of
+-- each kind of declaration. The types do not check that this function agrees
+-- with it.
+--
+-- An external binding never comes here: its 'Hs.ExtRef' already gives the
+-- module that exports it.
 typesModuleRef ::
      forall ns. (HasCallStack, Hs.SingNamespace ns)
   => Hs.Identifier -> Hs.ExtRef ns

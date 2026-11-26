@@ -92,7 +92,8 @@ instance PrettyForTrace ModuleName where
 -- names that it generates for clashes: its names can end up in one module, and
 -- its other modules import its types module whole. Names of different base
 -- modules may coincide. Single-header mode has one base module, given by
--- @--module@.
+-- @--module@. Library mode gives each header unit a base module of its own,
+-- with @--module@ as its prefix (see "HsBindgen.Library").
 newtype BaseModuleName = BaseModuleName { text :: Text }
   deriving stock (Eq, Generic)
   deriving newtype (IsString, Ord, Show)
