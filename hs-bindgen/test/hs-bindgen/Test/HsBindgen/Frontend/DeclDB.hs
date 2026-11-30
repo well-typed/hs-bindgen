@@ -17,7 +17,7 @@ import Data.Set ((\\))
 import Data.Set qualified as Set
 
 import HsBindgen.Artefact (Artefact (..), FrontendPass (..))
-import HsBindgen.Frontend.Analysis (Dependency)
+import HsBindgen.Frontend.Analysis.DeclUseGraph (Dependency)
 import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
 import HsBindgen.Frontend.DeclDB (DeclDB (..), Entry (..),
                                   NotSelectedReason (..), PassFailure (..),

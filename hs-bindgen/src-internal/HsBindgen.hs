@@ -65,12 +65,10 @@ import HsBindgen.Clang
 import HsBindgen.Config.Internal
 import HsBindgen.Errors (throwPure_TODO)
 import HsBindgen.Frontend
-import HsBindgen.Frontend.Analysis.DeclUseGraph (DeclUseGraph)
+import HsBindgen.Frontend.Analysis.DeclUseGraph (DeclUseGraph, UseDeclGraph)
 import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
 import HsBindgen.Frontend.Analysis.IncludeGraph (IncludeGraph)
 import HsBindgen.Frontend.Analysis.IncludeGraph qualified as IncludeGraph
-import HsBindgen.Frontend.Analysis.UseDeclGraph (UseDeclGraph)
-import HsBindgen.Frontend.Analysis.UseDeclGraph qualified as UseDeclGraph
 import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.Final
@@ -208,7 +206,7 @@ writeIncludeGraph regex labelStyle format filePolicy dirPolicy mPath = do
 writeUseDeclGraph :: FilePolicy -> DirPolicy -> Maybe FilePath -> Artefact l ()
 writeUseDeclGraph filePolicy dirPolicy mPath = do
     useDeclGraph <- getUseDeclGraph
-    let rendered = UseDeclGraph.renderMermaid useDeclGraph
+    let rendered = DeclUseGraph.renderMermaid useDeclGraph
     case mPath of
       Nothing   ->
         Lift $ delay $ WriteToStdOut $ StringContent rendered
@@ -377,7 +375,7 @@ getDeclDB :: Artefact l (DeclDB l Final)
 getDeclDB = (.db) <$> FrontendPassA FinalPass
 
 getUseDeclGraph :: Artefact l UseDeclGraph
-getUseDeclGraph = UseDeclGraph.fromDeclUseGraph <$> getDeclUseGraph
+getUseDeclGraph = DeclUseGraph.fromDeclUseGraph <$> getDeclUseGraph
 
 getDeclUseGraph :: Artefact l DeclUseGraph
 getDeclUseGraph = (.declUseGraph) <$> getDeclDB
@@ -391,7 +389,7 @@ getReifiedC :: Artefact l [C.Decl l Final]
 getReifiedC = do
     final <- FrontendPassA FinalPass
     pure $
-      DeclDB.active (DeclUseGraph.outputOrder final.includeGraph) final.db
+      DeclDB.active (DeclDB.outputOrder final.includeGraph) final.db
 
 -- TODO <https://github.com/well-typed/hs-bindgen/issues/1549>
 -- When we properly record aliases, we may not need this anymore.

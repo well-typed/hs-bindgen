@@ -14,8 +14,7 @@ module HsBindgen.Frontend.Analysis.Typedefs (
 import Data.Map.Strict qualified as Map
 
 import HsBindgen.Errors
-import HsBindgen.Frontend.Analysis
-import HsBindgen.Frontend.Analysis.DeclUseGraph (DeclUseGraph)
+import HsBindgen.Frontend.Analysis.DeclUseGraph (DeclUseGraph, Dependency (..))
 import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
 import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass (ResolveBindingSpecs)
 import HsBindgen.Imports

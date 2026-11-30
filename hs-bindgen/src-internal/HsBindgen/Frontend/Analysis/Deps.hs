@@ -1,3 +1,7 @@
+-- | The dependencies of declarations and types: the edges of the
+-- "HsBindgen.Frontend.Analysis.DeclUseGraph"
+--
+-- Intended for unqualified import.
 module HsBindgen.Frontend.Analysis.Deps (
     depsOfDecl
     -- * Structs and unions
@@ -5,16 +9,17 @@ module HsBindgen.Frontend.Analysis.Deps (
   , depsOfUnion
   , depsOfField
   , depsOfRegularField
+    -- * Types
+  , depsOfType
     -- * Parsed macros
   , depsOfDeclParsedMacro
   ) where
 
-import Data.Proxy (Proxy (..))
-
-import HsBindgen.Frontend.Analysis
+import HsBindgen.Frontend.Analysis.DeclUseGraph (Dependency (..))
 import HsBindgen.Frontend.MacroFallback
 import HsBindgen.Frontend.Pass.ReparseMacroExpansions.IsPass
 import HsBindgen.Frontend.Pass.TypecheckMacros.IsPass
+import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Pass
 import HsBindgen.Macro.Interface qualified as Macro
@@ -22,7 +27,6 @@ import HsBindgen.Macro.Interface qualified as Macro
 {-------------------------------------------------------------------------------
   Get all dependencies
 -------------------------------------------------------------------------------}
-
 
 depsOfDeclWith ::
      forall l p. IsPass p
@@ -32,13 +36,13 @@ depsOfDeclWith ::
 depsOfDeclWith depsOfMacro = \case
     (C.DeclStruct struct)          -> depsOfStruct struct
     (C.DeclUnion union)            -> depsOfUnion union
-    (C.DeclEnum enum)              -> C.depsOfType (cType (Proxy @p) enum.typ)
-    (C.DeclUntaggedEnumConstant c) -> C.depsOfType (cType (Proxy @p) c.typ)
+    (C.DeclEnum enum)              -> depsOfType (cType (Proxy @p) enum.typ)
+    (C.DeclUntaggedEnumConstant c) -> depsOfType (cType (Proxy @p) c.typ)
     (C.DeclTypedef ty)             -> depsOfTypedef ty
     C.DeclOpaque{}                 -> []
     (C.DeclMacro m)                -> depsOfMacro m
-    (C.DeclFunction function)      -> C.depsOfType (C.typeOfFunction function)
-    (C.DeclGlobal global)          -> C.depsOfType (cType (Proxy @p) global.typ)
+    (C.DeclFunction function)      -> depsOfType (C.typeOfFunction function)
+    (C.DeclGlobal global)          -> depsOfType (cType (Proxy @p) global.typ)
 
 {-------------------------------------------------------------------------------
   Dependencies of declarations with parsed macros only
@@ -117,24 +121,74 @@ depsOfRegularField ::
      forall p. IsPass p
   => C.RegularField p
   -> [(Id p, Dependency)]
-depsOfRegularField field = C.depsOfType (cType (Proxy @p) field.typ)
+depsOfRegularField field = depsOfType (cType (Proxy @p) field.typ)
 
 depsOfImplicitField ::
      forall p. IsPass p
   => C.ImplicitField p
   -> [(Id p, Dependency)]
-depsOfImplicitField field = C.depsOfType (cType (Proxy @p) field.typ)
+depsOfImplicitField field = depsOfType (cType (Proxy @p) field.typ)
     ++ concatMap depsOfIndirectField field.indirect
 
 depsOfIndirectField ::
      forall p. IsPass p
   => C.IndirectField p
   -> [(Id p, Dependency)]
-depsOfIndirectField field = C.depsOfType (cType (Proxy @p) field.typ)
+depsOfIndirectField field = depsOfType (cType (Proxy @p) field.typ)
 
 {-------------------------------------------------------------------------------
   Typedefs
 -------------------------------------------------------------------------------}
 
 depsOfTypedef :: forall p. IsPass p => C.Typedef p -> [(Id p, Dependency)]
-depsOfTypedef typedef = C.depsOfType (C.typedefType typedef.typ)
+depsOfTypedef typedef = depsOfType (C.typedefType typedef.typ)
+
+{-------------------------------------------------------------------------------
+  Types
+-------------------------------------------------------------------------------}
+
+-- | The declarations this type depends on (direct dependencies only)
+depsOfType :: forall p.
+     PassMacro p
+  => C.Type p
+  -> [(Id p, Dependency)]
+depsOfType = \case
+    -- Primitive types
+    C.TypePrim _    -> []
+    C.TypeComplex _ -> []
+    C.TypeVoid      -> []
+
+    -- Interesting cases
+    C.TypeRef ref        -> [(ref                           , NeedsShape)]
+    C.TypeEnum ref       -> [(ref.name                      , NeedsShape)]
+    C.TypeMacro ref      -> [(macroIdId (Proxy @p) ref.name , NeedsShape)]
+    C.TypeTypedef ref    -> [(ref.name                      , NeedsShape)]
+    C.TypePointers _ t   -> nameOnly (depsOfType t)
+
+    -- TODO <https://github.com/well-typed/hs-bindgen/issues/1467>
+    -- We could in /principle/ use extBindingId here to implement this case
+    -- properly. However, one of the use cases of 'depsOfType' is in a check
+    -- whether a type is defined in the current module; 'extBindingId' currently
+    -- omits the module, so this could result in potentially incorrect
+    -- conclusions (if there happens to be a /another/ type of the same name).
+    -- TypeExtBinding extBinding -> [(NeedsShape, extBindingId (Proxy @p) extBinding)]
+    C.TypeExtBinding _extBinding -> []
+
+    -- A block is a pointer, and a function type has no layout (see
+    -- 'Dependency')
+    C.TypeBlock t -> nameOnly (depsOfType t)
+    C.TypeFun sig -> nameOnly (bifoldMap depsOfTypeFunArg depsOfType sig)
+
+    -- Recurse
+    C.TypeConstArray _    t -> depsOfType t
+    C.TypeIncompleteArray t -> depsOfType t
+    C.TypeQual _          t -> depsOfType t
+  where
+    nameOnly :: [(Id p, Dependency)] -> [(Id p, Dependency)]
+    nameOnly = map (second (const NeedsNameOnly))
+
+depsOfTypeFunArg ::
+     PassMacro p
+  => C.TypeFunArg p
+  -> [(Id p, Dependency)]
+depsOfTypeFunArg arg = depsOfType arg.typ
