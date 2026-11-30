@@ -88,6 +88,7 @@ test_omit_type =
 test_relative_include :: TestCase
 test_relative_include =
     defaultTest "binding-specs/relative_include/sub/consumer"
+      & #otherHeaders .~ ["binding-specs/relative_include/core.h"]
       & #specExternal .~
           [ "test-artefacts/headers/golden/binding-specs/relative_include/sub/consumer.yaml"
           ]
@@ -200,6 +201,10 @@ test_enum_mismatch =
 test_rep_emptydata_staticsize :: TestCase
 test_rep_emptydata_staticsize =
     defaultTest "binding-specs/rep/emptydata/staticsize"
+      & #otherHeaders .~ [
+            "binding-specs/rep/emptydata/pt.h"
+          , "binding-specs/rep/emptydata/staticsize_deps.h"
+          ]
       & #specPrescriptive .~
           Just "test-artefacts/headers/golden/binding-specs/rep/emptydata/staticsize_p.yaml"
       & #onFrontend .~ (\cfg -> cfg

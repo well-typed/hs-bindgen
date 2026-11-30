@@ -246,6 +246,7 @@ test_macro_ext_binding_dep =
 test_macro_fallback :: TestCase
 test_macro_fallback =
     defaultTest "macros/macro_fallback"
+      & #otherHeaders .~ ["macros/macro_fallback_inner.h"]
       & #onFrontend     .~ ( ( #macroFallback  .~ MacroFallback BTrue )
                            . ( #emptyMacros    .~ ParseEmptyMacros )
                            . ( #programSlicing .~ EnableProgramSlicing )
@@ -462,6 +463,7 @@ test_macros =
 test_parse_simple :: TestCase
 test_parse_simple =
     defaultTest "macros/parse/simple"
+      & #otherHeaders .~ ["macros/parse/simple_inner.h"]
       & #onFrontend .~ (\cfg -> cfg
           & #selectionPredicate .~ BIf (SelectHeader FromAllHeaders)
           )
@@ -469,6 +471,7 @@ test_parse_simple =
 test_parse_elaborate :: TestCase
 test_parse_elaborate =
     defaultTest "macros/parse/elaborate"
+      & #otherHeaders .~ ["macros/parse/elaborate_inner.h"]
       & #onFrontend .~ (\cfg -> cfg
           & #selectionPredicate .~ BIf (SelectHeader FromAllHeaders)
           )
@@ -476,6 +479,7 @@ test_parse_elaborate =
 test_parse_intermittent_include :: TestCase
 test_parse_intermittent_include =
     defaultTest "macros/parse/intermittent_include"
+      & #otherHeaders .~ ["macros/parse/intermittent_include_inner.h"]
       & #onFrontend .~ (\cfg -> cfg
           & #selectionPredicate .~ BIf (SelectHeader FromAllHeaders)
           )
@@ -483,6 +487,7 @@ test_parse_intermittent_include =
 test_parse_intermittent_include_conditional :: TestCase
 test_parse_intermittent_include_conditional =
     defaultTest "macros/parse/intermittent_include_conditional"
+      & #otherHeaders .~ ["macros/parse/intermittent_include_conditional_inner.h"]
       & #onFrontend .~ (\cfg -> cfg
           & #selectionPredicate .~ BIf (SelectHeader FromAllHeaders)
           )
@@ -504,6 +509,10 @@ test_parse_intermittent_include_conditional =
 test_parse_macro_typedef_scope_multiple :: TestCase
 test_parse_macro_typedef_scope_multiple =
     defaultTest "macros/parse/macro_typedef_scope_multiple"
+      & #otherHeaders .~ [
+            "macros/parse/macro_typedef_scope_multiple_inner1.h"
+          , "macros/parse/macro_typedef_scope_multiple_inner2.h"
+          ]
       & #onFrontend .~ (\cfg -> cfg
           & #selectionPredicate .~ BIf (SelectHeader FromAllHeaders)
           )

@@ -109,17 +109,29 @@ testCases = [
 test_indirect_fields :: [TestCase]
 test_indirect_fields = [
       defaultTest "types/anonymous/indirect-fields/multi_nesting_enum_tagged"
+        & #otherHeaders .~ ["types/anonymous/indirect-fields/_internal_macros.h"]
     , defaultTest "types/anonymous/indirect-fields/multi_nesting_enum_untagged"
+        & #otherHeaders .~ ["types/anonymous/indirect-fields/_internal_macros.h"]
     , defaultTest "types/anonymous/indirect-fields/multi_nesting_struct_tagged"
+        & #otherHeaders .~ ["types/anonymous/indirect-fields/_internal_macros.h"]
     , defaultTest "types/anonymous/indirect-fields/multi_nesting_struct_untagged"
+        & #otherHeaders .~ ["types/anonymous/indirect-fields/_internal_macros.h"]
     , defaultTest "types/anonymous/indirect-fields/multi_nesting_union_tagged"
+        & #otherHeaders .~ ["types/anonymous/indirect-fields/_internal_macros.h"]
     , defaultTest "types/anonymous/indirect-fields/multi_nesting_union_untagged"
+        & #otherHeaders .~ ["types/anonymous/indirect-fields/_internal_macros.h"]
     , defaultTest "types/anonymous/indirect-fields/single_nesting_enum_tagged"
+        & #otherHeaders .~ ["types/anonymous/indirect-fields/_internal_macros.h"]
     , defaultTest "types/anonymous/indirect-fields/single_nesting_enum_untagged"
+        & #otherHeaders .~ ["types/anonymous/indirect-fields/_internal_macros.h"]
     , defaultTest "types/anonymous/indirect-fields/single_nesting_struct_tagged"
+        & #otherHeaders .~ ["types/anonymous/indirect-fields/_internal_macros.h"]
     , defaultTest "types/anonymous/indirect-fields/single_nesting_struct_untagged"
+        & #otherHeaders .~ ["types/anonymous/indirect-fields/_internal_macros.h"]
     , defaultTest "types/anonymous/indirect-fields/single_nesting_union_tagged"
+        & #otherHeaders .~ ["types/anonymous/indirect-fields/_internal_macros.h"]
     , defaultTest "types/anonymous/indirect-fields/single_nesting_union_untagged"
+        & #otherHeaders .~ ["types/anonymous/indirect-fields/_internal_macros.h"]
     ]
 
 {-------------------------------------------------------------------------------

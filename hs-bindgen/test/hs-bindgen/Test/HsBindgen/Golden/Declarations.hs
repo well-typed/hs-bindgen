@@ -44,11 +44,14 @@ testCases = [
 
 test_declaration_unselected_b :: TestCase
 test_declaration_unselected_b =
-    testTraceMulti "declarations/declaration_unselected_b" declsWithMsgs $ \case
-      MatchSelect name (MatchTransMissing [MatchTransNotSelected]) ->
-        Just $ Expected name
-      _otherwise ->
-        Nothing
+    defaultTest "declarations/declaration_unselected_b"
+      & #otherHeaders .~ ["declarations/declaration_unselected_a.h"]
+      & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
+            MatchSelect name (MatchTransMissing [MatchTransNotSelected]) ->
+              Just $ Expected name
+            _otherwise ->
+              Nothing
+          )
   where
     declsWithMsgs :: [C.DeclName]
     declsWithMsgs = ["f"]
@@ -159,10 +162,12 @@ test_redeclaration =
 test_redeclaration_main_header :: TestCase
 test_redeclaration_main_header =
     defaultTest "declarations/redeclaration_main_header"
+      & #otherHeaders .~ ["declarations/redeclaration_main_header_inner.h"]
 
 test_select_scoping :: TestCase
 test_select_scoping =
     defaultTest "declarations/select_scoping"
+      & #otherHeaders .~ ["declarations/select_scoping_header.h"]
       & #onFrontend .~ (\cfg -> cfg
           & #selectionPredicate .~ BIf (SelectHeader FromMainHeaders)
           )

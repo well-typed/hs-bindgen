@@ -128,6 +128,7 @@ test_delay_traces =
 test_circular_includes :: TestCase
 test_circular_includes =
     defaultTest "program-analysis/circular_includes"
+      & #otherHeaders .~ ["program-analysis/circular_includes_inner.h"]
 
 test_circular_macro :: TestCase
 test_circular_macro =
@@ -157,6 +158,7 @@ test_circular_macro =
 test_program_slicing_enum_selected :: TestCase
 test_program_slicing_enum_selected =
     defaultTest "program-analysis/program-slicing/enum_selected"
+      & #otherHeaders .~ ["program-analysis/program-slicing/enum_selected_t.h"]
       & #onFrontend .~ (\cfg -> cfg
             & #programSlicing .~ EnableProgramSlicing
           )
@@ -164,6 +166,7 @@ test_program_slicing_enum_selected =
 test_program_slicing_enum_unselected :: TestCase
 test_program_slicing_enum_unselected =
     defaultTest "program-analysis/program-slicing/enum_unselected"
+      & #otherHeaders .~ ["program-analysis/program-slicing/enum_unselected_t.h"]
       & #onFrontend     .~ (\cfg -> cfg
             & #programSlicing .~ DisableProgramSlicing
           )
@@ -180,6 +183,7 @@ test_program_slicing_enum_unselected =
 test_program_slicing_macro_selected :: TestCase
 test_program_slicing_macro_selected =
     defaultTest "program-analysis/program-slicing/macro_selected"
+      & #otherHeaders .~ ["program-analysis/program-slicing/macro_selected_t.h"]
       & #onFrontend .~ (\cfg -> cfg
             & #programSlicing .~ EnableProgramSlicing
           )
@@ -187,6 +191,7 @@ test_program_slicing_macro_selected =
 test_program_slicing_macro_unselected :: TestCase
 test_program_slicing_macro_unselected =
     defaultTest "program-analysis/program-slicing/macro_unselected"
+      & #otherHeaders .~ ["program-analysis/program-slicing/macro_unselected_t.h"]
       & #onFrontend .~ (\cfg -> cfg
             & #programSlicing .~ DisableProgramSlicing
           )
@@ -203,6 +208,7 @@ test_program_slicing_macro_unselected =
 test_program_slicing_typedef_selected :: TestCase
 test_program_slicing_typedef_selected =
     defaultTest "program-analysis/program-slicing/typedef_selected"
+      & #otherHeaders .~ ["program-analysis/program-slicing/typedef_selected_t.h"]
       & #onFrontend .~ (\cfg -> cfg
             & #programSlicing .~ EnableProgramSlicing
           )
@@ -210,6 +216,7 @@ test_program_slicing_typedef_selected =
 test_program_slicing_typedef_unselected :: TestCase
 test_program_slicing_typedef_unselected =
     defaultTest "program-analysis/program-slicing/typedef_unselected"
+      & #otherHeaders .~ ["program-analysis/program-slicing/typedef_unselected_t.h"]
       & #onFrontend .~ (\cfg -> cfg
             & #programSlicing .~ DisableProgramSlicing
           )
@@ -281,11 +288,14 @@ test_program_slicing_simple =
 
 test_selection_bad :: TestCase
 test_selection_bad =
-    testTraceMulti "program-analysis/selection_bad" declsWithMsgs $ \case
-      MatchSelect name MatchTransMissing{} ->
-        Just $ Expected name
-      _otherwise ->
-        Nothing
+    defaultTest "program-analysis/selection_bad"
+      & #otherHeaders .~ ["program-analysis/selection_bad_size_t.h"]
+      & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
+            MatchSelect name MatchTransMissing{} ->
+              Just $ Expected name
+            _otherwise ->
+              Nothing
+          )
   where
     -- @f@ depends on user-defined @size_t@, which is not selected
     declsWithMsgs :: [C.DeclName]
@@ -383,13 +393,16 @@ test_selection_fail_variant_3 =
 
 test_selection_foo :: TestCase
 test_selection_foo =
-    testTraceMulti "program-analysis/selection_foo" declsWithMsgs $ \case
-      MatchSelect _name (MatchTransMissing [_]) ->
-        Just $ Expected ("macro A", "foo_t not selected")
-      MatchUnusable _name ParseFailed{} ->
-        Just $ Expected ("f", "unsupported underlying type")
-      _otherwise ->
-        Nothing
+    defaultTest "program-analysis/selection_foo"
+      & #otherHeaders .~ ["program-analysis/selection_foo_t.h"]
+      & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
+            MatchSelect _name (MatchTransMissing [_]) ->
+              Just $ Expected ("macro A", "foo_t not selected")
+            MatchUnusable _name ParseFailed{} ->
+              Just $ Expected ("f", "unsupported underlying type")
+            _otherwise ->
+              Nothing
+          )
   where
     declsWithMsgs :: [(C.DeclName, String)]
     declsWithMsgs = [
@@ -451,6 +464,7 @@ test_selection_merge_traces =
 test_selection_omit_external_a :: TestCase
 test_selection_omit_external_a =
     defaultTest "program-analysis/selection_omit_external_a"
+      & #otherHeaders .~ ["program-analysis/selection_omit_external_root.h"]
       & #specExternal .~ ["test-artefacts/headers/golden/program-analysis/selection_omit_external.yaml"]
       & #onFrontend .~ ( #programSlicing .~ EnableProgramSlicing )
       & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
@@ -469,6 +483,7 @@ test_selection_omit_external_a =
 test_selection_omit_external_b :: TestCase
 test_selection_omit_external_b =
     defaultTest "program-analysis/selection_omit_external_b"
+      & #otherHeaders .~ ["program-analysis/selection_omit_external_root.h"]
       & #specExternal .~ ["test-artefacts/headers/golden/program-analysis/selection_omit_external.yaml"]
       & #onFrontend   .~ ( #programSlicing .~  EnableProgramSlicing )
 
@@ -499,6 +514,7 @@ test_selection_omit_prescriptive =
 test_selection_squash :: TestCase
 test_selection_squash =
     defaultTest "program-analysis/selection_squash_typedef"
+      & #otherHeaders .~ ["program-analysis/selection_squash_struct.h"]
       & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
             MatchSelect name (MatchTransMissing [MatchTransNotSelected]) ->
               Just $ Expected name
