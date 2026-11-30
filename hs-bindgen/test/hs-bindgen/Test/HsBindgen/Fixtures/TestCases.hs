@@ -82,6 +82,7 @@ commonFixtureStatus tc
   | "binding-specs/fun_arg/" `isPrefixOf` tc.name
     || "macros/macro_ext_binding_dep" `isPrefixOf` tc.name
     || "types/anonymous/edge-cases/drop_indirect_fields" `isPrefixOf` tc.name
+    || tc.name == "binding-specs/compat/V1_V2"
       = Just $ FixtureSkip "External binding specs not yet supported (issue #1495)"
   -- Trans-dep and relative-include fixtures deliberately reference a
   -- missing module to exercise external binding spec resolution; they

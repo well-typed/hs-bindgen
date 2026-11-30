@@ -1,0 +1,17 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '1.0'
+hsmodule: Example
+ctypes:
+- headers: binding-specs/compat/V1_V2.h
+  cname: T1
+  hsname: T1
+hstypes:
+- hsname: T1
+  representation:
+    newtype:
+      ffitype:
+        hsmodule: HsBindgen.Runtime.Support
+        hsname: CInt
+  instances:
+  - HasFFIType

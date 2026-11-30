@@ -1,0 +1,94 @@
+-- addDependentFile test-artefacts/headers/golden/binding-specs/compat/V1_V2.h
+-- #include <binding-specs/compat/V1_V2.h>
+-- void hs_bindgen_501fef8a376fa733 (
+--   T1 arg1,
+--   T2 arg2
+-- )
+-- {
+--   (foo)(arg1, arg2);
+-- }
+-- void hs_bindgen_411e6a428f5242b9 (
+--   T1 arg1,
+--   T2 arg2
+-- )
+-- {
+--   (foo)(arg1, arg2);
+-- }
+-- /* test_bindingspecscompatV1_V2_Example_get_foo */
+-- __attribute__ ((const))
+-- void (*hs_bindgen_e311541970c8a95b (void)) (
+--   T1 arg1,
+--   T2 arg2
+-- )
+-- {
+--   return &foo;
+-- }
+-- __unique:__ @test_bindingspecscompatV1_V2_Example_Safe_foo@
+foreign import ccall safe "hs_bindgen_501fef8a376fa733" hs_bindgen_501fef8a376fa733_base ::
+    HsBindgen.Runtime.Support.CInt
+ -> HsBindgen.Runtime.Support.CUInt
+ -> IO ()
+-- __unique:__ @test_bindingspecscompatV1_V2_Example_Safe_foo@
+hs_bindgen_501fef8a376fa733 :: Example.T1 -> Example.T2 -> IO ()
+-- __unique:__ @test_bindingspecscompatV1_V2_Example_Safe_foo@
+hs_bindgen_501fef8a376fa733 = \x_0 -> \x_1 -> hs_bindgen_501fef8a376fa733_base (toFFIType x_0) (toFFIType x_1)
+{-| __C declaration:__ @foo@
+
+    __defined at:__ @binding-specs\/compat\/V1_V2.h 4:6@
+
+    __exported by:__ @binding-specs\/compat\/V1_V2.h@
+-}
+foo_safe :: Example.T1 -> Example.T2 -> IO ()
+{-| __C declaration:__ @foo@
+
+    __defined at:__ @binding-specs\/compat\/V1_V2.h 4:6@
+
+    __exported by:__ @binding-specs\/compat\/V1_V2.h@
+-}
+foo_safe = hs_bindgen_501fef8a376fa733
+-- __unique:__ @test_bindingspecscompatV1_V2_Example_Unsafe_foo@
+foreign import ccall unsafe "hs_bindgen_411e6a428f5242b9" hs_bindgen_411e6a428f5242b9_base ::
+    HsBindgen.Runtime.Support.CInt
+ -> HsBindgen.Runtime.Support.CUInt
+ -> IO ()
+-- __unique:__ @test_bindingspecscompatV1_V2_Example_Unsafe_foo@
+hs_bindgen_411e6a428f5242b9 :: Example.T1 -> Example.T2 -> IO ()
+-- __unique:__ @test_bindingspecscompatV1_V2_Example_Unsafe_foo@
+hs_bindgen_411e6a428f5242b9 = \x_0 -> \x_1 -> hs_bindgen_411e6a428f5242b9_base (toFFIType x_0) (toFFIType x_1)
+{-| __C declaration:__ @foo@
+
+    __defined at:__ @binding-specs\/compat\/V1_V2.h 4:6@
+
+    __exported by:__ @binding-specs\/compat\/V1_V2.h@
+-}
+foo_unsafe :: Example.T1 -> Example.T2 -> IO ()
+{-| __C declaration:__ @foo@
+
+    __defined at:__ @binding-specs\/compat\/V1_V2.h 4:6@
+
+    __exported by:__ @binding-specs\/compat\/V1_V2.h@
+-}
+foo_unsafe = hs_bindgen_411e6a428f5242b9
+-- __unique:__ @test_bindingspecscompatV1_V2_Example_get_foo@
+foreign import ccall unsafe "hs_bindgen_e311541970c8a95b" hs_bindgen_e311541970c8a95b_base ::
+    IO (FunPtr Void)
+-- __unique:__ @test_bindingspecscompatV1_V2_Example_get_foo@
+hs_bindgen_e311541970c8a95b :: IO (FunPtr (Example.T1 ->
+                                           Example.T2 -> IO ()))
+-- __unique:__ @test_bindingspecscompatV1_V2_Example_get_foo@
+hs_bindgen_e311541970c8a95b = fmap fromFFIType hs_bindgen_e311541970c8a95b_base
+{-# NOINLINE foo_funptr #-}
+{-| __C declaration:__ @foo@
+
+    __defined at:__ @binding-specs\/compat\/V1_V2.h 4:6@
+
+    __exported by:__ @binding-specs\/compat\/V1_V2.h@
+-}
+foo_funptr :: FunPtr (Example.T1 -> Example.T2 -> IO ())
+{-| __C declaration:__ @foo@
+
+    __defined at:__ @binding-specs\/compat\/V1_V2.h 4:6@
+
+    __exported by:__ @binding-specs\/compat\/V1_V2.h@
+-}
+foo_funptr = unsafePerformIO hs_bindgen_e311541970c8a95b
