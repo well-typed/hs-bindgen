@@ -97,7 +97,7 @@ instance PassMacro CreateNames where
 instance PassExtBinding CreateNames where
   type ExtBinding CreateNames = BindingSpec.ResolvedExtBinding
 
-  extBindingId _ = (.cName)
+  extBindingDeclId _ = (.cName)
 
 instance PassCommentDecl CreateNames where
   type CommentDecl CreateNames = Maybe (C.Comment CreateNames)
@@ -599,7 +599,6 @@ createImplicitField ::
   -> CreateE (C.ImplicitField CreateNames)
 createImplicitField hsName field = do
     name'     <- createFieldName hsName field.info.name
-    typRef'   <- createAnonRef field.typRef
     indirect' <- mapM (createIndirectField hsName) field.indirect
     pure C.ImplicitField{
         info = C.FieldInfo{
@@ -607,18 +606,11 @@ createImplicitField hsName field = do
                  , name    = name'.cName
                  , comment = fmap coercePass field.info.comment
                  }
-      , typRef = typRef'
+      , typRef = coercePass field.typRef
       , offset = field.offset
       , indirect = indirect'
       , ann  = NoAnn
       }
-
-createAnonRef ::
-     C.AnonRef ResolveBindingSpecs
-  -> CreateE (C.AnonRef CreateNames)
-createAnonRef = \case
-    C.AnonRef ref -> pure $ C.AnonRef ref
-    C.AnonExtBinding ext -> pure $ C.AnonExtBinding $ C.coercePassExtBindingRef ext
 
 createIndirectField ::
      Text
@@ -626,7 +618,6 @@ createIndirectField ::
   -> CreateE (C.IndirectField CreateNames)
 createIndirectField hsName field = do
     name' <- createFieldName hsName field.info.name
-    path' <- mapM createAnonRef field.path
     pure C.IndirectField{
         info = C.FieldInfo{
                    loc     = field.info.loc
@@ -636,7 +627,7 @@ createIndirectField hsName field = do
       , typ  = coercePass field.typ
       , offset = field.offset
       , width = field.width
-      , path = path'
+      , path = map coercePass field.path
       , ann  = NoAnn
       }
 
@@ -752,7 +743,7 @@ createMacroType hsName macroType = do
     strategy <- asks (.fieldNamingStrategy)
     names    <- createNewtypeNames strategy hsName
     pure TypecheckedMacroType{
-        body = fmap coercePass macroType.body
+        body = macroType.body
       , deps = macroType.deps
       , ann  = names
       }

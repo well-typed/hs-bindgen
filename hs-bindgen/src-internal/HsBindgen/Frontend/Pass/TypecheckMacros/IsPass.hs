@@ -5,7 +5,6 @@ module HsBindgen.Frontend.Pass.TypecheckMacros.IsPass (
   , TypecheckedMacro(..)
   , TypecheckedMacroType(..)
   , TypecheckedMacroValue(..)
-  , MacroTypeBodyVar(..)
   ) where
 
 import HsBindgen.Frontend.Analysis.DeclUseGraph (Dependency)
@@ -86,12 +85,21 @@ data TypecheckedMacro p l =
   | MacroRaw FallbackMacro
 
 -- | Checked type macro
+--
+-- A variable in the body refers to a type. From
+-- 'HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass.ResolveBindingSpecs' on,
+-- that type may be one that an external binding replaces ('RefExt').
 data TypecheckedMacroType l p = Macro.HasTypes l => TypecheckedMacroType{
-      body :: Macro.TypecheckedType l (MacroTypeBodyVar p)
+      body :: Macro.TypecheckedType l (RefId p)
     , deps :: [(C.DeclId, Dependency)]
     , ann  :: Ann "TypecheckedMacroType" p
     }
 
+-- | Checked value macro
+--
+-- A variable in the body never refers to an external binding:
+-- 'HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass.ResolveBindingSpecs'
+-- leaves the bodies of value macros as they are.
 data TypecheckedMacroValue l p = Macro.HasTypes l => TypecheckedMacroValue {
       body :: Macro.TypecheckedValue l (Id p)
     , deps :: [(C.DeclId, Dependency)]
@@ -106,15 +114,6 @@ deriving stock instance IsPass p => Eq (CheckedMacro          p l)
 deriving stock instance IsPass p => Eq (TypecheckedMacro      p l)
 deriving stock instance IsPass p => Eq (TypecheckedMacroType  l p)
 deriving stock instance IsPass p => Eq (TypecheckedMacroValue l p)
-
--- | We have to be specific, when a macro type refers to an external binding.
-data MacroTypeBodyVar p =
-    MacroTypeExtBinding (ExtBinding p)
-  | MacroTypeBodyVar    (Id p)
-
-deriving stock instance IsPass p => Eq   (MacroTypeBodyVar p)
-deriving stock instance IsPass p => Ord  (MacroTypeBodyVar p)
-deriving stock instance IsPass p => Show (MacroTypeBodyVar p)
 
 {-------------------------------------------------------------------------------
   CoercePass for TypecheckedMacro (parametric; applies to any passes p, p')
@@ -133,19 +132,11 @@ instance (
 instance (
       CoercePassId p p'
     , ExtBinding p ~ ExtBinding p'
-    ) => CoercePass MacroTypeBodyVar p p' where
-  coercePass = \case
-    MacroTypeExtBinding x -> MacroTypeExtBinding x
-    MacroTypeBodyVar    x -> MacroTypeBodyVar (coercePassId (Proxy @'(p, p')) x)
-
-instance (
-      CoercePassId p p'
-    , ExtBinding p ~ ExtBinding p'
     , Ann "TypecheckedMacroType" p ~ Ann "TypecheckedMacroType" p'
     ) => CoercePass (TypecheckedMacroType l) p p' where
   coercePass (TypecheckedMacroType body deps ann) =
     TypecheckedMacroType{
-        body = fmap coercePass body
+        body = fmap (fmap (coercePassId (Proxy @'(p, p')))) body
       , deps = deps
       , ann  = ann
       }

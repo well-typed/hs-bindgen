@@ -11,6 +11,7 @@ module HsBindgen.Frontend.Pass.TranslateTypes.Translation (
     -- ** Helper functions
   , topLevel
   , funType
+  , refType
     -- * Pointers
   , Pointee(..)
   , pointee
@@ -101,18 +102,10 @@ typeInContext ctx = \case
       Hs.PrimType (translateCPrimType p)
     C.TypeComplex p ->
       Hs.ComplexType (translateCPrimType p)
-    C.TypeRef ref ->
-      Hs.TypRef
-        (Hs.assertNs (Proxy @Hs.NsTypeConstr) ref.hsName)
-    C.TypeEnum ref ->
-      Hs.TypRef
-        (Hs.assertNs (Proxy @Hs.NsTypeConstr) ref.name.hsName)
-    C.TypeMacro ref ->
-      Hs.TypRef
-        (Hs.assertNs (Proxy @Hs.NsTypeConstr) ref.name.hsName)
-    C.TypeTypedef ref ->
-      Hs.TypRef
-        (Hs.assertNs (Proxy @Hs.NsTypeConstr) ref.name.hsName)
+    C.TypeRef ref -> refType ref
+    C.TypeEnum ref -> refType ref.name
+    C.TypeMacro ref -> refType ref.name
+    C.TypeTypedef ref -> refType ref.name
     C.TypePointers n ty ->
       pointers n (pointee ty) (typeInContext PtrArg ty)
     C.TypeConstArray n ty ->
@@ -127,9 +120,19 @@ typeInContext ctx = \case
       Hs.Block $ typeInContext Top ty
     C.TypeQual C.QualConst ty ->
       typeInContext ctx ty
-    C.TypeExtBinding ref ->
-      let ext = ref.name
-      in  Hs.ExtBinding ext.hsName ext.cSpec ext.hsSpec
+
+-- | The Haskell type of a reference
+--
+-- An external binding gives its Haskell type directly.
+refType ::
+     DeclRef BindingSpec.ResolvedExtBinding DeclIdPair
+     -- ^ A reference from a C type, from name mangling on (see 'IsPassCompat')
+  -> Hs.Type
+refType = \case
+    RefLocal declIdPair ->
+      Hs.TypRef (Hs.assertNs (Proxy @Hs.NsTypeConstr) declIdPair.hsName)
+    RefExt ext ->
+      Hs.ExtBinding ext.hsName ext.cSpec ext.hsSpec
 
 {-------------------------------------------------------------------------------
   Pointers

@@ -975,25 +975,32 @@ referencesUntagged = go
         C.TypeComplex _pty -> False
         C.TypeRef ref ->
           -- a struct or union can be untagged
-          ref.cName.isUnnamed
+          (refDeclId ref).isUnnamed
         C.TypeEnum ref ->
           -- an enum can be untagged
-          ref.name.cName.isUnnamed
-        C.TypeMacro ref
-          | ref.name.cName.isUnnamed
-          -> panicPure "macros can not be unnamed"
-          -- NOTE: macros are expanded by the C preprocessor, so if pretty-print
-          -- a macro name then we should make sure that it does not expand to a
-          -- type that references an untagged type
-          | go ref.underlying
-          -> panicPure "macros can not expand to types that reference untagged types"
-          | otherwise
-          -> False
-        C.TypeTypedef ref
-          | ref.name.cName.isUnnamed
-          -> panicPure "typedefs can not be unnamed"
-          | otherwise
-          -> False
+          (refDeclId ref.name).isUnnamed
+        C.TypeMacro ref -> case ref.name of
+          -- the binding replaces the macro itself, which always has a name. We
+          -- do not look through a macro that a binding replaces.
+          RefExt{} -> False
+          RefLocal macroId
+            | macroId.cName.isUnnamed
+            -> panicPure "macros can not be unnamed"
+            -- NOTE: macros are expanded by the C preprocessor, so if
+            -- pretty-print a macro name then we should make sure that it does
+            -- not expand to a type that references an untagged type
+            | go ref.underlying
+            -> panicPure "macros can not expand to types that reference untagged types"
+            | otherwise
+            -> False
+        C.TypeTypedef ref -> case ref.name of
+          -- the binding replaces the typedef itself, which always has a name
+          RefExt{} -> False
+          RefLocal typedefId
+            | typedefId.cName.isUnnamed
+            -> panicPure "typedefs can not be unnamed"
+            | otherwise
+            -> False
         C.TypePointers _n ty -> go ty
         C.TypeConstArray _n ty -> go ty
         C.TypeIncompleteArray ty -> go ty
@@ -1002,13 +1009,16 @@ referencesUntagged = go
         C.TypeVoid -> False
         C.TypeBlock ty -> go ty
         C.TypeQual _qual ty -> go ty
-        C.TypeExtBinding ref ->
-          -- an external binding reference can wrap references to untagged
-          -- types
-          ref.name.cName.isUnnamed
 
     goTypeFunArg :: C.TypeFunArg p -> Bool
     goTypeFunArg arg = go arg.typ
+
+    -- The C declaration that a reference refers to, also when an external
+    -- binding replaces it
+    refDeclId :: RefId p -> C.DeclId
+    refDeclId = \case
+        RefLocal declIdPair -> declIdPair.cName
+        RefExt   ext        -> ext.cName
 
 {-------------------------------------------------------------------------------
   Macro

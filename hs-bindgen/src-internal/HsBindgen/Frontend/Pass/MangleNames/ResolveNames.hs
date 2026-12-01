@@ -4,10 +4,9 @@ module HsBindgen.Frontend.Pass.MangleNames.ResolveNames (
 
 import Control.Applicative (asum)
 import Control.Monad.Except (ExceptT, MonadError (..), runExceptT)
-import Control.Monad.Reader (Reader, ask, local, runReader)
+import Control.Monad.Reader (Reader, ask, runReader)
 import Data.Either (partitionEithers)
 import Data.List.NonEmpty qualified as NonEmpty
-import Data.Map qualified as Map
 import Data.Proxy
 import Data.Set qualified as Set
 
@@ -19,6 +18,7 @@ import HsBindgen.Frontend.Pass.MangleNames.Names
 import HsBindgen.Frontend.Pass.TypecheckMacros.IsPass
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
+import HsBindgen.IR.Pass (DeclRef (..))
 import HsBindgen.IR.Translation
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Macro.Type qualified as Macro
@@ -247,9 +247,7 @@ instance Resolve C.ImplicitField where
       }
 
 instance Resolve C.AnonRef where
-  resolve ownerId = \case
-      C.AnonRef ref -> C.AnonRef <$> lookupTypePairR ref
-      C.AnonExtBinding ext -> C.AnonExtBinding <$> resolveExtBindingRef ownerId ext
+  resolve _ownerId (C.AnonRef ref) = C.AnonRef <$> traverse lookupTypePairR ref
 
 resolveIndirectField ::
      C.DeclId
@@ -270,9 +268,10 @@ resolveIndirectField ownerId anonRef field = do
       , ann    = ann'
       }
   where
+    anonDeclId :: C.DeclId
     anonDeclId = case anonRef of
-        C.AnonRef declId -> declId
-        C.AnonExtBinding ext -> ext.name.cName
+        C.AnonRef (RefLocal declId) -> declId
+        C.AnonRef (RefExt ext)      -> ext.cName
 
 instance Resolve C.Enum where
   resolve ownerId enum = do
@@ -364,19 +363,12 @@ resolveMacroType ::
   => TypecheckedMacroType l CreateNames
   -> ResolveE (TypecheckedMacroType l MangleNames)
 resolveMacroType macroType = do
-    body' <- traverse resolveMacroTypeVar macroType.body
+    body' <- traverse (traverse lookupTypePairR) macroType.body
     pure TypecheckedMacroType{
         body = body'
       , deps = macroType.deps
       , ann  = macroType.ann
       }
-  where
-    resolveMacroTypeVar ::
-         MacroTypeBodyVar CreateNames
-      -> ResolveE (MacroTypeBodyVar MangleNames)
-    resolveMacroTypeVar = \case
-      MacroTypeExtBinding ext -> pure $ MacroTypeExtBinding ext
-      MacroTypeBodyVar declId -> MacroTypeBodyVar <$> lookupTypePairR declId
 
 resolveMacroValue ::
      Macro.HasTypes l
@@ -397,17 +389,26 @@ instance Resolve C.CommentRef where
     C.CommentRef name (Just declId) mKind ->
       (\pair -> C.CommentRef name (Just pair) mKind) <$> lookupAnyPair declId
 
+-- An external binding needs no name mangling: it already gives its Haskell
+-- type and the module that exports it. So each reference maps only the
+-- identifier of a declaration without an external binding ('RefLocal').
 instance Resolve C.Type where
   resolve ownerId = \case
       -- Interesting cases
-      C.TypeRef declId  -> fmap C.TypeRef $
-        lookupTypePairR declId
+      C.TypeRef ref -> fmap C.TypeRef $
+        traverse lookupTypePairR ref
       C.TypeEnum ref -> fmap C.TypeEnum $
-        C.Ref <$> lookupTypePairR ref.name <*> resolve ownerId ref.underlying
+        C.Ref
+          <$> traverse lookupTypePairR ref.name
+          <*> resolve ownerId ref.underlying
       C.TypeMacro ref -> fmap C.TypeMacro $
-        C.MacroRef <$> lookupTypePairR ref.name <*> resolve ownerId ref.underlying
+        C.MacroRef
+          <$> traverse lookupTypePairR ref.name
+          <*> resolve ownerId ref.underlying
       C.TypeTypedef ref -> fmap C.TypeTypedef $
-        C.Ref <$> lookupTypePairR ref.name <*> resolve ownerId ref.underlying
+        C.Ref
+          <$> traverse lookupTypePairR ref.name
+          <*> resolve ownerId ref.underlying
 
       -- Recursive cases
       C.TypePointers n typ             -> C.TypePointers n <$> resolve ownerId typ
@@ -416,7 +417,6 @@ instance Resolve C.Type where
       C.TypeIncompleteArray typ        -> C.TypeIncompleteArray <$> resolve ownerId typ
       C.TypeBlock typ                  -> C.TypeBlock <$> resolve ownerId typ
       C.TypeQual qual typ              -> C.TypeQual qual <$> resolve ownerId typ
-      C.TypeExtBinding ref             -> C.TypeExtBinding <$> resolveExtBindingRef ownerId ref
 
       -- The other entries do not need any name mangling
       C.TypePrim prim                  -> pure $ C.TypePrim prim
@@ -425,19 +425,6 @@ instance Resolve C.Type where
 
 instance Resolve C.TypeFunArg where
   resolve ownerId arg = C.TypeFunArgF <$> resolve ownerId arg.typ <*> pure arg.ann
-
-resolveExtBindingRef ::
-     C.DeclId
-  -> C.ExtBindingRef CreateNames
-  -> ResolveE (C.ExtBindingRef MangleNames)
-resolveExtBindingRef ownerId (C.Ref ext uTy) =
-    -- The underlying type may reference the external binding itself (e.g.
-    -- the typedef name that was replaced). We extend the 'NameMap' with the
-    -- external binding so that such references can be resolved.
-    C.Ref ext <$>
-      local
-        ( #typeConstrs %~ Map.insert ext.cName ext.hsName.name )
-        ( resolve ownerId uTy )
 
 {-------------------------------------------------------------------------------
   Resolving comment references

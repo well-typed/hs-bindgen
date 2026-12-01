@@ -32,7 +32,8 @@ import HsBindgen.Frontend.Pass.Parse.IsPass qualified as Origin (FieldOrigin (..
 import HsBindgen.Frontend.Pass.Parse.Msg (ParseImplicitFieldsMsg (..))
 import HsBindgen.Imports (Bifunctor (bimap), MonadIO (..), NonEmpty, forM)
 import HsBindgen.IR.C qualified as C
-import HsBindgen.IR.Pass (NoComment (..), PassScopedName (ScopedName))
+import HsBindgen.IR.Pass (DeclRef (..), NoComment (..),
+                          PassScopedName (ScopedName))
 
 {-------------------------------------------------------------------------------
   Inputs
@@ -359,7 +360,7 @@ getCandidateField encObj decl field = do
               , name = C.ScopedName ("anon'" <> field.info.name.text)
               , comment = NoComment
               }
-        , typRef = C.AnonRef decl.id
+        , typRef = C.AnonRef (RefLocal decl.id)
           -- The offset to the implicit field is equal to the offset to any of
           -- the nested object's fields with respect to the enclosing object,
           -- subtracted by the offset of that same field with respect to the

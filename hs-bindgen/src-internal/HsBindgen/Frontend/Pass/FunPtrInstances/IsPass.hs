@@ -71,7 +71,7 @@ instance PassMacro FunPtrInstances where
 instance PassExtBinding FunPtrInstances where
   type ExtBinding FunPtrInstances = BindingSpec.ResolvedExtBinding
 
-  extBindingId _ extBinding = extDeclIdPair extBinding
+  extBindingDeclId _ = (.cName)
 
 instance PassCommentDecl FunPtrInstances where
   type CommentDecl FunPtrInstances = Maybe (C.Comment FunPtrInstances)

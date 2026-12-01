@@ -244,8 +244,8 @@ instance ZipReparsed C.Global where
 zipType :: C.Type In -> C.Type Out -> ZipResult (C.Type ReparseMacroExpansions)
 zipType t1 t2 = case (t1, t2) of
       -- Interesting case: an arbitrary type is replaced by a macro reference
-      (_, C.TypeMacro ref2) -> do
-        case (ref2.name.name.text, t1) of
+      (_, C.TypeMacro C.MacroRef{name = RefLocal macroId}) -> do
+        case (macroId.name.text, t1) of
           -- Special case: @#define bool _Bool@ from stdbool.h is normalised so
           -- that @bool@ renders identically to @_Bool@ regardless of
           -- @language-c@ version.
@@ -253,7 +253,7 @@ zipType t1 t2 = case (t1, t2) of
             success $ coerceNonMacroType t1
           _otherwise ->
             success $ C.TypeMacro C.MacroRef {
-                name       = ref2.name
+                name       = RefLocal macroId
               , underlying = coerceNonMacroType t1
               }
 
@@ -389,8 +389,8 @@ zipTypeFunArg arg1 arg2 =
       <*> checkEq arg1.ann arg2.ann
 
 zipRef ::
-     C.Ref (Id In) In
-  -> C.Ref (Id Out) Out
+     C.Ref (RefId In) In
+  -> C.Ref (RefId Out) Out
   -> ZipResult (C.EnumRef ReparseMacroExpansions)
 zipRef ref1 ref2 =
     C.Ref

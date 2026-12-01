@@ -24,6 +24,11 @@ module HsBindgen.IR.Pass (
   , PassAnn(..)
   , PassMsg(..)
   , AnnMsg
+    -- * References to declarations
+  , DeclRef(..)
+  , RefId
+  , refNameKind
+  , refSourceName
     -- * Coercion
   , CoercePass(..)
   , CoercePassParam(..)
