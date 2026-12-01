@@ -5,63 +5,65 @@ inputs:
   version:
     description: 'LLVM version'
     required: true
+  save:
+    description: 'Save the cache (on `main` only)'
+    required: false
+    default: 'true'
 
 runs:
   using: composite
   steps:
-  # Some apt mirrors can occasionally serve packages extremely slowly, and apt
-  # doesn't fail from a slow mirror, only from a failing one. We remove
-  # potentially slow mirrors.
-  #
-  # WORKAROUND: the list of removed mirrors grows one entry per incident.
-  # `us-west-2.ec2` was added on 2026-12-02: it served `.deb` files at about
-  # 150 kB/s, so jobs that got it timed out on the LLVM install, while jobs on
-  # the other mirrors fetched the same packages at about 100 MB/s. Remove this
-  # step once CI no longer downloads from the Ubuntu archive on every run (the
-  # pull request "CI survive apt outages" caches the packages), or replace it
-  # with a general rule rather than a list of mirrors.
-  #
-  # TODO: reintroduce mirrors once and for all when the following issue is
-  # fixed: <https://github.com/actions/runner-images/issues/14823>
-  - name: Remove apt mirrors (Linux)
-    shell: bash
-    if: ${{ runner.os == 'Linux' }}
-    run: |
-      cat /etc/apt/apt-mirrors.txt
-      echo "Deleting..."
-      sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
-      sudo sed -i '/us-east-2\.ec2\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
-      sudo sed -i '/us-west-2\.ec2\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
-      cat /etc/apt/apt-mirrors.txt
-
   # Linux: install from apt. Ubuntu noble ships clang/llvm 14-19 in its own repos;
   # newer versions come from apt.llvm.org (its noble repo covers >= 17, used here
-  # for >= 20). Both sources install to /usr/lib/llvm-N with an unversioned bin/
-  # (clang, llvm-config), so the environment setup is uniform.
+  # for >= 20). Both sources install to /usr/lib/llvm-N with an unversioned bin/,
+  # so the environment setup is uniform.
+  #
+  # Both name the packages alike: `clang-N` (the driver, which depends on the
+  # builtin headers) and `libclang-N-dev` (libclang and its headers); no
+  # virtual package stands for a given version. libclang-bindings and
+  # hs-bindgen find both through LLVM_PATH, without llvm-config (`llvm-N-dev`).
+  #
+  # apt.llvm.org has a repository per release branch; the development version
+  # (not yet branched) lives in the unversioned `llvm-toolchain-<codename>`
+  # repository, which this does not support.
+  - name: Locate apt.llvm.org repository (Linux)
+    id: linux-repository
+    shell: bash
+    if: ${{ runner.os == 'Linux' && fromJSON(inputs.version) >= 20 }}
+    env:
+      VERSION: ${{ inputs.version }}
+    run: |
+      codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+      {
+        echo "repository=http://apt.llvm.org/$codename/ llvm-toolchain-$codename-$VERSION main"
+        echo "repository-key=https://apt.llvm.org/llvm-snapshot.gpg.key"
+      } | tee -a "$GITHUB_OUTPUT"
+
   - name: Install LLVM/Clang (Linux)
+    if: ${{ runner.os == 'Linux' }}
+    uses: ./.github/actions/setup-apt
+    with:
+      packages: clang-${{ inputs.version }} libclang-${{ inputs.version }}-dev
+      repository: ${{ steps.linux-repository.outputs.repository }}
+      repository-key: ${{ steps.linux-repository.outputs.repository-key }}
+      save: ${{ inputs.save }}
+
+  - name: Configure LLVM/Clang (Linux)
     shell: bash
     if: ${{ runner.os == 'Linux' }}
+    env:
+      VERSION: ${{ inputs.version }}
     run: |
-      version="${{ inputs.version }}"
-      if [ "$version" -le 19 ]; then
-        sudo apt-get update
-        sudo apt-get install -y \
-          "clang-$version" "libclang-$version-dev" "llvm-$version-dev"
-      else
-        wget https://apt.llvm.org/llvm.sh
-        chmod +x llvm.sh
-        sudo ./llvm.sh "$version" all
-      fi
-      echo "LLVM_PATH=/usr/lib/llvm-$version" | tee -a "$GITHUB_ENV"
-      echo "/usr/lib/llvm-$version/bin"        | tee -a "$GITHUB_PATH"
+      echo "LLVM_PATH=/usr/lib/llvm-$VERSION" | tee -a "$GITHUB_ENV"
+      echo "/usr/lib/llvm-$VERSION/bin"        | tee -a "$GITHUB_PATH"
 
   # macOS: install from the official LLVM release tarballs (arm64). The asset
   # naming differs per release, so the URLs are pinned per version.
   #
   # Decompressing a tarball takes up to 2 minutes, so the prepared installation
-  # is cached. Only runs on `main` save the cache: a cache saved on a pull
-  # request or merge queue ref is visible to that ref only. Bump the key suffix
-  # when changing how the installation is prepared.
+  # is cached. Only runs on `main` save the cache, and only with `save`: a cache
+  # saved on a pull request or merge queue ref is visible to that ref only. Bump
+  # the key suffix when changing how the installation is prepared.
   - name: Locate LLVM/Clang release (macOS)
     id: macos-release
     shell: bash
@@ -114,7 +116,7 @@ runs:
       du -sh "$dest"
 
   - name: Save LLVM/Clang (macOS)
-    if: ${{ runner.os == 'macOS' && steps.macos-restore.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main' }}
+    if: ${{ runner.os == 'macOS' && steps.macos-restore.outputs.cache-hit != 'true' && inputs.save == 'true' && github.ref == 'refs/heads/main' }}
     uses: actions/cache/save@v6
     with:
       path: ${{ runner.temp }}/llvm

@@ -1,0 +1,209 @@
+name: Setup apt packages
+description: Install apt packages, caching the downloaded .deb files
+
+# The Ubuntu archive and its mirrors are sometimes unreachable for hours: the
+# indexes come through, the package downloads time out. This action caches the
+# .deb files that installing the packages downloads, so that a cache hit needs
+# no network at all.
+#
+# Installed: the runner image has all packages installed. Do nothing, not even
+# restore the cache, which a restore would keep from expiring.
+#
+# Hit: install the cached .deb files with apt-get, without an index update and
+# without downloading. apt-get resolves all dependencies before it changes
+# anything; under -y it refuses to downgrade a package, and with --no-remove to
+# remove one. If the cached set no longer fits the runner image (a package is
+# now preinstalled in a newer version, conflicts with a preinstalled one, or a
+# dependency is missing), installation fails without effect and we fall
+# through to the miss path.
+#
+# Miss: update the indexes, download the packages with their missing
+# dependencies (without recommended packages), and install them.
+#
+# The set of .deb files depends on what the runner image has preinstalled, so
+# it can go stale even with an unchanged package list. Cache keys therefore end
+# in the image version, run ID and attempt, and a restore picks the newest
+# cache saved on the same image version, else the newest saved on any: a run on
+# `main` that falls through to the miss path saves a fresh set that later runs
+# use. Only the miss path saves, so a new image version costs no entry unless
+# the set fails to install on it; then each image version keeps its own set,
+# rather than runs on two image versions (during an image rollout) replacing
+# each other's on every run. Only runs on `main` save the cache: a cache saved
+# on a pull request or merge queue ref is visible to that ref only.
+#
+# Why not a published action (surveyed December 2026)? Some cache the
+# installed files and unpack them on a hit, without running maintainer scripts
+# or updating the dpkg database (awalsh128/cache-apt-pkgs-action,
+# daaku/gh-action-apt-install, tecolicom/actions-use-apt-tools). Others cache
+# .deb files but update the indexes on every run and download any newer version
+# the archive has (gerlero/apt-install, Eeems-Org/apt-cache-action): every
+# package update sends them to the archive, outage or not.
+
+inputs:
+  packages:
+    description: >-
+      Packages to install, separated by whitespace. Name real packages, not
+      virtual ones (`libgcrypt20-dev`, not `libgcrypt-dev`): the action checks
+      with dpkg which of them are installed.
+    required: true
+  repository:
+    description: >-
+      Optional extra apt repository: the part of a one-line source entry after
+      `deb`, e.g. `http://apt.llvm.org/noble/ llvm-toolchain-noble-23 main`
+    required: false
+    default: ''
+  repository-key:
+    description: 'URL of the signing key of `repository`'
+    required: false
+    default: ''
+  save:
+    description: 'Save the cache (on `main` only)'
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+  - name: Prepare apt cache
+    id: prepare
+    shell: bash
+    env:
+      PACKAGES: ${{ inputs.packages }}
+      REPOSITORY: ${{ inputs.repository }}
+    run: |
+      # Increment to reset the cache.
+      reset_number=1
+      read -r -d '' -a packages <<< "$PACKAGES" || true
+      sorted=$(printf '%s\n' "${packages[@]}" | sort -u)
+      hash=$(printf '%s\n%s\n' "$sorted" "$REPOSITORY" | sha256sum | cut -c1-16)
+      # dpkg knows real packages only: a virtual one never counts as installed.
+      installed=$(dpkg-query -W -f '${db:Status-Status}\n' "${packages[@]}" 2>/dev/null | grep -cx installed) || true
+      if [ "$installed" -eq "${#packages[@]}" ]; then
+        echo "The runner image has all packages installed"
+        missing=false
+      else
+        missing=true
+      fi
+      # A directory per package set: a job that calls this action twice must
+      # not install, or cache, the .deb files of the other call.
+      {
+        echo "missing=$missing"
+        echo "dir=$RUNNER_TEMP/apt-archives-$hash"
+        echo "key-prefix=apt-${ImageOS:-unknown}-$RUNNER_ARCH-$hash-$reset_number-"
+        echo "image-version=${ImageVersion:-unknown}"
+      } | tee -a "$GITHUB_OUTPUT"
+
+  - name: Restore apt cache
+    id: restore
+    if: steps.prepare.outputs.missing == 'true'
+    uses: actions/cache/restore@v6
+    with:
+      path: ${{ steps.prepare.outputs.dir }}
+      key: ${{ steps.prepare.outputs.key-prefix }}${{ steps.prepare.outputs.image-version }}-${{ github.run_id }}-${{ github.run_attempt }}
+      restore-keys: |
+        ${{ steps.prepare.outputs.key-prefix }}${{ steps.prepare.outputs.image-version }}-
+        ${{ steps.prepare.outputs.key-prefix }}
+
+  - name: Install apt packages
+    id: install
+    if: steps.prepare.outputs.missing == 'true'
+    shell: bash
+    env:
+      DIR: ${{ steps.prepare.outputs.dir }}
+      MATCHED_KEY: ${{ steps.restore.outputs.cache-matched-key }}
+      PACKAGES: ${{ inputs.packages }}
+      REPOSITORY: ${{ inputs.repository }}
+      REPOSITORY_KEY: ${{ inputs.repository-key }}
+    run: |
+      read -r -d '' -a packages <<< "$PACKAGES" || true
+
+      # Fail a stalled download after 20 seconds rather than apt's default
+      # 120, and retry it. Running as root avoids apt's warning that the _apt
+      # user cannot access the runner-owned directory. Recommended packages
+      # are not installed: they would enlarge the cached set, and nothing
+      # here needs them (clang-N recommends llvm-N-dev, for one).
+      apt_options=(
+        -o APT::Install-Recommends=false
+        -o Acquire::Retries=3
+        -o Acquire::http::Timeout=20
+        -o Acquire::https::Timeout=20
+        -o APT::Sandbox::User=root
+        -o Dir::Cache::archives="$DIR"
+      )
+
+      # Print the first package that is not installed, if any. dpkg knows
+      # real packages only: a virtual one never counts as installed.
+      first_missing() {
+        local p status
+        for p in "${packages[@]}"; do
+          status=$(dpkg-query -W -f '${db:Status-Status}' "$p" 2>/dev/null) || status=
+          if [ "$status" != installed ]; then
+            echo "$p"
+            return
+          fi
+        done
+      }
+
+      if [ -n "$MATCHED_KEY" ]; then
+        echo "::group::Install from cache $MATCHED_KEY"
+        if sudo apt-get "${apt_options[@]}" install -y --no-download --no-remove "$DIR"/*.deb &&
+           [ -z "$(first_missing)" ]; then
+          echo "::endgroup::"
+          exit 0
+        fi
+        echo "::endgroup::"
+        echo "::warning::The cached .deb files do not install on this runner image; downloading the packages"
+      fi
+
+      # Some apt mirrors can occasionally serve packages extremely slowly, and
+      # apt doesn't fail from a slow mirror, only from a failing one. We remove
+      # potentially slow mirrors: the Azure mirror and every EC2 mirror. The
+      # runner image lists one EC2 mirror first, and which one varies between
+      # runners; us-east-1, us-east-2 and us-west-2 have all stalled or served
+      # packages at about 100 KB/s. This leaves archive.ubuntu.com and
+      # security.ubuntu.com.
+      #
+      # TODO: reintroduce mirrors once and for all when the following issue is
+      # fixed: <https://github.com/actions/runner-images/issues/14823>
+      if [ -f /etc/apt/apt-mirrors.txt ]; then
+        sudo sed -i \
+          -e '/azure\.archive\.ubuntu\.com/d' \
+          -e '/\.ec2\.archive\.ubuntu\.com/d' \
+          /etc/apt/apt-mirrors.txt
+        cat /etc/apt/apt-mirrors.txt
+      fi
+
+      if [ -n "$REPOSITORY" ]; then
+        sudo install -d -m 0755 /etc/apt/keyrings
+        # Into a file, not a pipe: a retry after a partial download would
+        # append to what the pipe already passed on.
+        sudo curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 \
+          --speed-limit 10000 --speed-time 30 \
+          -o /etc/apt/keyrings/setup-apt.asc "$REPOSITORY_KEY"
+        echo "deb [signed-by=/etc/apt/keyrings/setup-apt.asc] $REPOSITORY" |
+          sudo tee /etc/apt/sources.list.d/setup-apt.list
+      fi
+
+      sudo rm -rf "$DIR"
+      mkdir -p "$DIR/partial"
+      sudo apt-get "${apt_options[@]}" update
+      sudo apt-get "${apt_options[@]}" install -y --download-only "${packages[@]}"
+      sudo apt-get "${apt_options[@]}" install -y "${packages[@]}"
+      missing=$(first_missing)
+      if [ -n "$missing" ]; then
+        echo "::error::$missing is not installed after installing it; a virtual package? Name the package that provides it."
+        exit 1
+      fi
+
+      # Leave only the .deb files, readable by the cache action.
+      sudo rm -rf "$DIR/partial" "$DIR/lock"
+      sudo chown -R "$(id -u):$(id -g)" "$DIR"
+      ls -l "$DIR"
+      echo "save=true" | tee -a "$GITHUB_OUTPUT"
+
+  - name: Save apt cache
+    if: inputs.save == 'true' && steps.install.outputs.save == 'true' && github.ref == 'refs/heads/main'
+    uses: actions/cache/save@v6
+    with:
+      path: ${{ steps.prepare.outputs.dir }}
+      key: ${{ steps.prepare.outputs.key-prefix }}${{ steps.prepare.outputs.image-version }}-${{ github.run_id }}-${{ github.run_attempt }}
