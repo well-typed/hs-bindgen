@@ -5,8 +5,9 @@ runs:
   using: composite
   steps:
     - name: Install dependencies
-      shell: bash
-      run: sudo apt-get update && sudo apt-get install -y cmake flex bison
+      uses: ./.github/actions/setup-apt
+      with:
+        packages: cmake flex bison
 
     - name: Run generation and build script
       shell: bash
