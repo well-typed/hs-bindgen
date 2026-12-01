@@ -216,6 +216,7 @@ jobs:
     - name: 🛠️ Setup Haskell
       id: setup-haskell
       uses: ./.github/actions/setup-haskell
+      timeout-minutes: 10
       with:
         ghc-version: ${{ matrix.ghc-version }}
         cabal-version: ${{ matrix.cabal-version }}
