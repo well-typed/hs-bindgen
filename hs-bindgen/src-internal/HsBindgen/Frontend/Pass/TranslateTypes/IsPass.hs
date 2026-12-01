@@ -63,7 +63,7 @@ instance PassMacro TranslateTypes where
 instance PassExtBinding TranslateTypes where
   type ExtBinding TranslateTypes = BindingSpec.ResolvedExtBinding
 
-  extBindingId _ extBinding = extDeclIdPair extBinding
+  extBindingDeclId _ = (.cName)
 
 instance PassCommentDecl TranslateTypes where
   type CommentDecl TranslateTypes = Maybe (C.Comment TranslateTypes)

@@ -16,6 +16,7 @@ import HsBindgen.Errors
 import HsBindgen.Frontend.Pass.Parse.IsPass (Parse)
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
+import HsBindgen.IR.Pass (DeclRef (..))
 
 {-------------------------------------------------------------------------------
   Definition
@@ -249,12 +250,12 @@ analyseType = go
     go :: Context -> C.Type Parse -> [(C.UnnamedId, Context)]
     go ctxt = \case
         -- Base case
-        C.TypeRef ref ->
+        C.TypeRef (RefLocal ref) ->
             case ref of
               C.PrelimDeclIdNamed{}     -> []
               C.PrelimDeclIdUnnamed unnamedId -> [(unnamedId, ctxt)]
-        C.TypeEnum ref ->
-            case ref.name of
+        C.TypeEnum C.Ref{name = RefLocal ref} ->
+            case ref of
               C.PrelimDeclIdNamed{}     -> []
               C.PrelimDeclIdUnnamed unnamedId -> [(unnamedId, ctxt)]
 

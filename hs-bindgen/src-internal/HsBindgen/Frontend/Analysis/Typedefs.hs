@@ -268,8 +268,10 @@ taggedPayloads = go True
   where
     go :: Bool -> C.Type ResolveBindingSpecs -> [TaggedPayload]
     go direct = \case
-        C.TypeRef declId         -> typeRef direct declId
-        C.TypeEnum ref           -> typeRef direct ref.name
+        -- A tagged type that an external binding replaces gets no name in this
+        -- @hs-bindgen@ run, so it cannot clash with the typedef ('RefExt').
+        C.TypeRef ref            -> foldMap (typeRef direct) ref
+        C.TypeEnum ref           -> foldMap (typeRef direct) ref.name
 
         -- A qualifier (e.g. @const@) is transparent: it changes neither the
         -- Haskell representation nor the mangled name, so the tagged type
@@ -295,7 +297,6 @@ taggedPayloads = go True
         -- so resolving such a clash is out of scope for this local analysis.
         C.TypeMacro{}            -> []
         C.TypeTypedef{}          -> []
-        C.TypeExtBinding{}       -> []
 
     typeRef :: Bool -> C.DeclId -> [TaggedPayload]
     typeRef isDirect declId =

@@ -11,6 +11,7 @@ module HsBindgen.Frontend.Pass.TranslateTypes.Translation (
     -- ** Helper functions
   , topLevel
   , funType
+  , refType
     -- * Pointers
   , Pointee(..)
   , pointee
@@ -98,21 +99,13 @@ typeInContext ctx = \case
     C.TypeComplex p ->
       Hs.ComplexType (translateCPrimType p)
     C.TypeRef ref ->
-      Hs.TypRef
-        (Hs.assertNs (Proxy @Hs.NsTypeConstr) ref.hsName)
-        Nothing
+      refType ref Nothing
     C.TypeEnum ref ->
-      Hs.TypRef
-        (Hs.assertNs (Proxy @Hs.NsTypeConstr) ref.name.hsName)
-        (Just $ typeInContext ctx ref.underlying)
+      refType ref.name (Just $ typeInContext ctx ref.underlying)
     C.TypeMacro ref ->
-      Hs.TypRef
-        (Hs.assertNs (Proxy @Hs.NsTypeConstr) ref.name.hsName)
-        (Just $ typeInContext ctx ref.underlying)
+      refType ref.name (Just $ typeInContext ctx ref.underlying)
     C.TypeTypedef ref ->
-      Hs.TypRef
-        (Hs.assertNs (Proxy @Hs.NsTypeConstr) ref.name.hsName)
-        (Just $ typeInContext ctx ref.underlying)
+      refType ref.name (Just $ typeInContext ctx ref.underlying)
     C.TypePointers n ty ->
       let innermost = case pointee ty of
             PointeeFunction    -> Hs.FunPtr
@@ -134,9 +127,24 @@ typeInContext ctx = \case
       Hs.Block $ typeInContext Top ty
     C.TypeQual C.QualConst ty ->
       typeInContext ctx ty
-    C.TypeExtBinding ref ->
-      let ext = ref.name
-      in  Hs.ExtBinding ext.hsName ext.cSpec ext.hsSpec
+
+-- | The Haskell type of a reference
+--
+-- The second argument is the translation of the underlying type, if the caller
+-- has one: what an enum, typedef or macro type stands for. An external binding
+-- gives its Haskell type directly, so it does not use that translation.
+refType ::
+     DeclRef BindingSpec.ResolvedExtBinding DeclIdPair
+     -- ^ A reference from a C type, from name mangling on (see 'IsPassCompat')
+  -> Maybe Hs.Type
+  -> Hs.Type
+refType ref underlying = case ref of
+    RefLocal declIdPair ->
+      Hs.TypRef
+        (Hs.assertNs (Proxy @Hs.NsTypeConstr) declIdPair.hsName)
+        underlying
+    RefExt ext ->
+      Hs.ExtBinding ext.hsName ext.cSpec ext.hsSpec
 
 {-------------------------------------------------------------------------------
   Pointers

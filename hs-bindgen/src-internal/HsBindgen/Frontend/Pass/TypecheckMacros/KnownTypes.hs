@@ -49,10 +49,12 @@ getKnownType decl = case decl.kind of
     declId = decl.id
 
     getKnownTypedef :: C.Typedef In -> CType
-    getKnownTypedef typedef = C.TypeTypedef $ C.Ref decl.id $ coercePass typedef.typ
+    getKnownTypedef typedef =
+        C.TypeTypedef $ C.Ref (RefLocal decl.id) $ coercePass typedef.typ
 
     knownStructOrUnion :: CType
-    knownStructOrUnion = C.TypeRef decl.id
+    knownStructOrUnion = C.TypeRef (RefLocal decl.id)
 
     getKnownEnum :: C.Enum In -> CType
-    getKnownEnum enum = C.TypeEnum $ C.Ref decl.id $ coercePass enum.typ
+    getKnownEnum enum =
+        C.TypeEnum $ C.Ref (RefLocal decl.id) $ coercePass enum.typ

@@ -24,7 +24,6 @@ module HsBindgen.IR.C.Type (
      , TypeVoid
      , TypeBlock
      , TypeQual
-     , TypeExtBinding
      )
   , TypeFunArg
   , TypeFunArgF(..)
@@ -37,7 +36,6 @@ module HsBindgen.IR.C.Type (
   , EnumRef
   , MacroRef(..)
   , TypedefRef
-  , ExtBindingRef
   , AnonRef (..)
   , anonRefType
 
@@ -59,9 +57,6 @@ module HsBindgen.IR.C.Type (
   , isCanonicalTypeUnion
   , isCanonicalTypeArray
   , isErasedTypeConstQualified
-
-    -- * CoercePass
-  , CoercePassExtBindingRef(..)
   ) where
 
 
@@ -91,7 +86,10 @@ data TypeF (tag :: TypeTag) (p :: Pass) =
   | TypeComplex C.PrimType
 
     -- | Reference to named type other than an @enum@, macro type or @typedef@
-  | TypeRef (Id p)
+    --
+    -- Like every reference, it may refer to a declaration that an external
+    -- binding replaces (see 'DeclRef').
+  | TypeRef (RefId p)
 
     -- | Reference to an @enum@
     --
@@ -151,11 +149,6 @@ data TypeF (tag :: TypeTag) (p :: Pass) =
     --
     -- NOTE: strictness annotations help GHC infer redundant pattern matches
   | TypeQual !(TypeQualifierF tag p) (TypeF tag p)
-
-    -- | Type with an external binding
-    --
-    -- NOTE: strictness annotations help GHC infer redundant pattern matches
-  | TypeExtBinding !(TypeExtBindingRefF tag p)
   deriving stock Generic
 
 deriving stock instance ValidTypeTag tag p => Eq   (TypeF tag p)
@@ -184,15 +177,13 @@ mapTypeF :: forall tag tag' p.
      (TypedefRefF tag p -> TypeF tag' p)
      -- | What to do when encountering a type qualifier.
   -> (TypeQualifierF tag p -> TypeF tag p -> TypeF tag' p)
-     -- | What to do when encountering an external binding reference.
-  -> (TypeExtBindingRefF tag p -> TypeF tag' p)
      -- | What to do when encountering a macro type reference.
   -> (TypeMacroRefF tag p -> TypeF tag' p)
   -- | What to do when encountering an enum reference.
   -> (TypeEnumRefF tag p -> TypeF tag' p)
   -> TypeF tag  p
   -> TypeF tag' p
-mapTypeF fTypedefRef fQual fExtBindingRef fMacroRef fEnumRef = go
+mapTypeF fTypedefRef fQual fMacroRef fEnumRef = go
   where
     go :: TypeF tag p -> TypeF tag' p
     go ty = case ty of
@@ -209,7 +200,6 @@ mapTypeF fTypedefRef fQual fExtBindingRef fMacroRef fEnumRef = go
       TypeVoid              -> TypeVoid
       TypeBlock t           -> TypeBlock (go t)
       TypeQual q t          -> fQual q t
-      TypeExtBinding ref    -> fExtBindingRef ref
 
     goTypeFunArg :: TypeFunArgF tag p -> TypeFunArgF tag' p
     goTypeFunArg arg = TypeFunArgF {
@@ -238,9 +228,12 @@ data TypeQual =
 -- * enum reference
 -- * typedef reference
 -- * macro typedef reference
--- * external binding reference
 --
--- See 'TypedefRef' and 'ExtBindingRef' for examples.
+-- Any of them can refer to a declaration that an external binding replaces
+-- (see 'DeclRef'). The underlying type is then still what that declaration
+-- stands for.
+--
+-- See 'TypedefRef' for examples.
 data Ref a (p :: Pass) = Ref {
     -- | The reference type: a name
     --
@@ -262,8 +255,8 @@ data Ref a (p :: Pass) = Ref {
 --
 -- The type of the global variable @x@ is roughly:
 --
--- > Ref { ref = "E", underlying = TypePrim u_int }
-type EnumRef p = Ref (Id p) p
+-- > Ref { name = RefLocal "E", underlying = TypePrim u_int }
+type EnumRef p = Ref (RefId p) p
 
 -- | A reference to a macro use site.
 --
@@ -280,21 +273,21 @@ type EnumRef p = Ref (Id p) p
 --
 -- The type of the global variable @x@ is roughly:
 --
--- > MacroRef { name = macroIdOfT, underlying = TypePrim int }
+-- > MacroRef { name = RefLocal macroIdOfT, underlying = TypePrim int }
 data MacroRef p = MacroRef {
-    name       :: !(MacroId p)
+    name       :: !(DeclRef (ExtBinding p) (MacroId p))
   , underlying :: !(MacroUnderlying p)
   }
   deriving stock (Generic)
 
 deriving stock instance
-     (Eq (MacroId p), Eq (MacroUnderlying p))
+     (Eq (ExtBinding p), Eq (MacroId p), Eq (MacroUnderlying p))
   => Eq (MacroRef p)
 deriving stock instance
-     (Ord (MacroId p), Ord (MacroUnderlying p))
+     (Ord (ExtBinding p), Ord (MacroId p), Ord (MacroUnderlying p))
   => Ord (MacroRef p)
 deriving stock instance
-     (Show (MacroId p), Show (MacroUnderlying p))
+     (Show (ExtBinding p), Show (MacroId p), Show (MacroUnderlying p))
   => Show (MacroRef p)
 
 -- | @typedef@ reference
@@ -306,34 +299,20 @@ deriving stock instance
 --
 -- The type of the global variable @x@ is roughly:
 --
--- > Ref { name = "T", underlying = TypePrim int }
-type TypedefRef p = Ref (Id p) p
-
--- | External binding reference
+-- > Ref { name = RefLocal "T", underlying = TypePrim int }
 --
--- For example, if we have this C code:
---
--- > struct S {};
--- > extern S x;
---
--- The type of the global variable @x@ is roughly:
---
--- > Ref { name = ResolvedBinding "S", underlying = TypeRef ("S", StructKind) }
-type ExtBindingRef p = Ref (ExtBinding p) p
+-- If an external binding replaces @T@, the name is 'RefExt' with that binding,
+-- and the underlying type is still @TypePrim int@.
+type TypedefRef p = Ref (RefId p) p
 
 -- | A reference to an anonymous struct or union
-data AnonRef p =
-    AnonRef (Id p)
-    -- NOTE: strictness annotations help GHC infer redundant pattern matches
-  | AnonExtBinding !(ExtBindingRef p)
+newtype AnonRef p = AnonRef (RefId p)
 
 anonRefType :: AnonRef p -> Type p
-anonRefType = \case
-    AnonRef ref -> TypeRef ref
-    AnonExtBinding ext -> TypeExtBinding ext
+anonRefType (AnonRef ref) = TypeRef ref
 
-deriving instance (Eq (Id p), Eq (ExtBindingRef p)) => Eq (AnonRef p)
-deriving instance (Show (Id p), Show (ExtBindingRef p)) => Show (AnonRef p)
+deriving stock instance (Eq (Id p), Eq (ExtBinding p)) => Eq (AnonRef p)
+deriving stock instance (Show (Id p), Show (ExtBinding p)) => Show (AnonRef p)
 
 {-------------------------------------------------------------------------------
   Normal forms
@@ -346,8 +325,10 @@ deriving instance (Show (Id p), Show (ExtBindingRef p)) => Show (AnonRef p)
 data TypeTag =
     -- | Full C type, includes all C type constructs
     Full
-    -- | No @typedef@s, external binding specification references, macro-defined
-    -- types, or @enum@s
+    -- | No @typedef@s, macro-defined types, or @enum@s
+    --
+    -- A 'TypeRef' stays, also when an external binding replaces the
+    -- declaration that it refers to.
   | Erased
     -- | All sugar (typedefs and qualifiers like @const@) removed
   | Canonical
@@ -377,16 +358,11 @@ class ( PassAnn        p
       , Show (TypeQualifierF tag p)
       , Eq   (TypeQualifierF tag p)
       , Ord  (TypeQualifierF tag p)
-
-      , Show (TypeExtBindingRefF tag p)
-      , Eq   (TypeExtBindingRefF tag p)
-      , Ord  (TypeExtBindingRefF tag p)
       ) => ValidTypeTag (tag :: TypeTag) (p :: Pass) where
   type family TypeEnumRefF       tag p :: Star
   type family TypeMacroRefF      tag p :: Star
   type family TypedefRefF        tag p :: Star
   type family TypeQualifierF     tag p :: Star
-  type family TypeExtBindingRefF tag p :: Star
 
 instance (
       PassAnn        p
@@ -398,7 +374,6 @@ instance (
   type instance TypeMacroRefF      Full p = MacroRef p
   type instance TypedefRefF        Full p = TypedefRef p
   type instance TypeQualifierF     Full p = TypeQual
-  type instance TypeExtBindingRefF Full p = ExtBindingRef p
 
 instance (
       PassAnn        p
@@ -410,7 +385,6 @@ instance (
   type instance TypeMacroRefF      Erased p = Void
   type instance TypedefRefF        Erased p = Void
   type instance TypeQualifierF     Erased p = TypeQual
-  type instance TypeExtBindingRefF Erased p = Void
 
 instance (
       PassAnn        p
@@ -422,7 +396,6 @@ instance (
   type instance TypeMacroRefF      Canonical p = Void
   type instance TypedefRefF        Canonical p = Void
   type instance TypeQualifierF     Canonical p = Void
-  type instance TypeExtBindingRefF Canonical p = Void
 
 {-------------------------------------------------------------------------------
   Pattern synonyms for safe pointer handling
@@ -486,7 +459,6 @@ buildPointersF n inner
      , TypeVoid
      , TypeBlock
      , TypeQual
-     , TypeExtBinding
   #-}
 
 _completePragmaCoversAllCases :: TypeF tag p -> ()
@@ -504,7 +476,6 @@ _completePragmaCoversAllCases = \case
     TypeVoid{}            -> ()
     TypeBlock{}           -> ()
     TypeQual{}            -> ()
-    TypeExtBinding{}      -> ()
 
 {-------------------------------------------------------------------------------
   Computing normal forms
@@ -538,16 +509,13 @@ instance Normalize Full Erased where
        MacroUnderlying p ~ Type p
     => TypeF Full p
     -> TypeF Erased p
-  normalize = mapTypeF fTypedefRef fQual fExtBindingRef fMacroRef fEnumRef
+  normalize = mapTypeF fTypedefRef fQual fMacroRef fEnumRef
     where
       fTypedefRef :: TypedefRef p -> TypeF Erased p
       fTypedefRef ref = normalize ref.underlying
 
       fQual :: TypeQual -> TypeF Full p -> TypeF Erased p
       fQual qual typ = TypeQual qual $ normalize typ
-
-      fExtBindingRef :: ExtBindingRef p -> TypeF Erased p
-      fExtBindingRef ref = normalize ref.underlying
 
       fMacroRef :: MacroRef p -> TypeF Erased p
       fMacroRef ref = normalize ref.underlying
@@ -556,7 +524,7 @@ instance Normalize Full Erased where
       fEnumRef ref = normalize ref.underlying
 
 instance Normalize Erased Canonical where
-  normalize = mapTypeF absurd fQual absurd absurd absurd
+  normalize = mapTypeF absurd fQual absurd absurd
     where
       fQual ::
            MacroUnderlying p ~ Type p
@@ -588,6 +556,9 @@ getErasedType = normalize
 --
 -- We also report what the dependent needs to know about each dependency (full
 -- shape vs. name only).
+--
+-- A declaration that an external binding replaces is not a dependency: the
+-- binding is defined elsewhere ('RefExt').
 depsOfType :: forall p.
      PassMacro p
   => Type p
@@ -599,20 +570,11 @@ depsOfType = \case
     TypeVoid      -> []
 
     -- Interesting cases
-    TypeRef ref         -> [(ref                           , NeedsShape)]
-    TypeEnum ref        -> [(ref.name                      , NeedsShape)]
-    TypeMacro ref       -> [(macroIdId (Proxy @p) ref.name , NeedsShape)]
-    TypeTypedef ref     -> [(ref.name                      , NeedsShape)]
+    TypeRef ref         -> needsShape ref
+    TypeEnum ref        -> needsShape ref.name
+    TypeMacro ref       -> needsShape (macroIdId (Proxy @p) <$> ref.name)
+    TypeTypedef ref     -> needsShape ref.name
     TypeUnsafePointer t -> second (const NeedsNameOnly) <$> depsOfType t
-
-    -- TODO <https://github.com/well-typed/hs-bindgen/issues/1467>
-    -- We could in /principle/ use extBindingId here to implement this case
-    -- properly. However, one of the use cases of 'depsOfType' is in a check
-    -- whether a type is defined in the current module; 'extBindingId' currently
-    -- omits the module, so this could result in potentially incorrect
-    -- conclusions (if there happens to be a /another/ type of the same name).
-    -- TypeExtBinding extBinding -> [(NeedsShape, extBindingId (Proxy @p) extBinding)]
-    TypeExtBinding _extBinding -> []
 
     -- Recurse
     TypeConstArray _    t -> depsOfType t
@@ -620,6 +582,9 @@ depsOfType = \case
     TypeBlock           t -> depsOfType t
     TypeQual _          t -> depsOfType t
     TypeFun sig           -> bifoldMap depsOfTypeFunArg depsOfType sig
+  where
+    needsShape :: RefId p -> [(Id p, Dependency)]
+    needsShape ref = [(declId, NeedsShape) | declId <- toList ref]
 
 depsOfTypeFunArg ::
      PassMacro p
@@ -684,7 +649,6 @@ findOutermostFunType = go id
       TypeEnum{} -> Nothing
       TypeMacro{} -> Nothing
       TypeTypedef{} -> Nothing
-      TypeExtBinding{} -> Nothing
 
 {-------------------------------------------------------------------------------
   Classification: simple classifiers
@@ -720,23 +684,35 @@ isCanonicalTypeFunction ty =
       _         -> False
 
 -- | Is the canonical type a struct type?
+--
+-- Also when an external binding replaces the struct.
 isCanonicalTypeStruct :: forall tag p.
-     (Normalize tag Canonical, PassId p, MacroUnderlying p ~ Type p)
+     ( Normalize tag Canonical
+     , PassId p
+     , PassExtBinding p
+     , MacroUnderlying p ~ Type p
+     )
   => TypeF tag p -> Bool
 isCanonicalTypeStruct ty =
     case getCanonicalType ty of
       TypeRef ref ->
-        idNameKind (Proxy @p) ref == C.NameKindTagged C.TagKindStruct
+        refNameKind (Proxy @p) ref == C.NameKindTagged C.TagKindStruct
       _otherwise  -> False
 
 -- | Is the canonical type a union type?
+--
+-- Also when an external binding replaces the union.
 isCanonicalTypeUnion :: forall tag p.
-     (Normalize tag Canonical, PassId p, MacroUnderlying p ~ Type p)
+     ( Normalize tag Canonical
+     , PassId p
+     , PassExtBinding p
+     , MacroUnderlying p ~ Type p
+     )
   => TypeF tag p -> Bool
 isCanonicalTypeUnion ty =
     case getCanonicalType ty of
       TypeRef ref ->
-        idNameKind (Proxy @p) ref == C.NameKindTagged C.TagKindUnion
+        refNameKind (Proxy @p) ref == C.NameKindTagged C.TagKindUnion
       _otherwise  -> False
 
 -- | Is the canonical type an array type?
@@ -786,16 +762,15 @@ instance (
     ) => CoercePass Type p p' where
   coercePass = \case
       TypePrim prim           -> TypePrim prim
-      TypeRef uid             -> TypeRef (goId uid)
-      TypeEnum ref            -> TypeEnum (Ref (goId ref.name) (coercePass ref.underlying))
-      TypeMacro ref           -> TypeMacro (MacroRef (goMacroId ref.name) (goMacroUnderlying ref.underlying))
-      TypeTypedef ref         -> TypeTypedef (Ref (goId ref.name) (coercePass ref.underlying))
+      TypeRef ref             -> TypeRef (goId <$> ref)
+      TypeEnum ref            -> TypeEnum (Ref (goId <$> ref.name) (coercePass ref.underlying))
+      TypeMacro ref           -> TypeMacro (MacroRef (goMacroId <$> ref.name) (goMacroUnderlying ref.underlying))
+      TypeTypedef ref         -> TypeTypedef (Ref (goId <$> ref.name) (coercePass ref.underlying))
       TypePointers n typ      -> TypePointers n (coercePass typ)
       TypeFun sig             -> TypeFun (bimap coercePass coercePass sig)
       TypeVoid                -> TypeVoid
       TypeConstArray n typ    -> TypeConstArray n (coercePass typ)
       TypeIncompleteArray typ -> TypeIncompleteArray (coercePass typ)
-      TypeExtBinding ref      -> TypeExtBinding (coercePassExtBindingRef ref)
       TypeBlock typ           -> TypeBlock (coercePass typ)
       TypeQual qual typ       -> TypeQual qual (coercePass typ)
       TypeComplex prim        -> TypeComplex prim
@@ -811,20 +786,9 @@ instance (
 
 instance (
       CoercePassId p p'
-    , CoercePassExtBindingRef p p'
-    ) => CoercePass AnonRef p p' where
-  coercePass = \case
-      AnonRef ref -> AnonRef $ coercePassId (Proxy @'(p, p')) ref
-      AnonExtBinding ext -> AnonExtBinding $ coercePassExtBindingRef ext
-
-class CoercePassExtBindingRef p p' where
-  coercePassExtBindingRef :: ExtBindingRef p -> ExtBindingRef p'
-
-instance (
-      CoercePass Type p p'
     , ExtBinding p ~ ExtBinding p'
-    ) => CoercePassExtBindingRef p p' where
-  coercePassExtBindingRef ref = Ref ref.name (coercePass ref.underlying)
+    ) => CoercePass AnonRef p p' where
+  coercePass (AnonRef ref) = AnonRef (coercePassId (Proxy @'(p, p')) <$> ref)
 
 -- NOTE: see the 'CoercePass Type' instance for why there is no
 -- @ScopedName p ~ ScopedName p'@ constraint here.

@@ -33,6 +33,7 @@ import HsBindgen.Frontend.LanguageC.PartialAST (CName)
 import HsBindgen.Frontend.Pass.ReparseMacroExpansions.LanC (LanC)
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
+import HsBindgen.IR.Pass (DeclRef (..))
 
 {-------------------------------------------------------------------------------
   Definition
@@ -84,7 +85,8 @@ lookupType nm env =
       -- The underlying type '()' is a placeholder. The 'Zip' intermediate pass
       -- fills it in by consulting the annotation carrying information from
       -- pre-reparse 'PrepareReparse'.
-      (True,  _)            -> Just (C.TypeMacro (C.MacroRef macroId ()))
+      (True,  _)            ->
+        Just (C.TypeMacro (C.MacroRef (RefLocal macroId) ()))
       (False, mTypedefType) -> mTypedefType
   where
     macroId :: C.DeclId

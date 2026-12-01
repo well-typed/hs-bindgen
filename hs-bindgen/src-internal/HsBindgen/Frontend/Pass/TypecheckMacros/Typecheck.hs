@@ -116,7 +116,7 @@ fromTcResult ::
   -> Either MacroTypecheckError (CheckedMacro TypecheckMacros l)
 fromTcResult deps = \case
     Macro.TypecheckType x ->
-      Right $ CheckedType $ TypecheckedMacroType (fmap MacroTypeBodyVar x) deps NoAnn
+      Right $ CheckedType $ TypecheckedMacroType (fmap RefLocal x) deps NoAnn
     Macro.TypecheckValue x ->
       Right $ CheckedValue $ TypecheckedMacroValue x deps
     Macro.TypecheckError err ->

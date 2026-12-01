@@ -66,7 +66,7 @@ instance PassMacro MangleNames where
 instance PassExtBinding MangleNames where
   type ExtBinding MangleNames = BindingSpec.ResolvedExtBinding
 
-  extBindingId _ extBinding = extDeclIdPair extBinding
+  extBindingDeclId _ = (.cName)
 
 instance PassCommentDecl MangleNames where
   type CommentDecl MangleNames = Maybe (C.Comment MangleNames)

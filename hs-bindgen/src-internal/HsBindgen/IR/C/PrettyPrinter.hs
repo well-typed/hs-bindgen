@@ -154,10 +154,10 @@ showsType :: forall p.
   -> C.Type p
   -> ShowS
 showsType x (C.TypePrim p)            = C.showsPrimType p . showChar ' ' . x 0
-showsType x (C.TypeRef ref)           = showsId (Proxy @p) ref . showChar ' ' . x 0
-showsType x (C.TypeEnum ref)          = showsId (Proxy @p) ref.name . showChar ' ' . x 0
-showsType x (C.TypeMacro ref)         = showsId (Proxy @p) (macroIdId (Proxy @p) ref.name) . showChar ' ' . x 0
-showsType x (C.TypeTypedef ref)       = showsId (Proxy @p) ref.name . showChar ' ' . x 0
+showsType x (C.TypeRef ref)           = showsRef (Proxy @p) ref . showChar ' ' . x 0
+showsType x (C.TypeEnum ref)          = showsRef (Proxy @p) ref.name . showChar ' ' . x 0
+showsType x (C.TypeMacro ref)         = showsRef (Proxy @p) (macroIdId (Proxy @p) <$> ref.name) . showChar ' ' . x 0
+showsType x (C.TypeTypedef ref)       = showsRef (Proxy @p) ref.name . showChar ' ' . x 0
 showsType x (C.TypePointers n t)      = showsType (\d -> showParen (d > arrayPrec)
                                       $ foldr (.) id (replicate n (showString "*"))
                                       . x (pointerPrec + 1)) t
@@ -173,7 +173,6 @@ showsType x (C.TypeFun sig)           =
     named :: Int -> C.TypeFunArg p -> (ShowS, C.Type p)
     named i arg = (showString "arg" . shows i, arg.typ)
 showsType x C.TypeVoid                 = showString "void " . x 0
-showsType x (C.TypeExtBinding ref)     = showsId (Proxy @p) (extBindingId (Proxy @p) ref.name) . showChar ' ' . x 0
 showsType x (C.TypeBlock t)            = showsType (\_d -> showString "^" . x 0) t
 -- Type qualifiers like @const@ can appear before, and _after_ the type they
 -- refer to. For example,
@@ -256,11 +255,15 @@ showAttributeNewline pur = case pur of
     C.HaskellPureFunction -> showChar '\n'
     C.CPureFunction -> showChar '\n'
 
-showsId :: IsPass p => Proxy p -> Id p -> ShowS
-showsId p declId =
-    case idSourceName p declId of
+-- | Show the name of the referenced declaration as it appears in the C source
+--
+-- An external binding shows the name of the declaration that it replaces.
+-- Panics if the declaration has no such name.
+showsRef :: IsPass p => Proxy p -> RefId p -> ShowS
+showsRef p ref =
+    case refSourceName p ref of
       Just name -> showsDeclName name
-      Nothing   -> panicPure $ "Cannot refer to unnamed decl " ++ show declId
+      Nothing   -> panicPure $ "Cannot refer to unnamed decl " ++ show ref
 
 showsDeclName :: C.DeclName -> ShowS
 showsDeclName = showsText . C.renderDeclNameC

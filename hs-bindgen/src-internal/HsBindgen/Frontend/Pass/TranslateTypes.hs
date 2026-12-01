@@ -8,7 +8,6 @@ import Control.Monad.State (MonadState, State, gets, modify, runState)
 import Control.Monad.Writer.Strict (runWriter)
 import Data.Functor ((<&>))
 
-import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.DelayedMsg
@@ -32,7 +31,6 @@ import HsBindgen.IR.FunSig
 import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.IR.Pass
 import HsBindgen.IR.Translation
-import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
 
@@ -197,7 +195,7 @@ processMacroType ::
   -> DM l (TranslatedMacroType TranslateTypes)
 processMacroType macroType = do
     macroLang <- asks (.macroLang)
-    let typ = macroLang.translateType (fmap macroVarToHsType macroType.body)
+    let typ = macroLang.translateType (fmap varType macroType.body)
     registerSugarInfoM $ Sugar typ
     ffiType <- runFFITypeM TranslateTypesMacroFFIType (FFIType.toFFITypeWithMsgs typ)
     pure TranslatedMacroType {
@@ -206,12 +204,9 @@ processMacroType macroType = do
       , ann     = macroType.ann
       }
   where
-    macroVarToHsType :: MacroTypeBodyVar MangleNames -> Hs.Type
-    macroVarToHsType = \case
-      MacroTypeExtBinding ext ->
-        Hs.ExtBinding ext.hsName ext.cSpec ext.hsSpec
-      MacroTypeBodyVar pair ->
-        Hs.TypRef (Hs.assertNs (Proxy @Hs.NsTypeConstr) pair.hsName) Nothing
+    -- A macro body variable refers to a type, and carries no underlying type
+    varType :: RefId MangleNames -> Hs.Type
+    varType ref = Translation.refType ref Nothing
 
 processFunction ::
      C.Function MangleNames

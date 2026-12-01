@@ -407,7 +407,7 @@ underlyingOpaqueSize ::
   -> Maybe C.OpaqueSize
 underlyingOpaqueSize declDB ty =
     case C.getCanonicalType ty of
-      C.TypeRef declId -> do
+      C.TypeRef (RefLocal declId) -> do
         decl <- DeclDB.lookup declId declDB
         case decl.kind of
           C.DeclStruct s -> pure (C.OpaqueSize s.sizeof s.alignment)
@@ -538,12 +538,7 @@ instance Resolve C.ImplicitField l where
         }
 
 instance Resolve C.AnonRef l where
-  resolve ctx (C.AnonRef ref) = do
-      mResolved <- resolveUseSite ctx ref
-      let underlying' = C.TypeRef ref
-      case mResolved of
-        Just r  -> return $ C.AnonExtBinding $ C.Ref r underlying'
-        Nothing -> return $ C.AnonRef ref
+  resolve ctx (C.AnonRef ref) = C.AnonRef <$> resolveRef ctx ref
 
 resolveIndirectField ::
      HasCallStack
@@ -567,9 +562,10 @@ resolveIndirectField ctx field = do
     else
       Just <$> (reconstruct <$> resolve ctx field.typ <*> pure path')
   where
-    crossesBoundary = \case
-        C.AnonRef{} -> False
-        C.AnonExtBinding{} -> True
+    crossesBoundary :: C.AnonRef ResolveBindingSpecs -> Bool
+    crossesBoundary (C.AnonRef ref) = case ref of
+        RefLocal{} -> False
+        RefExt{}   -> True
 
     reconstruct ::
           C.Type ResolveBindingSpecs
@@ -669,57 +665,32 @@ instance Resolve (Flip TypecheckedMacro l) l where
 instance Resolve (TypecheckedMacroType l) l where
   resolve ctx = \case
       (TypecheckedMacroType body deps ann) -> do
-        body' <- traverse resolveVar body
+        body' <- traverse (resolveRef ctx) body
         pure TypecheckedMacroType{
             body = body'
           , deps = deps
           , ann  = ann
           }
-    where
-      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1969>
-      --
-      -- Usage of 'MacroTypeBodyVar' hints at possible drawbacks of our design
-      -- of 'C.DeclId'. Maybe we can directly refer to external bindings from
-      -- 'C.DeclId'?
-      resolveVar ::
-           MacroTypeBodyVar PreviousPass
-        -> M l (MacroTypeBodyVar ResolveBindingSpecs)
-      resolveVar (MacroTypeExtBinding   x) = absurd x
-      resolveVar (MacroTypeBodyVar declId) = do
-          mExt <- resolveUseSite ctx declId
-          pure $ case mExt of
-            Just ext -> MacroTypeExtBinding ext
-            Nothing  -> MacroTypeBodyVar declId
 
+-- A reference keeps its underlying type, also when an external binding
+-- replaces the declaration that it refers to: normalisation still needs what
+-- that declaration stands for.
 instance Resolve C.Type l where
   resolve ctx = \case
-      C.TypeRef uid -> do
-        mResolved <- resolveUseSite ctx uid
-        let ref' = C.TypeRef uid
-        case mResolved of
-          Just r  -> return $ C.TypeExtBinding $ C.Ref r ref'
-          Nothing -> return ref'
+      C.TypeRef ref ->
+        C.TypeRef <$> resolveRef ctx ref
       C.TypeEnum ref -> do
-        mResolved <- resolveUseSite ctx ref.name
+        name'       <- resolveRef ctx ref.name
         underlying' <- resolve ctx ref.underlying
-        let ref' = C.TypeEnum (C.Ref ref.name underlying')
-        case mResolved of
-          Just r  -> return $ C.TypeExtBinding $ C.Ref r ref'
-          Nothing -> return ref'
+        pure $ C.TypeEnum (C.Ref name' underlying')
       C.TypeMacro ref -> do
-        mResolved <- resolveUseSite ctx ref.name
+        name'       <- resolveRef ctx ref.name
         underlying' <- resolve ctx ref.underlying
-        let ref' = C.TypeMacro (C.MacroRef ref.name underlying')
-        case mResolved of
-          Just r  -> return $ C.TypeExtBinding $ C.Ref r ref'
-          Nothing -> return ref'
+        pure $ C.TypeMacro (C.MacroRef name' underlying')
       C.TypeTypedef ref -> do
-        mResolved <- resolveUseSite ctx ref.name
+        name'       <- resolveRef ctx ref.name
         underlying' <- resolve ctx ref.underlying
-        let ref' = C.TypeTypedef (C.Ref ref.name underlying')
-        case mResolved of
-          Just r  -> return $ C.TypeExtBinding $ C.Ref r ref'
-          Nothing -> return ref'
+        pure $ C.TypeTypedef (C.Ref name' underlying')
 
       -- Recursive cases
       C.TypePointers n t      -> C.TypePointers n <$> resolve ctx t
@@ -742,6 +713,19 @@ instance Resolve C.TypeFunArg l where
           typ = typ'
         , ann = arg.ann
         }
+
+-- | Resolve a reference
+--
+-- A reference to a declaration with an external binding becomes 'RefExt'.
+resolveRef ::
+     HasCallStack
+  => C.DeclId
+     -- ^ The declaration in which we resolve the reference, for trace
+     -- messages only
+  -> RefId PreviousPass
+  -> M l (RefId ResolveBindingSpecs)
+resolveRef ctx (RefLocal declId) =
+    maybe (RefLocal declId) RefExt <$> resolveUseSite ctx declId
 
 resolveUseSite ::
      HasCallStack
