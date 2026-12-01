@@ -352,4 +352,7 @@ defI clss = Map.fromList [
 -- | A single 'Inst.HasFFIType' instance
 hasFFITypeI :: Hs.ExtRef -> Insts
 hasFFITypeI ffiType = Map.singleton Inst.HasFFIType $
+    -- TODO <https://github.com/well-typed/hs-bindgen/issues/2412>: the FFIType
+    -- associated type is added to the HasFFIType instance spec in an ad-hoc
+    -- manner. Can we improve this?
     Require (def { BindingSpec.associated = [Inst.FFIType ffiType]})
