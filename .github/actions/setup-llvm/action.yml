@@ -68,8 +68,10 @@ runs:
     id: macos-release
     shell: bash
     if: ${{ runner.os == 'macOS' }}
+    env:
+      VERSION: ${{ inputs.version }}
     run: |
-      version="${{ inputs.version }}"
+      version=$VERSION
       base="https://github.com/llvm/llvm-project/releases/download"
       case "$version" in
         14) url="$base/llvmorg-14.0.6/clang+llvm-14.0.6-arm64-apple-darwin22.3.0.tar.xz" ;;
@@ -91,9 +93,13 @@ runs:
     uses: actions/cache/restore@v6
     with:
       path: ${{ runner.temp }}/llvm
-      key: llvm-${{ runner.os }}-${{ runner.arch }}-${{ steps.macos-release.outputs.asset }}-1
+      key: llvm-${{ runner.os }}-${{ runner.arch }}-${{ steps.macos-release.outputs.asset }}-2
 
-  # --strip-components=1 normalises the differing top-level directory names.
+  # Of the installation we keep what building and testing hs-bindgen uses: the
+  # clang driver, libclang, the clang resource directory (builtin headers and
+  # compiler-rt) and the libclang headers. libclang-bindings and hs-bindgen
+  # find all of it through LLVM_PATH, without llvm-config. tar fails if a
+  # pattern matches nothing, so a change in the tarball layout fails here.
   - name: Download LLVM/Clang (macOS)
     shell: bash
     if: ${{ runner.os == 'macOS' && steps.macos-restore.outputs.cache-hit != 'true' }}
@@ -101,19 +107,35 @@ runs:
       URL: ${{ steps.macos-release.outputs.url }}
     run: |
       dest="$RUNNER_TEMP/llvm"
+      tarball="$RUNNER_TEMP/llvm.tar.xz"
+      curl -fL --retry 5 --retry-all-errors --connect-timeout 20 -o "$tarball" "$URL"
       mkdir -p "$dest"
-      curl -fL "$URL" | tar -xJ --strip-components=1 -C "$dest"
+      # --strip-components=1 normalises the differing top-level directory
+      # names. bin/clang is a symbolic link to bin/clang-<major>.
+      tar -xJf "$tarball" --strip-components=1 -C "$dest" \
+        '*/bin/clang' '*/bin/clang-[0-9]*' '*/lib/libclang.dylib' \
+        '*/lib/clang' '*/include/clang-c'
+      rm "$tarball"
+      du -sh "$dest"
+
+      # The official releases link LLVM into clang and libclang statically.
+      # Should one load a library from the installation, which we did not
+      # keep, add the library to the patterns above.
+      for f in "$dest"/bin/clang-[0-9]* "$dest/lib/libclang.dylib"; do
+        otool -L "$f" | awk -v self="$(basename "$f")" '
+          NR > 1 && $1 ~ /^@(rpath|loader_path|executable_path)\// && $1 !~ ("/" self "$") {
+            print "::error::" self " loads " $1 ", which is not kept"; bad = 1
+          }
+          END { exit bad }'
+      done
+
       # The official macOS tarball ships libclang.dylib with install name
       # @rpath/libclang.dylib. A configure conftest (libclang-bindings) links
       # it without an rpath, so dyld cannot resolve @rpath at runtime. Rewrite
       # the install name to an absolute path so anything linking libclang finds
       # it with no rpath/DYLD_LIBRARY_PATH needed.
       install_name_tool -id "$dest/lib/libclang.dylib" "$dest/lib/libclang.dylib"
-      # The static archives are for linking against LLVM itself, which we do
-      # not do; they make up most of the installation. This keeps the
-      # compiler-rt archives under lib/clang/.
-      rm -f "$dest"/lib/*.a
-      du -sh "$dest"
+      "$dest/bin/clang" --version
 
   - name: Save LLVM/Clang (macOS)
     if: ${{ runner.os == 'macOS' && steps.macos-restore.outputs.cache-hit != 'true' && inputs.save == 'true' && github.ref == 'refs/heads/main' }}
@@ -128,7 +150,6 @@ runs:
     run: |
       dest="$RUNNER_TEMP/llvm"
       echo "LLVM_PATH=$dest"                   | tee -a "$GITHUB_ENV"
-      echo "LLVM_CONFIG=$dest/bin/llvm-config" | tee -a "$GITHUB_ENV"
       echo "LIBCLANG_PATH=$dest/lib"           | tee -a "$GITHUB_ENV"
       echo "$dest/bin"                         | tee -a "$GITHUB_PATH"
       # hs-bindgen automatically sets SDKROOT, but we still need it to build
