@@ -13,6 +13,14 @@ runs:
   # doesn't fail from a slow mirror, only from a failing one. We remove
   # potentially slow mirrors.
   #
+  # WORKAROUND: the list of removed mirrors grows one entry per incident.
+  # `us-west-2.ec2` was added on 2026-12-02: it served `.deb` files at about
+  # 150 kB/s, so jobs that got it timed out on the LLVM install, while jobs on
+  # the other mirrors fetched the same packages at about 100 MB/s. Remove this
+  # step once CI no longer downloads from the Ubuntu archive on every run (the
+  # pull request "CI survive apt outages" caches the packages), or replace it
+  # with a general rule rather than a list of mirrors.
+  #
   # TODO: reintroduce mirrors once and for all when the following issue is
   # fixed: <https://github.com/actions/runner-images/issues/14823>
   - name: Remove apt mirrors (Linux)
@@ -23,6 +31,7 @@ runs:
       echo "Deleting..."
       sudo sed -i '/azure\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
       sudo sed -i '/us-east-2\.ec2\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
+      sudo sed -i '/us-west-2\.ec2\.archive\.ubuntu\.com/d' /etc/apt/apt-mirrors.txt
       cat /etc/apt/apt-mirrors.txt
 
   # Linux: install from apt. Ubuntu noble ships clang/llvm 14-19 in its own repos;
