@@ -64,8 +64,9 @@ test_adios =
 test_block_typedef :: TestCase
 test_block_typedef =
     defaultTest "edge-cases/block_typedef_parent"
-      & #onBoot     .~ ( #clangArgs % #enableBlocks .~ True )
-      & #onFrontend .~ ( #selectionPredicate .~ BIf (SelectHeader FromAllHeaders) )
+      & #otherHeaders .~ ["edge-cases/block_typedef_child.h"]
+      & #onBoot       .~ ( #clangArgs % #enableBlocks .~ True )
+      & #onFrontend   .~ ( #selectionPredicate .~ BIf (SelectHeader FromAllHeaders) )
 
 test_clang_generated_collision :: TestCase
 test_clang_generated_collision =
@@ -86,6 +87,7 @@ test_clang_generated_collision =
 test_duplicate :: TestCase
 test_duplicate =
     defaultTest "edge-cases/duplicate"
+      & #otherHeaders .~ ["edge-cases/duplicate_macro.h"]
       & #onFrontend .~ (\cfg -> cfg
           & #selectionPredicate .~ BOr
               (BIf $ SelectDecl (DeclNameMatches "function"))
@@ -126,6 +128,7 @@ test_headers =
 test_include_macro :: TestCase
 test_include_macro =
     defaultTest "edge-cases/include_macro_parent"
+      & #otherHeaders .~ ["edge-cases/include_macro_child.h"]
       & #onFrontend .~ ( #selectionPredicate .~ BIf (SelectHeader FromAllHeaders) )
 
 test_iterator :: TestCase
@@ -138,6 +141,7 @@ test_iterator =
 test_ordinary_unnamed_decl :: TestCase
 test_ordinary_unnamed_decl =
     defaultTest "edge-cases/ordinary_unnamed_decl_parent"
+      & #otherHeaders .~ ["edge-cases/ordinary_unnamed_decl_child.h"]
       & #onFrontend .~ ( #selectionPredicate .~ BIf (SelectHeader FromAllHeaders) )
 
 test_select_no_match :: TestCase

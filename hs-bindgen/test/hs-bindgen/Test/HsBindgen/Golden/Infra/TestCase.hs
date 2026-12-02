@@ -9,7 +9,9 @@ module Test.HsBindgen.Golden.Infra.TestCase (
   , macroLangCExpr
   , macroLangEmpty
   , macroLangRaw
+    -- * Derived
   , testInputDirectives
+  , inputArtefacts
     -- * Construction
   , defaultTest
   , defaultFailingTest
@@ -36,6 +38,7 @@ module Test.HsBindgen.Golden.Infra.TestCase (
   , runTestHsBindgenSuccess
   ) where
 
+import Data.Set qualified as Set
 import System.FilePath
 import Test.Tasty (TestName)
 import Test.Tasty.HUnit (assertFailure)
@@ -96,6 +99,17 @@ data TestCase = TestCase {
 
       -- | Name of the header file, e.g., "foo.h"
     , inputHeader :: String
+
+      -- | Names of headers (transitively) included by 'inputHeader', e.g., "foo_inner.h"
+      --
+      -- These headers are primarily used by
+      -- 'Test.HsBindgen.Golden.prop_inputArtefacts'. If this field is not up to
+      -- date, then that property will probably fail.
+      --
+      -- NOTE: this information duplicates the @#include@s that are in the
+      -- @inputHeader@. Maybe it is possible to get this information from
+      -- @libclang@ instead?
+    , otherHeaders :: [FilePath]
 
       -- | Directory that the input header is in, relative to the package root
     , inputDir :: FilePath
@@ -161,6 +175,17 @@ testInputDirectives test =
     map C.DirectiveHashDefine test.hashDefines
       ++ [C.DirectiveHashInclude test.inputHeader]
 
+-- | The set of input artefacts for a test
+--
+-- The file paths are relative to the package root
+inputArtefacts :: TestCase -> Set FilePath
+inputArtefacts test = mconcat [
+      Set.singleton (test.inputDir </> test.inputHeader)
+    , Set.fromList (fmap (test.inputDir </>) test.otherHeaders)
+    , Set.fromList test.specExternal
+    , maybe Set.empty Set.singleton test.specPrescriptive
+    ]
+
 {-------------------------------------------------------------------------------
   Construction
 -------------------------------------------------------------------------------}
@@ -171,6 +196,7 @@ defaultTest ::
 defaultTest fp = TestCase{
       name             = fp
     , inputHeader      = fp <.> "h"
+    , otherHeaders     = []
     , inputDir         = "test-artefacts" </> "headers" </> "golden"
     , outputDir        = "test-artefacts" </> "fixtures" </> fp
     , tracePredicate   = defaultTracePredicate

@@ -173,11 +173,13 @@ test_identical_value =
 test_main_header :: TestCase
 test_main_header =
     defaultTest_custom "macros/redeclaration/main_header"
+      & #otherHeaders .~ ["macros/redeclaration/main_header_inner.h"]
 
 -- | A header without include guard, included twice
 test_noguard :: TestCase
 test_noguard =
     defaultTest_custom "macros/redeclaration/noguard"
+      & #otherHeaders .~ ["macros/redeclaration/noguard_inner.h"]
       -- @G@ is defined in @noguard_inner.h@, which is not a main header, so the
       -- default selection predicate would deselect it.
       & #onFrontend .~ (\cfg -> cfg
