@@ -26,6 +26,7 @@ module HsBindgen.Frontend.DeclDB (
     -- * Traversal
   , Order(..)
   , Edges(..)
+  , outputOrder
   , PassResult(..)
   , traverseActive
   , active
@@ -63,9 +64,10 @@ import Clang.HighLevel.Types
 
 import HsBindgen.BindingSpec (ResolvedExtBinding)
 import HsBindgen.Errors (panicPure)
-import HsBindgen.Frontend.Analysis (Dependency (..))
-import HsBindgen.Frontend.Analysis.DeclUseGraph.Construction qualified as DeclUseGraph
-import HsBindgen.Frontend.Analysis.DeclUseGraph.Definition (DeclUseGraph (..))
+import HsBindgen.Frontend.Analysis.DeclUseGraph (DeclUseGraph, Dependency (..))
+import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
+import HsBindgen.Frontend.Analysis.Deps (depsOfDecl, depsOfDeclParsedMacro)
+import HsBindgen.Frontend.Analysis.IncludeGraph qualified as IncludeGraph
 import HsBindgen.Frontend.DeclDB.ResolveMacro
 import HsBindgen.Frontend.DelayedMsg
 import HsBindgen.Frontend.Pass.ConstructTranslationUnit.IsPass
@@ -123,7 +125,7 @@ data DeclDB l p = DeclDB {
       -- Its vertices are the keys of 'entries'.
       --
       -- The reverse use-decl graph is not stored: see
-      -- 'HsBindgen.Frontend.Analysis.UseDeclGraph.fromDeclUseGraph'.
+      -- 'DeclUseGraph.fromDeclUseGraph'.
     , declUseGraph    :: DeclUseGraph
       -- | Macros whose expansion depends on where they are invoked
       --
@@ -381,19 +383,25 @@ buildDB macroAnalysis isMainHeader =
       }
   where
     finish :: Build l -> DeclDB l Out
-    finish build = withGraph DeclDB{
+    finish build = withEdges DeclDB{
           entries         = build.entries
         , delayedMsgs     = fmap (fmap DelayedParse) build.parseMsgs
-          -- Built once the entries are complete
-        , declUseGraph    = DeclUseGraph Digraph.empty
+        , declUseGraph    = DeclUseGraph.fromVertices (Map.keysSet build.entries)
         , ambiguousMacros = UniqueExpansion.ambiguous macroAnalysis
         }
 
-    withGraph :: DeclDB l Out -> DeclDB l Out
-    withGraph db = db{
+    -- Macros are resolved but not yet typechecked, so we derive their
+    -- dependencies from the resolved macro body.
+    withEdges :: DeclDB l Out -> DeclDB l Out
+    withEdges db = db{
           declUseGraph =
-            DeclUseGraph.construct
-              (keysSet db)
+            foldl'
+              (\graph decl ->
+                DeclUseGraph.insertDeps
+                  decl.id
+                  (depsOfDeclParsedMacro decl.kind)
+                  graph)
+              db.declUseGraph
               (active AnyOrder db)
         }
 
@@ -608,15 +616,14 @@ mergeMsgs oldMsgs newMsgs = oldMsgs ++ filter (`notElem` oldMsgs) newMsgs
 -- * Source order: roughly, how the declarations appear in the C source.
 --   @Parse@ records it in 'C.DeclInfo' (@sourceOrderIndex@), sorting on
 --   source position with @clang_isBeforeInTranslationUnit@ (accurate, but
---   requires Clang >= 20.1). @annSortKey@ (in
---   "HsBindgen.Frontend.Analysis.DeclUseGraph.Query") computes a best-effort
---   source order without that API; it can be inaccurate, e.g. when a header
---   includes another header part-way through its own declarations.
+--   requires Clang >= 20.1). 'annSortKey' computes a best-effort source order
+--   without that API; it can be inaccurate, e.g. when a header includes
+--   another header part-way through its own declarations.
 --
 -- * Dependency order: topological over the dependency edges; if @A@ uses @B@,
 --   then @B@ comes before @A@. 'DependencyOrder' follows the given 'Edges'
 --   and orders the entries that do not depend on each other by a key, such as
---   @annSortKey@.
+--   'annSortKey'.
 --
 -- @Parse@ parses the declarations, macro bodies included, in sequence order;
 -- any other order would work too.
@@ -639,6 +646,43 @@ data Order l p =
 data Edges =
     ShapeEdges -- ^ Only the 'NeedsShape' edges
   | AllEdges   -- ^ Every edge
+
+-- | The order of the generated bindings: dependency order, refined by
+-- best-effort source order
+outputOrder :: HasCallStack => IncludeGraph.IncludeGraph -> Order l p
+outputOrder includeGraph =
+    DependencyOrder ShapeEdges $ \decl ->
+      annSortKey includeOrder decl.info.loc
+  where
+    includeOrder :: IncludeGraph.IncludeOrder
+    includeOrder = IncludeGraph.toIncludeOrder includeGraph
+
+data SortKey = SortKey{
+      sortPathIx :: IncludeGraph.IncludeOrderIx
+    , sortLineNo :: Int
+    , sortColNo  :: Int
+    }
+  deriving (Eq, Ord, Show)
+
+-- | Best-effort source order
+annSortKey ::
+     HasCallStack
+  => IncludeGraph.IncludeOrder
+  -> SingleLoc C.DeclPath
+  -> SortKey
+annSortKey order loc = SortKey{
+      sortPathIx = sortPathIx
+    , sortLineNo = singleLocLine   loc
+    , sortColNo  = singleLocColumn loc
+    }
+  where
+    path = singleLocPath loc
+    -- Unlike a trace message, a declaration whose source is not in the include
+    -- graph means the frontend is broken; there is nothing to salvage.
+    sortPathIx = case IncludeGraph.lookupIncludeOrder order path of
+      IncludeGraph.NotInIncludeGraph ->
+        panicPure $ "Source of declaration " <> show path <> " not in include graph"
+      ix -> ix
 
 -- | The outcome of processing one active declaration in a pass
 data PassResult l p' =
@@ -682,8 +726,11 @@ traverseActive order f db = case order of
 
     graph :: Edges -> Digraph.Digraph Dependency C.DeclId
     graph = \case
-      ShapeEdges -> Digraph.filterEdges (== NeedsShape) db.declUseGraph.graph
-      AllEdges   -> db.declUseGraph.graph
+      ShapeEdges -> Digraph.filterEdges (== NeedsShape) declUseDigraph
+      AllEdges   -> declUseDigraph
+
+    declUseDigraph :: Digraph.Digraph Dependency C.DeclId
+    declUseDigraph = DeclUseGraph.toDigraph db.declUseGraph
 
     entry :: C.DeclId -> Entry l p
     entry declId = case Map.lookup declId db.entries of
@@ -843,7 +890,8 @@ insertDepsOfDecl ::
   -> DeclDB l p
   -> DeclDB l p
 insertDepsOfDecl decl db = db{
-      declUseGraph = DeclUseGraph.insertDepsOfDecl decl db.declUseGraph
+      declUseGraph =
+        DeclUseGraph.insertDeps decl.id (depsOfDecl decl.kind) db.declUseGraph
     }
 
 {-------------------------------------------------------------------------------

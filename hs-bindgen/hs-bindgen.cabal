@@ -171,16 +171,11 @@ library internal
     HsBindgen.Eff
     HsBindgen.Errors
     HsBindgen.Frontend
-    HsBindgen.Frontend.Analysis
     HsBindgen.Frontend.Analysis.DeclUseGraph
-    HsBindgen.Frontend.Analysis.DeclUseGraph.Construction
-    HsBindgen.Frontend.Analysis.DeclUseGraph.Definition
-    HsBindgen.Frontend.Analysis.DeclUseGraph.Query
     HsBindgen.Frontend.Analysis.Deps
     HsBindgen.Frontend.Analysis.IncludeGraph
     HsBindgen.Frontend.Analysis.Typedefs
     HsBindgen.Frontend.Analysis.UnnamedIdUsage
-    HsBindgen.Frontend.Analysis.UseDeclGraph
     HsBindgen.Frontend.DeclDB
     HsBindgen.Frontend.DeclDB.ResolveMacro
     HsBindgen.Frontend.DelayedMsg

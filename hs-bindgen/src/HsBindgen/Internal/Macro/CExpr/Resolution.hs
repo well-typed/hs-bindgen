@@ -6,7 +6,7 @@ import Data.Set qualified as Set
 
 import C.Expr.Syntax qualified as CExpr
 
-import HsBindgen.Frontend.Analysis
+import HsBindgen.Frontend.Analysis.DeclUseGraph (Dependency (..))
 import HsBindgen.Imports
 import HsBindgen.Internal.Macro.CExpr.Type
 import HsBindgen.IR.C qualified as C

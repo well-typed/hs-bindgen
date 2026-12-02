@@ -6,7 +6,7 @@ import Data.Map qualified as Map
 import Data.Set qualified as Set
 
 import HsBindgen.Errors
-import HsBindgen.Frontend.Analysis
+import HsBindgen.Frontend.Analysis.DeclUseGraph (Dependency (..))
 import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.MacroFallback

@@ -47,8 +47,6 @@ module HsBindgen.IR.C.Type (
   , getCanonicalType
 
     -- * Queries
-  , depsOfType
-  , depsOfTypeFunArg
   , getOutermostFunType
 
     -- * Indirections
@@ -76,7 +74,6 @@ module HsBindgen.IR.C.Type (
   ) where
 
 
-import HsBindgen.Frontend.Analysis
 import HsBindgen.Imports
 import HsBindgen.IR.C.Naming qualified as C
 import HsBindgen.IR.FunSig
@@ -597,55 +594,6 @@ getErasedType = normalize
 {-------------------------------------------------------------------------------
   Queries
 -------------------------------------------------------------------------------}
-
--- | The declarations this type depends on (direct dependencies only)
---
--- We also report what the dependent needs to know about each dependency (full
--- shape vs. name only).
-depsOfType :: forall p.
-     PassMacro p
-  => Type p
-  -> [(Id p, Dependency)]
-depsOfType = \case
-    -- Primitive types
-    TypePrim _    -> []
-    TypeComplex _ -> []
-    TypeVoid      -> []
-
-    -- Interesting cases
-    TypeRef ref         -> [(ref                           , NeedsShape)]
-    TypeEnum ref        -> [(ref.name                      , NeedsShape)]
-    TypeMacro ref       -> [(macroIdId (Proxy @p) ref.name , NeedsShape)]
-    TypeTypedef ref     -> [(ref.name                      , NeedsShape)]
-    TypeUnsafePointer t -> nameOnly (depsOfType t)
-
-    -- TODO <https://github.com/well-typed/hs-bindgen/issues/1467>
-    -- We could in /principle/ use extBindingId here to implement this case
-    -- properly. However, one of the use cases of 'depsOfType' is in a check
-    -- whether a type is defined in the current module; 'extBindingId' currently
-    -- omits the module, so this could result in potentially incorrect
-    -- conclusions (if there happens to be a /another/ type of the same name).
-    -- TypeExtBinding extBinding -> [(NeedsShape, extBindingId (Proxy @p) extBinding)]
-    TypeExtBinding _extBinding -> []
-
-    -- A block is a pointer, and a function type has no layout (see
-    -- 'Dependency')
-    TypeBlock t -> nameOnly (depsOfType t)
-    TypeFun sig -> nameOnly (bifoldMap depsOfTypeFunArg depsOfType sig)
-
-    -- Recurse
-    TypeConstArray _    t -> depsOfType t
-    TypeIncompleteArray t -> depsOfType t
-    TypeQual _          t -> depsOfType t
-  where
-    nameOnly :: [(Id p, Dependency)] -> [(Id p, Dependency)]
-    nameOnly = map (second (const NeedsNameOnly))
-
-depsOfTypeFunArg ::
-     PassMacro p
-  => TypeFunArgF Full p
-  -> [(Id p, Dependency)]
-depsOfTypeFunArg arg = depsOfType arg.typ
 
 -- | Get the outermost function type
 --

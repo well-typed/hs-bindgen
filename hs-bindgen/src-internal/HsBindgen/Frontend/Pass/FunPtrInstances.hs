@@ -27,7 +27,7 @@ import Control.Monad.Writer.Strict (runWriter)
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
 
-import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
+import HsBindgen.Frontend.Analysis.Deps (depsOfType)
 import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.FunPtrInstances.IsPass
@@ -83,7 +83,7 @@ funPtrInstances sugars unit = (
     (db', st) =
       flip runState initSt $
         DeclDB.traverseActive
-          (DeclUseGraph.outputOrder unit.includeGraph)
+          (DeclDB.outputOrder unit.includeGraph)
           (processDecl sugars unit.db)
           unit.db
 
@@ -240,7 +240,7 @@ isLocalInstance db = \case
 -- After @Select@, the active declarations are the selected ones.
 isDefinedInCurrentModule :: DeclDB l Select -> C.Type Select -> Bool
 isDefinedInCurrentModule db =
-    any (isDefined . (.cName) . fst) . C.depsOfType
+    any (isDefined . (.cName) . fst) . depsOfType
   where
     isDefined :: C.DeclId -> Bool
     isDefined declId = case DeclDB.lookupEntry declId db of

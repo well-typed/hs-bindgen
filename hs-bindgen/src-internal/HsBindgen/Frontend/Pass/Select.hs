@@ -13,9 +13,8 @@ import Data.Set qualified as Set
 import Clang.HighLevel.Types
 
 import HsBindgen.Errors (panicPure)
+import HsBindgen.Frontend.Analysis.DeclUseGraph (UseDeclGraph)
 import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
-import HsBindgen.Frontend.Analysis.UseDeclGraph (UseDeclGraph)
-import HsBindgen.Frontend.Analysis.UseDeclGraph qualified as UseDeclGraph
 import HsBindgen.Frontend.DeclDB (DeclDB,
                                   Entry (Active, External, Squashed, Unusable),
                                   NotSelectedReason (..), PassFailure (..),
@@ -92,7 +91,7 @@ selectDecls isMainHeader isInMainHeaderDir config unit =
 
         -- Identifiers of transitive dependencies including selection roots.
         rootAndTransDepIds :: Set C.DeclId
-        rootAndTransDepIds = UseDeclGraph.getTransitiveDeps useDeclGraph rootIds
+        rootAndTransDepIds = DeclUseGraph.getTransitiveDeps useDeclGraph rootIds
 
         -- Identifiers of transitive dependencies excluding selection roots.
         strictTransDepIds :: Set C.DeclId
@@ -122,7 +121,7 @@ selectDecls isMainHeader isInMainHeaderDir config unit =
           where
             transDeps :: Set C.DeclId
             transDeps =
-              UseDeclGraph.getStrictTransitiveDeps
+              DeclUseGraph.getStrictTransitiveDeps
                 useDeclGraph
                 (Set.singleton x)
 
@@ -270,7 +269,7 @@ selectDecls isMainHeader isInMainHeaderDir config unit =
     declDB = unit.db
 
     useDeclGraph :: UseDeclGraph
-    useDeclGraph = UseDeclGraph.fromDeclUseGraph declDB.declUseGraph
+    useDeclGraph = DeclUseGraph.fromDeclUseGraph declDB.declUseGraph
 
     match :: Match
     match name loc deprecation =

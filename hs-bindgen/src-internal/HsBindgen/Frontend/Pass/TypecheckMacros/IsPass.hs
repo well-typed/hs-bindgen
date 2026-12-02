@@ -8,7 +8,7 @@ module HsBindgen.Frontend.Pass.TypecheckMacros.IsPass (
   , MacroTypeBodyVar(..)
   ) where
 
-import HsBindgen.Frontend.Analysis (Dependency)
+import HsBindgen.Frontend.Analysis.DeclUseGraph (Dependency)
 import HsBindgen.Frontend.MacroFallback
 import HsBindgen.Frontend.Pass.ConstructTranslationUnit.IsPass
 import HsBindgen.Frontend.Pass.Parse.IsPass (ReparseInfo, Tokens)
