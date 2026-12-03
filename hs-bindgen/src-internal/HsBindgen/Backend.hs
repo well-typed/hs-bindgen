@@ -59,15 +59,13 @@ runBackend tracer config boot frontend = do
           cDecls :: [C.Decl l Final]
           cDecls =
             DeclDB.active (DeclDB.outputOrder final.includeGraph) declDB
-      let (decls, _instanceMap) = Hs.generateDeclarations
-            config.backend.uniqueId
-            boot.baseModule
-            sugars
-            Set.empty
-            mempty
-            insts
-            cDecls
-      pure decls
+      pure $ Hs.generateDeclarations
+        config.backend.uniqueId
+        boot.baseModule
+        sugars
+        Set.empty
+        insts
+        cDecls
 
     -- 2. Apply binding category choice.
     backendHsDecls <- cache "hsDecls" $ do

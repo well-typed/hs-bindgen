@@ -8,14 +8,10 @@ module HsBindgen.Backend.Hs.Translation.Newtype (
   ) where
 
 import Control.Monad.Reader qualified as Reader
-import Control.Monad.State qualified as State
-import Data.Map.Strict qualified as Map
-import Data.Set qualified as Set
 
 import HsBindgen.Backend.Hs.AST qualified as Hs
 import HsBindgen.Backend.Hs.Haddock.Documentation qualified as HsDoc
 import HsBindgen.Backend.Hs.Origin qualified as Origin
-import HsBindgen.Backend.Hs.Translation.Instances qualified as Hs
 import HsBindgen.Backend.Hs.Translation.Monad (HsM)
 import HsBindgen.Backend.Hs.Translation.Monad qualified as HsM
 import HsBindgen.Frontend.Pass.TranslateTypes.FFIType qualified as FFIType
@@ -25,54 +21,34 @@ import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.Language.Haskell qualified as Hs
 
 -- | Smart constructor for creating a 'Hs.Newtype'
+--
+-- The FFI type of the newtype is recorded iff it has a @HasFFIType@ instance.
 newtypeDec ::
-     HasCallStack
-  => Hs.Name Hs.NsTypeConstr
-  -> Hs.Identifier
+     Hs.Name Hs.NsTypeConstr
   -> Hs.Name Hs.NsConstr
   -> Hs.Field
   -> FFITypeOverride
   -> Origin.Decl Origin.Newtype
   -> Maybe HsDoc.Comment
-  -> Set Inst.TypeClass -- ^ Candidate instances
-  -> Set Inst.TypeClass -- ^ Known instances
+  -> Set Inst.TypeClass -- ^ Instances
   -> HsM Hs.Newtype
-newtypeDec name ident constr field override orig comment candidateInsts knownInsts = do
-    hsNewtype <- aux <$> Reader.ask <*> State.get
-    State.modify' $ #instanceMap %~ Map.insert ident hsNewtype.instances
-    pure hsNewtype
+newtypeDec name constr field override orig comment insts = do
+    env <- Reader.ask
+    pure Hs.Newtype {
+        name      = name
+      , constr    = constr
+      , ffiType   = ffiType env
+      , field     = field
+      , origin    = orig
+      , instances = insts
+      , comment   = comment
+      }
   where
-    aux :: HsM.Env -> HsM.St -> Hs.Newtype
-    aux env transState = Hs.Newtype {
-            name      = name
-          , constr    = constr
-          , ffiType   = ffiType
-          , field     = field
-          , origin    = orig
-          , instances = correctedInsts
-          , comment   = comment
-          }
-      where
-        resolvedInsts :: Set Inst.TypeClass
-        resolvedInsts =
-          Hs.getInstances
-            transState.instanceMap
-            candidateInsts
-            [field.typ]
-
-        insts :: Set Inst.TypeClass
-        insts = knownInsts <> resolvedInsts
-
-        ffiType :: Maybe (Hs.ExtRef Hs.NsTypeConstr)
-        correctedInsts :: Set Inst.TypeClass
-        (ffiType, correctedInsts)
-          | Inst.HasFFIType `elem` insts
-          , Just ffi <- withOverride override (FFIType.toFFIType env.sugars field.typ)
-          = ( Just (Hs.ffiExtRef ffi)
-            , insts )
-          | otherwise
-          = ( Nothing
-            , Inst.HasFFIType `Set.delete` insts )
+    ffiType :: HsM.Env -> Maybe (Hs.ExtRef Hs.NsTypeConstr)
+    ffiType env = do
+        guard $ Inst.HasFFIType `elem` insts
+        ffi <- withOverride override (FFIType.toFFIType env.sugars field.typ)
+        pure $ Hs.ffiExtRef ffi
 
 data FFITypeOverride =
     NoOverride

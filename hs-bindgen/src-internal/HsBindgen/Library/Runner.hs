@@ -73,7 +73,6 @@ import HsBindgen.Frontend.ProcessIncludes (GetMainHeaders)
 import HsBindgen.Frontend.SortMsgs (sortMsgs)
 import HsBindgen.Frontend.TranslationUnit (TranslationUnit (..))
 import HsBindgen.IR.C qualified as C
-import HsBindgen.IR.FunPtrInstance (FunPtrInstance)
 import HsBindgen.IR.Translation (DeclIdPair (..))
 import HsBindgen.Library qualified as Library
 import HsBindgen.Macro.Interface qualified as Macro
@@ -322,7 +321,7 @@ runLibrary
           Left err   -> pure (Left err)
           Right plan ->
             Right <$>
-              generate canonicalIncludeDirs placement tuFinal sugars insts plan
+              generate canonicalIncludeDirs placement tuFinal sugars plan
   where
     fns = config.frontend.fieldNamingStrategy
 
@@ -337,10 +336,9 @@ runLibrary
       -> Library.Placement
       -> TranslationUnit l Final
       -> SugarInfos
-      -> [FunPtrInstance] -- ^ In output order
       -> Library.Plan l
       -> IO LibraryResult
-    generate includeDirs placement tuFinal sugars insts plan = do
+    generate includeDirs placement tuFinal sugars plan = do
         -- Inform the user when cycles are present and boot files will be
         -- generated for the affected modules.
         unless (all (Set.null . (.sourcePeers)) plan.units) $
@@ -376,28 +374,7 @@ runLibrary
           parseMeta <- getCached frontend.parseMeta
           pure (format, parseMeta)
 
-        -- The instance map covers every active declaration, and so the
-        -- declarations of every unit.
-        let activeDecls =
-              DeclDB.active
-                (DeclDB.outputOrder tuFinal.includeGraph)
-                tuFinal.db
-
-            -- TODO <https://github.com/well-typed/hs-bindgen/issues/1447>
-            -- An instance resolution pass in the frontend would record the
-            -- instances on the C declarations, so this extra translation would
-            -- go away.
-            (_allDecls, fullInstanceMap) =
-              Hs.generateDeclarations
-                config.backend.uniqueId
-                baseModule
-                sugars
-                Set.empty
-                mempty
-                insts
-                activeDecls
-
-            -- Encode the binding specification of a unit. A unit gets one if
+        let -- Encode the binding specification of a unit. A unit gets one if
             -- it has at least one CType declaration or squashed typedef;
             -- omitted types alone do not get one.
             encodeBindingSpec ::
@@ -423,8 +400,7 @@ runLibrary
 
             unitOutputs =
               [ processUnit
-                  macroLang rootDirs doxygen sugars fullInstanceMap
-                            encodeBindingSpec unitPlan
+                  macroLang rootDirs doxygen sugars encodeBindingSpec unitPlan
               | unitPlan <- plan.units
               ]
 
@@ -501,23 +477,19 @@ runLibrary
       -> [C.RootDirective C.HashIncludeArg]
       -> Doxygen
       -> SugarInfos
-      -> Hs.InstanceMap
       -> (Library.UnitPlan l -> [HsAST.Decl l] -> Maybe ByteString)
          -- ^ Encode the binding specification of a unit, given its types
       -> Library.UnitPlan l
       -> LibraryUnitOutput
     processUnit
-      macroLang rootDirs doxygen sugars instanceMap encodeBindingSpec unitPlan =
+      macroLang rootDirs doxygen sugars encodeBindingSpec unitPlan =
       let
-        -- The instance map this backend run returns is discarded: 'generate'
-        -- already built the map for all active declarations and passes it in.
-        (hsDecls, _) =
+        hsDecls =
           Hs.generateDeclarations
             config.backend.uniqueId
             unitPlan.baseModule
             sugars
             unitPlan.sourcePeers
-            instanceMap
             unitPlan.instances
             unitPlan.decls
 

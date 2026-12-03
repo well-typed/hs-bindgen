@@ -248,8 +248,7 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 -- @ToFunPtr@ and @FromFunPtr@ (see "HsBindgen.Frontend.Pass.FunPtrInstances").
 -- It visits the declarations in dependency order over the
 -- 'HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsShape' edges, functions and
--- globals last. For now, the backend still resolves instances itself, and
--- panics if its instances differ from the annotations.
+-- globals last. The backend generates the instances the annotations name.
 --
 -- Constraints:
 --

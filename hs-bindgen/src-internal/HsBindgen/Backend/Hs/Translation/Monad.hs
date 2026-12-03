@@ -8,41 +8,25 @@
 module HsBindgen.Backend.Hs.Translation.Monad (
     HsM
   , runHsM
-  , St(..)
-  , initSt
   , Env(..)
   , initEnv
   ) where
 
 import Control.Monad.Reader
-import Control.Monad.State.Lazy
 
-import HsBindgen.Backend.Hs.Translation.Instances
 import HsBindgen.Config.Prelims
 import HsBindgen.Frontend.Pass.TranslateTypes.SugarInfo (SugarInfos)
-import HsBindgen.Imports
 import HsBindgen.Instances qualified as Inst
 
-newtype HsM a = HsM (ReaderT Env (State St) a)
+newtype HsM a = HsM (Reader Env a)
   deriving newtype (Functor, Applicative, Monad)
-  deriving newtype (MonadState St)
   deriving newtype (MonadReader Env)
 
 runHsM ::
      Env
-  -> InstanceMap
   -> HsM a
-  -> (a, InstanceMap)
-runHsM env im0 (HsM m) =
-    fmap (.instanceMap) $ runState (runReaderT m env) (initSt im0)
-
-data St = St {
-      instanceMap :: InstanceMap
-    }
-  deriving stock (Generic)
-
-initSt :: InstanceMap -> St
-initSt = St
+  -> a
+runHsM env (HsM m) = runReader m env
 
 data Env = Env {
     uniqueId           :: UniqueId
