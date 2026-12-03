@@ -158,7 +158,7 @@ following content.
 ```yaml
 version:
   hs_bindgen: 1.0.0.0
-  binding_specification: '1.0'
+  binding_specification: '2.0'
 
 hsmodule: Vector
 
@@ -260,7 +260,7 @@ needed because no defaults need to be changed.
 ```yaml
 version:
   hs_bindgen: 1.0.0.0
-  binding_specification: '1.0'
+  binding_specification: '2.0'
 
 ctypes:
   - headers: vector.h
@@ -324,7 +324,7 @@ The resulting binding specification is as follows.
 ```yaml
 version:
   hs_bindgen: 1.0.0.0
-  binding_specification: '1.0'
+  binding_specification: '2.0'
 
 hsmodule: Vector
 
@@ -414,7 +414,7 @@ specification.
 ```yaml
 version:
   hs_bindgen: 1.0.0.0
-  binding_specification: '1.0'
+  binding_specification: '2.0'
 
 hsmodule: Vector.Types
 
@@ -989,6 +989,46 @@ Instances are specified as follows:
                 hsname: Foo
     ```
 
+* In some cases, instances need to specify additional information about
+  *associated type synonyms*. For example, a `HasFFIType` class instance always
+  needs to specify an `FFIType` associated type synonym (see the manual section
+  on [FFI types][manual:ffi-types]).
+
+  Associated types are specified in an instance specification object, where the
+  type class is specified using key `class` and the associated types are
+  specified using key `associated`, as a list of objects with the following
+  keys.
+
+  * `type` specifies the name of the associated type synonym, as a string.
+  * `hsmodule` specifies the module of the associated type synonym *definition*,
+    as a string.
+  * `hsname` specifies the type name of the associated type synonym
+    *definition*, as a string.
+
+  In the following example, an instance of the `HasFFIType` type class is
+  specified with an `FFIType` associated type synonym.
+
+  ```yaml
+  hstypes:
+  - hsname: T
+    instances:
+    - class: HasFFIType
+      associated:
+      - type: FFIType
+        hsmodule: M
+        hsname: F
+  ```
+
+  In Haskell, the corresponding associated type synonym definition would be
+  `FFIType T = M.F`.
+
+  Associated type synonyms in external binding specifications are currently only
+  used for the `FFIType` associated type synonym of the `HasFFIType` class. In
+  all other cases, `hs-bindgen` ignores the specified associated type synonyms.
+
+  Associated type synonyms are not supported by prescriptive binding
+  specifications: they can be specified, but `hs-bindgen` will ignore them.
+
 When using a binding specification as a prescriptive binding specification,
 to guide the generation of bindings, specifying instances is optional.  One
 must specify instances to deviate from defaults, and one can specify instances
@@ -1006,6 +1046,7 @@ types that use the external bindings.
 [issue:1766]: https://github.com/well-typed/hs-bindgen/issues/1766
 [issue:648]: https://github.com/well-typed/hs-bindgen/issues/648
 [manual:c-names]: ../c-names.md
+[manual:ffi-types]: ../translation/ffi-types.md
 [manual:portability-platform-dependent-types]: portability.md#inherent-non-portability-platform-dependent-types
 [source:game_internal.h]: ../../c/game_internal.h
 [source:game_player.h]: ../../c/game_player.h

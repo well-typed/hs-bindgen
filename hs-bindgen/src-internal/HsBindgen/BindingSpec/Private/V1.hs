@@ -1,17 +1,13 @@
 {-# LANGUAGE TemplateHaskell #-}
 
--- | Binding specification
+-- | Binding specification format V1
 --
--- This /private/ module may only be used by "HsBindgen.BindingSpec" and
--- sub-modules.
+-- This is an old version of the binding specification format that is only kept
+-- for backwards compatibility with binding specification format V2. See 'parseValue'.
+--
+-- This /private/ module may only be used by "HsBindgen.BindingSpec.Private.V2".
 --
 -- Intended for qualified import.
---
--- When defining the current public interface:
---
--- > import HsBindgen.BindingSpec.Private.V1 qualified as BindingSpec
---
--- When distinguishing separate versions:
 --
 -- > import HsBindgen.BindingSpec.Private.V1 (V1)
 -- > import HsBindgen.BindingSpec.Private.V1 qualified as V1
@@ -21,7 +17,6 @@ module HsBindgen.BindingSpec.Private.V1 (
     -- * Types
   , BindingSpec(..)
   , UnresolvedBindingSpec
-  , ResolvedBindingSpec
   , CTypeSpec(..)
   , CEnumSpec(..)
   , HsTypeSpec(..)
@@ -33,56 +28,30 @@ module HsBindgen.BindingSpec.Private.V1 (
     -- ** Instances
   , InstanceSpec(..)
     -- * API
-  , empty
-  , getCTypes
-  , lookupCTypeSpec
-  , lookupHsTypeSpec
     -- ** YAML/JSON
-  , readFile
-  , encode
-    -- ** Header resolution
-  , resolve
-    -- ** Merging
-  , MergedBindingSpecs
-  , merge
-  , lookupMergedBindingSpecs
+  , parseValue
     -- ** Aeson representation
   , V1
   ) where
 
 import Prelude hiding (readFile)
 
-import Data.Aeson ((.!=), (.:), (.:?), (.=))
+import Data.Aeson ((.!=), (.:), (.:?))
 import Data.Aeson qualified as Aeson
 import Data.Aeson.KeyMap qualified as KM
 import Data.Aeson.Types qualified as Aeson
-import Data.ByteString (ByteString)
-import Data.ByteString.Lazy qualified as BSL
-import Data.Function (on)
-import Data.List qualified as List
 import Data.Map.Strict qualified as Map
-import Data.Ord qualified as Ord
 import Data.Set qualified as Set
 import Data.Text qualified as Text
-import Data.Yaml.Pretty qualified
 import Text.Read (readMaybe)
-import Text.SimplePrettyPrint qualified as PP
-
-import Clang.Args
-import Clang.Paths
 
 import HsBindgen.BindingSpec.Private.Common
 import HsBindgen.BindingSpec.Private.Version
-import HsBindgen.Config.MangleCandidate (MangleCandidate (..))
-import HsBindgen.Config.MangleCandidate qualified as MangleCandidate
-import HsBindgen.Errors
 import HsBindgen.Imports
 import HsBindgen.Instances qualified as Inst
 import HsBindgen.IR.C qualified as C
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Orphans ()
-import HsBindgen.Resolve
-import HsBindgen.Util.Monad
 import HsBindgen.Util.Tracer
 
 {-------------------------------------------------------------------------------
@@ -135,18 +104,12 @@ data BindingSpec header = BindingSpec {
       -- | Haskell type specifications
     , hsTypes :: Map (Hs.Name Hs.NsTypeConstr) HsTypeSpec
     }
-  deriving stock (Eq, Generic, Show)
 
 -- | Binding specification with unresolved headers
 --
 -- The headers are as specified in a C include directive, relative to a
 -- directory in the C include search path.
 type UnresolvedBindingSpec = BindingSpec C.HashIncludeArg
-
--- | Binding specification with resolved headers
---
--- The resolved header is the canonical on-disk path in the current environment.
-type ResolvedBindingSpec = BindingSpec (C.HashIncludeArg, RealPath)
 
 --------------------------------------------------------------------------------
 
@@ -155,7 +118,6 @@ data CTypeSpec = CTypeSpec {
       hsName :: Maybe (Hs.Name Hs.NsTypeConstr)
     , enum   :: Maybe CEnumSpec -- ^ Specified for C @enum@ types
     }
-  deriving stock (Show, Eq, Ord, Generic)
 
 --------------------------------------------------------------------------------
 
@@ -163,10 +125,7 @@ data CTypeSpec = CTypeSpec {
 data CEnumSpec =
     CEnumOpen   -- ^ C @enum@ may have values other than those declared
   | CEnumClosed -- ^ C @enum@ may only have declared vlaues
-  deriving stock (Bounded, Enum, Eq, Generic, Ord, Show)
-
-instance Default CEnumSpec where
-  def = CEnumOpen
+  deriving stock (Bounded, Enum)
 
 --------------------------------------------------------------------------------
 
@@ -177,13 +136,6 @@ data HsTypeSpec = HsTypeSpec {
 
        -- | Instance specification
     , instances :: Map Inst.TypeClass (Omittable InstanceSpec)
-    }
-  deriving stock (Show, Eq, Ord, Generic)
-
-instance Default HsTypeSpec where
-  def = HsTypeSpec{
-      hsRep     = Nothing
-    , instances = Map.empty
     }
 
 hsSpecFFIType :: HsTypeSpec -> Maybe HsFFIType
@@ -216,14 +168,12 @@ data HsTypeRep =
     --
     -- A type is generated using @type@.
     HsTypeRepTypeAlias
-  deriving stock (Show, Eq, Ord, Generic)
 
 -- | Haskell record representation
 data HsRecordRep = HsRecordRep {
       constructor :: Maybe (Hs.Name Hs.NsConstr)
     , fields      :: Maybe [Hs.Name Hs.NsVar]
     }
-  deriving stock (Show, Eq, Ord, Generic)
 
 instance Default HsRecordRep where
   def = HsRecordRep{
@@ -242,10 +192,8 @@ data HsNewtypeRep = HsNewtypeRep {
       -- | FFI type
     , ffiType :: Maybe HsFFIType
     }
-  deriving stock (Show, Eq, Ord, Generic)
 
 data HsFFIType = HsFFIType { unwrap :: Hs.ExtRef }
-  deriving stock (Show, Eq, Ord, Generic)
 
 instance Default HsNewtypeRep where
   def = HsNewtypeRep{
@@ -270,293 +218,36 @@ data InstanceSpec = InstanceSpec {
       -- If specified, /all/ constraints must be listed.
     , constraints :: [Inst.Constraint]
     }
-  deriving stock (Show, Eq, Ord, Generic)
-
-instance Default InstanceSpec where
-  def = InstanceSpec{
-      strategy    = Nothing
-    , constraints = []
-    }
-
-{-------------------------------------------------------------------------------
-  API
--------------------------------------------------------------------------------}
-
--- | Construct an empty binding specification for the given module
-empty :: Hs.ModuleName -> BindingSpec header
-empty hsModuleName = BindingSpec{
-      moduleName = hsModuleName
-    , cTypes     = Map.empty
-    , hsTypes    = Map.empty
-    }
-
--- | Get the C types in a binding specification
-getCTypes :: ResolvedBindingSpec -> Map C.DeclId [Set RealPath]
-getCTypes spec = map (Set.map snd . fst) <$> spec.cTypes
-
--- | Lookup a C type in a 'ResolvedBindingSpec'
-lookupCTypeSpec ::
-     C.DeclId
-  -> Set RealPath
-  -> ResolvedBindingSpec
-  -> Maybe (Hs.ModuleName, Omittable CTypeSpec)
-lookupCTypeSpec cDeclId headers spec = do
-    ps <- Map.lookup cDeclId spec.cTypes
-    oCTypeSpec <- lookupBy (not . Set.disjoint headers . Set.map snd) ps
-    return (spec.moduleName, oCTypeSpec)
-
--- | Lookup a Haskell type in a 'ResolvedBindingSpec'
-lookupHsTypeSpec ::
-     Hs.Name Hs.NsTypeConstr
-  -> ResolvedBindingSpec
-  -> Maybe HsTypeSpec
-lookupHsTypeSpec hsName spec = Map.lookup hsName spec.hsTypes
 
 {-------------------------------------------------------------------------------
   API: YAML/JSON
 -------------------------------------------------------------------------------}
 
--- | Read a binding specification file
---
--- The format is determined by the filename extension.
-readFile ::
-     Tracer BindingSpecReadMsg
-  -> BindingSpecCompatibility
-  -> Maybe Hs.ModuleName
-  -> FilePath
-  -> IO (Maybe UnresolvedBindingSpec)
-readFile tracer cmpt mHsModuleName path = readVersion tracer path >>= \case
-    Nothing -> return Nothing
-    Just (aVersion, value)
-      | isCompatBindingSpecVersions
-          cmpt
-          aVersion.bindingSpec
-          currentBindingSpecVersion -> do
-            traceWith tracer $ withCallStack $ BindingSpecReadParseVersion path aVersion
-            case Aeson.fromJSON value of
-              Aeson.Success arep ->
-                case fromABindingSpec mHsModuleName path arep of
-                  Right (errs, spec) -> do
-                    mapM_ (traceWith tracer . withCallStack) errs
-                    return (Just spec)
-                  Left err -> do
-                    traceWith tracer (withCallStack err)
-                    return Nothing
-              Aeson.Error err -> do
-                traceWith tracer $ withCallStack $ BindingSpecReadAesonError path err
-                return Nothing
-      | otherwise -> do
-          traceWith tracer $ withCallStack $ BindingSpecReadIncompatibleVersion path aVersion
-          return Nothing
-
--- | Encode a binding specification
-encode ::
-     (C.DeclId -> C.DeclId -> Ordering)
-  -> Format
-  -> UnresolvedBindingSpec
-  -> ByteString
-encode compareCDeclId = \case
-    FormatJSON -> encodeJson' . toABindingSpec compareCDeclId
-    FormatYAML -> encodeYaml' . toABindingSpec compareCDeclId
-
-encodeJson' :: ARep V1 UnresolvedBindingSpec -> ByteString
-encodeJson' = BSL.toStrict . Aeson.encode
-
-encodeYaml' :: ARep V1 UnresolvedBindingSpec -> ByteString
-encodeYaml' = Data.Yaml.Pretty.encodePretty yamlConfig
-  where
-    yamlConfig :: Data.Yaml.Pretty.Config
-    yamlConfig =
-          Data.Yaml.Pretty.setConfCompare (compare `on` keyPosition)
-        $ Data.Yaml.Pretty.defConfig
-
-    keyPosition :: Text -> Int
-    keyPosition = \case
-      -- ABindingSpec:1
-      "version"               ->  0
-      -- AVersion:1
-      "hs_bindgen"            ->  1
-      -- AVersion:2
-      "binding_specification" ->  2
-      -- AOmittable:1
-      "omit"                  ->  3
-      -- AInstanceSpec:1, AConstraintSpec:1
-      "class"                 ->  4
-      -- AInstanceSpec:2
-      "strategy"              ->  5
-      -- AInstanceSpec:3
-      "constraints"           ->  6
-      -- ABindingSpec:2, AConstraintSpec:2, HsFFIType:1
-      "hsmodule"              ->  7
-      -- ABindingSpec:3
-      "ctypes"                ->  8
-      -- ABindingSpec:4
-      "hstypes"               ->  9
-      -- ACTypeSpec:1
-      "headers"               -> 10
-      -- ACTypeSpec:2
-      "cname"                 -> 11
-      -- ACTypeSpec:3, AHsTypeSpec:1, AConstraintSpec:3, HsFFIType:2
-      "hsname"                -> 12
-      -- ACTypeSpec:4
-      "enum"                  -> 13
-      -- AHsTypeSpec:2
-      "representation"        -> 14
-      -- AHsTypeSpec:3
-      "instances"             -> 15
-      -- AHsTypeRep:1
-      "record"                -> 16
-      -- AHsTypeRep:2
-      "newtype"               -> 17
-      -- HsRecordRep:1, HsNewtypeRep:1
-      "constructor"           -> 18
-      -- HsRecordRep:2, HsNewtypeRep:2
-      "fields"                -> 19
-      -- HsNewtypeRep:3
-      "ffitype"               -> 20
-      key -> panicPure $ "Unknown key: " ++ show key
-
-{-------------------------------------------------------------------------------
-  API: Header resolution
--------------------------------------------------------------------------------}
-
--- | Resolve headers in a binding specification
-resolve ::
-     Tracer BindingSpecResolveMsg
-  -> (ResolveHeaderMsg -> BindingSpecResolveMsg)
-  -> ClangArgs
-  -> UnresolvedBindingSpec
-  -> IO ResolvedBindingSpec
-resolve tracer injResolveHeader args uSpec = do
-    headerMap <-
-      resolveHeaders (contramap injResolveHeader tracer) args allHeaders
-
-    let lookup' :: C.HashIncludeArg -> Maybe (C.HashIncludeArg, RealPath)
-        lookup' uHeader = (uHeader,) <$> Map.lookup uHeader headerMap
-
-        resolveSet ::
-             Set C.HashIncludeArg
-          -> Maybe (Set (C.HashIncludeArg, RealPath))
-        resolveSet uHeaders =
-          case mapMaybe lookup' (Set.toList uHeaders) of
-            []       -> Nothing
-            rHeaders -> Just (Set.fromList rHeaders)
-
-        resolveType ::
-             C.DeclId
-          -> (Set C.HashIncludeArg, a)
-          -> IO (Maybe (Set (C.HashIncludeArg, RealPath), a))
-        resolveType cDeclId (uHeaders, x) = case resolveSet uHeaders of
-          Just rHeaders -> return $ Just (rHeaders, x)
-          Nothing       -> do
-            traceWith tracer $ withCallStack $ BindingSpecResolveTypeDropped cDeclId
-            return Nothing
-
-        resolveTypes ::
-             C.DeclId
-          -> [(Set C.HashIncludeArg, a)]
-          -> IO
-               ( Maybe
-                   (C.DeclId, [(Set (C.HashIncludeArg, RealPath), a)])
-               )
-        resolveTypes cDeclId uKVs =
-          mapMaybeM (resolveType cDeclId) uKVs >>= \case
-            rKVs
-              | null rKVs -> return Nothing
-              | otherwise -> return $ Just (cDeclId, rKVs)
-
-    cTypes <- Map.fromList <$>
-      mapMaybeM (uncurry resolveTypes) (Map.toList uSpec.cTypes)
-    return BindingSpec{
-        moduleName = uSpec.moduleName
-      , cTypes     = cTypes
-      , hsTypes    = uSpec.hsTypes
-      }
-  where
-    allHeaders :: Set C.HashIncludeArg
-    allHeaders = mconcat $ fst <$> concat (Map.elems uSpec.cTypes)
-
-{-------------------------------------------------------------------------------
-  API: Merging
--------------------------------------------------------------------------------}
-
--- | Merged (external) binding specifications
---
--- While a tt'HsBindgen.BindingSpec.Private.V1.BindingSpec' is specific to a Haskell module, this type supports
--- binding specifications across multiple Haskell modules.  It is a performance
--- optimization for resolving external binding specifications.
-newtype MergedBindingSpecs = MergedBindingSpecs {
-      map :: Map C.DeclId [(Set RealPath, ResolvedBindingSpec)]
-    }
-  deriving stock (Show)
-
--- | Merge (external) binding specifications
-merge ::
-     [ResolvedBindingSpec]
-  -> ([BindingSpecMergeMsg], MergedBindingSpecs)
-merge =
-      bimap mkTypeErrs (MergedBindingSpecs . snd)
-    . foldl' mergeSpec (Set.empty, (Map.empty, Map.empty))
-  where
-    mkTypeErrs :: Set C.DeclId -> [BindingSpecMergeMsg]
-    mkTypeErrs = fmap BindingSpecMergeConflict . Set.toList
-
-    mergeSpec ::
-         ( Set C.DeclId
-         , ( Map C.DeclId (Set C.HashIncludeArg)
-           , Map C.DeclId [(Set RealPath, ResolvedBindingSpec)]
-           )
-         )
-      -> ResolvedBindingSpec
-      -> ( Set C.DeclId
-         , ( Map C.DeclId (Set C.HashIncludeArg)
-           , Map C.DeclId [(Set RealPath, ResolvedBindingSpec)]
-           )
-         )
-    mergeSpec ctx spec =
-        foldl' (mergeType spec) ctx
-      . map (fmap (map fst))
-      $ Map.toList spec.cTypes
-
-    mergeType ::
-         ResolvedBindingSpec
-      -> ( Set C.DeclId
-         , ( Map C.DeclId (Set C.HashIncludeArg)
-           , Map C.DeclId [(Set RealPath, ResolvedBindingSpec)]
-           )
-         )
-      -> (C.DeclId, [Set (C.HashIncludeArg, RealPath)])
-      -> ( Set C.DeclId
-         , ( Map C.DeclId (Set C.HashIncludeArg)
-           , Map C.DeclId [(Set RealPath, ResolvedBindingSpec)]
-           )
-         )
-    mergeType spec (dupSet, (seenMap, acc)) (cDeclId, sourceSets) =
-      let seenS = Set.unions $ map (Set.map fst) sourceSets
-          keyS  = Set.unions $ map (Set.map snd) sourceSets
-          acc'  = Map.insertWith (++) cDeclId [(keyS, spec)] acc
-      in  case Map.insertLookupWithKey (const (<>)) cDeclId seenS seenMap of
-            (Nothing, seenMap') -> (dupSet, (seenMap', acc'))
-            (Just eS, seenMap')
-              | Set.disjoint eS seenS -> (dupSet, (seenMap', acc'))
-              | otherwise -> (Set.insert cDeclId dupSet, (seenMap', acc'))
-
--- | Lookup type specs in t'MergedBindingSpecs'
-lookupMergedBindingSpecs ::
-     C.DeclId
-  -> Set RealPath
-  -> MergedBindingSpecs
-  -> Maybe (Hs.ModuleName, Omittable CTypeSpec, Maybe HsTypeSpec)
-lookupMergedBindingSpecs cDeclId headers specs = do
-    spec <- lookupBy (not . Set.disjoint headers)
-      =<< Map.lookup cDeclId specs.map
-    (hsModuleName, oCTypeSpec) <- lookupCTypeSpec cDeclId headers spec
-    let mHsTypeSpec = case oCTypeSpec of
-          Require cTypeSpec -> do
-            hsName <- cTypeSpec.hsName
-            lookupHsTypeSpec hsName spec
-          Omit -> Nothing
-    return (hsModuleName, oCTypeSpec, mHsTypeSpec)
+parseValue :: ParseSpecFunction UnresolvedBindingSpec
+parseValue tracer cmpt mHsModuleName path aVersion value
+  | isCompatBindingSpecVersions
+      cmpt
+      aVersion.bindingSpec
+      currentBindingSpecVersion
+  = do
+      traceWith tracer $ withCallStack $
+        BindingSpecReadCompatibleVersion path currentBindingSpecVersion aVersion.bindingSpec
+      case Aeson.fromJSON value of
+        Aeson.Success arep ->
+          case fromABindingSpec mHsModuleName path arep of
+            Right (errs, spec) -> do
+              mapM_ (traceWith tracer . withCallStack) errs
+              return (Right spec)
+            Left err -> do
+              traceWith tracer (withCallStack err)
+              return (Left OtherError)
+        Aeson.Error err -> do
+          traceWith tracer $ withCallStack $ BindingSpecReadAesonError path err
+          return (Left OtherError)
+  | otherwise = do
+      traceWith tracer $ withCallStack $
+        BindingSpecReadIncompatibleVersion path currentBindingSpecVersion aVersion.bindingSpec
+      return (Left NoCompatibleParser)
 
 {-------------------------------------------------------------------------------
   Aeson representation
@@ -570,10 +261,6 @@ data V1 a
 fromARep' :: ARepIso V1 a => ARep V1 a -> a
 fromARep' = fromARep
 
--- | Convert to the Aeson representation /for this version/
-toARep' :: ARepIso V1 a => a -> ARep V1 a
-toARep' = toARep
-
 --------------------------------------------------------------------------------
 
 data instance ARep V1 UnresolvedBindingSpec = ABindingSpec {
@@ -582,7 +269,6 @@ data instance ARep V1 UnresolvedBindingSpec = ABindingSpec {
     , cTypes   :: [AOCTypeSpec]
     , hsTypes  :: [ARep V1 HsTypeSpec]
     }
-  deriving stock (Show)
 
 instance Aeson.FromJSON (ARep V1 UnresolvedBindingSpec) where
   parseJSON = Aeson.withObject "BindingSpec" $ \o -> do
@@ -596,14 +282,6 @@ instance Aeson.FromJSON (ARep V1 UnresolvedBindingSpec) where
       , cTypes   = aBindingSpecCTypes
       , hsTypes  = aBindingSpecHsTypes
       }
-
-instance Aeson.ToJSON (ARep V1 UnresolvedBindingSpec) where
-  toJSON spec = Aeson.Object . KM.fromList $ catMaybes [
-      Just ("version" .= spec.version)
-    , ("hsmodule" .=) . toARep' <$> spec.hsModule
-    , ("ctypes"   .=) <$> omitWhenNull spec.cTypes
-    , ("hstypes"  .=) <$> omitWhenNull spec.hsTypes
-    ]
 
 fromABindingSpec ::
      Maybe Hs.ModuleName
@@ -632,17 +310,6 @@ fromABindingSpec mHsModuleName path arep = do
           }
       )
 
-toABindingSpec ::
-     (C.DeclId -> C.DeclId -> Ordering)
-  -> UnresolvedBindingSpec
-  -> ARep V1 UnresolvedBindingSpec
-toABindingSpec compareCDeclId spec = ABindingSpec{
-      version  = mkAVersion currentBindingSpecVersion
-    , hsModule = Just spec.moduleName
-    , cTypes   = toAOCTypeSpecs compareCDeclId spec.cTypes
-    , hsTypes  = toAHsTypeSpecs spec.hsTypes
-    }
-
 --------------------------------------------------------------------------------
 
 newtype instance ARep V1 Hs.ModuleName = AModuleName Hs.ModuleName
@@ -653,9 +320,6 @@ instance ARepIso V1 Hs.ModuleName
 instance Aeson.FromJSON (ARep V1 Hs.ModuleName) where
   parseJSON = Aeson.withText "ModuleName" $ return . AModuleName . Hs.ModuleName
 
-instance Aeson.ToJSON (ARep V1 Hs.ModuleName) where
-  toJSON (AModuleName moduleName) = Aeson.String moduleName.text
-
 --------------------------------------------------------------------------------
 
 data instance ARep V1 CTypeSpec = ACTypeSpec {
@@ -664,7 +328,6 @@ data instance ARep V1 CTypeSpec = ACTypeSpec {
     , hsName  :: Maybe (Hs.Name Hs.NsTypeConstr)
     , enum    :: Maybe CEnumSpec
     }
-  deriving stock (Show)
 
 instance Aeson.FromJSON (ARep V1 CTypeSpec) where
   parseJSON = Aeson.withObject "CTypeSpec" $ \o -> do
@@ -678,14 +341,6 @@ instance Aeson.FromJSON (ARep V1 CTypeSpec) where
       , hsName  = fromARep' <$> aCTypeSpecHsName
       , enum    = fromARep' <$> aCTypeSpecEnum
       }
-
-instance Aeson.ToJSON (ARep V1 CTypeSpec) where
-  toJSON arep = Aeson.Object . KM.fromList $ catMaybes [
-      Just ("headers" .= listToJSON arep.headers)
-    , Just ("cname"   .= arep.cName)
-    , ("hsname" .=) . toARep' <$> arep.hsName
-    , ("enum"   .=) . toARep' <$> arep.enum
-    ]
 
 instance ARepKV V1 CTypeSpec where
   data ARepK V1 CTypeSpec = AKCTypeSpec {
@@ -711,8 +366,6 @@ instance ARepKV V1 CTypeSpec where
     , enum    = v.enum
     }
 
-deriving stock instance Show (ARepK V1 CTypeSpec)
-
 instance Aeson.FromJSON (ARepK V1 CTypeSpec) where
   parseJSON = Aeson.withObject "AKCTypeSpec" $ \o -> do
     akCTypeSpecHeaders <- o .: "headers" >>= listFromJSON
@@ -721,12 +374,6 @@ instance Aeson.FromJSON (ARepK V1 CTypeSpec) where
         headers = akCTypeSpecHeaders
       , cName   = akCTypeSpecCName
       }
-
-instance Aeson.ToJSON (ARepK V1 CTypeSpec) where
-  toJSON key = Aeson.Object $ KM.fromList [
-      "headers" .= listToJSON key.headers
-    , "cname"   .= key.cName
-    ]
 
 type AOCTypeSpec = AOmittable (ARepK V1 CTypeSpec) (ARep V1 CTypeSpec)
 
@@ -807,42 +454,9 @@ fromAOCTypeSpecs path =
           | Set.null commonHeaders -> id
           | otherwise -> Map.insertWith Set.union cDeclId commonHeaders
 
-toAOCTypeSpecs ::
-     (C.DeclId -> C.DeclId -> Ordering)
-  -> Map C.DeclId [(Set C.HashIncludeArg, Omittable CTypeSpec)]
-  -> [AOCTypeSpec]
-toAOCTypeSpecs compareCDeclId cTypeMap = map snd $ List.sortBy aux [
-      (cDeclId,) $ case oCTypeSpec of
-        Require spec -> ARequire ACTypeSpec{
-            headers = map (.path) (Set.toAscList headers)
-          , cName   = C.renderDeclId cDeclId
-          , hsName  = spec.hsName
-          , enum    = spec.enum
-          }
-        Omit -> AOmit AKCTypeSpec{
-            headers = map (.path) (Set.toAscList headers)
-          , cName   = C.renderDeclId cDeclId
-          }
-    | (cDeclId, xs) <- Map.toAscList cTypeMap
-    , (headers, oCTypeSpec) <- xs
-    ]
-  where
-    aux :: (C.DeclId, AOCTypeSpec) -> (C.DeclId, AOCTypeSpec) -> Ordering
-    aux (cDeclIdL, xL) (cDeclIdR, xR) =
-      case compareCDeclId cDeclIdL cDeclIdR of
-        LT -> LT
-        GT -> GT
-        EQ -> Ord.comparing headersOf xL xR
-
-    headersOf :: AOCTypeSpec -> [FilePath]
-    headersOf = \case
-      ARequire x -> x.headers
-      AOmit    x -> x.headers
-
 --------------------------------------------------------------------------------
 
 newtype instance ARep V1 CEnumSpec = ACEnumSpec CEnumSpec
-  deriving stock (Show)
 
 instance ARepIso V1 CEnumSpec
 
@@ -852,9 +466,6 @@ instance Aeson.FromJSON (ARep V1 CEnumSpec) where
       Just cEnumSpec -> return (ACEnumSpec cEnumSpec)
       Nothing        -> Aeson.parseFail $
         "unknown C enum specification: " ++ Text.unpack t
-
-instance Aeson.ToJSON (ARep V1 CEnumSpec) where
-  toJSON (ACEnumSpec cEnumSpec) = Aeson.String (cEnumSpecToText cEnumSpec)
 
 cEnumSpecToText :: CEnumSpec -> Text
 cEnumSpecToText = \case
@@ -902,9 +513,6 @@ instance Hs.SingNamespace ns => Aeson.FromJSON (ARep V1 (Hs.Name ns)) where
           Right hsName ->
             pure $ AHsName hsName
 
-instance Aeson.ToJSON (ARep V1 (Hs.Name ns)) where
-  toJSON (AHsName hsName) = Aeson.String (hsName.text)
-
 --------------------------------------------------------------------------------
 
 data instance ARep V1 HsTypeSpec = AHsTypeSpec {
@@ -912,7 +520,6 @@ data instance ARep V1 HsTypeSpec = AHsTypeSpec {
     , hsRep     :: Maybe HsTypeRep
     , instances :: [AOInstanceSpec]
     }
-  deriving stock (Show)
 
 instance Aeson.FromJSON (ARep V1 HsTypeSpec) where
   parseJSON = Aeson.withObject "HsTypeSpec" $ \o -> do
@@ -924,13 +531,6 @@ instance Aeson.FromJSON (ARep V1 HsTypeSpec) where
       , hsRep     = fromARep' <$> aHsTypeSpecHsRep
       , instances = aHsTypeSpecInstances
       }
-
-instance Aeson.ToJSON (ARep V1 HsTypeSpec) where
-  toJSON arep = Aeson.Object . KM.fromList $ catMaybes [
-      Just ("hsname" .= toARep' arep.hsName)
-    , ("representation" .=) . toARep' <$> arep.hsRep
-    , ("instances" .=) <$> omitWhenNull arep.instances
-    ]
 
 instance ARepKV V1 HsTypeSpec where
   newtype ARepK V1 HsTypeSpec = AKHsTypeSpec { unwrap :: Hs.Name Hs.NsTypeConstr }
@@ -948,14 +548,6 @@ instance ARepKV V1 HsTypeSpec where
     , hsRep     = v.hsRep
     , instances = toAOInstanceSpecs v.instances
     }
-
-deriving stock instance Show (ARepK V1 HsTypeSpec)
-
-instance Aeson.FromJSON (ARepK V1 HsTypeSpec) where
-  parseJSON = fmap (AKHsTypeSpec . fromARep') . Aeson.parseJSON
-
-instance Aeson.ToJSON (ARepK V1 HsTypeSpec) where
-  toJSON = Aeson.toJSON . toARep' . (.unwrap)
 
 fromAHsTypeSpecs ::
      FilePath
@@ -985,18 +577,9 @@ fromAHsTypeSpecs path hsNms = fin . foldr auxInsert (Set.empty, Map.empty)
             (Nothing, acc') -> (conflicts,                     acc')
             (Just{},  acc') -> (Set.insert k.unwrap conflicts, acc')
 
-toAHsTypeSpecs ::
-     Map (Hs.Name Hs.NsTypeConstr) HsTypeSpec
-  -> [ARep V1 HsTypeSpec]
-toAHsTypeSpecs hsTypeMap = [
-      toARepKV (AKHsTypeSpec hsName) spec
-    | (hsName, spec) <- Map.toAscList hsTypeMap
-    ]
-
 --------------------------------------------------------------------------------
 
 newtype instance ARep V1 HsTypeRep = AHsTypeRep HsTypeRep
-  deriving stock (Show)
 
 instance ARepIso V1 HsTypeRep
 
@@ -1049,34 +632,9 @@ instance Aeson.FromJSON (ARep V1 HsTypeRep) where
           , ffiType     = fromARep' <$> hsNewtypeRepFFIType
           }
 
-instance Aeson.ToJSON (ARep V1 HsTypeRep) where
-  toJSON (AHsTypeRep hsTypeRep) = case hsTypeRep of
-    HsTypeRepRecord x
-      | x == def  -> Aeson.String "record"
-      | otherwise ->
-            Aeson.Object . KM.singleton "record"
-          . Aeson.Object . KM.fromList
-          $ catMaybes [
-                ("constructor" .=) . toARep' <$> x.constructor
-              , ("fields"      .=) . map toARep' <$> x.fields
-              ]
-    HsTypeRepNewtype x
-      | x == def  -> Aeson.String "newtype"
-      | otherwise ->
-            Aeson.Object . KM.singleton "newtype"
-          . Aeson.Object . KM.fromList
-          $ catMaybes [
-                ("constructor" .=) . toARep' <$> x.constructor
-              , ("fields"      .=) . (: []) . toARep' <$> x.field
-              , ("ffitype"     .=) . toARep' <$> x.ffiType
-              ]
-    HsTypeRepEmptyData -> Aeson.String "emptydata"
-    HsTypeRepTypeAlias -> Aeson.String "typealias"
-
 --------------------------------------------------------------------------------
 
 newtype instance ARep V1 HsFFIType = AHsFFIType HsFFIType
-  deriving stock (Show)
 
 instance ARepIso V1 HsFFIType
 
@@ -1090,12 +648,6 @@ instance Aeson.FromJSON (ARep V1 HsFFIType) where
               moduleName = fromARep' moduleName
             , name = fromARep' typeName
             }
-
-instance Aeson.ToJSON (ARep V1 HsFFIType) where
-  toJSON (AHsFFIType ffiType) = Aeson.object [
-        "hsmodule" .= toARep' ffiType.unwrap.moduleName
-      , "hsname"   .= toARep' ffiType.unwrap.name
-      ]
 
 --------------------------------------------------------------------------------
 
@@ -1129,16 +681,6 @@ instance Aeson.FromJSON (ARep V1 InstanceSpec) where
     v -> Aeson.parseFail $
       "expected InstanceSpec String or Object, but encountered " ++ typeOf v
 
-instance Aeson.ToJSON (ARep V1 InstanceSpec) where
-  toJSON arep
-    | isNothing arep.strategy && null arep.constraints =
-        Aeson.toJSON (toARep' arep.clss)
-    | otherwise = Aeson.Object . KM.fromList $ catMaybes [
-          Just ("class" .= toARep' arep.clss)
-        , ("strategy"    .=) . toARep' <$> arep.strategy
-        , ("constraints" .=) . fmap toARep' <$> omitWhenNull arep.constraints
-        ]
-
 instance ARepKV V1 InstanceSpec where
   newtype ARepK V1 InstanceSpec = AKInstanceSpec { unwrap :: Inst.TypeClass }
 
@@ -1156,13 +698,8 @@ instance ARepKV V1 InstanceSpec where
     , constraints = v.constraints
     }
 
-deriving stock instance Show (ARepK V1 InstanceSpec)
-
 instance Aeson.FromJSON (ARepK V1 InstanceSpec) where
   parseJSON = fmap (AKInstanceSpec . fromARep') . Aeson.parseJSON
-
-instance Aeson.ToJSON (ARepK V1 InstanceSpec) where
-  toJSON = Aeson.toJSON . toARep' . (.unwrap)
 
 type AOInstanceSpec = AOmittable (ARepK V1 InstanceSpec) (ARep V1 InstanceSpec)
 
@@ -1198,9 +735,6 @@ instance Aeson.FromJSON (ARep V1 Inst.TypeClass) where
           Just clss -> return (ATypeClass clss)
           Nothing   -> Aeson.parseFail $ "unknown type class: " ++ s
 
-instance Aeson.ToJSON (ARep V1 Inst.TypeClass) where
-  toJSON (ATypeClass clss) = Aeson.String $ Text.pack (show clss)
-
 --------------------------------------------------------------------------------
 
 newtype instance ARep V1 Inst.Strategy = AStrategy Inst.Strategy
@@ -1213,9 +747,6 @@ instance Aeson.FromJSON (ARep V1 Inst.Strategy) where
     case Map.lookup t strategyFromText of
       Just strat -> return (AStrategy strat)
       Nothing    -> Aeson.parseFail $ "unknown strategy: " ++ Text.unpack t
-
-instance Aeson.ToJSON (ARep V1 Inst.Strategy) where
-  toJSON (AStrategy strat) = Aeson.String (strategyToText strat)
 
 strategyToText :: Inst.Strategy -> Text
 strategyToText = \case
@@ -1256,61 +787,3 @@ instance Aeson.FromJSON (ARep V1 Inst.Constraint) where
           clss = fromARep' constraintClass
         , ref  = constraintRef
         }
-
-instance Aeson.ToJSON (ARep V1 Inst.Constraint) where
-  toJSON (AConstraint constraint) = Aeson.object [
-        "class"    .= toARep' constraint.clss
-      , "hsmodule" .= toARep' constraint.ref.moduleName
-        -- TODO https://github.com/well-typed/hs-bindgen/issues/423
-        --
-        -- At the moment, we only handle external references to types types.
-        -- Later we may support external references to variables (e.g., in
-        -- macros).
-      , "hsname"   .= toARep' constraint.ref.name
-      ]
-
-{-------------------------------------------------------------------------------
-  Auxiliary functions
--------------------------------------------------------------------------------}
-
--- 'List.lookup' using a predicate
-lookupBy :: (a -> Bool) -> [(a, b)] -> Maybe b
-lookupBy p = fmap snd . List.find (p . fst)
-
-data MangleCandidateError =
-    MangleCandidateCouldNotMangleError Text
-  | MangleCandidateParseError          MangleCandidate.ParseCandidateError
-
-instance PrettyForTrace MangleCandidateError where
-  prettyForTrace = \case
-    MangleCandidateCouldNotMangleError x -> PP.hsep [
-        "Could not mangle:"
-      , PP.text x
-      ]
-    MangleCandidateParseError err -> PP.hsep [
-        "Name does not adhere to naming rules:"
-      , prettyForTrace err
-      ]
-
-parseHsName :: forall ns.
-     Hs.SingNamespace ns
-  => Proxy ns
-  -> Text
-  -> Either MangleCandidateError (Hs.Name ns)
-parseHsName _ hsNameCandidate =
-    case MangleCandidate.parseCandidate mangleCandidateConfig hsNameCandidate of
-      Nothing ->
-        Left $ MangleCandidateCouldNotMangleError hsNameCandidate
-      Just (Left  err) ->
-        Left $ MangleCandidateParseError err
-      Just (Right hsName) ->
-        Right $ hsName
-  where
-    mangleCandidateConfig :: MangleCandidate Maybe
-    mangleCandidateConfig =
-      MangleCandidate.mangleCandidateDefault
-        -- Names in binding specs are supplied by the user and are expected to
-        -- be valid Haskell identifiers. We therefore do not check reserved
-        -- names: the user is trusted to avoid them, and checking would reject
-        -- names like @type@ that are legitimately used in external packages.
-        & #reservedNames .~ mempty

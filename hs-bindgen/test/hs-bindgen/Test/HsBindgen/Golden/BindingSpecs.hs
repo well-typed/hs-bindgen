@@ -28,6 +28,8 @@ import Test.HsBindgen.Resources
 testCases :: [TestCase]
 testCases = [
       test_omit_type
+      -- * Compatibility
+    , test_compat_v1_v2
       -- * Bugs / regression tests
     , test_relative_include
     , test_trans_dep_macro_trans_dep_missing
@@ -78,6 +80,21 @@ test_omit_type =
     defaultTest "binding-specs/omit_type"
       & #specPrescriptive .~
           Just "test-artefacts/headers/golden/binding-specs/omit_type_p.yaml"
+
+{-------------------------------------------------------------------------------
+  Compatibiity
+-------------------------------------------------------------------------------}
+
+-- | Both V1 and V2 external binding specifications can be parsed
+test_compat_v1_v2 :: TestCase
+test_compat_v1_v2 =
+    defaultTest "binding-specs/compat/V1_V2"
+      & #specExternal .~
+          [ dir </> "V1" <.> "yaml"
+          , dir </> "V2" <.> "yaml"
+          ]
+  where
+    dir = "test-artefacts" </> "headers" </> "golden" </> "binding-specs" </> "compat"
 
 {-------------------------------------------------------------------------------
   Bugs / regression tests
