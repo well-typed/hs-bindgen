@@ -175,6 +175,7 @@ checkFrontend = do
     resolveBindingSpecs      <- FrontendPassA ResolveBindingSpecsPass
     mangleNames              <- FrontendPassA MangleNamesPass
     translateTypes           <- FrontendPassA TranslateTypesPass
+    resolveInstances         <- FrontendPassA ResolveInstancesPass
     select                   <- FrontendPassA SelectPass
     final                    <- FrontendPassA FinalPass
     pure $ concat [
@@ -185,6 +186,7 @@ checkFrontend = do
       , atDeclId "resolveBindingSpecs" resolveBindingSpecs
       , atDeclIdPair "mangleNames" mangleNames
       , atDeclIdPair "translateTypes" translateTypes
+      , atDeclIdPair "resolveInstances" resolveInstances
       , atDeclIdPair "select" select
       , atDeclIdPair "final" final
       , pair "constructTranslationUnit" "typecheckMacros" none
@@ -209,10 +211,12 @@ checkFrontend = do
             ToFailed TranslateTypesFailed{} -> True
             _otherwise                      -> False)
           mangleNames translateTypes
-      , pair "translateTypes" "select" (\case
+      , pair "translateTypes" "resolveInstances" none
+          translateTypes resolveInstances
+      , pair "resolveInstances" "select" (\case
             ToNotSelected Deselected -> True
             _otherwise               -> False)
-          translateTypes select
+          resolveInstances select
       , pair "select" "final" none
           select final
       ]

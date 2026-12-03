@@ -64,6 +64,7 @@ import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.Final (Final)
 import HsBindgen.Frontend.Pass.FunPtrInstances qualified as FunPtrInstances
 import HsBindgen.Frontend.Pass.MangleNames (mangleNames)
+import HsBindgen.Frontend.Pass.ResolveInstances (resolveInstances)
 import HsBindgen.Frontend.Pass.Select (selectDecls)
 import HsBindgen.Frontend.Pass.Select.IsPass (SelectConfig (..))
 import HsBindgen.Frontend.Pass.TranslateTypes (translateTypes)
@@ -272,7 +273,7 @@ runLibrary
 
         traceSorted (contramap FrontendMangleNames tracerFrontend) mangleMsgs
 
-        -- translateTypes, selectDecls on the mangled TU.
+        -- translateTypes, resolveInstances, selectDecls on the mangled TU.
         --
         -- Selection uses the same header predicates as single-header mode:
         -- the CLI headers are the main headers, and isLibraryHeader checks
@@ -281,6 +282,7 @@ runLibrary
         macroLang <- getCached boot.macroLang
         headerPreds <- getCached frontend.headerPredicates
         let (tuTranslateTypes, sugars) = translateTypes macroLang tuMangleNames
+            tuResolveInstances = resolveInstances tuTranslateTypes
 
             selectCfg = SelectConfig {
                 programSlicing     = config.frontend.programSlicing
@@ -296,7 +298,7 @@ runLibrary
             -- lands in the vendor module, as in single-header mode, which
             -- generates whatever the selection keeps.
             (tuSelect, selectMsgs) =
-              selectDecls headerPreds selectCfg tuTranslateTypes
+              selectDecls headerPreds selectCfg tuResolveInstances
 
         traceSorted (contramap FrontendSelect tracerFrontend) selectMsgs
 

@@ -31,7 +31,12 @@ class (
   -- For a type, the instances of the generated Haskell type; for a field or a
   -- global, the instances its accessors or its getter need.
   --
-  -- So far, no pass resolves instances: this is 'NoInstances' in every pass.
+  -- 1. Before
+  --   'HsBindgen.Frontend.Pass.ResolveInstances.IsPass.ResolveInstances',
+  --   this is 'NoInstances'.
+  -- 2. After
+  --   'HsBindgen.Frontend.Pass.ResolveInstances.IsPass.ResolveInstances',
+  --   this is @'Set' 'HsBindgen.Instances.TypeClass'@.
   type Instances p :: Star
   type Instances p = NoInstances
 

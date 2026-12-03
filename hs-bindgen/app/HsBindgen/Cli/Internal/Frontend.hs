@@ -57,6 +57,7 @@ parseFrontendPassName s = case lookup s knownPasses of
         , mk ResolveBindingSpecsPass
         , mk MangleNamesPass
         , mk TranslateTypesPass
+        , mk ResolveInstancesPass
         , mk SelectPass
         , mk FinalPass
         ]
@@ -78,6 +79,7 @@ frontendPassName = \case
   ResolveBindingSpecsPass      -> "resolve-binding-specs"
   MangleNamesPass              -> "mangle-names"
   TranslateTypesPass           -> "translate-types"
+  ResolveInstancesPass         -> "resolve-instances"
   SelectPass                   -> "select"
   FinalPass                    -> "final"
 
