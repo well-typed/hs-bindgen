@@ -1,0 +1,36 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+hsmodule: Example
+ctypes:
+- headers: edge-cases/void_types.h
+  cname: A
+  hsname: A
+- headers: edge-cases/void_types.h
+  cname: B
+  hsname: B
+- headers: edge-cases/void_types.h
+  cname: C
+  hsname: C
+- headers: edge-cases/void_types.h
+  cname: D
+  hsname: D
+- headers: edge-cases/void_types.h
+  cname: E
+  hsname: E
+- headers: edge-cases/void_types.h
+  cname: F
+  hsname: F
+hstypes:
+- hsname: A
+  representation: emptydata
+- hsname: B
+  representation: emptydata
+- hsname: C
+  representation: emptydata
+- hsname: D
+  representation: emptydata
+- hsname: E
+  representation: emptydata
+- hsname: F
+  representation: emptydata

@@ -3,9 +3,9 @@ version:
   binding_specification: '2.0'
 hsmodule: Example
 ctypes:
-- headers: edge-cases/typedef_void.h
-  cname: foo
-  hsname: Foo
+- headers: edge-cases/void_types_external.h
+  cname: B
+  hsname: B
 hstypes:
-- hsname: Foo
+- hsname: B
   representation: emptydata

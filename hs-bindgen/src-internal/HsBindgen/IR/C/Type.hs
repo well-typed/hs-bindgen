@@ -61,6 +61,7 @@ module HsBindgen.IR.C.Type (
 
     -- * Classification
   , isVoid
+  , isCanonicalTypeVoid
   , isCanonicalTypeComplex
   , isCanonicalTypeFunction
   , isCanonicalTypeStruct
@@ -780,6 +781,32 @@ isVoid = \case
     TypeVoid     -> True
     TypeQual _ t -> isVoid t
     _otherwise   -> False
+
+-- | Is the canonical type a @void@ type?
+isCanonicalTypeVoid ::
+     forall tag p. (tag ~ Full, MacroUnderlying p ~ Void)
+  => TypeF tag p -> Bool
+isCanonicalTypeVoid ty = case go ty of
+    TypeVoid   -> True
+    _otherwise -> False
+  where
+    go :: TypeF 'Full p -> TypeF 'Canonical p
+    go = mapTypeF fTypedefRef fQual fExtBindingRef fMacroRef fEnumRef
+      where
+        fTypedefRef :: TypedefRef p -> TypeF Canonical p
+        fTypedefRef ref = go ref.underlying
+
+        fQual :: TypeQual -> TypeF Full p -> TypeF Canonical p
+        fQual _qual typ = go typ
+
+        fExtBindingRef :: ExtBindingRef p -> TypeF Canonical p
+        fExtBindingRef ref = go ref.underlying
+
+        fMacroRef :: MacroRef p -> TypeF Canonical p
+        fMacroRef ref = absurd ref.underlying
+
+        fEnumRef :: EnumRef p -> TypeF Canonical p
+        fEnumRef ref = go ref.underlying
 
 -- | Is the canonical type a complex type?
 isCanonicalTypeComplex ::
