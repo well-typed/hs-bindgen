@@ -305,11 +305,11 @@ pattern COLOR_BLUE = Color_enum 2
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
 newtype Event_callback_t_Aux = Event_callback_t_Aux
-  { unwrapEvent_callback_t_Aux :: BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt
+  { unwrapEvent_callback_t_Aux :: BG.CInt -> BG.Ptr () -> IO BG.CInt
   }
   deriving stock (BG.Generic)
 
-instance ( ty ~ (BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt)
+instance ( ty ~ (BG.CInt -> BG.Ptr () -> IO BG.CInt)
          ) => BG.CompatHasField.HasField "unwrapEvent_callback_t_Aux" Event_callback_t_Aux ty where
 
   hasField =
@@ -319,7 +319,7 @@ instance ( ty ~ (BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt)
       , BG.getField @"unwrapEvent_callback_t_Aux" x0
       )
 
-instance ( ty ~ (BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt)
+instance ( ty ~ (BG.CInt -> BG.Ptr () -> IO BG.CInt)
          ) => BG.HasField "unwrapEvent_callback_t_Aux" (BG.Ptr Event_callback_t_Aux) (BG.Ptr ty) where
 
   getField =
@@ -328,7 +328,7 @@ instance ( ty ~ (BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt)
 instance HasCField.HasCField Event_callback_t_Aux "unwrapEvent_callback_t_Aux" where
 
   type CFieldType Event_callback_t_Aux "unwrapEvent_callback_t_Aux" =
-    BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt
+    BG.CInt -> BG.Ptr () -> IO BG.CInt
 
   offset# = \_ -> \_ -> 0
 
@@ -430,7 +430,7 @@ data Config_t = Config_t
 
          __exported by:__ @documentation\/doxygen_docs.h@
     -}
-  , config_t_user_data :: BG.Ptr BG.Void
+  , config_t_user_data :: BG.Ptr ()
     {- ^ User data for callback.
 
          __C declaration:__ @user_data@
@@ -635,7 +635,7 @@ instance HasCField.HasCField Config_t "config_t_callback" where
 
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
-instance ( ty ~ BG.Ptr BG.Void
+instance ( ty ~ BG.Ptr ()
          ) => BG.CompatHasField.HasField "config_t_user_data" Config_t ty where
 
   hasField =
@@ -650,7 +650,7 @@ instance ( ty ~ BG.Ptr BG.Void
       , BG.getField @"config_t_user_data" x0
       )
 
-instance ( ty ~ BG.Ptr BG.Void
+instance ( ty ~ BG.Ptr ()
          ) => BG.HasField "config_t_user_data" (BG.Ptr Config_t) (BG.Ptr ty) where
 
   getField =
@@ -659,7 +659,7 @@ instance ( ty ~ BG.Ptr BG.Void
 instance HasCField.HasCField Config_t "config_t_user_data" where
 
   type CFieldType Config_t "config_t_user_data" =
-    BG.Ptr BG.Void
+    BG.Ptr ()
 
   offset# = \_ -> \_ -> 80
 
@@ -1379,11 +1379,11 @@ instance HasCBitfield.HasCBitfield Bitfield_t "bitfield_t_reserved" where
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
 newtype Processor_fn_t_Aux = Processor_fn_t_Aux
-  { unwrapProcessor_fn_t_Aux :: BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt
+  { unwrapProcessor_fn_t_Aux :: BG.CInt -> BG.Ptr () -> IO BG.CInt
   }
   deriving stock (BG.Generic)
 
-instance ( ty ~ (BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt)
+instance ( ty ~ (BG.CInt -> BG.Ptr () -> IO BG.CInt)
          ) => BG.CompatHasField.HasField "unwrapProcessor_fn_t_Aux" Processor_fn_t_Aux ty where
 
   hasField =
@@ -1393,7 +1393,7 @@ instance ( ty ~ (BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt)
       , BG.getField @"unwrapProcessor_fn_t_Aux" x0
       )
 
-instance ( ty ~ (BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt)
+instance ( ty ~ (BG.CInt -> BG.Ptr () -> IO BG.CInt)
          ) => BG.HasField "unwrapProcessor_fn_t_Aux" (BG.Ptr Processor_fn_t_Aux) (BG.Ptr ty) where
 
   getField =
@@ -1402,7 +1402,7 @@ instance ( ty ~ (BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt)
 instance HasCField.HasCField Processor_fn_t_Aux "unwrapProcessor_fn_t_Aux" where
 
   type CFieldType Processor_fn_t_Aux "unwrapProcessor_fn_t_Aux" =
-    BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt
+    BG.CInt -> BG.Ptr () -> IO BG.CInt
 
   offset# = \_ -> \_ -> 0
 

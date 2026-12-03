@@ -8,4 +8,22 @@ ctypes:
   hsname: V
 hstypes:
 - hsname: V
-  representation: emptydata
+  representation:
+    newtype:
+      constructor: V
+      fields:
+      - unwrapV
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - Ord
+  - Read
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw

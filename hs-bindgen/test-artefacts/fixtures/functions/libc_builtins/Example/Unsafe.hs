@@ -46,7 +46,7 @@ foreign import ccall unsafe "hs_bindgen_89545f6dff974fe2" hs_bindgen_89545f6dff9
 -- __unique:__ @test_functionslibc_builtins_Example_Unsafe_malloc@
 hs_bindgen_89545f6dff974fe2 ::
      BG.CULong
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 hs_bindgen_89545f6dff974fe2 =
   \x0 ->
     fmap BG.fromFFIType (hs_bindgen_89545f6dff974fe2_base (BG.toFFIType x0))
@@ -60,7 +60,7 @@ hs_bindgen_89545f6dff974fe2 =
 malloc ::
      BG.CULong
      -- ^ __C declaration:__ @size@
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 malloc = hs_bindgen_89545f6dff974fe2
 
 -- __unique:__ @test_functionslibc_builtins_Example_Unsafe_strlen@

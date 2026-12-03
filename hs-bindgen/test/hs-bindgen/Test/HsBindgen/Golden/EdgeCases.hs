@@ -218,7 +218,7 @@ test_void_types_external =
           MatchPassFailed name (TranslateTypesFailed (TranslateTypesFunctionError (FunPositionNoFFIType{} :| []))) ->
             Just $ Expected name
           MatchDelayedTranslateTypes name (TranslateTypesFunctionFFITypes _ FFITypesExtBindingNotSpecified{})
-            | name == "a_foo" || name == "a_baz"
+            | name == "a_foo" || name == "a_baz" || name == "b_foo" || name == "b_baz"
             -> Just $ Expected name
             | otherwise
             -> Nothing
@@ -230,5 +230,6 @@ test_void_types_external =
     declsWithMsgs = [
         "a_foo", "a_baz"
       , "a_foo", "a_baz"
+      , "b_foo", "b_baz"
       , "b_foo", "b_baz"
       ]
