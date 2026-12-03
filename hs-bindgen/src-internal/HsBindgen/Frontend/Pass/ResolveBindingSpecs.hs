@@ -580,12 +580,13 @@ resolveIndirectField ctx field = do
       -> [C.AnonRef ResolveBindingSpecs]
       -> C.IndirectField ResolveBindingSpecs
     reconstruct typ' path' = C.IndirectField {
-        typ    = typ'
-      , info   = coercePass field.info
-      , offset = field.offset
-      , width  = field.width
-      , path   = path'
-      , ann    = field.ann
+        typ       = typ'
+      , info      = coercePass field.info
+      , offset    = field.offset
+      , width     = field.width
+      , path      = path'
+      , instances = NoInstances
+      , ann       = field.ann
       }
 
 instance Resolve C.Enum l where

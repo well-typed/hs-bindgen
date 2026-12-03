@@ -624,11 +624,12 @@ createIndirectField hsName field = do
                  , name    = name'.cName
                  , comment = fmap coercePass field.info.comment
                  }
-      , typ  = coercePass field.typ
-      , offset = field.offset
-      , width = field.width
-      , path = map coercePass field.path
-      , ann  = NoAnn
+      , typ       = coercePass field.typ
+      , offset    = field.offset
+      , width     = field.width
+      , path      = map coercePass field.path
+      , instances = NoInstances
+      , ann       = NoAnn
       }
 
 createEnum :: Text -> C.Enum ResolveBindingSpecs -> CreateE (C.Enum CreateNames)

@@ -152,12 +152,13 @@ processImplicitField field = do
 
 processIndirectField :: C.IndirectField MangleNames -> DM l (C.IndirectField TranslateTypes)
 processIndirectField field = pure C.IndirectField{
-      info   = coercePass field.info
-    , typ    = processType Translation.Top field.typ
-    , offset = field.offset
-    , width  = field.width
-    , path   = map (processType Translation.Top) field.path
-    , ann    = coercePassAnn (Proxy @'("IndirectField", MangleNames, TranslateTypes)) field.ann
+      info      = coercePass field.info
+    , typ       = processType Translation.Top field.typ
+    , offset    = field.offset
+    , width     = field.width
+    , path      = map (processType Translation.Top) field.path
+    , instances = NoInstances
+    , ann       = coercePassAnn (Proxy @'("IndirectField", MangleNames, TranslateTypes)) field.ann
     }
 
 processTypedef :: C.Typedef MangleNames -> DM l (C.Typedef TranslateTypes)

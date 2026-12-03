@@ -237,12 +237,13 @@ processIndirectField declId field =
 
     withReparse :: (C.Type LanC, Text) -> M (C.IndirectField LanC)
     withReparse (ty, name) = pure C.IndirectField{
-          info   = mkFieldInfo field.info (Just name)
-        , typ    = ty
-        , offset = field.offset
-        , width  = field.width
-        , path   = fmap coercePass field.path
-        , ann    = NoAnn
+          info      = mkFieldInfo field.info (Just name)
+        , typ       = ty
+        , offset    = field.offset
+        , width     = field.width
+        , path      = fmap coercePass field.path
+        , instances = NoInstances
+        , ann       = NoAnn
         }
 
 processOpaque ::

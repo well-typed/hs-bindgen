@@ -198,12 +198,13 @@ instance Update C.IndirectField where
   updateIt declId field = do
       ann' <- updateReparseInfo declId (fieldTag declId field.info) field.ann
       pure C.IndirectField {
-          info   = coercePass field.info
-        , typ    = coercePass field.typ
-        , offset = field.offset
-        , width  = field.width
-        , path   = fmap coercePass field.path
-        , ann    = ann'
+          info      = coercePass field.info
+        , typ       = coercePass field.typ
+        , offset    = field.offset
+        , width     = field.width
+        , path      = fmap coercePass field.path
+        , instances = NoInstances
+        , ann       = ann'
         }
 
 instance Update C.Typedef where

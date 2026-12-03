@@ -625,8 +625,10 @@ data IndirectField p = IndirectField {
       --
       -- NOTE: technically we could make this @[Id p]@ if we disallow external
       -- references
-    , path   :: [AnonRef p]
-    , ann    :: Ann "IndirectField" p
+    , path      :: [AnonRef p]
+      -- | Instances the accessors of the field need
+    , instances :: Instances p
+    , ann       :: Ann "IndirectField" p
     }
     deriving stock (Generic)
 
@@ -847,6 +849,7 @@ instance (
       CoercePass FieldInfo p p'
     , CoercePassTypes p p'
     , CoercePassAnonRef p p'
+    , Instances p ~ Instances p'
     , CoercePassAnn "IndirectField" p p'
     ) => CoercePass IndirectField p p' where
   coercePass field = IndirectField {
@@ -855,6 +858,7 @@ instance (
       , offset = field.offset
       , width = field.width
       , path = fmap (coercePassAnonRef (Proxy @'(p, p'))) field.path
+      , instances = field.instances
       , ann = coercePassAnn (Proxy @'("IndirectField", p, p')) field.ann
       }
 

@@ -10,8 +10,9 @@
 --   auxiliary type @S_Aux@);
 -- * typedef of a function type behind indirections (@typedef int (*F)(char)@):
 --   also the instances of the auxiliary newtype @F_Aux@;
--- * union field: @Storable@, if the field type has it (the @HasField@
---   instances of the field need it); struct field: none;
+-- * union field, including an indirect field (a field of an anonymous struct
+--   or union nested in the union): @Storable@, if the field type has it (the
+--   @HasField@ instances of the field need it); struct field: none;
 -- * global: @Storable@, if its type has it (the getter of a @const@ global
 --   needs it).
 --
@@ -321,12 +322,14 @@ processStruct env refs declId struct = do
       -- TODO <https://github.com/well-typed/hs-bindgen/issues/1572>
       -- Users see the synonym for 'WithFlam', which has no instances.
       C.Flam{} -> Set.empty
+    -- The accessors of a struct field need no instances
+    fields' <- mapM (processField noFieldInsts) struct.fields
+    flam'   <- C.traverseFlamField (processRegularField noFieldInsts) struct.flam
     pure C.Struct{
         sizeof    = struct.sizeof
       , alignment = struct.alignment
-        -- The accessors of a struct field need no instances
-      , fields    = map (processField Set.empty) struct.fields
-      , flam      = C.mapFlamField (processRegularField Set.empty) struct.flam
+      , fields    = fields'
+      , flam      = flam'
       , instances = insts'
       , ann       = struct.ann
       }
@@ -374,19 +377,18 @@ processUnion refs declId union = do
     -- A union has no candidate instances: all its instances are known
     insts <- newtypeInsts refs Nothing Set.empty knownInsts Hs.ByteArray
     know declId insts
-    fieldInsts <- mapM fieldStorable union.fields
+    fields' <- mapM (processField fieldStorable) union.fields
     pure C.Union{
         sizeof    = union.sizeof
       , alignment = union.alignment
-      , fields    = zipWith processField fieldInsts union.fields
+      , fields    = fields'
       , instances = insts
       , ann       = union.ann
       }
   where
     -- The @HasField@ instances of a union field need 'Inst.Storable'
-    fieldStorable :: C.Field In -> M (Set Inst.TypeClass)
-    fieldStorable field =
-        resolve refs (Set.singleton Inst.Storable) [field.typ.hs]
+    fieldStorable :: FieldInsts
+    fieldStorable typ = resolve refs (Set.singleton Inst.Storable) [typ]
 
     knownInsts :: Set Inst.TypeClass
     knownInsts = Set.fromList $ catMaybes [
@@ -416,35 +418,61 @@ processUnion refs declId union = do
   Fields
 -------------------------------------------------------------------------------}
 
-processField :: Set Inst.TypeClass -> C.Field In -> C.Field Out
-processField insts =
-    C.mapField (processRegularField insts) (processImplicitField insts)
+-- | The instances the accessors of a field need, given the field type
+type FieldInsts = Hs.Type -> M (Set Inst.TypeClass)
 
-processRegularField ::
-     Set Inst.TypeClass
-  -> C.RegularField In
-  -> C.RegularField Out
-processRegularField insts field = C.RegularField{
-      info      = coercePass field.info
-    , typ       = coercePass field.typ
-    , offset    = field.offset
-    , width     = field.width
-    , instances = insts
-    , ann       = field.ann
-    }
+noFieldInsts :: FieldInsts
+noFieldInsts _typ = pure Set.empty
+
+processField :: FieldInsts -> C.Field In -> M (C.Field Out)
+processField fieldInsts =
+    C.mapMField
+      (processRegularField fieldInsts)
+      (processImplicitField fieldInsts)
+
+processRegularField :: FieldInsts -> C.RegularField In -> M (C.RegularField Out)
+processRegularField fieldInsts field = do
+    insts <- fieldInsts field.typ.hs
+    pure C.RegularField{
+        info      = coercePass field.info
+      , typ       = coercePass field.typ
+      , offset    = field.offset
+      , width     = field.width
+      , instances = insts
+      , ann       = field.ann
+      }
 
 processImplicitField ::
-     Set Inst.TypeClass
+     FieldInsts
   -> C.ImplicitField In
-  -> C.ImplicitField Out
-processImplicitField insts field = C.ImplicitField{
-      info      = coercePass field.info
-    , typRef    = coercePass field.typRef
-    , offset    = field.offset
-    , indirect  = map coercePass field.indirect
-    , instances = insts
-    , ann       = field.ann
-    }
+  -> M (C.ImplicitField Out)
+processImplicitField fieldInsts field = do
+    insts     <- fieldInsts field.typ.hs
+    indirect' <- mapM (processIndirectField fieldInsts) field.indirect
+    pure C.ImplicitField{
+        info      = coercePass field.info
+      , typRef    = coercePass field.typRef
+      , offset    = field.offset
+      , indirect  = indirect'
+      , instances = insts
+      , ann       = field.ann
+      }
+
+processIndirectField ::
+     FieldInsts
+  -> C.IndirectField In
+  -> M (C.IndirectField Out)
+processIndirectField fieldInsts field = do
+    insts <- fieldInsts field.typ.hs
+    pure C.IndirectField{
+        info      = coercePass field.info
+      , typ       = coercePass field.typ
+      , offset    = field.offset
+      , width     = field.width
+      , path      = map coercePass field.path
+      , instances = insts
+      , ann       = coercePassAnn (Proxy @'("IndirectField", In, Out)) field.ann
+      }
 
 {-------------------------------------------------------------------------------
   Typedefs

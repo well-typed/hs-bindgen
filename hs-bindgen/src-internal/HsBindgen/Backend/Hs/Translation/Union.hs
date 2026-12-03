@@ -41,19 +41,20 @@ unionDecs decl union spec = do
     newtypeIdent :: Hs.Identifier
     newtypeIdent = decl.id.hsIdent
 
-    -- The @HasField@ instances of a field need 'Inst.Storable' on its type
+    -- The @HasField@ instances of a field, indirect fields included, need
+    -- 'Inst.Storable' on its type
     checkFieldInstances :: HsM.St -> a -> a
-    checkFieldInstances st x = foldr checkField x union.fields
+    checkFieldInstances st x = foldr checkField x (flattenFields union.fields)
       where
-        checkField :: C.Field Final -> a -> a
+        checkField :: Field -> a -> a
         checkField field =
             Hs.checkInstances
-              (show field.info.name.hsName)
-              (C.elimField (.instances) (.instances) field)
+              (show (getFieldInfo field).name.hsName)
+              (getFieldInstances field)
               (Hs.getInstances
                  st.instanceMap
                  (Set.singleton Inst.Storable)
-                 [field.typ.hs])
+                 [(getFieldTyp field).hs])
 
     newtypeDec :: HsM Hs.Newtype
     newtypeDec = do

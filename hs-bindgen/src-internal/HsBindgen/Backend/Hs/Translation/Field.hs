@@ -7,11 +7,12 @@ module HsBindgen.Backend.Hs.Translation.Field (
   , getFieldTyp
   , getFieldWidth
   , getFieldOffset
+  , getFieldInstances
   ) where
 
 import HsBindgen.Frontend.Pass.Final
 import HsBindgen.IR.C qualified as C
-import HsBindgen.IR.Pass (PassTypes (Types))
+import HsBindgen.IR.Pass (PassInstances (Instances), PassTypes (Types))
 
 flattenFields :: [C.Field Final] -> [Field]
 flattenFields = concatMap flattenField
@@ -49,3 +50,9 @@ getFieldOffset = \case
     RegularField  field -> field.offset
     ImplicitField field -> field.offset
     IndirectField _impField indField -> indField.offset
+
+getFieldInstances :: Field -> Instances Final
+getFieldInstances = \case
+    RegularField  field -> field.instances
+    ImplicitField field -> field.instances
+    IndirectField _impField indField -> indField.instances
