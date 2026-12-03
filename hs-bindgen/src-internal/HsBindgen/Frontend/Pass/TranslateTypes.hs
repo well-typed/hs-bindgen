@@ -108,6 +108,7 @@ processStruct struct = do
       , alignment = struct.alignment
       , fields    = fields'
       , flam      = flam'
+      , instances = NoInstances
       , ann       = struct.ann
       }
 
@@ -119,6 +120,7 @@ processUnion union = do
         sizeof    = union.sizeof
       , alignment = union.alignment
       , fields    = fields'
+      , instances = NoInstances
       , ann       = union.ann
       }
 
@@ -129,22 +131,24 @@ processField = \case
 
 processRegularField :: C.RegularField MangleNames -> DM l (C.RegularField TranslateTypes)
 processRegularField field = pure C.RegularField{
-      info   = coercePass field.info
-    , typ    = processType Translation.Top field.typ
-    , offset = field.offset
-    , width  = field.width
-    , ann    = field.ann
+      info      = coercePass field.info
+    , typ       = processType Translation.Top field.typ
+    , offset    = field.offset
+    , width     = field.width
+    , instances = NoInstances
+    , ann       = field.ann
     }
 
 processImplicitField :: C.ImplicitField MangleNames -> DM l (C.ImplicitField TranslateTypes)
 processImplicitField field = do
     indirect' <- mapM processIndirectField field.indirect
     pure C.ImplicitField{
-        info     = coercePass field.info
-      , typRef   = processType Translation.Top field.typRef
-      , offset   = field.offset
-      , indirect = indirect'
-      , ann      = field.ann
+        info      = coercePass field.info
+      , typRef    = processType Translation.Top field.typRef
+      , offset    = field.offset
+      , indirect  = indirect'
+      , instances = NoInstances
+      , ann       = field.ann
       }
 
 processIndirectField :: C.IndirectField MangleNames -> DM l (C.IndirectField TranslateTypes)
@@ -162,6 +166,7 @@ processTypedef typedef = do
     registerSugarInfoM $ Sugar hs
     pure C.Typedef{
         typ = typ'
+      , instances = NoInstances
       , ann = typedef.ann
       }
   where
@@ -172,7 +177,7 @@ processTypedef typedef = do
       C.TypedefFun sig NoAnn ->
         let hsFun = Translation.topLevel (C.TypeFun sig)
         in  (C.TypedefFun (C.coerceTypeFunSig sig) hsFun, hsFun)
-      C.TypedefFunIndirect indirections sig auxNames ->
+      C.TypedefFunIndirect indirections sig NoInstances auxNames ->
         let auxHs  = Translation.topLevel (C.TypeFun sig)
             mainHs = Translation.indirectionsType indirections $
               Hs.TypRef auxNames.typeConstr
@@ -180,7 +185,10 @@ processTypedef typedef = do
                 funType  = auxHs
               , mainType = mainHs
               }
-        in  (C.TypedefFunIndirect indirections (C.coerceTypeFunSig sig) (auxNames, types), mainHs)
+        in  ( C.TypedefFunIndirect indirections (C.coerceTypeFunSig sig)
+                NoInstances (auxNames, types)
+            , mainHs
+            )
       C.TypedefOther typ ->
         let translated = processType Translation.Top typ
         in  (C.TypedefOther translated, translated.hs)
@@ -194,6 +202,7 @@ processEnum enum = do
       , sizeof    = enum.sizeof
       , alignment = enum.alignment
       , constants = map coercePass enum.constants
+      , instances = NoInstances
       , ann       = enum.ann
       }
 
@@ -224,9 +233,10 @@ processMacroType macroType = do
     registerSugarInfoM $ Sugar typ
     ffiType <- runFFITypeM TranslateTypesMacroFFIType (FFIType.toFFITypeWithMsgs typ)
     pure TranslatedMacroType {
-        typ     = typ
-      , ffiType = ffiType
-      , ann     = macroType.ann
+        typ       = typ
+      , ffiType   = ffiType
+      , instances = NoInstances
+      , ann       = macroType.ann
       }
   where
     macroVarToHsType :: MacroTypeBodyVar MangleNames -> Hs.Type
@@ -293,6 +303,7 @@ classified pos = runFFITypeM (TranslateTypesFunctionFFITypes pos)
 processGlobal :: C.Global MangleNames -> DM l (C.Global TranslateTypes)
 processGlobal global = pure C.Global{
       typ = processType Translation.Top global.typ
+    , instances = NoInstances
     , ann = AddressStub{
           typ     = Translation.topLevel (C.TypePointers 1 global.typ)
         , ffiType = FFIType.pointerTo (Translation.pointee global.typ)

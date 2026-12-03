@@ -17,7 +17,7 @@ import HsBindgen.Frontend.Pass.Parse.IsPass (Parse)
 import HsBindgen.Frontend.Pass.Parse.Monad.Decl (ParseDecl)
 import HsBindgen.Frontend.Pass.Parse.Type (fromCXType)
 import HsBindgen.IR.C qualified as C
-import HsBindgen.IR.Pass (NoComment (..))
+import HsBindgen.IR.Pass (NoComment (..), NoInstances (..))
 
 regularFieldDecl :: ParseCtx -> CXCursor -> ParseDecl (C.RegularField Parse)
 regularFieldDecl ctx = \curr -> do
@@ -27,11 +27,12 @@ regularFieldDecl ctx = \curr -> do
     width  <- getFieldWidth curr
     ann    <- getReparseInfo curr
     pure C.RegularField{
-        info   = info
-      , typ    = typ
-      , offset = offset
-      , width  = width
-      , ann    = ann
+        info      = info
+      , typ       = typ
+      , offset    = offset
+      , width     = width
+      , instances = NoInstances
+      , ann       = ann
       }
 
 getFieldWidth :: MonadIO m => CXCursor -> m (Maybe Int)

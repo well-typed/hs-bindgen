@@ -95,6 +95,8 @@ instance PassExtBinding Select where
 instance PassCommentDecl Select where
   type CommentDecl Select = Maybe (C.Comment Select)
 
+instance PassInstances Select
+
 instance PassAnn Select where
   type Ann ix Select = AnnSelect ix
 

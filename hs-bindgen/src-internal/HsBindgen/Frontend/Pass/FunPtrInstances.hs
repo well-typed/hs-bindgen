@@ -162,7 +162,7 @@ processTypedef decl typedef = case typedef.typ of
           (Hs.assertNs (Proxy @Hs.NsTypeConstr) decl.id.hsName)
           typedef.ann)
         sig
-    C.TypedefFunIndirect _indirections sig (auxNames, _auxTypes) ->
+    C.TypedefFunIndirect _indirections sig _insts (auxNames, _auxTypes) ->
       processOwn
         (HeadNewtype auxNames.typeConstr auxNames.newtypeNames)
         sig

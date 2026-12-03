@@ -44,6 +44,8 @@ instance PassExtBinding FillUnnamedIds
 
 instance PassCommentDecl FillUnnamedIds
 
+instance PassInstances FillUnnamedIds
+
 instance PassAnn FillUnnamedIds where
   type Ann ix FillUnnamedIds = AnnFillUnnamedIds ix
 

@@ -294,6 +294,7 @@ library internal
     HsBindgen.IR.Pass.Definition
     HsBindgen.IR.Pass.ExtBinding
     HsBindgen.IR.Pass.Id
+    HsBindgen.IR.Pass.Instances
     HsBindgen.IR.Pass.Macro
     HsBindgen.IR.Pass.Msg
     HsBindgen.IR.Pass.ScopedName

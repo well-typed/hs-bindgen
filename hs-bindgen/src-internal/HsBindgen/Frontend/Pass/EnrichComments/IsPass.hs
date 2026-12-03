@@ -41,6 +41,8 @@ instance PassExtBinding EnrichComments
 instance PassCommentDecl EnrichComments where
   type CommentDecl EnrichComments = Maybe (C.Comment EnrichComments)
 
+instance PassInstances EnrichComments
+
 instance PassAnn EnrichComments where
   type Ann ix EnrichComments = AnnEnrichComments ix
 

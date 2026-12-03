@@ -72,6 +72,8 @@ instance PassExtBinding MangleNames where
 instance PassCommentDecl MangleNames where
   type CommentDecl MangleNames = Maybe (C.Comment MangleNames)
 
+instance PassInstances MangleNames
+
 instance PassAnn MangleNames where
   type Ann ix MangleNames = AnnMangleNames ix
 

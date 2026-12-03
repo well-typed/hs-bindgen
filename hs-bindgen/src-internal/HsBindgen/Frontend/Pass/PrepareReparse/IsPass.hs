@@ -54,6 +54,8 @@ instance PassExtBinding PrepareReparse
 instance PassCommentDecl PrepareReparse where
   type CommentDecl PrepareReparse = Maybe (C.Comment PrepareReparse)
 
+instance PassInstances PrepareReparse
+
 instance PassAnn PrepareReparse where
   type Ann ix PrepareReparse = AnnPrepareReparse ix
 

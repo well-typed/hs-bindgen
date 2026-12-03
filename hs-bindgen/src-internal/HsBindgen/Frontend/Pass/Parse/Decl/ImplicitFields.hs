@@ -32,7 +32,8 @@ import HsBindgen.Frontend.Pass.Parse.IsPass qualified as Origin (FieldOrigin (..
 import HsBindgen.Frontend.Pass.Parse.Msg (ParseImplicitFieldsMsg (..))
 import HsBindgen.Imports (Bifunctor (bimap), MonadIO (..), NonEmpty, forM)
 import HsBindgen.IR.C qualified as C
-import HsBindgen.IR.Pass (NoComment (..), PassScopedName (ScopedName))
+import HsBindgen.IR.Pass (NoComment (..), NoInstances (..),
+                          PassScopedName (ScopedName))
 
 {-------------------------------------------------------------------------------
   Inputs
@@ -296,6 +297,7 @@ getImplicitField encObj decl = do
       , typRef = minCandField.typRef
       , offset = minCandField.offset
       , indirect = indFields
+      , instances = NoInstances
       , ann = minCandField.ann
       }
   where

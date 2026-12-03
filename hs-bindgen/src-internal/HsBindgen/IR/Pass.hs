@@ -21,6 +21,7 @@ module HsBindgen.IR.Pass (
   , PassMacro(..)
   , PassExtBinding(..)
   , PassCommentDecl(..)
+  , PassInstances(..)
   , PassAnn(..)
   , PassMsg(..)
   , AnnMsg
@@ -39,6 +40,7 @@ module HsBindgen.IR.Pass (
     -- * Defaults
   , NoAnn(..)
   , NoComment(..)
+  , NoInstances(..)
   , NoMsg
   ) where
 
@@ -47,6 +49,7 @@ import HsBindgen.IR.Pass.CommentDecl
 import HsBindgen.IR.Pass.Definition
 import HsBindgen.IR.Pass.ExtBinding
 import HsBindgen.IR.Pass.Id
+import HsBindgen.IR.Pass.Instances
 import HsBindgen.IR.Pass.Macro
 import HsBindgen.IR.Pass.Msg
 import HsBindgen.IR.Pass.ScopedName
@@ -66,6 +69,7 @@ class (
     , PassCommentDecl p
     , PassId          p
     , PassExtBinding  p
+    , PassInstances   p
     , PassMacro       p
     , PassMsg         p
     , PassScopedName  p

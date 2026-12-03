@@ -151,6 +151,7 @@ instance Update C.Struct where
         , alignment = struct.alignment
         , fields    = fields'
         , flam      = flam'
+        , instances = NoInstances
         , ann       = struct.ann
         }
 
@@ -162,6 +163,7 @@ instance Update C.Union where
           sizeof    = union.sizeof
         , alignment = union.alignment
         , fields    = fields'
+        , instances = NoInstances
         , ann       = union.ann
         }
 
@@ -172,22 +174,24 @@ instance Update C.RegularField where
   updateIt declId field = do
       ann' <- updateReparseInfo declId (fieldTag declId field.info) field.ann
       pure C.RegularField {
-          info   = coercePass field.info
-        , typ    = coercePass field.typ
-        , offset = field.offset
-        , width  = field.width
-        , ann    = ann'
+          info      = coercePass field.info
+        , typ       = coercePass field.typ
+        , offset    = field.offset
+        , width     = field.width
+        , instances = NoInstances
+        , ann       = ann'
         }
 
 instance Update C.ImplicitField where
   updateIt declId field = do
       indirect' <- mapM (updateIt declId) field.indirect
       pure C.ImplicitField {
-          info     = coercePass field.info
-        , typRef   = coercePass field.typRef
-        , offset   = field.offset
-        , indirect = indirect'
-        , ann      = field.ann
+          info      = coercePass field.info
+        , typRef    = coercePass field.typRef
+        , offset    = field.offset
+        , indirect  = indirect'
+        , instances = NoInstances
+        , ann       = field.ann
         }
 
 instance Update C.IndirectField where
@@ -207,6 +211,7 @@ instance Update C.Typedef where
       ann' <- updateReparseInfo declId (typedefTag declId) typedef.ann
       pure C.Typedef {
           typ = coercePass typedef.typ
+        , instances = NoInstances
         , ann = ann'
         }
 
@@ -233,6 +238,7 @@ instance Update C.Global where
       ann' <- updateReparseInfo declId (variableTag declId) global.ann
       pure C.Global {
           typ = coercePass global.typ
+        , instances = NoInstances
         , ann = ann'
         }
 

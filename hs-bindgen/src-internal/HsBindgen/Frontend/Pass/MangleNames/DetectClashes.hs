@@ -171,7 +171,7 @@ derivedNames strategy nameMap owner loc = \case
     typedefNames typedef =
          newtypeNames typedef.ann
       ++ case typedef.typ of
-           C.TypedefFunIndirect _ _ aux ->
+           C.TypedefFunIndirect _ _ _ aux ->
                success (AuxType, GlobalScope, loc, Hs.demoteNs aux.typeConstr)
              : newtypeNames aux.newtypeNames
            C.TypedefFun{}   -> []

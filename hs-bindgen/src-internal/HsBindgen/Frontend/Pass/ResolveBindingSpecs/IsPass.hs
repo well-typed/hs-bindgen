@@ -59,6 +59,8 @@ instance PassExtBinding ResolveBindingSpecs where
 instance PassCommentDecl ResolveBindingSpecs where
   type CommentDecl ResolveBindingSpecs = Maybe (C.Comment ResolveBindingSpecs)
 
+instance PassInstances ResolveBindingSpecs
+
 instance PassAnn ResolveBindingSpecs where
   type Ann ix ResolveBindingSpecs = AnnResolveBindingSpecs ix
 

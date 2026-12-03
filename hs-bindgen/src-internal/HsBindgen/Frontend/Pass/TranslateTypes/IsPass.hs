@@ -99,6 +99,8 @@ instance PassExtBinding TranslateTypes where
 instance PassCommentDecl TranslateTypes where
   type CommentDecl TranslateTypes = Maybe (C.Comment TranslateTypes)
 
+instance PassInstances TranslateTypes
+
 instance PassAnn TranslateTypes where
   type Ann ix TranslateTypes = AnnTranslateTypes ix
 

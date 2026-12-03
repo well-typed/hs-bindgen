@@ -56,6 +56,8 @@ instance PassExtBinding TypecheckMacros
 instance PassCommentDecl TypecheckMacros where
   type CommentDecl TypecheckMacros = Maybe (C.Comment TypecheckMacros)
 
+instance PassInstances TypecheckMacros
+
 instance PassAnn TypecheckMacros where
   type Ann ix TypecheckMacros = AnnTypecheckMacros ix
 

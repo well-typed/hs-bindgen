@@ -141,7 +141,7 @@ generateDecs funPtrNewtypes decl =
             typedefDecs funPtrNewtypes
               (typedefOrigin decl typedef spec) (mkHaddocks decl)
               typedef.names hs
-          C.TypedefFunIndirect _indirections _sig (auxNames, auxTypes) ->
+          C.TypedefFunIndirect _indirections _sig _insts (auxNames, auxTypes) ->
             typedefFunTypeIndirectionDecs funPtrNewtypes decl typedef
               auxNames auxTypes spec
           C.TypedefOther typ ->
