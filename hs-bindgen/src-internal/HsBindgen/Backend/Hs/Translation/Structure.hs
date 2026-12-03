@@ -54,7 +54,7 @@ getDeclsRegular spec decl struct = do
     env <- Reader.ask
     let supInsts = env.supportedInstances.struct
     insts <-
-      getInstances supInsts ident struct.fields <$> State.gets (.instanceMap)
+      getInstances supInsts struct.fields <$> State.gets (.instanceMap)
     let insts' = Set.insert Inst.Generic insts
         (hsStruct, decls) =
           getDecls supInsts spec name ident decl struct insts'
@@ -79,7 +79,7 @@ getDeclsFlam flam auxName spec decl struct = do
     env <- Reader.ask
     let supInsts = env.supportedInstances.struct
     insts <-
-      getInstances supInsts auxIdent struct.fields <$> State.gets (.instanceMap)
+      getInstances supInsts struct.fields <$> State.gets (.instanceMap)
     let insts' = insts <> Set.fromList [Inst.Flam_Offset, Inst.Generic]
         (hsStruct, decls) =
           getDecls supInsts spec auxName auxIdent decl struct insts'
@@ -128,12 +128,11 @@ getDeclsFlam flam auxName spec decl struct = do
 
 getInstances ::
      Map Inst.TypeClass Inst.SupportedStrategies
-  -> Hs.Identifier
   -> [C.Field Final]
   -> Hs.InstanceMap
   -> Set Inst.TypeClass
-getInstances supInsts structIdent fields instanceMap =
-    Hs.getInstances instanceMap (Just structIdent) candidateInsts fieldTypes
+getInstances supInsts fields instanceMap =
+    Hs.getInstances instanceMap candidateInsts fieldTypes
   where
     fieldTypes :: [Hs.Type]
     fieldTypes = (.typ.hs) <$> fields

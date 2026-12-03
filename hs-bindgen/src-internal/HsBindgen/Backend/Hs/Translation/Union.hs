@@ -187,7 +187,6 @@ hasFieldDecs st newtypeIdent info union field =
     fieldInsts :: Set Inst.TypeClass
     fieldInsts = Hs.getInstances
                     st.instanceMap
-                    (Just newtypeIdent)
                     (Set.singleton Inst.Storable)
                     [fieldType]
 
@@ -260,7 +259,6 @@ hasFieldCompatDecs st newtypeIdent info union field =
     fieldInsts :: Set Inst.TypeClass
     fieldInsts = Hs.getInstances
                     st.instanceMap
-                    (Just newtypeIdent)
                     (Set.singleton Inst.Storable)
                     [fieldType]
 
