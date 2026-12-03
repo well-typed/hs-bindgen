@@ -174,7 +174,7 @@ instance UpdateUseSites (C.DeclKind l) where
       C.DeclFunction             x -> C.DeclFunction             <$> updateUseSites x
       C.DeclGlobal               x -> C.DeclGlobal               <$> updateUseSites x
       C.DeclMacro                x -> return $ C.DeclMacro x
-      C.DeclOpaque mSize           -> return $ C.DeclOpaque mSize
+      C.DeclOpaque               x -> return $ C.DeclOpaque $ coercePass x
 
 instance UpdateUseSites C.Struct where
   updateUseSites struct =

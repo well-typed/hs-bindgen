@@ -103,7 +103,7 @@ reparseDecl decl = case decl.kind of
     C.DeclUnion union                    -> processUnion                decl union
     C.DeclEnum enum                      -> processEnum                 decl enum
     C.DeclUntaggedEnumConstant enumConst -> processUntaggedEnumConstant decl enumConst
-    C.DeclOpaque mSize                   -> processOpaque               decl (C.DeclOpaque mSize)
+    C.DeclOpaque opaque                  -> processOpaque               decl (C.DeclOpaque $ coercePass opaque)
     C.DeclFunction fun                   -> processFunction             decl fun
     C.DeclGlobal global                  -> processGlobal               decl global
 
