@@ -2,6 +2,8 @@ module HsBindgen.Frontend.Pass.FunPtrInstances.IsPass (
     FunPtrInstances
   ) where
 
+import Data.Set (Set)
+
 import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.Frontend.Pass.FunPtrInstances.IsPass.Msg
 import HsBindgen.Frontend.Pass.MangleNames.IsPass
@@ -9,6 +11,7 @@ import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass
 import HsBindgen.Frontend.Pass.Select.IsPass
 import HsBindgen.Frontend.Pass.TranslateTypes.IsPass
 import HsBindgen.Frontend.Pass.TranslateTypes.TranslatedMacro (TranslatedMacro)
+import HsBindgen.Instances qualified as Inst
 import HsBindgen.IR.AddressStub (AddressStub)
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Hs qualified as Hs
@@ -76,7 +79,8 @@ instance PassExtBinding FunPtrInstances where
 instance PassCommentDecl FunPtrInstances where
   type CommentDecl FunPtrInstances = Maybe (C.Comment FunPtrInstances)
 
-instance PassInstances FunPtrInstances
+instance PassInstances FunPtrInstances where
+  type Instances FunPtrInstances = Set Inst.TypeClass
 
 instance PassAnn FunPtrInstances where
   type Ann ix FunPtrInstances = AnnFunPtrInstances ix

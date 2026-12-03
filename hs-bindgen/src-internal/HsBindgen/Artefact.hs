@@ -32,6 +32,7 @@ import HsBindgen.Frontend.Pass.Parse.IsPass (Parse)
 import HsBindgen.Frontend.Pass.Parse.Result (ParseResult)
 import HsBindgen.Frontend.Pass.ReparseMacroExpansions.IsPass (ReparseMacroExpansions)
 import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass (ResolveBindingSpecs)
+import HsBindgen.Frontend.Pass.ResolveInstances.IsPass (ResolveInstances)
 import HsBindgen.Frontend.Pass.Select.IsPass (Select)
 import HsBindgen.Frontend.Pass.SimplifyAST.IsPass (SimplifyAST)
 import HsBindgen.Frontend.Pass.TranslateTypes.IsPass (TranslateTypes)
@@ -74,6 +75,8 @@ data FrontendPass (l :: Star) (result :: Star) where
     :: FrontendPass l (C.TranslationUnit l MangleNames)
   TranslateTypesPass
     :: FrontendPass l (C.TranslationUnit l TranslateTypes)
+  ResolveInstancesPass
+    :: FrontendPass l (C.TranslationUnit l ResolveInstances)
   SelectPass
     :: FrontendPass l (C.TranslationUnit l Select)
   FinalPass
@@ -164,6 +167,7 @@ runArtefacts tracer config boot frontend backend artefact =
         ResolveBindingSpecsPass      -> runCached frontend.resolveBindingSpecs
         MangleNamesPass              -> runCached frontend.mangleNames
         TranslateTypesPass           -> runCached frontend.translateTypes
+        ResolveInstancesPass         -> runCached frontend.resolveInstances
         SelectPass                   -> runCached frontend.select
         FinalPass                    -> runCached frontend.final
 

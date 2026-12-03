@@ -48,6 +48,8 @@ import HsBindgen.Frontend.Pass.ReparseMacroExpansions
 import HsBindgen.Frontend.Pass.ReparseMacroExpansions.IsPass
 import HsBindgen.Frontend.Pass.ResolveBindingSpecs
 import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass
+import HsBindgen.Frontend.Pass.ResolveInstances
+import HsBindgen.Frontend.Pass.ResolveInstances.IsPass
 import HsBindgen.Frontend.Pass.Select
 import HsBindgen.Frontend.Pass.Select.IsPass
 import HsBindgen.Frontend.Pass.SimplifyAST
@@ -236,7 +238,21 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 -- "HsBindgen.Frontend.Pass.TranslateTypes" translates C types (use sites) to
 -- Haskell types.
 --
--- == 13. "HsBindgen.Frontend.Pass.Select"
+-- == 13. "HsBindgen.Frontend.Pass.ResolveInstances"
+--
+-- "HsBindgen.Frontend.Pass.ResolveInstances" annotates declarations and fields
+-- with the instances of the Haskell types generated for them. For now, every
+-- instance set is empty: the backend still resolves instances itself.
+--
+-- Constraints:
+--
+-- * Must be after "HsBindgen.Frontend.Pass.TranslateTypes", because instances
+--   depend on the Haskell types.
+-- * Must be before "HsBindgen.Frontend.Pass.Select", so that a declaration
+--   failing an instance requirement (not checked yet) is deselected together
+--   with its transitive users.
+--
+-- == 14. "HsBindgen.Frontend.Pass.Select"
 --
 -- "HsBindgen.Frontend.Pass.Select" deselects declarations
 -- ('HsBindgen.Frontend.DeclDB.Deselected') using predicates and program
@@ -252,7 +268,7 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 --   unusable declaration /and all declarations that use it/, directly or
 --   transitively, will not be selected.
 --
--- == 14. "HsBindgen.Frontend.Pass.FunPtrInstances"
+-- == 15. "HsBindgen.Frontend.Pass.FunPtrInstances"
 --
 -- "HsBindgen.Frontend.Pass.FunPtrInstances" decides which function types get
 -- @ToFunPtr@ and @FromFunPtr@ instances. It returns them next to the
@@ -438,15 +454,19 @@ runFrontend tracer config boot = do
       macroLang            <- boot.macroLang
       pure $ translateTypes macroLang afterMangleNamesPass
 
+    resolveInstancesPass <- cache "resolveInstances" $ do
+      afterTranslateTypesPass <- fst <$> translateTypesPass
+      pure $ resolveInstances afterTranslateTypesPass
+
     selectPass <- cache "select" $ do
       afterParse <- parsePass
-      afterTranslateTypesPass <- fst <$> translateTypesPass
+      afterResolveInstances <- resolveInstancesPass
       let (afterSelect, msgsSelect) =
             selectDecls
               afterParse.isMainHeader
               afterParse.isInMainHeaderDir
               selectConfig
-              afterTranslateTypesPass
+              afterResolveInstances
       traceSorted (contramap FrontendSelect tracer) msgsSelect
       pure afterSelect
 
@@ -477,6 +497,7 @@ runFrontend tracer config boot = do
       , mangleNames              = mangleNamesPass
       , translateTypes           = fst <$> translateTypesPass
       , sugars                   = snd <$> translateTypesPass
+      , resolveInstances         = resolveInstancesPass
       , select                   = selectPass
       , funPtrInstances          = funPtrInstancesPass
       , final                    = finalPass
@@ -529,6 +550,7 @@ data FrontendArtefact l = FrontendArtefact {
     , mangleNames              :: Cached (C.TranslationUnit l MangleNames)
     , translateTypes           :: Cached (C.TranslationUnit l TranslateTypes)
     , sugars                   :: Cached SugarInfos
+    , resolveInstances         :: Cached (C.TranslationUnit l ResolveInstances)
     , select                   :: Cached (C.TranslationUnit l Select)
     , funPtrInstances          :: Cached (FunPtrInstances.Result l)
     , final                    :: Cached (C.TranslationUnit l Final)
