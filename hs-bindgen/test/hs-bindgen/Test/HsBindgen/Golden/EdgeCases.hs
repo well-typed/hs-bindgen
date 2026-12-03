@@ -27,6 +27,8 @@ testCases = [
     , defaultTest "edge-cases/enum_as_array_size"
     , defaultTest "edge-cases/enum_bitfield"
     , defaultTest "edge-cases/flam_functions"
+    , defaultTest "edge-cases/flam_global"
+    , defaultTest "edge-cases/flam_typedef"
     , defaultTest "edge-cases/flam"
     , defaultTest "edge-cases/mangle_fun_param_names"
     , defaultTest "edge-cases/names"
