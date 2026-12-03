@@ -43,6 +43,8 @@ instance PassExtBinding ConstructTranslationUnit
 instance PassCommentDecl ConstructTranslationUnit where
   type CommentDecl ConstructTranslationUnit = Maybe (C.Comment ConstructTranslationUnit)
 
+instance PassInstances ConstructTranslationUnit
+
 instance PassAnn ConstructTranslationUnit where
   type Ann ix ConstructTranslationUnit = AnnConstructTranslationUnit ix
 

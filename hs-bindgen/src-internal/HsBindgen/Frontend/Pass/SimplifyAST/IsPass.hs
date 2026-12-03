@@ -53,6 +53,8 @@ instance PassExtBinding SimplifyAST
 
 instance PassCommentDecl SimplifyAST
 
+instance PassInstances SimplifyAST
+
 instance PassAnn SimplifyAST where
   type Ann ix SimplifyAST = AnnSimplifyAST ix
 

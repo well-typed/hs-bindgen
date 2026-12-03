@@ -158,7 +158,7 @@ processTypedef :: C.Decl l Select -> C.Typedef Select -> M l ()
 processTypedef decl typedef = case typedef.typ of
     C.TypedefFun sig _hs ->
       processOwn (HeadNewtype decl.id.hsIdent typedef.ann) sig
-    C.TypedefFunIndirect _indirections sig (auxNames, _auxTypes) ->
+    C.TypedefFunIndirect _indirections sig _insts (auxNames, _auxTypes) ->
       -- The auxiliary newtype is defined next to the typedef
       processOwn
         (HeadNewtype

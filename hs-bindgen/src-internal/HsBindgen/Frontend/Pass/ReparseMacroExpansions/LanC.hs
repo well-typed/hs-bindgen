@@ -37,6 +37,8 @@ instance PassExtBinding LanC
 instance PassCommentDecl LanC where
   type CommentDecl LanC = Maybe (C.Comment LanC)
 
+instance PassInstances LanC
+
 instance PassAnn LanC where
   type Ann ix LanC = NoAnn
 

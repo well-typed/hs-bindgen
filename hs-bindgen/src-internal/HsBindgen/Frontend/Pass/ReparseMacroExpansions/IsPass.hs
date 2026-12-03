@@ -41,6 +41,8 @@ instance PassExtBinding ReparseMacroExpansions
 instance PassCommentDecl ReparseMacroExpansions where
   type CommentDecl ReparseMacroExpansions = Maybe (C.Comment ReparseMacroExpansions)
 
+instance PassInstances ReparseMacroExpansions
+
 instance PassAnn ReparseMacroExpansions where
   type Ann ix ReparseMacroExpansions = AnnReparseMacroExpansions ix
 

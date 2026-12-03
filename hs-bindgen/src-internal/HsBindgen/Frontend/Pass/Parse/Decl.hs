@@ -314,6 +314,7 @@ structDecl macroLang enclosing ctx declId info = \curr -> do
                     , alignment = fromIntegral alignment
                     , fields    = mapMaybe removePaddingFields regularFields
                     , flam      = maybe C.NoFlam (`C.Flam` NoAnn) mFlam
+                    , instances = NoInstances
                     , ann       = IsAnon isAnon
                     }
                 }
@@ -408,6 +409,7 @@ unionDecl macroLang enclosing ctx declId info = \curr -> do
                              sizeof    = fromIntegral sizeof
                            , alignment = fromIntegral alignment
                            , fields    = mapMaybe removePaddingFields fields
+                           , instances = NoInstances
                            , ann       = IsAnon isAnon
                            }
                 }
@@ -486,6 +488,7 @@ typedefDecl enclosing ctx declId info = \curr -> do
           typedefAnn <- getReparseInfo curr
           return $ C.DeclTypedef C.Typedef{
               typ = C.classifyTypedef typedefType
+            , instances = NoInstances
             , ann = typedefAnn
             }
 
@@ -614,6 +617,7 @@ enumDecl enclosing ctx declId info = \curr -> do
                            , sizeof    = fromIntegral sizeof
                            , alignment = fromIntegral alignment
                            , constants = constants
+                           , instances = NoInstances
                            , ann       = NoAnn
                            }
                 }
@@ -871,6 +875,7 @@ varDecl macroLang enclosing ctx declId info = do
                       singleton $ parseSucceedWith msgs $
                         mkDecl $ C.DeclGlobal C.Global{
                             typ = typ
+                          , instances = NoInstances
                           , ann = globalAnn
                           }
                   VarThreadLocal ->

@@ -76,6 +76,8 @@ instance PassExtBinding FunPtrInstances where
 instance PassCommentDecl FunPtrInstances where
   type CommentDecl FunPtrInstances = Maybe (C.Comment FunPtrInstances)
 
+instance PassInstances FunPtrInstances
+
 instance PassAnn FunPtrInstances where
   type Ann ix FunPtrInstances = AnnFunPtrInstances ix
 

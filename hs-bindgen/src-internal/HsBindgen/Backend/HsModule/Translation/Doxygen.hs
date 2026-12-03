@@ -146,7 +146,7 @@ computeExportTags doxy decls =
     auxEntries :: C.DeclKind l Final -> ExportGroupTag -> [(Text, ExportGroupTag)]
     auxEntries kind tag = case kind of
       C.DeclTypedef typedef
-        | C.TypedefFunIndirect _ _ (auxNames, _) <- typedef.typ ->
+        | C.TypedefFunIndirect _ _ _ (auxNames, _) <- typedef.typ ->
             [(auxNames.typeConstr.text, tag)]
       C.DeclStruct struct
         | C.Flam _ flamNames <- struct.flam ->

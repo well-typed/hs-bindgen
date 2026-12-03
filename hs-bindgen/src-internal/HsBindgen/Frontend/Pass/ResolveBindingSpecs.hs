@@ -483,6 +483,7 @@ instance Resolve C.Struct l where
           , flam      = structFlam'
           , sizeof    = struct.sizeof
           , alignment = struct.alignment
+          , instances = NoInstances
           , ann       = struct.ann
           }
 
@@ -497,6 +498,7 @@ instance Resolve C.Union l where
           fields    = unionFields'
         , sizeof    = union.sizeof
         , alignment = union.alignment
+        , instances = NoInstances
         , ann       = union.ann
         }
 
@@ -513,11 +515,12 @@ instance Resolve C.RegularField l where
            C.Type ResolveBindingSpecs
         -> C.RegularField ResolveBindingSpecs
       reconstruct typ' = C.RegularField {
-          typ    = typ'
-        , info   = coercePass field.info
-        , offset = field.offset
-        , width  = field.width
-        , ann    = field.ann
+          typ       = typ'
+        , info      = coercePass field.info
+        , offset    = field.offset
+        , width     = field.width
+        , instances = NoInstances
+        , ann       = field.ann
         }
 
 instance Resolve C.ImplicitField l where
@@ -531,11 +534,12 @@ instance Resolve C.ImplicitField l where
         -> [C.IndirectField ResolveBindingSpecs]
         -> C.ImplicitField ResolveBindingSpecs
       reconstruct typRef' indirect' = C.ImplicitField {
-          typRef   = typRef'
-        , info     = coercePass field.info
-        , offset   = field.offset
-        , indirect = indirect'
-        , ann      = field.ann
+          typRef    = typRef'
+        , info      = coercePass field.info
+        , offset    = field.offset
+        , indirect  = indirect'
+        , instances = NoInstances
+        , ann       = field.ann
         }
 
 instance Resolve C.AnonRef l where
@@ -591,6 +595,7 @@ instance Resolve C.Enum l where
         , constants = map coercePass enum.constants
         , sizeof    = enum.sizeof
         , alignment = enum.alignment
+        , instances = NoInstances
         , ann       = enum.ann
         }
 
@@ -616,6 +621,7 @@ instance Resolve C.Typedef l where
         -> C.Typedef ResolveBindingSpecs
       reconstruct typedefType' = C.Typedef {
             typ = typedefType'
+          , instances = NoInstances
           , ann = typedef.ann
           }
 
@@ -642,6 +648,7 @@ instance Resolve C.Global l where
       reconstruct :: C.Type ResolveBindingSpecs -> C.Global ResolveBindingSpecs
       reconstruct globalType' = C.Global{
             typ = globalType'
+          , instances = NoInstances
           , ann = global.ann
           }
 

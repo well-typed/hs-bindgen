@@ -18,9 +18,10 @@ data TranslatedMacro p l =
   | TMacroRaw   FallbackMacro
 
 data TranslatedMacroType p = TranslatedMacroType {
-      typ     :: Hs.Type
-    , ffiType :: Maybe Hs.FFIType
-    , ann     :: Ann "TranslatedMacroType" p
+      typ       :: Hs.Type
+    , ffiType   :: Maybe Hs.FFIType
+    , instances :: Instances p
+    , ann       :: Ann "TranslatedMacroType" p
     }
 
 deriving stock instance IsPass p => Show (TranslatedMacro p l)
@@ -35,6 +36,7 @@ deriving stock instance IsPass p => Eq (TranslatedMacroType p)
 
 instance (
       CoercePassId p p'
+    , Instances p ~ Instances p'
     , Ann "TranslatedMacroType" p ~ Ann "TranslatedMacroType" p'
     ) => CoercePassParam TranslatedMacro p p' where
   coercePassParam = \case
@@ -43,11 +45,13 @@ instance (
     TMacroRaw   raw -> TMacroRaw   raw
 
 instance (
-      Ann "TranslatedMacroType" p ~ Ann "TranslatedMacroType" p'
+      Instances p ~ Instances p'
+    , Ann "TranslatedMacroType" p ~ Ann "TranslatedMacroType" p'
     ) => CoercePass TranslatedMacroType p p' where
   coercePass mac =
     TranslatedMacroType{
-        typ     = mac.typ
-      , ffiType = mac.ffiType
-      , ann     = mac.ann
+        typ       = mac.typ
+      , ffiType   = mac.ffiType
+      , instances = mac.instances
+      , ann       = mac.ann
       }
