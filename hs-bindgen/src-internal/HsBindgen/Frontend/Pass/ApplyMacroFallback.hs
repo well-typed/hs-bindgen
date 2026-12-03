@@ -69,7 +69,7 @@ applyMacroFallback headerPreds config unit =
         C.DeclUnion                x -> keep $ C.DeclUnion                $ coercePass x
         C.DeclEnum                 x -> keep $ C.DeclEnum                 $ coercePass x
         C.DeclUntaggedEnumConstant x -> keep $ C.DeclUntaggedEnumConstant $ coercePass x
-        C.DeclOpaque               x -> keep $ C.DeclOpaque                 x
+        C.DeclOpaque               x -> keep $ C.DeclOpaque                 $ coercePass x
         C.DeclFunction             x -> keep $ C.DeclFunction             $ coercePass x
         C.DeclGlobal               x -> keep $ C.DeclGlobal               $ coercePass x
       where

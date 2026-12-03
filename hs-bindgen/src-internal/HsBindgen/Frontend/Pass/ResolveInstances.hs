@@ -50,7 +50,7 @@ processDeclKind = \case
     C.DeclTypedef              typedef  -> C.DeclTypedef  $ processTypedef typedef
     C.DeclEnum                 enum     -> C.DeclEnum     $ processEnum    enum
     C.DeclUntaggedEnumConstant cnst     -> C.DeclUntaggedEnumConstant $ coercePass cnst
-    C.DeclOpaque               mSize    -> C.DeclOpaque mSize
+    C.DeclOpaque               opaque   -> C.DeclOpaque   $ processOpaque  opaque
     C.DeclMacro                macro    -> C.DeclMacro    $ processMacro   macro
     C.DeclFunction             function -> C.DeclFunction $ coercePass     function
     C.DeclGlobal               global   -> C.DeclGlobal   $ processGlobal  global
@@ -133,6 +133,12 @@ processMacro = \case
       }
     TMacroValue val -> TMacroValue $ coercePass val
     TMacroRaw   raw -> TMacroRaw raw
+
+processOpaque :: C.Opaque In -> C.Opaque Out
+processOpaque opaque = C.Opaque{
+      size      = opaque.size
+    , instances = noInstances
+    }
 
 processGlobal :: C.Global In -> C.Global Out
 processGlobal global = C.Global{

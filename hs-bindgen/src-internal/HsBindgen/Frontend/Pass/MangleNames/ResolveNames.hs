@@ -19,7 +19,7 @@ import HsBindgen.Frontend.Pass.TypecheckMacros.IsPass
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Hs qualified as Hs
-import HsBindgen.IR.Pass (DeclRef (..), NoInstances (..))
+import HsBindgen.IR.Pass (DeclRef (..), NoInstances (..), coercePass)
 import HsBindgen.IR.Translation
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Macro.Type qualified as Macro
@@ -149,7 +149,7 @@ resolveDeclKind ownerId = \case
     C.DeclFunction             x -> C.DeclFunction             <$> resolve ownerId x
     C.DeclMacro                x -> C.DeclMacro                <$> resolveMacro x
     C.DeclGlobal               x -> C.DeclGlobal               <$> resolve ownerId x
-    C.DeclOpaque mSize           -> pure (C.DeclOpaque mSize)
+    C.DeclOpaque               x -> pure (C.DeclOpaque $ coercePass x)
 
 {-------------------------------------------------------------------------------
   Traversal 3: name-map lookups

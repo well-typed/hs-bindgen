@@ -34,7 +34,7 @@ resolveMacroWith macroLang allDeclIds decl = C.coercePassDeclWith kind' decl.ann
       C.DeclTypedef              x -> C.DeclTypedef              $ coercePass x
       C.DeclEnum                 x -> C.DeclEnum                 $ coercePass x
       C.DeclUntaggedEnumConstant x -> C.DeclUntaggedEnumConstant $ coercePass x
-      C.DeclOpaque               x -> C.DeclOpaque               $ x
+      C.DeclOpaque               x -> C.DeclOpaque               $ coercePass x
       C.DeclMacro                x -> C.DeclMacro                $ resolveMacro macroLang allDeclIds x
       C.DeclFunction             x -> C.DeclFunction             $ coercePass x
       C.DeclGlobal               x -> C.DeclGlobal               $ coercePass x

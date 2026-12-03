@@ -350,7 +350,7 @@ structDecl macroLang enclosing ctx declId info = \curr -> do
               , id        = declId
               , comment   = NoComment
               , enclosing = enclosing
-              , kind      = C.DeclOpaque Nothing
+              , kind      = opaqueUnknownSize
               , ann       = NoAnn
               }
         in  foldContinueWith [parseSucceed decl]
@@ -442,7 +442,7 @@ unionDecl macroLang enclosing ctx declId info = \curr -> do
               , id        = declId
               , comment   = NoComment
               , enclosing = enclosing
-              , kind      = C.DeclOpaque Nothing
+              , kind      = opaqueUnknownSize
               , ann       = NoAnn
               }
         foldContinueWith [parseSucceed decl]
@@ -483,7 +483,7 @@ typedefDecl enclosing ctx declId info = \curr -> do
           -- > typedef void foo
           --
           -- as the declaration of an opaque type.
-          return (C.DeclOpaque Nothing)
+          return (opaqueUnknownSize)
         _otherwise -> do
           typedefAnn <- getReparseInfo curr
           return $ C.DeclTypedef C.Typedef{
@@ -632,7 +632,7 @@ enumDecl enclosing ctx declId info = \curr -> do
               , id        = declId
               , comment   = NoComment
               , enclosing = enclosing
-              , kind      = C.DeclOpaque Nothing
+              , kind      = opaqueUnknownSize
               , ann       = NoAnn
               }
         foldContinueWith [parseSucceed decl]
@@ -1107,6 +1107,13 @@ withCursorVisibility ctx declId info k = \curr -> do
 {-------------------------------------------------------------------------------
   Internal auxiliary
 -------------------------------------------------------------------------------}
+
+-- | An opaque type whose size is unknown
+opaqueUnknownSize :: C.DeclKind l Parse
+opaqueUnknownSize = C.DeclOpaque C.Opaque{
+      size      = Nothing
+    , instances = NoInstances
+    }
 
 -- | Partition declarations into named and unnamed
 --

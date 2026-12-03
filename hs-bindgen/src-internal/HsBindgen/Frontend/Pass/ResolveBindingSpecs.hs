@@ -360,7 +360,7 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
             C.DeclUnion  u    -> (True, Just (C.OpaqueSize u.sizeof u.alignment))
             C.DeclEnum   e    -> (True, Just (C.OpaqueSize e.sizeof e.alignment))
             C.DeclTypedef td  -> (True, underlyingOpaqueSize declDB (C.typedefType td.typ))
-            C.DeclOpaque m    -> (True, m)
+            C.DeclOpaque o    -> (True, o.size)
             C.DeclMacro macro -> case macro of
               MacroType{}  -> (True,  Nothing)
               MacroValue{} -> (False, Nothing)
@@ -377,7 +377,10 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
                 , C.id        = decl.id
                 , C.comment   = decl.comment
                 , C.enclosing = decl.enclosing
-                , C.kind      = C.DeclOpaque mSize
+                , C.kind      = C.DeclOpaque C.Opaque{
+                                    size      = mSize
+                                  , instances = NoInstances
+                                  }
                 , C.ann       = decl.ann
                 }
           return (decl', Just BindingSpec.HsTypeRepEmptyData)
@@ -463,7 +466,7 @@ instance Resolve (C.DeclKind l) l where
       C.DeclTypedef typedef                -> C.DeclTypedef  <$> resolve ctx typedef
       C.DeclEnum enum                      -> C.DeclEnum     <$> resolve ctx enum
       C.DeclUntaggedEnumConstant enumConst -> C.DeclUntaggedEnumConstant <$> resolve ctx enumConst
-      C.DeclOpaque mSize                   -> return (C.DeclOpaque mSize)
+      C.DeclOpaque opaque                  -> return (C.DeclOpaque $ coercePass opaque)
       C.DeclMacro macro                    -> C.DeclMacro    <$> resolveFlip ctx macro
       C.DeclFunction fun                   -> C.DeclFunction <$> resolve ctx fun
       C.DeclGlobal ty                      -> C.DeclGlobal   <$> resolve ctx ty

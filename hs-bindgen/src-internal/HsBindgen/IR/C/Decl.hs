@@ -18,6 +18,7 @@ module HsBindgen.IR.C.Decl (
   , FieldInfo(..)
   , DeclKind(..)
   , coercePassDeclWith
+  , Opaque(..)
   , OpaqueSize(..)
   , Struct(..)
   , Flam(..)
@@ -176,15 +177,23 @@ data DeclKind l p =
     -- When parsing, a C @struct@, @union@, or @enum@ may be opaque.  Users may
     -- specify any kind of type to be opaque using a prescriptive binding
     -- specification, however, including @typedef@ types.
-    --
-    -- The size and alignment are retained when known (i.e. when a /complete/ C
-    -- type is given the @emptydata@ representation), and 'Nothing' when the type
-    -- is genuinely opaque in C (e.g. a forward declaration).
-  | DeclOpaque (Maybe OpaqueSize)
+  | DeclOpaque (Opaque p)
   | DeclMacro (MacroBody p l)
   | DeclFunction (Function p)
     -- | A global variable, whether it be declared @extern@, @static@ or neither.
   | DeclGlobal (Global p)
+
+data Opaque (p :: Pass) = Opaque {
+      -- | Size and alignment, when known
+      --
+      -- Known when a /complete/ C type is given the @emptydata@
+      -- representation; 'Nothing' when the type is genuinely opaque in C (e.g.
+      -- a forward declaration).
+      size      :: Maybe OpaqueSize
+      -- | Instances of the generated type
+    , instances :: Instances p
+    }
+  deriving stock (Generic)
 
 -- | Size and alignment of an opaque type, when known
 --
@@ -653,6 +662,7 @@ deriving stock instance IsPass p => Eq (Function             p)
 deriving stock instance IsPass p => Eq (FunctionArg          p)
 deriving stock instance IsPass p => Eq (FunctionRes          p)
 deriving stock instance IsPass p => Eq (Global               p)
+deriving stock instance IsPass p => Eq (Opaque               p)
 deriving stock instance IsPass p => Eq (ImplicitField        p)
 deriving stock instance IsPass p => Eq (IndirectField        p)
 deriving stock instance IsPass p => Eq (RegularField         p)
@@ -673,6 +683,7 @@ deriving stock instance IsPass p => Show (Function             p)
 deriving stock instance IsPass p => Show (FunctionArg          p)
 deriving stock instance IsPass p => Show (FunctionRes          p)
 deriving stock instance IsPass p => Show (Global               p)
+deriving stock instance IsPass p => Show (Opaque               p)
 deriving stock instance IsPass p => Show (ImplicitField        p)
 deriving stock instance IsPass p => Show (IndirectField        p)
 deriving stock instance IsPass p => Show (RegularField         p)
@@ -736,6 +747,7 @@ instance (
      , CoercePass Typedef  p p'
      , CoercePass Function p p'
      , CoercePass Global   p p'
+     , CoercePass Opaque   p p'
      , CoercePass UntaggedEnumConstant p p'
      , CoercePassMacroBody p p'
      ) => CoercePass (DeclKind l) p p' where
@@ -748,7 +760,13 @@ instance (
       DeclFunction             x -> DeclFunction             $ coercePass x
       DeclGlobal               x -> DeclGlobal               $ coercePass x
       DeclMacro                x -> DeclMacro                $ coercePassMacroBody (Proxy @'(p, p')) x
-      DeclOpaque           mSize -> DeclOpaque mSize
+      DeclOpaque               x -> DeclOpaque               $ coercePass x
+
+instance (Instances p ~ Instances p') => CoercePass Opaque p p' where
+  coercePass opaque = Opaque{
+        size      = opaque.size
+      , instances = opaque.instances
+      }
 
 instance (
       CoercePass Flam p p'

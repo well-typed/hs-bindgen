@@ -180,8 +180,8 @@ generateDecs funPtrNewtypes decl =
             typedefDecs funPtrNewtypes
               (typedefOrigin decl typedef spec) (mkHaddocks decl)
               typedef.names typ.hs
-      C.DeclOpaque mSize -> withCategoryM CType $
-        opaqueDecs decl spec mSize
+      C.DeclOpaque opaque -> withCategoryM CType $
+        opaqueDecs decl spec opaque.size
       C.DeclFunction function -> do
         let funDeclsWith safety =
               functionDecs safety decl function spec
