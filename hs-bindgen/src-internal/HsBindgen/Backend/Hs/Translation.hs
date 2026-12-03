@@ -775,7 +775,6 @@ global decl g _spec = do
         st <- State.get
         pure $ Hs.getInstances
           st.instanceMap
-          Nothing
           (Set.singleton Inst.Storable)
           [g.typ.hs]
 

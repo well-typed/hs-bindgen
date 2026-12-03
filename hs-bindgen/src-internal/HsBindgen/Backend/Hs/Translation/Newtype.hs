@@ -56,7 +56,6 @@ newtypeDec name constr field override orig comment candidateInsts knownInsts = d
         resolvedInsts =
           Hs.getInstances
             transState.instanceMap
-            (Just name)
             candidateInsts
             [field.typ]
 

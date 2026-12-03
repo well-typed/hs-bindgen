@@ -54,12 +54,11 @@ type InstanceMap = Map (Hs.Name NsTypeConstr) (Set Inst.TypeClass)
 
 getInstances ::
      HasCallStack
-  => InstanceMap                  -- ^ Current state
-  -> Maybe (Hs.Name NsTypeConstr) -- ^ Name of current type (optional)
-  -> Set Inst.TypeClass           -- ^ Candidate instances
-  -> [Hs.Type]                    -- ^ Dependencies
+  => InstanceMap        -- ^ Current state
+  -> Set Inst.TypeClass -- ^ Candidate instances
+  -> [Hs.Type]          -- ^ Dependencies
   -> Set Inst.TypeClass
-getInstances instanceMap name = aux
+getInstances instanceMap = aux
   where
     aux :: Set Inst.TypeClass -> [Hs.Type] -> Set Inst.TypeClass
     aux acc [] = acc
@@ -68,11 +67,9 @@ getInstances instanceMap name = aux
       | otherwise = case hsType of
           Hs.PrimType primType ->
             aux (acc /\ getHsPrimTypeInsts primType) hsTypes
-          Hs.TypRef name'
-            | Just name' == name -> aux acc hsTypes
-            | otherwise -> case Map.lookup name' instanceMap of
-                Just instances -> aux (acc /\ instances) hsTypes
-                Nothing -> panicPure $ "Type not found: " ++ show name'
+          Hs.TypRef name -> case Map.lookup name instanceMap of
+            Just instances -> aux (acc /\ instances) hsTypes
+            Nothing -> panicPure $ "Type not found: " ++ show name
           Hs.ConstArray _n hsType' ->
             -- TODO: instance resolution for 'IsArray' is currently
             -- special-cased because for 'IsArray' instances we don't have to
