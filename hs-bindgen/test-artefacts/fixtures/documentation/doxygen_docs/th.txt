@@ -705,13 +705,13 @@ pattern COLOR_BLUE = Color_enum 2
 -}
 newtype Event_callback_t_Aux
     = Event_callback_t_Aux {unwrapEvent_callback_t_Aux :: (CInt ->
-                                                           Ptr Void -> IO CInt)}
+                                                           Ptr () -> IO CInt)}
     deriving stock Generic
-instance (~) ty (CInt -> Ptr Void -> IO CInt) =>
+instance (~) ty (CInt -> Ptr () -> IO CInt) =>
          HasField "unwrapEvent_callback_t_Aux" Event_callback_t_Aux ty
     where hasField = \x_0 -> (\y_1 -> Event_callback_t_Aux{unwrapEvent_callback_t_Aux = y_1},
                               getField @"unwrapEvent_callback_t_Aux" x_0)
-instance (~) ty (CInt -> Ptr Void -> IO CInt) =>
+instance (~) ty (CInt -> Ptr () -> IO CInt) =>
          HasField "unwrapEvent_callback_t_Aux"
                   (Ptr Event_callback_t_Aux)
                   (Ptr ty)
@@ -719,7 +719,7 @@ instance (~) ty (CInt -> Ptr Void -> IO CInt) =>
 instance HasCField Event_callback_t_Aux
                    "unwrapEvent_callback_t_Aux"
     where type CFieldType Event_callback_t_Aux
-                          "unwrapEvent_callback_t_Aux" = CInt -> Ptr Void -> IO CInt
+                          "unwrapEvent_callback_t_Aux" = CInt -> Ptr () -> IO CInt
           offset# = \_ -> \_ -> 0
 {-| Callback function type.
 
@@ -803,7 +803,7 @@ data Config_t
 
                      __exported by:__ @documentation\/doxygen_docs.h@
                 -},
-                config_t_user_data :: (Ptr Void)
+                config_t_user_data :: (Ptr ())
                 {- ^ User data for callback.
 
                      __C declaration:__ @user_data@
@@ -887,7 +887,7 @@ instance HasCField Config_t "config_t_callback"
     where type CFieldType Config_t
                           "config_t_callback" = Event_callback_t
           offset# = \_ -> \_ -> 72
-instance (~) ty (Ptr Void) =>
+instance (~) ty (Ptr ()) =>
          HasField "config_t_user_data" Config_t ty
     where hasField = \x_0 -> (\y_1 -> Config_t{config_t_user_data = y_1,
                                                config_t_id = getField @"config_t_id" x_0,
@@ -895,11 +895,11 @@ instance (~) ty (Ptr Void) =>
                                                config_t_flags = getField @"config_t_flags" x_0,
                                                config_t_callback = getField @"config_t_callback" x_0},
                               getField @"config_t_user_data" x_0)
-instance (~) ty (Ptr Void) =>
+instance (~) ty (Ptr ()) =>
          HasField "config_t_user_data" (Ptr Config_t) (Ptr ty)
     where getField = fromPtr (Proxy @"config_t_user_data")
 instance HasCField Config_t "config_t_user_data"
-    where type CFieldType Config_t "config_t_user_data" = Ptr Void
+    where type CFieldType Config_t "config_t_user_data" = Ptr ()
           offset# = \_ -> \_ -> 80
 {-| Enumeration with documented values.
 
@@ -1269,20 +1269,20 @@ instance HasCBitfield Bitfield_t "bitfield_t_reserved"
 -}
 newtype Processor_fn_t_Aux
     = Processor_fn_t_Aux {unwrapProcessor_fn_t_Aux :: (CInt ->
-                                                       Ptr Void -> IO CInt)}
+                                                       Ptr () -> IO CInt)}
     deriving stock Generic
-instance (~) ty (CInt -> Ptr Void -> IO CInt) =>
+instance (~) ty (CInt -> Ptr () -> IO CInt) =>
          HasField "unwrapProcessor_fn_t_Aux" Processor_fn_t_Aux ty
     where hasField = \x_0 -> (\y_1 -> Processor_fn_t_Aux{unwrapProcessor_fn_t_Aux = y_1},
                               getField @"unwrapProcessor_fn_t_Aux" x_0)
-instance (~) ty (CInt -> Ptr Void -> IO CInt) =>
+instance (~) ty (CInt -> Ptr () -> IO CInt) =>
          HasField "unwrapProcessor_fn_t_Aux"
                   (Ptr Processor_fn_t_Aux)
                   (Ptr ty)
     where getField = fromPtr (Proxy @"unwrapProcessor_fn_t_Aux")
 instance HasCField Processor_fn_t_Aux "unwrapProcessor_fn_t_Aux"
     where type CFieldType Processor_fn_t_Aux
-                          "unwrapProcessor_fn_t_Aux" = CInt -> Ptr Void -> IO CInt
+                          "unwrapProcessor_fn_t_Aux" = CInt -> Ptr () -> IO CInt
           offset# = \_ -> \_ -> 0
 {-| Function pointer typedef.
 
@@ -2525,7 +2525,7 @@ foreign import ccall safe "hs_bindgen_17264dcff7e9b698" hs_bindgen_17264dcff7e9b
     Ptr Void
  -> IO (Ptr Void)
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_dangerous_function@
-hs_bindgen_17264dcff7e9b698 :: Ptr Void -> IO (Ptr Void)
+hs_bindgen_17264dcff7e9b698 :: Ptr () -> IO (Ptr ())
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_dangerous_function@
 hs_bindgen_17264dcff7e9b698 = \x_0 -> fmap fromFFIType (hs_bindgen_17264dcff7e9b698_base (toFFIType x_0))
 {-| Function with warnings and notes.
@@ -2546,7 +2546,7 @@ hs_bindgen_17264dcff7e9b698 = \x_0 -> fmap fromFFIType (hs_bindgen_17264dcff7e9b
 
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
-dangerous_function_safe :: Ptr Void -> IO (Ptr Void)
+dangerous_function_safe :: Ptr () -> IO (Ptr ())
 {-| Function with warnings and notes.
 
     __WARNING:__ This function may cause side effects
@@ -2741,8 +2741,8 @@ foreign import ccall safe "hs_bindgen_294db77671f95524" hs_bindgen_294db77671f95
  -> HsBindgen.Runtime.LibC.CSize
  -> IO (Ptr Void)
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_my_memcpy@
-hs_bindgen_294db77671f95524 :: Ptr Void ->
-                               PtrConst Void -> HsBindgen.Runtime.LibC.CSize -> IO (Ptr Void)
+hs_bindgen_294db77671f95524 :: Ptr () ->
+                               PtrConst () -> HsBindgen.Runtime.LibC.CSize -> IO (Ptr ())
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_my_memcpy@
 hs_bindgen_294db77671f95524 = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_294db77671f95524_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2))
 {-| Function with restrict pointers.
@@ -2761,8 +2761,8 @@ hs_bindgen_294db77671f95524 = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindg
 
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
-my_memcpy_safe :: Ptr Void ->
-                  PtrConst Void -> HsBindgen.Runtime.LibC.CSize -> IO (Ptr Void)
+my_memcpy_safe :: Ptr () ->
+                  PtrConst () -> HsBindgen.Runtime.LibC.CSize -> IO (Ptr ())
 {-| Function with restrict pointers.
 
     [__@dest@__]: Destination buffer (restrict)
@@ -2822,7 +2822,7 @@ foreign import ccall safe "hs_bindgen_3545f99d29c4fc53" hs_bindgen_3545f99d29c4f
  -> IO CInt
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_read_chunk@
 hs_bindgen_3545f99d29c4fc53 :: CInt ->
-                               Ptr Void -> HsBindgen.Runtime.LibC.CSize -> IO CInt
+                               Ptr () -> HsBindgen.Runtime.LibC.CSize -> IO CInt
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_read_chunk@
 hs_bindgen_3545f99d29c4fc53 = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_3545f99d29c4fc53_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2))
 {-| Read a chunk of bytes into the provided buffer.
@@ -2844,7 +2844,7 @@ hs_bindgen_3545f99d29c4fc53 = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindg
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
 read_chunk_safe :: CInt ->
-                   Ptr Void -> HsBindgen.Runtime.LibC.CSize -> IO CInt
+                   Ptr () -> HsBindgen.Runtime.LibC.CSize -> IO CInt
 {-| Read a chunk of bytes into the provided buffer.
 
     Demonstrates a section nested inside @functions@ .
@@ -2872,7 +2872,7 @@ foreign import ccall safe "hs_bindgen_839c1d19dfe95042" hs_bindgen_839c1d19dfe95
  -> IO CInt
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_write_chunk@
 hs_bindgen_839c1d19dfe95042 :: CInt ->
-                               PtrConst Void -> HsBindgen.Runtime.LibC.CSize -> IO CInt
+                               PtrConst () -> HsBindgen.Runtime.LibC.CSize -> IO CInt
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_write_chunk@
 hs_bindgen_839c1d19dfe95042 = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_839c1d19dfe95042_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2))
 {-| Write a chunk of bytes from the provided buffer.
@@ -2892,7 +2892,7 @@ hs_bindgen_839c1d19dfe95042 = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindg
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
 write_chunk_safe :: CInt ->
-                    PtrConst Void -> HsBindgen.Runtime.LibC.CSize -> IO CInt
+                    PtrConst () -> HsBindgen.Runtime.LibC.CSize -> IO CInt
 {-| Write a chunk of bytes from the provided buffer.
 
     [__@fd@__]: File descriptor
@@ -3732,7 +3732,7 @@ foreign import ccall unsafe "hs_bindgen_e065fc013e4eccd6" hs_bindgen_e065fc013e4
     Ptr Void
  -> IO (Ptr Void)
 -- __unique:__ @test_documentationdoxygen_docs_Example_Unsafe_dangerous_function@
-hs_bindgen_e065fc013e4eccd6 :: Ptr Void -> IO (Ptr Void)
+hs_bindgen_e065fc013e4eccd6 :: Ptr () -> IO (Ptr ())
 -- __unique:__ @test_documentationdoxygen_docs_Example_Unsafe_dangerous_function@
 hs_bindgen_e065fc013e4eccd6 = \x_0 -> fmap fromFFIType (hs_bindgen_e065fc013e4eccd6_base (toFFIType x_0))
 {-| Function with warnings and notes.
@@ -3753,7 +3753,7 @@ hs_bindgen_e065fc013e4eccd6 = \x_0 -> fmap fromFFIType (hs_bindgen_e065fc013e4ec
 
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
-dangerous_function_unsafe :: Ptr Void -> IO (Ptr Void)
+dangerous_function_unsafe :: Ptr () -> IO (Ptr ())
 {-| Function with warnings and notes.
 
     __WARNING:__ This function may cause side effects
@@ -3948,8 +3948,8 @@ foreign import ccall unsafe "hs_bindgen_58253bb560dc3eb3" hs_bindgen_58253bb560d
  -> HsBindgen.Runtime.LibC.CSize
  -> IO (Ptr Void)
 -- __unique:__ @test_documentationdoxygen_docs_Example_Unsafe_my_memcpy@
-hs_bindgen_58253bb560dc3eb3 :: Ptr Void ->
-                               PtrConst Void -> HsBindgen.Runtime.LibC.CSize -> IO (Ptr Void)
+hs_bindgen_58253bb560dc3eb3 :: Ptr () ->
+                               PtrConst () -> HsBindgen.Runtime.LibC.CSize -> IO (Ptr ())
 -- __unique:__ @test_documentationdoxygen_docs_Example_Unsafe_my_memcpy@
 hs_bindgen_58253bb560dc3eb3 = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_58253bb560dc3eb3_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2))
 {-| Function with restrict pointers.
@@ -3968,8 +3968,8 @@ hs_bindgen_58253bb560dc3eb3 = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindg
 
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
-my_memcpy_unsafe :: Ptr Void ->
-                    PtrConst Void -> HsBindgen.Runtime.LibC.CSize -> IO (Ptr Void)
+my_memcpy_unsafe :: Ptr () ->
+                    PtrConst () -> HsBindgen.Runtime.LibC.CSize -> IO (Ptr ())
 {-| Function with restrict pointers.
 
     [__@dest@__]: Destination buffer (restrict)
@@ -4029,7 +4029,7 @@ foreign import ccall unsafe "hs_bindgen_a7d2e6fe1e9b3164" hs_bindgen_a7d2e6fe1e9
  -> IO CInt
 -- __unique:__ @test_documentationdoxygen_docs_Example_Unsafe_read_chunk@
 hs_bindgen_a7d2e6fe1e9b3164 :: CInt ->
-                               Ptr Void -> HsBindgen.Runtime.LibC.CSize -> IO CInt
+                               Ptr () -> HsBindgen.Runtime.LibC.CSize -> IO CInt
 -- __unique:__ @test_documentationdoxygen_docs_Example_Unsafe_read_chunk@
 hs_bindgen_a7d2e6fe1e9b3164 = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_a7d2e6fe1e9b3164_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2))
 {-| Read a chunk of bytes into the provided buffer.
@@ -4051,7 +4051,7 @@ hs_bindgen_a7d2e6fe1e9b3164 = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindg
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
 read_chunk_unsafe :: CInt ->
-                     Ptr Void -> HsBindgen.Runtime.LibC.CSize -> IO CInt
+                     Ptr () -> HsBindgen.Runtime.LibC.CSize -> IO CInt
 {-| Read a chunk of bytes into the provided buffer.
 
     Demonstrates a section nested inside @functions@ .
@@ -4079,7 +4079,7 @@ foreign import ccall unsafe "hs_bindgen_59f0c5ef262c5f3b" hs_bindgen_59f0c5ef262
  -> IO CInt
 -- __unique:__ @test_documentationdoxygen_docs_Example_Unsafe_write_chunk@
 hs_bindgen_59f0c5ef262c5f3b :: CInt ->
-                               PtrConst Void -> HsBindgen.Runtime.LibC.CSize -> IO CInt
+                               PtrConst () -> HsBindgen.Runtime.LibC.CSize -> IO CInt
 -- __unique:__ @test_documentationdoxygen_docs_Example_Unsafe_write_chunk@
 hs_bindgen_59f0c5ef262c5f3b = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_59f0c5ef262c5f3b_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2))
 {-| Write a chunk of bytes from the provided buffer.
@@ -4099,7 +4099,7 @@ hs_bindgen_59f0c5ef262c5f3b = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindg
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
 write_chunk_unsafe :: CInt ->
-                      PtrConst Void -> HsBindgen.Runtime.LibC.CSize -> IO CInt
+                      PtrConst () -> HsBindgen.Runtime.LibC.CSize -> IO CInt
 {-| Write a chunk of bytes from the provided buffer.
 
     [__@fd@__]: File descriptor
@@ -4936,8 +4936,7 @@ list_example_funptr = unsafePerformIO hs_bindgen_2175b3c627db39cf
 foreign import ccall unsafe "hs_bindgen_b7a4debd18827a19" hs_bindgen_b7a4debd18827a19_base ::
     IO (FunPtr Void)
 -- __unique:__ @test_documentationdoxygen_docs_Example_get_dangerous_function@
-hs_bindgen_b7a4debd18827a19 :: IO (FunPtr (Ptr Void ->
-                                           IO (Ptr Void)))
+hs_bindgen_b7a4debd18827a19 :: IO (FunPtr (Ptr () -> IO (Ptr ())))
 -- __unique:__ @test_documentationdoxygen_docs_Example_get_dangerous_function@
 hs_bindgen_b7a4debd18827a19 = fmap fromFFIType hs_bindgen_b7a4debd18827a19_base
 {-# NOINLINE dangerous_function_funptr #-}
@@ -4959,7 +4958,7 @@ hs_bindgen_b7a4debd18827a19 = fmap fromFFIType hs_bindgen_b7a4debd18827a19_base
 
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
-dangerous_function_funptr :: FunPtr (Ptr Void -> IO (Ptr Void))
+dangerous_function_funptr :: FunPtr (Ptr () -> IO (Ptr ()))
 {-| Function with warnings and notes.
 
     __WARNING:__ This function may cause side effects
@@ -5152,9 +5151,9 @@ process_buffer_funptr = unsafePerformIO hs_bindgen_f4ccc6d90e8d3ebd
 foreign import ccall unsafe "hs_bindgen_6a74d376c901b531" hs_bindgen_6a74d376c901b531_base ::
     IO (FunPtr Void)
 -- __unique:__ @test_documentationdoxygen_docs_Example_get_my_memcpy@
-hs_bindgen_6a74d376c901b531 :: IO (FunPtr (Ptr Void ->
-                                           PtrConst Void ->
-                                           HsBindgen.Runtime.LibC.CSize -> IO (Ptr Void)))
+hs_bindgen_6a74d376c901b531 :: IO (FunPtr (Ptr () ->
+                                           PtrConst () ->
+                                           HsBindgen.Runtime.LibC.CSize -> IO (Ptr ())))
 -- __unique:__ @test_documentationdoxygen_docs_Example_get_my_memcpy@
 hs_bindgen_6a74d376c901b531 = fmap fromFFIType hs_bindgen_6a74d376c901b531_base
 {-# NOINLINE my_memcpy_funptr #-}
@@ -5174,8 +5173,8 @@ hs_bindgen_6a74d376c901b531 = fmap fromFFIType hs_bindgen_6a74d376c901b531_base
 
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
-my_memcpy_funptr :: FunPtr (Ptr Void ->
-                            PtrConst Void -> HsBindgen.Runtime.LibC.CSize -> IO (Ptr Void))
+my_memcpy_funptr :: FunPtr (Ptr () ->
+                            PtrConst () -> HsBindgen.Runtime.LibC.CSize -> IO (Ptr ()))
 {-| Function with restrict pointers.
 
     [__@dest@__]: Destination buffer (restrict)
@@ -5232,7 +5231,7 @@ foreign import ccall unsafe "hs_bindgen_373de63fa8345f66" hs_bindgen_373de63fa83
     IO (FunPtr Void)
 -- __unique:__ @test_documentationdoxygen_docs_Example_get_read_chunk@
 hs_bindgen_373de63fa8345f66 :: IO (FunPtr (CInt ->
-                                           Ptr Void -> HsBindgen.Runtime.LibC.CSize -> IO CInt))
+                                           Ptr () -> HsBindgen.Runtime.LibC.CSize -> IO CInt))
 -- __unique:__ @test_documentationdoxygen_docs_Example_get_read_chunk@
 hs_bindgen_373de63fa8345f66 = fmap fromFFIType hs_bindgen_373de63fa8345f66_base
 {-# NOINLINE read_chunk_funptr #-}
@@ -5255,7 +5254,7 @@ hs_bindgen_373de63fa8345f66 = fmap fromFFIType hs_bindgen_373de63fa8345f66_base
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
 read_chunk_funptr :: FunPtr (CInt ->
-                             Ptr Void -> HsBindgen.Runtime.LibC.CSize -> IO CInt)
+                             Ptr () -> HsBindgen.Runtime.LibC.CSize -> IO CInt)
 {-| Read a chunk of bytes into the provided buffer.
 
     Demonstrates a section nested inside @functions@ .
@@ -5280,8 +5279,7 @@ foreign import ccall unsafe "hs_bindgen_78a029fc9807a27f" hs_bindgen_78a029fc980
     IO (FunPtr Void)
 -- __unique:__ @test_documentationdoxygen_docs_Example_get_write_chunk@
 hs_bindgen_78a029fc9807a27f :: IO (FunPtr (CInt ->
-                                           PtrConst Void ->
-                                           HsBindgen.Runtime.LibC.CSize -> IO CInt))
+                                           PtrConst () -> HsBindgen.Runtime.LibC.CSize -> IO CInt))
 -- __unique:__ @test_documentationdoxygen_docs_Example_get_write_chunk@
 hs_bindgen_78a029fc9807a27f = fmap fromFFIType hs_bindgen_78a029fc9807a27f_base
 {-# NOINLINE write_chunk_funptr #-}
@@ -5302,7 +5300,7 @@ hs_bindgen_78a029fc9807a27f = fmap fromFFIType hs_bindgen_78a029fc9807a27f_base
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
 write_chunk_funptr :: FunPtr (CInt ->
-                              PtrConst Void -> HsBindgen.Runtime.LibC.CSize -> IO CInt)
+                              PtrConst () -> HsBindgen.Runtime.LibC.CSize -> IO CInt)
 {-| Write a chunk of bytes from the provided buffer.
 
     [__@fd@__]: File descriptor

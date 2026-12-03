@@ -8,4 +8,14 @@ ctypes:
   hsname: B
 hstypes:
 - hsname: B
-  representation: emptydata
+  representation:
+    newtype:
+      constructor: B
+      fields:
+      - unwrapB
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr

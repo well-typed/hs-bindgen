@@ -474,25 +474,12 @@ typedefDecl ::
 typedefDecl enclosing ctx declId info = \curr -> do
     typedefType <-
       fromCXType ctx =<< clang_getTypedefDeclUnderlyingType curr
-
-    declKind <-
-      -- We regard
-      --
-      -- > typedef void foo;
-      -- > typedef const void bar;
-      -- > typedef const bar baz;
-      --
-      -- and other variations with typedef sugar as opaque types
-      if C.isCanonicalTypeVoid' typedefType
-      then return opaqueUnknownSize
-      else do
-          typedefAnn <- getReparseInfo curr
-          return $ C.DeclTypedef C.Typedef{
-              typ = C.classifyTypedef typedefType
-            , instances = InstancesNotResolved
-            , ann = typedefAnn
-            }
-
+    typedefAnn <- getReparseInfo curr
+    let declKind = C.DeclTypedef C.Typedef{
+            typ       = C.classifyTypedef typedefType
+          , instances = InstancesNotResolved
+          , ann       = typedefAnn
+          }
     let decl :: C.Decl l Parse
         decl = C.Decl{
             info      = info

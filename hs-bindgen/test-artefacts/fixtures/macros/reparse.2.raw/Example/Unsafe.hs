@@ -1504,7 +1504,7 @@ foreign import ccall unsafe "hs_bindgen_1ac8f30e6858a673" hs_bindgen_1ac8f30e685
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_pointer3@
 hs_bindgen_1ac8f30e6858a673 ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 hs_bindgen_1ac8f30e6858a673 =
   \x0 ->
@@ -1520,7 +1520,7 @@ hs_bindgen_1ac8f30e6858a673 =
 args_pointer3 ::
      BG.CInt
      -- ^ __C declaration:__ @arg1@
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
      -- ^ __C declaration:__ @arg3@
   -> IO ()
 args_pointer3 = hs_bindgen_1ac8f30e6858a673
@@ -2063,7 +2063,7 @@ foreign import ccall unsafe "hs_bindgen_cec80a82e028945d" hs_bindgen_cec80a82e02
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_pointer3@
 hs_bindgen_cec80a82e028945d ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 hs_bindgen_cec80a82e028945d =
   \x0 ->
     fmap BG.fromFFIType (hs_bindgen_cec80a82e028945d_base (BG.toFFIType x0))
@@ -2077,7 +2077,7 @@ hs_bindgen_cec80a82e028945d =
 ret_pointer3 ::
      BG.CInt
      -- ^ __C declaration:__ @arg1@
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 ret_pointer3 = hs_bindgen_cec80a82e028945d
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_body1@

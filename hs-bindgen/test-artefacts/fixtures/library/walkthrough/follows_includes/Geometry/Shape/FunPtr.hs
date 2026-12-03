@@ -77,7 +77,7 @@ foreign import ccall unsafe "hs_bindgen_8051f03ea389ac18" hs_bindgen_8051f03ea38
      IO (BG.FunPtr BG.Void)
 
 -- __unique:__ @test_librarywalkthroughfollows_in_Geometry.Shape_get_shape_count_matching@
-hs_bindgen_8051f03ea389ac18 :: IO (BG.FunPtr (BG.Ptr (BG.Ptr Shape) -> BG.CInt -> Shape_filter -> BG.Ptr BG.Void -> IO BG.CInt))
+hs_bindgen_8051f03ea389ac18 :: IO (BG.FunPtr (BG.Ptr (BG.Ptr Shape) -> BG.CInt -> Shape_filter -> BG.Ptr () -> IO BG.CInt))
 hs_bindgen_8051f03ea389ac18 =
   fmap BG.fromFFIType hs_bindgen_8051f03ea389ac18_base
 
@@ -88,7 +88,7 @@ hs_bindgen_8051f03ea389ac18 =
 
     __exported by:__ @follows_includes.h@
 -}
-shape_count_matching :: BG.FunPtr (BG.Ptr (BG.Ptr Shape) -> BG.CInt -> Shape_filter -> BG.Ptr BG.Void -> IO BG.CInt)
+shape_count_matching :: BG.FunPtr (BG.Ptr (BG.Ptr Shape) -> BG.CInt -> Shape_filter -> BG.Ptr () -> IO BG.CInt)
 shape_count_matching =
   BG.unsafePerformIO hs_bindgen_8051f03ea389ac18
 
@@ -97,7 +97,7 @@ foreign import ccall unsafe "hs_bindgen_d25f4e99ad8cee83" hs_bindgen_d25f4e99ad8
      IO (BG.FunPtr BG.Void)
 
 -- __unique:__ @test_librarywalkthroughfollows_in_Geometry.Shape_get_shape_for_each_point@
-hs_bindgen_d25f4e99ad8cee83 :: IO (BG.FunPtr (BG.Ptr Shape -> BG.FunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr BG.Void -> IO ()) -> BG.Ptr BG.Void -> IO ()))
+hs_bindgen_d25f4e99ad8cee83 :: IO (BG.FunPtr (BG.Ptr Shape -> BG.FunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr () -> IO ()) -> BG.Ptr () -> IO ()))
 hs_bindgen_d25f4e99ad8cee83 =
   fmap BG.fromFFIType hs_bindgen_d25f4e99ad8cee83_base
 
@@ -108,6 +108,6 @@ hs_bindgen_d25f4e99ad8cee83 =
 
     __exported by:__ @follows_includes.h@
 -}
-shape_for_each_point :: BG.FunPtr (BG.Ptr Shape -> BG.FunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr BG.Void -> IO ()) -> BG.Ptr BG.Void -> IO ())
+shape_for_each_point :: BG.FunPtr (BG.Ptr Shape -> BG.FunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr () -> IO ()) -> BG.Ptr () -> IO ())
 shape_for_each_point =
   BG.unsafePerformIO hs_bindgen_d25f4e99ad8cee83

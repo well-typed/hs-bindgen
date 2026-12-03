@@ -58,7 +58,7 @@ foreign import ccall unsafe "hs_bindgen_cca3002c98a9493b" hs_bindgen_cca3002c98a
      IO (BG.FunPtr BG.Void)
 
 -- __unique:__ @test_librarycallbackstypedef_and__TypedefAndRawCallbacks.Raw_callbacks_get_takes_typedef_callback@
-hs_bindgen_cca3002c98a9493b :: IO (BG.FunPtr (BG.Ptr Loop -> TypedefAndRawCallbacks.Typedef_callback.Typedef_callback -> BG.Ptr BG.Void -> IO ()))
+hs_bindgen_cca3002c98a9493b :: IO (BG.FunPtr (BG.Ptr Loop -> TypedefAndRawCallbacks.Typedef_callback.Typedef_callback -> BG.Ptr () -> IO ()))
 hs_bindgen_cca3002c98a9493b =
   fmap BG.fromFFIType hs_bindgen_cca3002c98a9493b_base
 
@@ -69,7 +69,7 @@ hs_bindgen_cca3002c98a9493b =
 
     __exported by:__ @typedef_and_raw_callbacks.h@
 -}
-takes_typedef_callback :: BG.FunPtr (BG.Ptr Loop -> TypedefAndRawCallbacks.Typedef_callback.Typedef_callback -> BG.Ptr BG.Void -> IO ())
+takes_typedef_callback :: BG.FunPtr (BG.Ptr Loop -> TypedefAndRawCallbacks.Typedef_callback.Typedef_callback -> BG.Ptr () -> IO ())
 takes_typedef_callback =
   BG.unsafePerformIO hs_bindgen_cca3002c98a9493b
 

@@ -36,7 +36,7 @@ foreign import ccall unsafe "hs_bindgen_3839a5e7beb1edc9" hs_bindgen_3839a5e7beb
 hs_bindgen_3839a5e7beb1edc9 ::
      BG.Ptr Layer
   -> Layer_paint
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 hs_bindgen_3839a5e7beb1edc9 =
   \x0 ->
@@ -55,7 +55,7 @@ layer_paint_all ::
      -- ^ __C declaration:__ @layer@
   -> Layer_paint
      -- ^ __C declaration:__ @paint@
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
      -- ^ __C declaration:__ @user@
   -> IO ()
 layer_paint_all = hs_bindgen_3839a5e7beb1edc9

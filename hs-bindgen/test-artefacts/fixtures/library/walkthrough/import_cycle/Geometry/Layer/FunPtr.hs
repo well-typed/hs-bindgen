@@ -32,7 +32,7 @@ foreign import ccall unsafe "hs_bindgen_c38219d1cd4f0b07" hs_bindgen_c38219d1cd4
      IO (BG.FunPtr BG.Void)
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Layer_get_layer_paint_all@
-hs_bindgen_c38219d1cd4f0b07 :: IO (BG.FunPtr (BG.Ptr Layer -> Layer_paint -> BG.Ptr BG.Void -> IO ()))
+hs_bindgen_c38219d1cd4f0b07 :: IO (BG.FunPtr (BG.Ptr Layer -> Layer_paint -> BG.Ptr () -> IO ()))
 hs_bindgen_c38219d1cd4f0b07 =
   fmap BG.fromFFIType hs_bindgen_c38219d1cd4f0b07_base
 
@@ -43,6 +43,6 @@ hs_bindgen_c38219d1cd4f0b07 =
 
     __exported by:__ @import_cycle.h@
 -}
-layer_paint_all :: BG.FunPtr (BG.Ptr Layer -> Layer_paint -> BG.Ptr BG.Void -> IO ())
+layer_paint_all :: BG.FunPtr (BG.Ptr Layer -> Layer_paint -> BG.Ptr () -> IO ())
 layer_paint_all =
   BG.unsafePerformIO hs_bindgen_c38219d1cd4f0b07

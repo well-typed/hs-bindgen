@@ -887,7 +887,7 @@ foreign import ccall unsafe "hs_bindgen_d6cafaa0834895a2" hs_bindgen_d6cafaa0834
      IO (BG.Ptr BG.Void)
 
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_void_pointer@
-hs_bindgen_d6cafaa0834895a2 :: IO (BG.Ptr (BG.Ptr BG.Void))
+hs_bindgen_d6cafaa0834895a2 :: IO (BG.Ptr (BG.Ptr ()))
 hs_bindgen_d6cafaa0834895a2 =
   fmap BG.fromFFIType hs_bindgen_d6cafaa0834895a2_base
 
@@ -900,7 +900,7 @@ hs_bindgen_d6cafaa0834895a2 =
 
     __exported by:__ @comprehensive\/c2hsc.h@
 -}
-ordinary_void_pointer :: BG.Ptr (BG.Ptr BG.Void)
+ordinary_void_pointer :: BG.Ptr (BG.Ptr ())
 ordinary_void_pointer =
   BG.unsafePerformIO hs_bindgen_d6cafaa0834895a2
 
@@ -1591,7 +1591,7 @@ foreign import ccall unsafe "hs_bindgen_b0da135021f97e27" hs_bindgen_b0da135021f
      IO (BG.Ptr BG.Void)
 
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_void_pointer_array@
-hs_bindgen_b0da135021f97e27 :: IO (BG.Ptr (CA.ConstantArray 10 (BG.Ptr BG.Void)))
+hs_bindgen_b0da135021f97e27 :: IO (BG.Ptr (CA.ConstantArray 10 (BG.Ptr ())))
 hs_bindgen_b0da135021f97e27 =
   fmap BG.fromFFIType hs_bindgen_b0da135021f97e27_base
 
@@ -1604,7 +1604,7 @@ hs_bindgen_b0da135021f97e27 =
 
     __exported by:__ @comprehensive\/c2hsc.h@
 -}
-ordinary_void_pointer_array :: BG.Ptr (CA.ConstantArray 10 (BG.Ptr BG.Void))
+ordinary_void_pointer_array :: BG.Ptr (CA.ConstantArray 10 (BG.Ptr ()))
 ordinary_void_pointer_array =
   BG.unsafePerformIO hs_bindgen_b0da135021f97e27
 
