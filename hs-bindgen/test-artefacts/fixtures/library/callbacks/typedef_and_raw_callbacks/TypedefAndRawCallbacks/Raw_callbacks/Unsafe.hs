@@ -58,7 +58,7 @@ foreign import ccall unsafe "hs_bindgen_92a1d66d78559048" hs_bindgen_92a1d66d785
 hs_bindgen_92a1d66d78559048 ::
      BG.Ptr Loop
   -> TypedefAndRawCallbacks.Typedef_callback.Typedef_callback
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 hs_bindgen_92a1d66d78559048 =
   \x0 ->
@@ -77,7 +77,7 @@ takes_typedef_callback ::
      -- ^ __C declaration:__ @l@
   -> TypedefAndRawCallbacks.Typedef_callback.Typedef_callback
      -- ^ __C declaration:__ @callback@
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
      -- ^ __C declaration:__ @user@
   -> IO ()
 takes_typedef_callback = hs_bindgen_92a1d66d78559048

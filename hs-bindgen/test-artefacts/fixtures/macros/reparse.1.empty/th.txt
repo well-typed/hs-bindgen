@@ -4633,7 +4633,7 @@ foreign import ccall safe "hs_bindgen_221cb5a1c4ce6a3b" hs_bindgen_221cb5a1c4ce6
  -> Ptr Void
  -> IO ()
 -- __unique:__ @test_macrosreparse_1_empty_Example_Safe_args_pointer3@
-hs_bindgen_221cb5a1c4ce6a3b :: CInt -> Ptr Void -> IO ()
+hs_bindgen_221cb5a1c4ce6a3b :: CInt -> Ptr () -> IO ()
 -- __unique:__ @test_macrosreparse_1_empty_Example_Safe_args_pointer3@
 hs_bindgen_221cb5a1c4ce6a3b = \x_0 -> \x_1 -> hs_bindgen_221cb5a1c4ce6a3b_base (toFFIType x_0) (toFFIType x_1)
 {-| __C declaration:__ @args_pointer3@
@@ -4642,7 +4642,7 @@ hs_bindgen_221cb5a1c4ce6a3b = \x_0 -> \x_1 -> hs_bindgen_221cb5a1c4ce6a3b_base (
 
     __exported by:__ @macros\/reparse.h@
 -}
-args_pointer3_safe :: CInt -> Ptr Void -> IO ()
+args_pointer3_safe :: CInt -> Ptr () -> IO ()
 {-| __C declaration:__ @args_pointer3@
 
     __defined at:__ @macros\/reparse.h 43:6@
@@ -5118,7 +5118,7 @@ foreign import ccall safe "hs_bindgen_c4737a52f27dfdac" hs_bindgen_c4737a52f27df
     CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_macrosreparse_1_empty_Example_Safe_ret_pointer3@
-hs_bindgen_c4737a52f27dfdac :: CInt -> IO (Ptr Void)
+hs_bindgen_c4737a52f27dfdac :: CInt -> IO (Ptr ())
 -- __unique:__ @test_macrosreparse_1_empty_Example_Safe_ret_pointer3@
 hs_bindgen_c4737a52f27dfdac = \x_0 -> fmap fromFFIType (hs_bindgen_c4737a52f27dfdac_base (toFFIType x_0))
 {-| __C declaration:__ @ret_pointer3@
@@ -5127,7 +5127,7 @@ hs_bindgen_c4737a52f27dfdac = \x_0 -> fmap fromFFIType (hs_bindgen_c4737a52f27df
 
     __exported by:__ @macros\/reparse.h@
 -}
-ret_pointer3_safe :: CInt -> IO (Ptr Void)
+ret_pointer3_safe :: CInt -> IO (Ptr ())
 {-| __C declaration:__ @ret_pointer3@
 
     __defined at:__ @macros\/reparse.h 75:20@
@@ -7207,7 +7207,7 @@ foreign import ccall unsafe "hs_bindgen_c9941830193c9c20" hs_bindgen_c9941830193
  -> Ptr Void
  -> IO ()
 -- __unique:__ @test_macrosreparse_1_empty_Example_Unsafe_args_pointer3@
-hs_bindgen_c9941830193c9c20 :: CInt -> Ptr Void -> IO ()
+hs_bindgen_c9941830193c9c20 :: CInt -> Ptr () -> IO ()
 -- __unique:__ @test_macrosreparse_1_empty_Example_Unsafe_args_pointer3@
 hs_bindgen_c9941830193c9c20 = \x_0 -> \x_1 -> hs_bindgen_c9941830193c9c20_base (toFFIType x_0) (toFFIType x_1)
 {-| __C declaration:__ @args_pointer3@
@@ -7216,7 +7216,7 @@ hs_bindgen_c9941830193c9c20 = \x_0 -> \x_1 -> hs_bindgen_c9941830193c9c20_base (
 
     __exported by:__ @macros\/reparse.h@
 -}
-args_pointer3_unsafe :: CInt -> Ptr Void -> IO ()
+args_pointer3_unsafe :: CInt -> Ptr () -> IO ()
 {-| __C declaration:__ @args_pointer3@
 
     __defined at:__ @macros\/reparse.h 43:6@
@@ -7692,7 +7692,7 @@ foreign import ccall unsafe "hs_bindgen_6f3f7c624556cfb3" hs_bindgen_6f3f7c62455
     CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_macrosreparse_1_empty_Example_Unsafe_ret_pointer3@
-hs_bindgen_6f3f7c624556cfb3 :: CInt -> IO (Ptr Void)
+hs_bindgen_6f3f7c624556cfb3 :: CInt -> IO (Ptr ())
 -- __unique:__ @test_macrosreparse_1_empty_Example_Unsafe_ret_pointer3@
 hs_bindgen_6f3f7c624556cfb3 = \x_0 -> fmap fromFFIType (hs_bindgen_6f3f7c624556cfb3_base (toFFIType x_0))
 {-| __C declaration:__ @ret_pointer3@
@@ -7701,7 +7701,7 @@ hs_bindgen_6f3f7c624556cfb3 = \x_0 -> fmap fromFFIType (hs_bindgen_6f3f7c624556c
 
     __exported by:__ @macros\/reparse.h@
 -}
-ret_pointer3_unsafe :: CInt -> IO (Ptr Void)
+ret_pointer3_unsafe :: CInt -> IO (Ptr ())
 {-| __C declaration:__ @ret_pointer3@
 
     __defined at:__ @macros\/reparse.h 75:20@
@@ -9776,7 +9776,7 @@ foreign import ccall unsafe "hs_bindgen_72daaebaddd12e45" hs_bindgen_72daaebaddd
     IO (FunPtr Void)
 -- __unique:__ @test_macrosreparse_1_empty_Example_get_args_pointer3@
 hs_bindgen_72daaebaddd12e45 :: IO (FunPtr (CInt ->
-                                           Ptr Void -> IO ()))
+                                           Ptr () -> IO ()))
 -- __unique:__ @test_macrosreparse_1_empty_Example_get_args_pointer3@
 hs_bindgen_72daaebaddd12e45 = fmap fromFFIType hs_bindgen_72daaebaddd12e45_base
 {-# NOINLINE args_pointer3_funptr #-}
@@ -9786,7 +9786,7 @@ hs_bindgen_72daaebaddd12e45 = fmap fromFFIType hs_bindgen_72daaebaddd12e45_base
 
     __exported by:__ @macros\/reparse.h@
 -}
-args_pointer3_funptr :: FunPtr (CInt -> Ptr Void -> IO ())
+args_pointer3_funptr :: FunPtr (CInt -> Ptr () -> IO ())
 {-| __C declaration:__ @args_pointer3@
 
     __defined at:__ @macros\/reparse.h 43:6@
@@ -10261,7 +10261,7 @@ ret_pointer2_funptr = unsafePerformIO hs_bindgen_12d9b147f5523ea9
 foreign import ccall unsafe "hs_bindgen_4ac9f0fe826d0748" hs_bindgen_4ac9f0fe826d0748_base ::
     IO (FunPtr Void)
 -- __unique:__ @test_macrosreparse_1_empty_Example_get_ret_pointer3@
-hs_bindgen_4ac9f0fe826d0748 :: IO (FunPtr (CInt -> IO (Ptr Void)))
+hs_bindgen_4ac9f0fe826d0748 :: IO (FunPtr (CInt -> IO (Ptr ())))
 -- __unique:__ @test_macrosreparse_1_empty_Example_get_ret_pointer3@
 hs_bindgen_4ac9f0fe826d0748 = fmap fromFFIType hs_bindgen_4ac9f0fe826d0748_base
 {-# NOINLINE ret_pointer3_funptr #-}
@@ -10271,7 +10271,7 @@ hs_bindgen_4ac9f0fe826d0748 = fmap fromFFIType hs_bindgen_4ac9f0fe826d0748_base
 
     __exported by:__ @macros\/reparse.h@
 -}
-ret_pointer3_funptr :: FunPtr (CInt -> IO (Ptr Void))
+ret_pointer3_funptr :: FunPtr (CInt -> IO (Ptr ()))
 {-| __C declaration:__ @ret_pointer3@
 
     __defined at:__ @macros\/reparse.h 75:20@

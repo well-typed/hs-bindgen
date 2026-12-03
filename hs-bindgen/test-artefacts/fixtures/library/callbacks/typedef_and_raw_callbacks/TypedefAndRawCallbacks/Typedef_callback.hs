@@ -107,11 +107,11 @@ instance HasCField.HasCField Event "event_code" where
     __exported by:__ @typedef_and_raw_callbacks.h@
 -}
 newtype Typedef_callback_Aux = Typedef_callback_Aux
-  { unwrapTypedef_callback_Aux :: PtrConst.PtrConst Event -> BG.Ptr BG.Void -> IO ()
+  { unwrapTypedef_callback_Aux :: PtrConst.PtrConst Event -> BG.Ptr () -> IO ()
   }
   deriving stock (BG.Generic)
 
-instance ( ty ~ (PtrConst.PtrConst Event -> BG.Ptr BG.Void -> IO ())
+instance ( ty ~ (PtrConst.PtrConst Event -> BG.Ptr () -> IO ())
          ) => BG.CompatHasField.HasField "unwrapTypedef_callback_Aux" Typedef_callback_Aux ty where
 
   hasField =
@@ -121,7 +121,7 @@ instance ( ty ~ (PtrConst.PtrConst Event -> BG.Ptr BG.Void -> IO ())
       , BG.getField @"unwrapTypedef_callback_Aux" x0
       )
 
-instance ( ty ~ (PtrConst.PtrConst Event -> BG.Ptr BG.Void -> IO ())
+instance ( ty ~ (PtrConst.PtrConst Event -> BG.Ptr () -> IO ())
          ) => BG.HasField "unwrapTypedef_callback_Aux" (BG.Ptr Typedef_callback_Aux) (BG.Ptr ty) where
 
   getField =
@@ -130,7 +130,7 @@ instance ( ty ~ (PtrConst.PtrConst Event -> BG.Ptr BG.Void -> IO ())
 instance HasCField.HasCField Typedef_callback_Aux "unwrapTypedef_callback_Aux" where
 
   type CFieldType Typedef_callback_Aux "unwrapTypedef_callback_Aux" =
-    PtrConst.PtrConst Event -> BG.Ptr BG.Void -> IO ()
+    PtrConst.PtrConst Event -> BG.Ptr () -> IO ()
 
   offset# = \_ -> \_ -> 0
 

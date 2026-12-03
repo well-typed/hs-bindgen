@@ -58,7 +58,18 @@
 
     __exported by:__ @functions\/fun_ptr_instances\/void_typedef_result.h@
 -}
-data V
+newtype V
+    = V {unwrapV :: ()}
+    deriving stock (Eq, Generic, Ord, Read, Show)
+    deriving newtype (ReadRaw, StaticSize, Storable, WriteRaw)
+instance (~) ty () => HasField "unwrapV" V ty
+    where hasField = \x_0 -> (\y_1 -> V{unwrapV = y_1},
+                              getField @"unwrapV" x_0)
+instance (~) ty () => HasField "unwrapV" (Ptr V) (Ptr ty)
+    where getField = fromPtr (Proxy @"unwrapV")
+instance HasCField V "unwrapV"
+    where type CFieldType V "unwrapV" = ()
+          offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @T@
 
     __defined at:__ @functions\/fun_ptr_instances\/void_typedef_result.h 4:13@

@@ -164,7 +164,7 @@ foreign import ccall unsafe "hs_bindgen_0d141d63d7ab2525" hs_bindgen_0d141d63d7a
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Unsafe_foo@
 hs_bindgen_0d141d63d7ab2525 ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 hs_bindgen_0d141d63d7ab2525 =
   \x0 ->
@@ -177,7 +177,7 @@ hs_bindgen_0d141d63d7ab2525 =
     __exported by:__ @edge-cases\/void_types.h@
 -}
 foo ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 foo = hs_bindgen_0d141d63d7ab2525
 
@@ -188,8 +188,8 @@ foreign import ccall unsafe "hs_bindgen_c7f7beb137ae4971" hs_bindgen_c7f7beb137a
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Unsafe_bar@
 hs_bindgen_c7f7beb137ae4971 ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 hs_bindgen_c7f7beb137ae4971 =
   \x0 ->
     fmap BG.fromFFIType (hs_bindgen_c7f7beb137ae4971_base (BG.toFFIType x0))
@@ -201,8 +201,8 @@ hs_bindgen_c7f7beb137ae4971 =
     __exported by:__ @edge-cases\/void_types.h@
 -}
 bar ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 bar = hs_bindgen_c7f7beb137ae4971
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Unsafe_baz@
@@ -212,7 +212,7 @@ foreign import ccall unsafe "hs_bindgen_a8a0424ef8122ced" hs_bindgen_a8a0424ef81
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Unsafe_baz@
 hs_bindgen_a8a0424ef8122ced ::
-     PtrConst.PtrConst BG.Void
+     PtrConst.PtrConst ()
   -> IO ()
 hs_bindgen_a8a0424ef8122ced =
   \x0 ->
@@ -225,7 +225,7 @@ hs_bindgen_a8a0424ef8122ced =
     __exported by:__ @edge-cases\/void_types.h@
 -}
 baz ::
-     PtrConst.PtrConst BG.Void
+     PtrConst.PtrConst ()
   -> IO ()
 baz = hs_bindgen_a8a0424ef8122ced
 
@@ -236,8 +236,8 @@ foreign import ccall unsafe "hs_bindgen_fbaf472bee265263" hs_bindgen_fbaf472bee2
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Unsafe_quux@
 hs_bindgen_fbaf472bee265263 ::
-     PtrConst.PtrConst BG.Void
-  -> IO (PtrConst.PtrConst BG.Void)
+     PtrConst.PtrConst ()
+  -> IO (PtrConst.PtrConst ())
 hs_bindgen_fbaf472bee265263 =
   \x0 ->
     fmap BG.fromFFIType (hs_bindgen_fbaf472bee265263_base (BG.toFFIType x0))
@@ -249,8 +249,8 @@ hs_bindgen_fbaf472bee265263 =
     __exported by:__ @edge-cases\/void_types.h@
 -}
 quux ::
-     PtrConst.PtrConst BG.Void
-  -> IO (PtrConst.PtrConst BG.Void)
+     PtrConst.PtrConst ()
+  -> IO (PtrConst.PtrConst ())
 quux = hs_bindgen_fbaf472bee265263
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Unsafe_a_bar@
@@ -548,7 +548,7 @@ foreign import ccall unsafe "hs_bindgen_4857b9f929c938f0" hs_bindgen_4857b9f929c
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Unsafe_g_foo@
 hs_bindgen_4857b9f929c938f0 ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 hs_bindgen_4857b9f929c938f0 =
   \x0 ->
@@ -561,7 +561,7 @@ hs_bindgen_4857b9f929c938f0 =
     __exported by:__ @edge-cases\/void_types.h@
 -}
 g_foo ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 g_foo = hs_bindgen_4857b9f929c938f0
 
@@ -572,8 +572,8 @@ foreign import ccall unsafe "hs_bindgen_866a6d6eb89ac7f5" hs_bindgen_866a6d6eb89
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Unsafe_g_bar@
 hs_bindgen_866a6d6eb89ac7f5 ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 hs_bindgen_866a6d6eb89ac7f5 =
   \x0 ->
     fmap BG.fromFFIType (hs_bindgen_866a6d6eb89ac7f5_base (BG.toFFIType x0))
@@ -585,8 +585,8 @@ hs_bindgen_866a6d6eb89ac7f5 =
     __exported by:__ @edge-cases\/void_types.h@
 -}
 g_bar ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 g_bar = hs_bindgen_866a6d6eb89ac7f5
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Unsafe_g_baz@
@@ -596,7 +596,7 @@ foreign import ccall unsafe "hs_bindgen_3d457cce2abaf8f5" hs_bindgen_3d457cce2ab
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Unsafe_g_baz@
 hs_bindgen_3d457cce2abaf8f5 ::
-     PtrConst.PtrConst BG.Void
+     PtrConst.PtrConst ()
   -> IO ()
 hs_bindgen_3d457cce2abaf8f5 =
   \x0 ->
@@ -609,7 +609,7 @@ hs_bindgen_3d457cce2abaf8f5 =
     __exported by:__ @edge-cases\/void_types.h@
 -}
 g_baz ::
-     PtrConst.PtrConst BG.Void
+     PtrConst.PtrConst ()
   -> IO ()
 g_baz = hs_bindgen_3d457cce2abaf8f5
 
@@ -620,8 +620,8 @@ foreign import ccall unsafe "hs_bindgen_45f9937f05cb4e4a" hs_bindgen_45f9937f05c
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Unsafe_g_quux@
 hs_bindgen_45f9937f05cb4e4a ::
-     PtrConst.PtrConst BG.Void
-  -> IO (PtrConst.PtrConst BG.Void)
+     PtrConst.PtrConst ()
+  -> IO (PtrConst.PtrConst ())
 hs_bindgen_45f9937f05cb4e4a =
   \x0 ->
     fmap BG.fromFFIType (hs_bindgen_45f9937f05cb4e4a_base (BG.toFFIType x0))
@@ -633,6 +633,6 @@ hs_bindgen_45f9937f05cb4e4a =
     __exported by:__ @edge-cases\/void_types.h@
 -}
 g_quux ::
-     PtrConst.PtrConst BG.Void
-  -> IO (PtrConst.PtrConst BG.Void)
+     PtrConst.PtrConst ()
+  -> IO (PtrConst.PtrConst ())
 g_quux = hs_bindgen_45f9937f05cb4e4a

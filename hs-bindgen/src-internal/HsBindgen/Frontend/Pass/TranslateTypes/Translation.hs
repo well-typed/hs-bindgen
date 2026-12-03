@@ -26,7 +26,6 @@ import Data.Proxy (Proxy (..))
 import GHC.Stack
 
 import HsBindgen.BindingSpec qualified as BindingSpec
-import HsBindgen.Errors
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.FunSig
 import HsBindgen.IR.Hs qualified as Hs
@@ -114,7 +113,7 @@ typeInContext ctx = \case
     C.TypeFun sig ->
       funType $ bimap (inContext FunArg) (typeInContext FunRes) sig
     C.TypeVoid ->
-      Hs.PrimType (void ctx)
+      Hs.PrimType Hs.PrimUnit
     C.TypeBlock ty ->
       Hs.Block $ typeInContext Top ty
     C.TypeQual C.QualConst ty ->
@@ -170,16 +169,6 @@ pointers n p ty =
       PointeeFunction    -> Hs.FunPtr
       PointeeConstObject -> Hs.PtrConst
       PointeeObject      -> Hs.Ptr
-
--- | Translate @void@
---
--- This only makes sense in non-top-level contexts.  (We take special care in
--- macro type parsing to rule out top-level @void@.)
-void :: HasCallStack => TypeContext -> Hs.PrimType
-void = \case
-    FunRes -> Hs.PrimUnit
-    PtrArg -> Hs.PrimVoid
-    c      -> panicPure ("Unexpected type void in context " ++ show c)
 
 {-------------------------------------------------------------------------------
   Indirections

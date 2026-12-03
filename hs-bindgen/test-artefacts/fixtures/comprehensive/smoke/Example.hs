@@ -140,7 +140,7 @@ instance HasCField.HasCField Size_t "unwrap" where
     __exported by:__ @comprehensive\/smoke.h@
 -}
 data Bar1_t = Bar1_t
-  { a :: BG.Ptr BG.Void
+  { a :: BG.Ptr ()
     {- ^ __C declaration:__ @a@
 
          __defined at:__ @comprehensive\/smoke.h 40:11@
@@ -175,28 +175,28 @@ data Bar1_t = Bar1_t
 
          __exported by:__ @comprehensive\/smoke.h@
     -}
-  , f :: BG.FunPtr (BG.Ptr BG.Void -> IO ())
+  , f :: BG.FunPtr (BG.Ptr () -> IO ())
     {- ^ __C declaration:__ @f@
 
          __defined at:__ @comprehensive\/smoke.h 45:13@
 
          __exported by:__ @comprehensive\/smoke.h@
     -}
-  , g :: BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr BG.CInt))
+  , g :: BG.FunPtr (BG.Ptr () -> IO (BG.Ptr BG.CInt))
     {- ^ __C declaration:__ @g@
 
          __defined at:__ @comprehensive\/smoke.h 46:13@
 
          __exported by:__ @comprehensive\/smoke.h@
     -}
-  , h :: BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr (BG.Ptr BG.CInt)))
+  , h :: BG.FunPtr (BG.Ptr () -> IO (BG.Ptr (BG.Ptr BG.CInt)))
     {- ^ __C declaration:__ @h@
 
          __defined at:__ @comprehensive\/smoke.h 47:13@
 
          __exported by:__ @comprehensive\/smoke.h@
     -}
-  , i :: BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr (BG.Ptr (BG.Ptr BG.CInt))))
+  , i :: BG.FunPtr (BG.Ptr () -> IO (BG.Ptr (BG.Ptr (BG.Ptr BG.CInt))))
     {- ^ __C declaration:__ @i@
 
          __defined at:__ @comprehensive\/smoke.h 48:13@
@@ -272,7 +272,7 @@ deriving via Struct.IsStructViaReadRaw Bar1_t instance Struct.IsStruct Bar1_t
 
     __exported by:__ @comprehensive\/smoke.h@
 -}
-instance (ty ~ BG.Ptr BG.Void) => BG.CompatHasField.HasField "a" Bar1_t ty where
+instance (ty ~ BG.Ptr ()) => BG.CompatHasField.HasField "a" Bar1_t ty where
 
   hasField =
     \x0 ->
@@ -292,14 +292,13 @@ instance (ty ~ BG.Ptr BG.Void) => BG.CompatHasField.HasField "a" Bar1_t ty where
       , BG.getField @"a" x0
       )
 
-instance ( ty ~ BG.Ptr BG.Void
-         ) => BG.HasField "a" (BG.Ptr Bar1_t) (BG.Ptr ty) where
+instance (ty ~ BG.Ptr ()) => BG.HasField "a" (BG.Ptr Bar1_t) (BG.Ptr ty) where
 
   getField = HasCField.fromPtr (BG.Proxy @"a")
 
 instance HasCField.HasCField Bar1_t "a" where
 
-  type CFieldType Bar1_t "a" = BG.Ptr BG.Void
+  type CFieldType Bar1_t "a" = BG.Ptr ()
 
   offset# = \_ -> \_ -> 0
 
@@ -458,7 +457,7 @@ instance HasCField.HasCField Bar1_t "e" where
 
     __exported by:__ @comprehensive\/smoke.h@
 -}
-instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO ())
+instance ( ty ~ BG.FunPtr (BG.Ptr () -> IO ())
          ) => BG.CompatHasField.HasField "f" Bar1_t ty where
 
   hasField =
@@ -479,7 +478,7 @@ instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO ())
       , BG.getField @"f" x0
       )
 
-instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO ())
+instance ( ty ~ BG.FunPtr (BG.Ptr () -> IO ())
          ) => BG.HasField "f" (BG.Ptr Bar1_t) (BG.Ptr ty) where
 
   getField = HasCField.fromPtr (BG.Proxy @"f")
@@ -487,7 +486,7 @@ instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO ())
 instance HasCField.HasCField Bar1_t "f" where
 
   type CFieldType Bar1_t "f" =
-    BG.FunPtr (BG.Ptr BG.Void -> IO ())
+    BG.FunPtr (BG.Ptr () -> IO ())
 
   offset# = \_ -> \_ -> 32
 
@@ -497,7 +496,7 @@ instance HasCField.HasCField Bar1_t "f" where
 
     __exported by:__ @comprehensive\/smoke.h@
 -}
-instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr BG.CInt))
+instance ( ty ~ BG.FunPtr (BG.Ptr () -> IO (BG.Ptr BG.CInt))
          ) => BG.CompatHasField.HasField "g" Bar1_t ty where
 
   hasField =
@@ -518,7 +517,7 @@ instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr BG.CInt))
       , BG.getField @"g" x0
       )
 
-instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr BG.CInt))
+instance ( ty ~ BG.FunPtr (BG.Ptr () -> IO (BG.Ptr BG.CInt))
          ) => BG.HasField "g" (BG.Ptr Bar1_t) (BG.Ptr ty) where
 
   getField = HasCField.fromPtr (BG.Proxy @"g")
@@ -526,7 +525,7 @@ instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr BG.CInt))
 instance HasCField.HasCField Bar1_t "g" where
 
   type CFieldType Bar1_t "g" =
-    BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr BG.CInt))
+    BG.FunPtr (BG.Ptr () -> IO (BG.Ptr BG.CInt))
 
   offset# = \_ -> \_ -> 40
 
@@ -536,7 +535,7 @@ instance HasCField.HasCField Bar1_t "g" where
 
     __exported by:__ @comprehensive\/smoke.h@
 -}
-instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr (BG.Ptr BG.CInt)))
+instance ( ty ~ BG.FunPtr (BG.Ptr () -> IO (BG.Ptr (BG.Ptr BG.CInt)))
          ) => BG.CompatHasField.HasField "h" Bar1_t ty where
 
   hasField =
@@ -557,7 +556,7 @@ instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr (BG.Ptr BG.CInt)))
       , BG.getField @"h" x0
       )
 
-instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr (BG.Ptr BG.CInt)))
+instance ( ty ~ BG.FunPtr (BG.Ptr () -> IO (BG.Ptr (BG.Ptr BG.CInt)))
          ) => BG.HasField "h" (BG.Ptr Bar1_t) (BG.Ptr ty) where
 
   getField = HasCField.fromPtr (BG.Proxy @"h")
@@ -565,7 +564,7 @@ instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr (BG.Ptr BG.CInt)))
 instance HasCField.HasCField Bar1_t "h" where
 
   type CFieldType Bar1_t "h" =
-    BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr (BG.Ptr BG.CInt)))
+    BG.FunPtr (BG.Ptr () -> IO (BG.Ptr (BG.Ptr BG.CInt)))
 
   offset# = \_ -> \_ -> 48
 
@@ -575,7 +574,7 @@ instance HasCField.HasCField Bar1_t "h" where
 
     __exported by:__ @comprehensive\/smoke.h@
 -}
-instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr (BG.Ptr (BG.Ptr BG.CInt))))
+instance ( ty ~ BG.FunPtr (BG.Ptr () -> IO (BG.Ptr (BG.Ptr (BG.Ptr BG.CInt))))
          ) => BG.CompatHasField.HasField "i" Bar1_t ty where
 
   hasField =
@@ -596,7 +595,7 @@ instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr (BG.Ptr (BG.Ptr BG.CInt)
       , BG.getField @"i" x0
       )
 
-instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr (BG.Ptr (BG.Ptr BG.CInt))))
+instance ( ty ~ BG.FunPtr (BG.Ptr () -> IO (BG.Ptr (BG.Ptr (BG.Ptr BG.CInt))))
          ) => BG.HasField "i" (BG.Ptr Bar1_t) (BG.Ptr ty) where
 
   getField = HasCField.fromPtr (BG.Proxy @"i")
@@ -604,7 +603,7 @@ instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr (BG.Ptr (BG.Ptr BG.CInt)
 instance HasCField.HasCField Bar1_t "i" where
 
   type CFieldType Bar1_t "i" =
-    BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr (BG.Ptr (BG.Ptr BG.CInt))))
+    BG.FunPtr (BG.Ptr () -> IO (BG.Ptr (BG.Ptr (BG.Ptr BG.CInt))))
 
   offset# = \_ -> \_ -> 56
 

@@ -705,7 +705,7 @@ instance HasCField Size_t "unwrap"
     __exported by:__ @comprehensive\/smoke.h@
 -}
 data Bar1_t
-    = Bar1_t {a :: (Ptr Void)
+    = Bar1_t {a :: (Ptr ())
               {- ^ __C declaration:__ @a@
 
                    __defined at:__ @comprehensive\/smoke.h 40:11@
@@ -740,28 +740,28 @@ data Bar1_t
 
                    __exported by:__ @comprehensive\/smoke.h@
               -},
-              f :: (FunPtr (Ptr Void -> IO ()))
+              f :: (FunPtr (Ptr () -> IO ()))
               {- ^ __C declaration:__ @f@
 
                    __defined at:__ @comprehensive\/smoke.h 45:13@
 
                    __exported by:__ @comprehensive\/smoke.h@
               -},
-              g :: (FunPtr (Ptr Void -> IO (Ptr CInt)))
+              g :: (FunPtr (Ptr () -> IO (Ptr CInt)))
               {- ^ __C declaration:__ @g@
 
                    __defined at:__ @comprehensive\/smoke.h 46:13@
 
                    __exported by:__ @comprehensive\/smoke.h@
               -},
-              h :: (FunPtr (Ptr Void -> IO (Ptr (Ptr CInt))))
+              h :: (FunPtr (Ptr () -> IO (Ptr (Ptr CInt))))
               {- ^ __C declaration:__ @h@
 
                    __defined at:__ @comprehensive\/smoke.h 47:13@
 
                    __exported by:__ @comprehensive\/smoke.h@
               -},
-              i :: (FunPtr (Ptr Void -> IO (Ptr (Ptr (Ptr CInt)))))
+              i :: (FunPtr (Ptr () -> IO (Ptr (Ptr (Ptr CInt)))))
               {- ^ __C declaration:__ @i@
 
                    __defined at:__ @comprehensive\/smoke.h 48:13@
@@ -803,7 +803,7 @@ instance WriteRaw Bar1_t
                                               k_12 -> writeRaw (Proxy @"a") ptr_0 a_2 >> (writeRaw (Proxy @"b") ptr_0 b_3 >> (writeRaw (Proxy @"c") ptr_0 c_4 >> (writeRaw (Proxy @"d") ptr_0 d_5 >> (writeRaw (Proxy @"e") ptr_0 e_6 >> (writeRaw (Proxy @"f") ptr_0 f_7 >> (writeRaw (Proxy @"g") ptr_0 g_8 >> (writeRaw (Proxy @"h") ptr_0 h_9 >> (writeRaw (Proxy @"i") ptr_0 i_10 >> (writeRaw (Proxy @"j") ptr_0 j_11 >> writeRaw (Proxy @"k") ptr_0 k_12)))))))))
 deriving via (EquivStorable Bar1_t) instance Storable Bar1_t
 deriving via (IsStructViaReadRaw Bar1_t) instance IsStruct Bar1_t
-instance (~) ty (Ptr Void) => HasField "a" Bar1_t ty
+instance (~) ty (Ptr ()) => HasField "a" Bar1_t ty
     where hasField = \x_0 -> (\y_1 -> Bar1_t{a = y_1,
                                              b = getField @"b" x_0,
                                              c = getField @"c" x_0,
@@ -816,10 +816,10 @@ instance (~) ty (Ptr Void) => HasField "a" Bar1_t ty
                                              j = getField @"j" x_0,
                                              k = getField @"k" x_0},
                               getField @"a" x_0)
-instance (~) ty (Ptr Void) => HasField "a" (Ptr Bar1_t) (Ptr ty)
+instance (~) ty (Ptr ()) => HasField "a" (Ptr Bar1_t) (Ptr ty)
     where getField = fromPtr (Proxy @"a")
 instance HasCField Bar1_t "a"
-    where type CFieldType Bar1_t "a" = Ptr Void
+    where type CFieldType Bar1_t "a" = Ptr ()
           offset# = \_ -> \_ -> 0
 instance (~) ty CInt => HasField "b" Bar1_t ty
     where hasField = \x_0 -> (\y_1 -> Bar1_t{b = y_1,
@@ -894,7 +894,7 @@ instance (~) ty (FunPtr (IO (Ptr CChar))) =>
 instance HasCField Bar1_t "e"
     where type CFieldType Bar1_t "e" = FunPtr (IO (Ptr CChar))
           offset# = \_ -> \_ -> 24
-instance (~) ty (FunPtr (Ptr Void -> IO ())) =>
+instance (~) ty (FunPtr (Ptr () -> IO ())) =>
          HasField "f" Bar1_t ty
     where hasField = \x_0 -> (\y_1 -> Bar1_t{f = y_1,
                                              a = getField @"a" x_0,
@@ -908,13 +908,13 @@ instance (~) ty (FunPtr (Ptr Void -> IO ())) =>
                                              j = getField @"j" x_0,
                                              k = getField @"k" x_0},
                               getField @"f" x_0)
-instance (~) ty (FunPtr (Ptr Void -> IO ())) =>
+instance (~) ty (FunPtr (Ptr () -> IO ())) =>
          HasField "f" (Ptr Bar1_t) (Ptr ty)
     where getField = fromPtr (Proxy @"f")
 instance HasCField Bar1_t "f"
-    where type CFieldType Bar1_t "f" = FunPtr (Ptr Void -> IO ())
+    where type CFieldType Bar1_t "f" = FunPtr (Ptr () -> IO ())
           offset# = \_ -> \_ -> 32
-instance (~) ty (FunPtr (Ptr Void -> IO (Ptr CInt))) =>
+instance (~) ty (FunPtr (Ptr () -> IO (Ptr CInt))) =>
          HasField "g" Bar1_t ty
     where hasField = \x_0 -> (\y_1 -> Bar1_t{g = y_1,
                                              a = getField @"a" x_0,
@@ -928,14 +928,13 @@ instance (~) ty (FunPtr (Ptr Void -> IO (Ptr CInt))) =>
                                              j = getField @"j" x_0,
                                              k = getField @"k" x_0},
                               getField @"g" x_0)
-instance (~) ty (FunPtr (Ptr Void -> IO (Ptr CInt))) =>
+instance (~) ty (FunPtr (Ptr () -> IO (Ptr CInt))) =>
          HasField "g" (Ptr Bar1_t) (Ptr ty)
     where getField = fromPtr (Proxy @"g")
 instance HasCField Bar1_t "g"
-    where type CFieldType Bar1_t "g" = FunPtr (Ptr Void ->
-                                               IO (Ptr CInt))
+    where type CFieldType Bar1_t "g" = FunPtr (Ptr () -> IO (Ptr CInt))
           offset# = \_ -> \_ -> 40
-instance (~) ty (FunPtr (Ptr Void -> IO (Ptr (Ptr CInt)))) =>
+instance (~) ty (FunPtr (Ptr () -> IO (Ptr (Ptr CInt)))) =>
          HasField "h" Bar1_t ty
     where hasField = \x_0 -> (\y_1 -> Bar1_t{h = y_1,
                                              a = getField @"a" x_0,
@@ -949,14 +948,14 @@ instance (~) ty (FunPtr (Ptr Void -> IO (Ptr (Ptr CInt)))) =>
                                              j = getField @"j" x_0,
                                              k = getField @"k" x_0},
                               getField @"h" x_0)
-instance (~) ty (FunPtr (Ptr Void -> IO (Ptr (Ptr CInt)))) =>
+instance (~) ty (FunPtr (Ptr () -> IO (Ptr (Ptr CInt)))) =>
          HasField "h" (Ptr Bar1_t) (Ptr ty)
     where getField = fromPtr (Proxy @"h")
 instance HasCField Bar1_t "h"
-    where type CFieldType Bar1_t "h" = FunPtr (Ptr Void ->
+    where type CFieldType Bar1_t "h" = FunPtr (Ptr () ->
                                                IO (Ptr (Ptr CInt)))
           offset# = \_ -> \_ -> 48
-instance (~) ty (FunPtr (Ptr Void -> IO (Ptr (Ptr (Ptr CInt))))) =>
+instance (~) ty (FunPtr (Ptr () -> IO (Ptr (Ptr (Ptr CInt))))) =>
          HasField "i" Bar1_t ty
     where hasField = \x_0 -> (\y_1 -> Bar1_t{i = y_1,
                                              a = getField @"a" x_0,
@@ -970,11 +969,11 @@ instance (~) ty (FunPtr (Ptr Void -> IO (Ptr (Ptr (Ptr CInt))))) =>
                                              j = getField @"j" x_0,
                                              k = getField @"k" x_0},
                               getField @"i" x_0)
-instance (~) ty (FunPtr (Ptr Void -> IO (Ptr (Ptr (Ptr CInt))))) =>
+instance (~) ty (FunPtr (Ptr () -> IO (Ptr (Ptr (Ptr CInt))))) =>
          HasField "i" (Ptr Bar1_t) (Ptr ty)
     where getField = fromPtr (Proxy @"i")
 instance HasCField Bar1_t "i"
-    where type CFieldType Bar1_t "i" = FunPtr (Ptr Void ->
+    where type CFieldType Bar1_t "i" = FunPtr (Ptr () ->
                                                IO (Ptr (Ptr (Ptr CInt))))
           offset# = \_ -> \_ -> 56
 instance (~) ty (ConstantArray 2 CChar) => HasField "j" Bar1_t ty
@@ -1480,8 +1479,7 @@ foreign import ccall safe "hs_bindgen_3ec0b6324e11cfb1" hs_bindgen_3ec0b6324e11c
     FunPtr Void
  -> IO (Ptr Void)
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo11@
-hs_bindgen_3ec0b6324e11cfb1 :: FunPtr (IO (Ptr Void)) ->
-                               IO (Ptr Void)
+hs_bindgen_3ec0b6324e11cfb1 :: FunPtr (IO (Ptr ())) -> IO (Ptr ())
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo11@
 hs_bindgen_3ec0b6324e11cfb1 = \x_0 -> fmap fromFFIType (hs_bindgen_3ec0b6324e11cfb1_base (toFFIType x_0))
 {-| __C declaration:__ @foo11@
@@ -1490,7 +1488,7 @@ hs_bindgen_3ec0b6324e11cfb1 = \x_0 -> fmap fromFFIType (hs_bindgen_3ec0b6324e11c
 
     __exported by:__ @comprehensive\/smoke.h@
 -}
-foo11_safe :: FunPtr (IO (Ptr Void)) -> IO (Ptr Void)
+foo11_safe :: FunPtr (IO (Ptr ())) -> IO (Ptr ())
 {-| __C declaration:__ @foo11@
 
     __defined at:__ @comprehensive\/smoke.h 20:9@
@@ -1503,8 +1501,8 @@ foreign import ccall safe "hs_bindgen_50dfd1970330be63" hs_bindgen_50dfd1970330b
     FunPtr Void
  -> IO (Ptr Void)
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo12@
-hs_bindgen_50dfd1970330be63 :: FunPtr (CInt -> IO (Ptr Void)) ->
-                               IO (Ptr Void)
+hs_bindgen_50dfd1970330be63 :: FunPtr (CInt -> IO (Ptr ())) ->
+                               IO (Ptr ())
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo12@
 hs_bindgen_50dfd1970330be63 = \x_0 -> fmap fromFFIType (hs_bindgen_50dfd1970330be63_base (toFFIType x_0))
 {-| __C declaration:__ @foo12@
@@ -1513,7 +1511,7 @@ hs_bindgen_50dfd1970330be63 = \x_0 -> fmap fromFFIType (hs_bindgen_50dfd1970330b
 
     __exported by:__ @comprehensive\/smoke.h@
 -}
-foo12_safe :: FunPtr (CInt -> IO (Ptr Void)) -> IO (Ptr Void)
+foo12_safe :: FunPtr (CInt -> IO (Ptr ())) -> IO (Ptr ())
 {-| __C declaration:__ @foo12@
 
     __defined at:__ @comprehensive\/smoke.h 21:9@
@@ -2147,8 +2145,7 @@ foreign import ccall unsafe "hs_bindgen_59d6c7b752cf0d2c" hs_bindgen_59d6c7b752c
     FunPtr Void
  -> IO (Ptr Void)
 -- __unique:__ @test_comprehensivesmoke_Example_Unsafe_foo11@
-hs_bindgen_59d6c7b752cf0d2c :: FunPtr (IO (Ptr Void)) ->
-                               IO (Ptr Void)
+hs_bindgen_59d6c7b752cf0d2c :: FunPtr (IO (Ptr ())) -> IO (Ptr ())
 -- __unique:__ @test_comprehensivesmoke_Example_Unsafe_foo11@
 hs_bindgen_59d6c7b752cf0d2c = \x_0 -> fmap fromFFIType (hs_bindgen_59d6c7b752cf0d2c_base (toFFIType x_0))
 {-| __C declaration:__ @foo11@
@@ -2157,7 +2154,7 @@ hs_bindgen_59d6c7b752cf0d2c = \x_0 -> fmap fromFFIType (hs_bindgen_59d6c7b752cf0
 
     __exported by:__ @comprehensive\/smoke.h@
 -}
-foo11_unsafe :: FunPtr (IO (Ptr Void)) -> IO (Ptr Void)
+foo11_unsafe :: FunPtr (IO (Ptr ())) -> IO (Ptr ())
 {-| __C declaration:__ @foo11@
 
     __defined at:__ @comprehensive\/smoke.h 20:9@
@@ -2170,8 +2167,8 @@ foreign import ccall unsafe "hs_bindgen_6f61d879de93f509" hs_bindgen_6f61d879de9
     FunPtr Void
  -> IO (Ptr Void)
 -- __unique:__ @test_comprehensivesmoke_Example_Unsafe_foo12@
-hs_bindgen_6f61d879de93f509 :: FunPtr (CInt -> IO (Ptr Void)) ->
-                               IO (Ptr Void)
+hs_bindgen_6f61d879de93f509 :: FunPtr (CInt -> IO (Ptr ())) ->
+                               IO (Ptr ())
 -- __unique:__ @test_comprehensivesmoke_Example_Unsafe_foo12@
 hs_bindgen_6f61d879de93f509 = \x_0 -> fmap fromFFIType (hs_bindgen_6f61d879de93f509_base (toFFIType x_0))
 {-| __C declaration:__ @foo12@
@@ -2180,7 +2177,7 @@ hs_bindgen_6f61d879de93f509 = \x_0 -> fmap fromFFIType (hs_bindgen_6f61d879de93f
 
     __exported by:__ @comprehensive\/smoke.h@
 -}
-foo12_unsafe :: FunPtr (CInt -> IO (Ptr Void)) -> IO (Ptr Void)
+foo12_unsafe :: FunPtr (CInt -> IO (Ptr ())) -> IO (Ptr ())
 {-| __C declaration:__ @foo12@
 
     __defined at:__ @comprehensive\/smoke.h 21:9@
@@ -2822,8 +2819,8 @@ foo10_funptr = unsafePerformIO hs_bindgen_fc0a56da1aa3e234
 foreign import ccall unsafe "hs_bindgen_b882a6f77db6bd0e" hs_bindgen_b882a6f77db6bd0e_base ::
     IO (FunPtr Void)
 -- __unique:__ @test_comprehensivesmoke_Example_get_foo11@
-hs_bindgen_b882a6f77db6bd0e :: IO (FunPtr (FunPtr (IO (Ptr Void)) ->
-                                           IO (Ptr Void)))
+hs_bindgen_b882a6f77db6bd0e :: IO (FunPtr (FunPtr (IO (Ptr ())) ->
+                                           IO (Ptr ())))
 -- __unique:__ @test_comprehensivesmoke_Example_get_foo11@
 hs_bindgen_b882a6f77db6bd0e = fmap fromFFIType hs_bindgen_b882a6f77db6bd0e_base
 {-# NOINLINE foo11_funptr #-}
@@ -2833,7 +2830,7 @@ hs_bindgen_b882a6f77db6bd0e = fmap fromFFIType hs_bindgen_b882a6f77db6bd0e_base
 
     __exported by:__ @comprehensive\/smoke.h@
 -}
-foo11_funptr :: FunPtr (FunPtr (IO (Ptr Void)) -> IO (Ptr Void))
+foo11_funptr :: FunPtr (FunPtr (IO (Ptr ())) -> IO (Ptr ()))
 {-| __C declaration:__ @foo11@
 
     __defined at:__ @comprehensive\/smoke.h 20:9@
@@ -2846,8 +2843,8 @@ foreign import ccall unsafe "hs_bindgen_c219c7d6d459a7e0" hs_bindgen_c219c7d6d45
     IO (FunPtr Void)
 -- __unique:__ @test_comprehensivesmoke_Example_get_foo12@
 hs_bindgen_c219c7d6d459a7e0 :: IO (FunPtr (FunPtr (CInt ->
-                                                   IO (Ptr Void)) ->
-                                           IO (Ptr Void)))
+                                                   IO (Ptr ())) ->
+                                           IO (Ptr ())))
 -- __unique:__ @test_comprehensivesmoke_Example_get_foo12@
 hs_bindgen_c219c7d6d459a7e0 = fmap fromFFIType hs_bindgen_c219c7d6d459a7e0_base
 {-# NOINLINE foo12_funptr #-}
@@ -2857,8 +2854,8 @@ hs_bindgen_c219c7d6d459a7e0 = fmap fromFFIType hs_bindgen_c219c7d6d459a7e0_base
 
     __exported by:__ @comprehensive\/smoke.h@
 -}
-foo12_funptr :: FunPtr (FunPtr (CInt -> IO (Ptr Void)) ->
-                        IO (Ptr Void))
+foo12_funptr :: FunPtr (FunPtr (CInt -> IO (Ptr ())) ->
+                        IO (Ptr ()))
 {-| __C declaration:__ @foo12@
 
     __defined at:__ @comprehensive\/smoke.h 21:9@

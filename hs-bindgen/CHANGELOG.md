@@ -40,6 +40,12 @@
 
 [is-2368]: https://github.com/well-typed/hs-bindgen/issues/2368
 
+* Translate a C `void` type to a Haskell `()` type regardless of context.
+  Previously, `void` would either be translated to an opaque Haskell type or a
+  `Void` Haskell type. See [issue #1968][is-1968]
+
+[is-1968]: https://github.com/well-typed/hs-bindgen/issues/1968
+
 ### New features
 
 - Macro fallback: macros that the macro language fails to handle can be

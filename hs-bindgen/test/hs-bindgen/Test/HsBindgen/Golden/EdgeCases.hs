@@ -278,4 +278,5 @@ test_void_types_external =
     noExtFFITypes :: [C.DeclName]
     noExtFFITypes = [
         "a_foo", "a_baz"
+      , "b_foo", "b_baz"
       ]
