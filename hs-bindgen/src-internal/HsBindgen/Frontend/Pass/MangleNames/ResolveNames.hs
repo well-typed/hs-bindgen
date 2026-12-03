@@ -267,12 +267,13 @@ resolveIndirectField ownerId anonRef field = do
     path' <- mapM (resolve ownerId) field.path
     ann' <- IndirectFieldNames <$> lookupScopedNamePairR anonDeclId field.info.name
     pure C.IndirectField{
-        info   = fieldInfo'
-      , typ    = typ'
-      , offset = field.offset
-      , width  = field.width
-      , path   = path'
-      , ann    = ann'
+        info      = fieldInfo'
+      , typ       = typ'
+      , offset    = field.offset
+      , width     = field.width
+      , path      = path'
+      , instances = NoInstances
+      , ann       = ann'
       }
   where
     anonDeclId = case anonRef of

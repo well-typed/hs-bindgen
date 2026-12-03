@@ -41,12 +41,13 @@ instance ForgetAnn C.RegularField where
 
 instance ForgetAnn C.IndirectField where
   forgetAnn field = C.IndirectField{
-          typ    = coercePass field.typ
-        , ann    = NoAnn
-        , offset = field.offset
-        , width  = field.width
-        , path   = fmap coercePass field.path
-        , info   = coercePass field.info
+          typ       = coercePass field.typ
+        , instances = NoInstances
+        , ann       = NoAnn
+        , offset    = field.offset
+        , width     = field.width
+        , path      = fmap coercePass field.path
+        , info      = coercePass field.info
         }
 
 instance ForgetAnn C.Typedef where

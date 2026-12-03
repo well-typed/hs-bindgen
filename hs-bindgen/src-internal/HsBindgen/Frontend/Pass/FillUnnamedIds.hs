@@ -280,6 +280,7 @@ instance UpdateUseSites C.IndirectField where
           , offset = field.offset
           , width = Nothing
           , path = path'
+          , instances = NoInstances
           , ann = field.ann
           }
 

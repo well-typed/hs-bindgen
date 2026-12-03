@@ -174,12 +174,13 @@ instance ZipReparsed C.IndirectField where
       width'  <- checkEq            fieldPre.width  field.width
       path'   <- zipList zipAnonRef fieldPre.path field.path
       success C.IndirectField{
-          info   = info'
-        , typ    = typ'
-        , offset = offset'
-        , width  = width'
-        , path   = path'
-        , ann    = NoAnn
+          info      = info'
+        , typ       = typ'
+        , offset    = offset'
+        , width     = width'
+        , path      = path'
+        , instances = NoInstances
+        , ann       = NoAnn
         }
     where
       zipAnonRef :: C.AnonRef In -> C.AnonRef Out -> ZipResult (C.AnonRef ReparseMacroExpansions)
