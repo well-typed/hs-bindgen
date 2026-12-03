@@ -59,7 +59,8 @@ getDeclsRegular spec decl struct = do
         (hsStruct, decls) =
           getDecls supInsts spec name decl struct insts'
     State.modify' $ #instanceMap %~ Map.insert name hsStruct.instances
-    pure $ Hs.DeclData hsStruct : decls
+    pure $ Hs.checkInstances (show name) struct.instances hsStruct.instances $
+      Hs.DeclData hsStruct : decls
   where
     name :: Hs.Name Hs.NsTypeConstr
     name = Hs.assertNs (Proxy @Hs.NsTypeConstr) decl.id.hsName
@@ -81,7 +82,8 @@ getDeclsFlam flam auxName spec decl struct = do
         (hsStruct, decls) =
           getDecls supInsts spec auxName decl struct insts'
     State.modify' $ #instanceMap %~ Map.insert auxName hsStruct.instances
-    pure $ Hs.DeclData hsStruct : decls ++ [getHasFlamInstanceDecl hsStruct, flamDecl]
+    pure $ Hs.checkInstances (show auxName) struct.instances hsStruct.instances $
+      Hs.DeclData hsStruct : decls ++ [getHasFlamInstanceDecl hsStruct, flamDecl]
   where
     name :: Hs.Name Hs.NsTypeConstr
     name = Hs.assertNs (Proxy @Hs.NsTypeConstr) decl.id.hsName

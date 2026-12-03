@@ -7,6 +7,7 @@ import HsBindgen.Frontend.MacroFallback
 import HsBindgen.Frontend.Pass.TypecheckMacros.IsPass
 import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.IR.Pass
+import HsBindgen.IR.Translation
 
 {-------------------------------------------------------------------------------
   Translated macros
@@ -19,6 +20,9 @@ data TranslatedMacro p l =
 
 data TranslatedMacroType p = TranslatedMacroType {
       typ       :: Hs.Type
+      -- | The declarations the body of the macro refers to, with the Haskell
+      -- names 'typ' refers to them by
+    , refs      :: [DeclIdPair]
     , ffiType   :: Maybe Hs.FFIType
     , instances :: Instances p
     , ann       :: Ann "TranslatedMacroType" p
@@ -51,6 +55,7 @@ instance (
   coercePass mac =
     TranslatedMacroType{
         typ       = mac.typ
+      , refs      = mac.refs
       , ffiType   = mac.ffiType
       , instances = mac.instances
       , ann       = mac.ann

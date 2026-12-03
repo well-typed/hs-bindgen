@@ -6,8 +6,8 @@
 -- arrays and external bindings; it looks up the instances of a referenced type
 -- ('Hs.TypRef') with the given function.
 --
--- The backend uses this module; "HsBindgen.Frontend.Pass.ResolveInstances"
--- will use it too.
+-- Both "HsBindgen.Frontend.Pass.ResolveInstances" and the backend use this
+-- module.
 --
 -- Intended for qualified import.
 --

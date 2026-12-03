@@ -140,16 +140,16 @@ generateDecs funPtrNewtypes decl =
           C.TypedefFun _sig hs ->
             typedefDecs funPtrNewtypes
               (typedefOrigin decl typedef spec) (mkHaddocks decl)
-              typedef.names hs
-          C.TypedefFunIndirect _indirections _sig _insts (auxNames, auxTypes) ->
+              typedef.names typedef.instances hs
+          C.TypedefFunIndirect _indirections _sig auxInsts (auxNames, auxTypes) ->
             typedefFunTypeIndirectionDecs funPtrNewtypes decl typedef
-              auxNames auxTypes spec
+              auxNames auxTypes auxInsts spec
           C.TypedefOther typ ->
             typedefDecs funPtrNewtypes
               (typedefOrigin decl typedef spec) (mkHaddocks decl)
-              typedef.names typ.hs
+              typedef.names typedef.instances typ.hs
       C.DeclOpaque opaque -> withCategoryM CType $
-        opaqueDecs decl spec opaque.size
+        opaqueDecs decl spec opaque
       C.DeclFunction function -> do
         let funDeclsWith safety =
               functionDecs safety decl function spec
@@ -185,11 +185,13 @@ opaqueDecs ::
      HasCallStack
   => C.Decl l Final
   -> PrescriptiveDeclSpec
-  -> Maybe C.OpaqueSize
+  -> C.Opaque Final
   -> HsM [Hs.Decl l]
-opaqueDecs decl spec mSize = do
+opaqueDecs decl spec opaque = do
     State.modify' $ #instanceMap %~ Map.insert name insts
-    return $ mkDecl : staticSizeDecls
+    return $
+      Hs.checkInstances (show name) opaque.instances insts $
+        mkDecl : staticSizeDecls
   where
     name :: Hs.Name Hs.NsTypeConstr
     name = Hs.assertNs (Proxy @Hs.NsTypeConstr) decl.id.hsName
@@ -217,7 +219,7 @@ opaqueDecs decl spec mSize = do
     -- for such a type, necessary to support APIs that require users to manage
     -- the memory.
     (insts, staticSizeDecls)
-      | Just (C.OpaqueSize sz al) <- mSize =
+      | Just (C.OpaqueSize sz al) <- opaque.size =
           ( Set.singleton Inst.StaticSize
           , [ Hs.DeclDefineInstance Hs.DefineInstance{
                   comment      = Nothing
@@ -244,7 +246,8 @@ enumDecs ::
 enumDecs decl enum spec = do
     env <- Reader.ask
     nt <- newtypeDec env
-    pure $ aux env nt
+    pure $ Hs.checkInstances (show nt.name) enum.instances nt.instances $
+      aux env nt
   where
     valueMap :: Map Integer (NonEmpty (C.FieldInfo Final, Hs.Name Hs.NsConstr))
     valueMap = Map.fromListWith (flip (<>)) [ -- preserve source order
@@ -472,12 +475,14 @@ typedefDecs ::
   -> Origin.Decl Origin.Newtype
   -> Maybe HsDoc.Comment
   -> NewtypeNames
-  -> Hs.Type -- ^ The type the newtype wraps
+  -> Set Inst.TypeClass -- ^ Instances computed by @ResolveInstances@
+  -> Hs.Type            -- ^ The type the newtype wraps
   -> HsM [Hs.Decl l]
-typedefDecs funPtrNewtypes origin comment names hsType = do
+typedefDecs funPtrNewtypes origin comment names annotation hsType = do
     env <- Reader.ask
     nt <- newtypeDec env
-    pure $ aux env nt
+    pure $ Hs.checkInstances (show nt.name) annotation nt.instances $
+      aux env nt
   where
     newtypeDec :: HsM.Env -> HsM Hs.Newtype
     newtypeDec env = do
@@ -557,16 +562,19 @@ typedefFunTypeIndirectionDecs ::
   -> C.Typedef Final
   -> AuxNames
   -> AuxTypes
+  -> Set Inst.TypeClass -- ^ Instances of the auxiliary newtype
   -> PrescriptiveDeclSpec
   -> HsM [Hs.Decl l]
 typedefFunTypeIndirectionDecs
-  funPtrNewtypes origDecl origTypedef auxNames auxTypes origSpec =
+  funPtrNewtypes origDecl origTypedef auxNames auxTypes auxInsts origSpec =
     (++)
       <$> typedefDecs funPtrNewtypes auxOrigin
-            (mkHaddocksAux origDecl) auxNames.newtypeNames auxTypes.funType
+            (mkHaddocksAux origDecl) auxNames.newtypeNames auxInsts
+            auxTypes.funType
       <*> typedefDecs funPtrNewtypes
             (typedefOrigin origDecl origTypedef origSpec)
-            (mkHaddocks origDecl) origTypedef.names auxTypes.mainType
+            (mkHaddocks origDecl) origTypedef.names origTypedef.instances
+            auxTypes.mainType
   where
     auxOrigin :: Origin.Decl Origin.Newtype
     auxOrigin = Origin.Decl{
@@ -617,7 +625,8 @@ macroDecsTypedef ::
 macroDecsTypedef decl macroType spec = do
     env <- Reader.ask
     nt <- newtypeDec env
-    pure $ aux env nt
+    pure $ Hs.checkInstances (show nt.name) macroType.instances nt.instances $
+      aux env nt
   where
     newtypeDec :: HsM.Env -> HsM Hs.Newtype
     newtypeDec env = do
@@ -757,14 +766,15 @@ global decl g _spec = do
     --
     -- TODO <https://github.com/well-typed/hs-bindgen/issues/993>
     -- We should check that the Storable instance has no superclass constraints.
-    if C.isErasedTypeConstQualified g.typ.c && Inst.Storable `elem` insts then do
-      (stubDecs :: [Hs.Decl l], pureStubName :: Hs.TermName) <- getStubDecsWith GlobalUniqueId
-      let constGetterOfType :: [Hs.Decl l]
-          constGetterOfType = constGetter g.typ.hs decl pureStubName
-      pure (stubDecs ++ constGetterOfType)
-    -- Otherwise, do not generate a getter
-    else do
-      fst <$> getStubDecsWith HaskellId
+    Hs.checkInstances (show decl.id.hsName) g.instances insts <$>
+      if C.isErasedTypeConstQualified g.typ.c && Inst.Storable `elem` insts then do
+        (stubDecs :: [Hs.Decl l], pureStubName :: Hs.TermName) <- getStubDecsWith GlobalUniqueId
+        let constGetterOfType :: [Hs.Decl l]
+            constGetterOfType = constGetter g.typ.hs decl pureStubName
+        pure (stubDecs ++ constGetterOfType)
+      -- Otherwise, do not generate a getter
+      else do
+        fst <$> getStubDecsWith HaskellId
   where
     getStubDecsWith :: RunnerNameSpec -> HsM ([Hs.Decl l], Hs.TermName)
     getStubDecsWith x =

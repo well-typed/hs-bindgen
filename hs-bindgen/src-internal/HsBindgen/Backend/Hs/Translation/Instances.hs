@@ -8,16 +8,20 @@
 -- in a completely different way in the frontend to support these features,
 -- where problems may emit warnings or even drop declarations.
 --
--- The walk over the Haskell types lives in
--- "HsBindgen.Frontend.Pass.ResolveInstances.Resolve".
+-- The frontend pass "HsBindgen.Frontend.Pass.ResolveInstances" already
+-- computes the same instances, with the same walk
+-- ("HsBindgen.Frontend.Pass.ResolveInstances.Resolve"). Until the backend reads
+-- them, it checks its own instances against them ('checkInstances').
 module HsBindgen.Backend.Hs.Translation.Instances (
     getCandidateInsts
   , getDeriveStrat
   , InstanceMap
   , getInstances
+  , checkInstances
   ) where
 
 import Data.Map.Strict qualified as Map
+import Data.Set qualified as Set
 
 import HsBindgen.Backend.Hs.AST qualified as Hs
 import HsBindgen.Errors
@@ -55,3 +59,30 @@ getInstances instanceMap candidateInsts hsTypes =
     lookupRef name = case Map.lookup name instanceMap of
       Just instances -> Identity instances
       Nothing        -> panicPure $ "Type not found: " ++ show name
+
+-- | Check the instances the backend resolves against the annotation of
+-- "HsBindgen.Frontend.Pass.ResolveInstances"
+--
+-- Ignores @ToFunPtr@ and @FromFunPtr@, which the backend adds. The check is
+-- temporary: the backend will read the annotations instead of resolving
+-- instances itself.
+checkInstances ::
+     HasCallStack
+  => String             -- ^ What the instances belong to
+  -> Set Inst.TypeClass -- ^ Annotation
+  -> Set Inst.TypeClass -- ^ Resolved by the backend
+  -> a
+  -> a
+checkInstances what annotation resolved x
+    | annotation == resolved' = x
+    | otherwise = panicPure $ concat [
+          "Instances of "
+        , what
+        , " differ: annotation "
+        , show (Set.toList annotation)
+        , ", backend "
+        , show (Set.toList resolved')
+        ]
+  where
+    resolved' :: Set Inst.TypeClass
+    resolved' = resolved Set.\\ Set.fromList [Inst.ToFunPtr, Inst.FromFunPtr]

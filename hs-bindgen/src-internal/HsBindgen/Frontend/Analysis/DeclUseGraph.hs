@@ -31,6 +31,7 @@ module HsBindgen.Frontend.Analysis.DeclUseGraph (
   , UseDeclGraph -- opaque
   , fromDeclUseGraph
     -- ** Query
+  , getDeps
   , getTransitiveDeps
   , getStrictTransitiveDeps
     -- ** Visualization
@@ -215,6 +216,14 @@ fromDeclUseGraph declUseGraph = UseDeclGraph{
 {-------------------------------------------------------------------------------
   Use-decl graph: query
 -------------------------------------------------------------------------------}
+
+-- | The direct dependencies of a declaration
+getDeps :: UseDeclGraph -> C.DeclId -> [(C.DeclId, Dependency)]
+getDeps useDeclGraph declId = [
+      (declId', edge)
+    | (declId', edges) <- Map.toList $ Digraph.neighbors declId useDeclGraph.graph
+    , edge <- Set.elems edges
+    ]
 
 getTransitiveDeps :: UseDeclGraph -> Set C.DeclId -> Set C.DeclId
 getTransitiveDeps useDeclGraph declIds =
