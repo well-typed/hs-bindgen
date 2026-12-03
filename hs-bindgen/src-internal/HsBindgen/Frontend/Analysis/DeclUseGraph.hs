@@ -54,9 +54,9 @@ import HsBindgen.IR.C qualified as C
 -- | Label of an edge: what the user of a declaration needs to know about it
 --
 -- The label follows from the C layout, not from what the generated binding
--- needs. The output order, and with it instance resolution, follows the
--- 'NeedsShape' edges: the instances of a Haskell type follow its
--- representation, which follows the C layout.
+-- needs. The output order and instance resolution follow the 'NeedsShape'
+-- edges: the instances of a Haskell type follow its representation, which
+-- follows the C layout.
 data Dependency =
     -- | The layout (size, alignment, representation) of the dependent is
     -- determined by the layout of the dependency.

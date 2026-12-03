@@ -4,7 +4,6 @@ module HsBindgen.Backend.Hs.Translation (
   ) where
 
 import Control.Monad.Reader qualified as Reader
-import Control.Monad.State qualified as State hiding (MonadState)
 import Data.List qualified as List
 import Data.List.NonEmpty qualified as NonEmpty
 import Data.Map.Strict qualified as Map
@@ -182,16 +181,12 @@ generateDecs funPtrNewtypes decl =
 -------------------------------------------------------------------------------}
 
 opaqueDecs ::
-     HasCallStack
-  => C.Decl l Final
+     C.Decl l Final
   -> PrescriptiveDeclSpec
   -> C.Opaque Final
   -> HsM [Hs.Decl l]
-opaqueDecs decl spec opaque = do
-    State.modify' $ #instanceMap %~ Map.insert name insts
-    return $
-      Hs.checkInstances (show name) opaque.instances insts $
-        mkDecl : staticSizeDecls
+opaqueDecs decl spec opaque =
+    pure $ mkDecl : staticSizeDecls
   where
     name :: Hs.Name Hs.NsTypeConstr
     name = Hs.assertNs (Proxy @Hs.NsTypeConstr) decl.id.hsName
@@ -205,49 +200,42 @@ opaqueDecs decl spec opaque = do
             , kind = Origin.Opaque decl.id.cName.name.kind
             , spec = spec
             }
-        , instances = insts
+        , instances = opaque.instances
         , comment   = mkHaddocks decl
         }
-
-    -- TODO: <https://github.com/well-typed/hs-bindgen/issues/1528>
-    -- Do not generate a 'StaticSize' instance if it is omitted in a
-    -- prescriptive binding specification.
 
     -- We generate a 'StaticSize' instance for C types with known size and
     -- alignment that are made /opaque/ in Haskell bindings by prescribing an
     -- @emptydata@ representation.  This makes it possible to allocate memory
     -- for such a type, necessary to support APIs that require users to manage
     -- the memory.
-    (insts, staticSizeDecls)
-      | Just (C.OpaqueSize sz al) <- opaque.size =
-          ( Set.singleton Inst.StaticSize
-          , [ Hs.DeclDefineInstance Hs.DefineInstance{
-                  comment      = Nothing
-                , instanceDecl =
-                    Hs.InstanceStaticSize name Hs.StaticSizeInstance{
-                        staticSizeOf    = sz
-                      , staticAlignment = al
-                      }
-                }
-            ]
-          )
-      | otherwise = (Set.empty, [])
+    staticSizeDecls :: [Hs.Decl l]
+    staticSizeDecls
+      | Inst.StaticSize `Set.member` opaque.instances
+      , Just (C.OpaqueSize sz al) <- opaque.size =
+          [ Hs.DeclDefineInstance Hs.DefineInstance{
+                comment      = Nothing
+              , instanceDecl =
+                  Hs.InstanceStaticSize name Hs.StaticSizeInstance{
+                      staticSizeOf    = sz
+                    , staticAlignment = al
+                    }
+              }
+          ]
+      | otherwise = []
 
 {-------------------------------------------------------------------------------
   Enum
 -------------------------------------------------------------------------------}
 
 enumDecs ::
-     HasCallStack
-  => C.Decl l Final
+     C.Decl l Final
   -> C.Enum Final
   -> PrescriptiveDeclSpec
   -> HsM [Hs.Decl l]
 enumDecs decl enum spec = do
     env <- Reader.ask
-    nt <- newtypeDec env
-    pure $ Hs.checkInstances (show nt.name) enum.instances nt.instances $
-      aux env nt
+    aux env <$> newtypeDec
   where
     valueMap :: Map Integer (NonEmpty (C.FieldInfo Final, Hs.Name Hs.NsConstr))
     valueMap = Map.fromListWith (flip (<>)) [ -- preserve source order
@@ -267,10 +255,10 @@ enumDecs decl enum spec = do
       guard $ maxV - minV + 1 == fromIntegral (Map.size valueMap)
       return (NonEmpty.head minNames, NonEmpty.head maxNames)
 
-    newtypeDec :: HsM.Env -> HsM Hs.Newtype
-    newtypeDec env = do
+    newtypeDec :: HsM Hs.Newtype
+    newtypeDec = do
         Hs.newtypeDec newtypeName newtypeConstr newtypeField Hs.NoOverride
-          newtypeOrigin newtypeComment candidateInsts knownInsts
+          newtypeOrigin newtypeComment enum.instances
       where
         newtypeName :: Hs.Name Hs.NsTypeConstr
         newtypeName = Hs.assertNs (Proxy @Hs.NsTypeConstr) decl.id.hsName
@@ -297,28 +285,6 @@ enumDecs decl enum spec = do
         newtypeComment :: Maybe HsDoc.Comment
         newtypeComment = mkHaddocks decl
 
-        candidateInsts :: Set Inst.TypeClass
-        candidateInsts = Hs.getCandidateInsts env.supportedInstances.enum
-
-        knownInsts :: Set Inst.TypeClass
-        knownInsts = Set.fromList $ catMaybes [
-            Just Inst.CEnum
-          , Just Inst.Generic
-          , Just Inst.HasCField
-          , Just Inst.HasField
-          , Just Inst.HasFieldCompat
-          , Just Inst.HasFieldPtr
-          , Just Inst.Prim
-          , Just Inst.Read
-          , Just Inst.ReadRaw
-          , Inst.SequentialCEnum <$ mSeqBounds
-          , Just Inst.Show
-          , Just Inst.StaticSize
-          , Just Inst.Storable
-          , Just Inst.WriteRaw
-          ]
-
-    -- everything in aux is state-dependent
     aux :: HsM.Env -> Hs.Newtype -> [Hs.Decl l]
     aux env nt =
         Hs.DeclNewtype nt
@@ -470,8 +436,7 @@ typedefOrigin decl typedef spec = Origin.Decl{
 
 -- | Newtype for a typedef, or for the auxiliary type of a typedef
 typedefDecs ::
-     HasCallStack
-  => FunPtrNewtypes
+     FunPtrNewtypes
   -> Origin.Decl Origin.Newtype
   -> Maybe HsDoc.Comment
   -> NewtypeNames
@@ -480,14 +445,12 @@ typedefDecs ::
   -> HsM [Hs.Decl l]
 typedefDecs funPtrNewtypes origin comment names annotation hsType = do
     env <- Reader.ask
-    nt <- newtypeDec env
-    pure $ Hs.checkInstances (show nt.name) annotation nt.instances $
-      aux env nt
+    aux env <$> newtypeDec
   where
-    newtypeDec :: HsM.Env -> HsM Hs.Newtype
-    newtypeDec env = do
+    newtypeDec :: HsM Hs.Newtype
+    newtypeDec = do
         Hs.newtypeDec newtypeName newtypeConstr newtypeField Hs.NoOverride
-          origin comment candidateInsts knownInsts
+          origin comment insts
       where
         newtypeConstr :: Hs.Name Hs.NsConstr
         newtypeConstr = names.dataConstr
@@ -500,19 +463,13 @@ typedefDecs funPtrNewtypes origin comment names annotation hsType = do
             , comment = Nothing
             }
 
-        candidateInsts :: Set Inst.TypeClass
-        candidateInsts = Hs.getCandidateInsts env.supportedInstances.typedef
-
-        knownInsts :: Set Inst.TypeClass
-        knownInsts = Set.fromList $ catMaybes [
-            Inst.FromFunPtr <$ guard hasFunPtrInstances
-          , Just Inst.Generic
-          , Just Inst.HasCField
-          , Just Inst.HasField
-          , Just Inst.HasFieldCompat
-          , Just Inst.HasFieldPtr
-          , Inst.ToFunPtr <$ guard hasFunPtrInstances
-          ]
+    -- The @ToFunPtr@ and @FromFunPtr@ instances are decided by @FunPtrInstances@
+    insts :: Set Inst.TypeClass
+    insts
+      | hasFunPtrInstances =
+          annotation <> Set.fromList [Inst.FromFunPtr, Inst.ToFunPtr]
+      | otherwise =
+          annotation
 
     newtypeName :: Hs.Name Hs.NsTypeConstr
     newtypeName = Hs.assertNs (Proxy @Hs.NsTypeConstr) origin.id.hsName
@@ -521,7 +478,6 @@ typedefDecs funPtrNewtypes origin comment names annotation hsType = do
     hasFunPtrInstances :: Bool
     hasFunPtrInstances = newtypeName `Set.member` funPtrNewtypes
 
-    -- everything in aux is state-dependent
     aux :: HsM.Env -> Hs.Newtype -> [Hs.Decl l]
     aux env nt =
         Hs.DeclNewtype nt
@@ -556,8 +512,7 @@ typedefDecs funPtrNewtypes origin comment names annotation hsType = do
 --
 -- so that @F_Aux@ can be given @ToFunPtr@/@FromFunPtr@ instances.
 typedefFunTypeIndirectionDecs ::
-     HasCallStack
-  => FunPtrNewtypes
+     FunPtrNewtypes
   -> C.Decl l Final
   -> C.Typedef Final
   -> AuxNames
@@ -617,21 +572,19 @@ macroDecs decl checkedMacro spec =
       TMacroRaw   fallback -> pure $ macroVarDecs decl (Hs.MacroValueRaw fallback.raw)
 
 macroDecsTypedef ::
-     forall l. HasCallStack
-  => C.Decl l Final
+     forall l.
+     C.Decl l Final
   -> TranslatedMacroType Final
   -> PrescriptiveDeclSpec
   -> HsM [Hs.Decl l]
 macroDecsTypedef decl macroType spec = do
     env <- Reader.ask
-    nt <- newtypeDec env
-    pure $ Hs.checkInstances (show nt.name) macroType.instances nt.instances $
-      aux env nt
+    aux env <$> newtypeDec
   where
-    newtypeDec :: HsM.Env -> HsM Hs.Newtype
-    newtypeDec env = do
+    newtypeDec :: HsM Hs.Newtype
+    newtypeDec = do
         Hs.newtypeDec newtypeName newtypeConstr newtypeField (Hs.Override macroType.ffiType)
-          newtypeOrigin newtypeComment candidateInsts knownInsts
+          newtypeOrigin newtypeComment macroType.instances
       where
         newtypeName :: Hs.Name Hs.NsTypeConstr
         newtypeName = Hs.assertNs (Proxy @Hs.NsTypeConstr) decl.id.hsName
@@ -658,19 +611,6 @@ macroDecsTypedef decl macroType spec = do
         newtypeComment :: Maybe HsDoc.Comment
         newtypeComment = mkHaddocks decl
 
-        candidateInsts :: Set Inst.TypeClass
-        candidateInsts = Hs.getCandidateInsts env.supportedInstances.typedef
-
-        knownInsts :: Set Inst.TypeClass
-        knownInsts = Set.fromList [
-              Inst.HasCField
-            , Inst.HasField
-            , Inst.HasFieldCompat
-            , Inst.HasFieldPtr
-            , Inst.Generic
-            ]
-
-    -- everything in aux is state-dependent
     aux :: HsM.Env -> Hs.Newtype -> [Hs.Decl l]
     aux env nt =
         Hs.DeclNewtype nt
@@ -750,8 +690,7 @@ global ::
   -> C.Global Final
   -> PrescriptiveDeclSpec
   -> HsM [Hs.Decl l]
-global decl g _spec = do
-    insts <- getInsts
+global decl g _spec =
     -- Generate getter if the type is @const@-qualified. We inspect the /erased/
     -- type because we want to see through newtypes as well.
     --
@@ -766,8 +705,10 @@ global decl g _spec = do
     --
     -- TODO <https://github.com/well-typed/hs-bindgen/issues/993>
     -- We should check that the Storable instance has no superclass constraints.
-    Hs.checkInstances (show decl.id.hsName) g.instances insts <$>
-      if C.isErasedTypeConstQualified g.typ.c && Inst.Storable `elem` insts then do
+    --
+    -- @ResolveInstances@ records 'Inst.Storable' iff the type has it.
+    if C.isErasedTypeConstQualified g.typ.c && Inst.Storable `elem` g.instances
+      then do
         (stubDecs :: [Hs.Decl l], pureStubName :: Hs.TermName) <- getStubDecsWith GlobalUniqueId
         let constGetterOfType :: [Hs.Decl l]
             constGetterOfType = constGetter g.typ.hs decl pureStubName
@@ -779,14 +720,6 @@ global decl g _spec = do
     getStubDecsWith :: RunnerNameSpec -> HsM ([Hs.Decl l], Hs.TermName)
     getStubDecsWith x =
       addressStubDecs decl g.typ.c g.addressStub x _spec
-
-    getInsts :: HsM (Set Inst.TypeClass)
-    getInsts = do
-        st <- State.get
-        pure $ Hs.getInstances
-          st.instanceMap
-          (Set.singleton Inst.Storable)
-          [g.typ.hs]
 
 -- | Getter for a constant (i.e., @const@) global variable
 --

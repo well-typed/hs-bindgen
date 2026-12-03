@@ -5,7 +5,6 @@ module HsBindgen.Backend.Hs.Translation.Structure (
   ) where
 
 import Control.Monad.Reader qualified as Reader
-import Control.Monad.State qualified as State hiding (MonadState)
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
 import Data.Text qualified as Text
@@ -45,29 +44,21 @@ structDecs decl struct spec = do
         getDeclsFlam flam flamNames.aux spec decl struct
 
 getDeclsRegular ::
-     HasCallStack
-  => PrescriptiveDeclSpec
+     PrescriptiveDeclSpec
   -> C.Decl l Final
   -> C.Struct Final
   -> HsM [Hs.Decl l]
 getDeclsRegular spec decl struct = do
     env <- Reader.ask
-    let supInsts = env.supportedInstances.struct
-    insts <-
-      getInstances supInsts struct.fields <$> State.gets (.instanceMap)
-    let insts' = Set.insert Inst.Generic insts
-        (hsStruct, decls) =
-          getDecls supInsts spec name decl struct insts'
-    State.modify' $ #instanceMap %~ Map.insert name hsStruct.instances
-    pure $ Hs.checkInstances (show name) struct.instances hsStruct.instances $
-      Hs.DeclData hsStruct : decls
+    let (hsStruct, decls) =
+          getDecls env.supportedInstances.struct spec name decl struct
+    pure $ Hs.DeclData hsStruct : decls
   where
     name :: Hs.Name Hs.NsTypeConstr
     name = Hs.assertNs (Proxy @Hs.NsTypeConstr) decl.id.hsName
 
 getDeclsFlam ::
-     HasCallStack
-  => C.RegularField Final
+     C.RegularField Final
   -> Hs.Name Hs.NsTypeConstr -- ^ Auxiliary type-constructor name
   -> PrescriptiveDeclSpec
   -> C.Decl l Final
@@ -75,14 +66,9 @@ getDeclsFlam ::
   -> HsM [Hs.Decl l]
 getDeclsFlam flam auxName spec decl struct = do
     env <- Reader.ask
-    let supInsts = env.supportedInstances.struct
-    insts <-
-      getInstances supInsts struct.fields <$> State.gets (.instanceMap)
-    let insts' = insts <> Set.fromList [Inst.Flam_Offset, Inst.Generic]
-        (hsStruct, decls) =
-          getDecls supInsts spec auxName decl struct insts'
-    State.modify' $ #instanceMap %~ Map.insert auxName hsStruct.instances
-    pure $ Hs.checkInstances (show auxName) struct.instances hsStruct.instances $
+    let (hsStruct, decls) =
+          getDecls env.supportedInstances.struct spec auxName decl struct
+    pure $
       Hs.DeclData hsStruct : decls ++ [getHasFlamInstanceDecl hsStruct, flamDecl]
   where
     name :: Hs.Name Hs.NsTypeConstr
@@ -116,29 +102,14 @@ getDeclsFlam flam auxName spec decl struct = do
           , comment = mkHaddocks decl
           }
 
-getInstances ::
-     Map Inst.TypeClass Inst.SupportedStrategies
-  -> [C.Field Final]
-  -> Hs.InstanceMap
-  -> Set Inst.TypeClass
-getInstances supInsts fields instanceMap =
-    Hs.getInstances instanceMap candidateInsts fieldTypes
-  where
-    fieldTypes :: [Hs.Type]
-    fieldTypes = (.typ.hs) <$> fields
-
-    candidateInsts :: Set Inst.TypeClass
-    candidateInsts = Hs.getCandidateInsts supInsts
-
 getDecls ::
      Map Inst.TypeClass Inst.SupportedStrategies
   -> PrescriptiveDeclSpec
   -> Hs.Name Hs.NsTypeConstr
   -> C.Decl l Final
   -> C.Struct Final
-  -> Set Inst.TypeClass
   -> (Hs.Struct, [Hs.Decl l])
-getDecls supInsts spec structName decl struct insts =
+getDecls supInsts spec structName decl struct =
     ( hsStruct
     , marshalDecls ++ optDecls ++ isStructDecl ++ fieldDecls
     )
@@ -175,7 +146,7 @@ getDecls supInsts spec structName decl struct insts =
           name      = structName
         , constr    = struct.names.constr
         , fields    = map getHsField struct.fields
-        , instances = insts <> knownInsts
+        , instances = insts
         , comment   = mkHaddocks decl
         , origin    = Just Origin.Decl{
               info = decl.info
@@ -275,29 +246,9 @@ getDecls supInsts spec structName decl struct insts =
         | Inst.IsStruct `elem` hsStruct.instances
         ]
 
-    knownInsts :: Set Inst.TypeClass
-    knownInsts = Set.fromList $ catMaybes [
-        -- A struct with only non-bit-fields trivially satisfies
-        -- 'Inst.HasCBitfield', but we omit such trivial instances as not to
-        -- confuse the user.
-        if any (isJust . (.width)) struct.fields
-          then Just Inst.HasCBitfield
-          else Nothing
-        -- A struct with only bit-fields trivially satisfies 'Inst.HasCField',
-        -- but we omit such trivial instances as not to confuse the user.
-      , if any (isNothing . (.width)) struct.fields
-          then Just Inst.HasCField
-          else Nothing
-      , if null struct.fields then Nothing else Just Inst.HasField
-      , if null struct.fields then Nothing else Just Inst.HasFieldPtr
-      , if null struct.fields then Nothing else Just Inst.HasFieldCompat
-        -- TODO <https://github.com/well-typed/hs-bindgen/issues/1447>: this is
-        -- actually not a "known" instance because it has a superclass
-        -- constraint, but the backend instance resolution isn't strong enough
-        -- to resolve this for us
-      , if Inst.ReadRaw `elem` insts && Inst.StaticSize `elem` insts
-          then Just Inst.IsStruct else Nothing
-      ]
+    -- Computed by @ResolveInstances@
+    insts :: Set Inst.TypeClass
+    insts = struct.instances
 
 {-------------------------------------------------------------------------------
   HasField
