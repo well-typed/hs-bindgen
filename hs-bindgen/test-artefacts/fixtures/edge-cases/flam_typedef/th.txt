@@ -1,0 +1,67 @@
+-- addDependentFile test-artefacts/headers/golden/edge-cases/flam_typedef.h
+{-| __C declaration:__ @struct S@
+
+    __defined at:__ @edge-cases\/flam_typedef.h 4:8@
+
+    __exported by:__ @edge-cases\/flam_typedef.h@
+-}
+data S_Aux
+    = S {s_n :: CInt
+         {- ^ __C declaration:__ @n@
+
+              __defined at:__ @edge-cases\/flam_typedef.h 4:16@
+
+              __exported by:__ @edge-cases\/flam_typedef.h@
+         -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize S_Aux
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw S_Aux
+    where readRaw = \ptr_0 -> pure S <*> readRaw (Proxy @"s_n") ptr_0
+instance WriteRaw S_Aux
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       S s_n_2 -> writeRaw (Proxy @"s_n") ptr_0 s_n_2
+deriving via (EquivStorable S_Aux) instance Storable S_Aux
+deriving via (IsStructViaReadRaw S_Aux) instance IsStruct S_Aux
+instance (~) ty CInt => HasField "s_n" S_Aux ty
+    where hasField = \x_0 -> (\y_1 -> S{s_n = y_1},
+                              getField @"s_n" x_0)
+instance (~) ty CInt => HasField "s_n" (Ptr S_Aux) (Ptr ty)
+    where getField = fromPtr (Proxy @"s_n")
+instance HasCField S_Aux "s_n"
+    where type CFieldType S_Aux "s_n" = CInt
+          offset# = \_ -> \_ -> 0
+instance Offset CInt S_Aux
+    where offset = \_proxy_0 -> 4
+type S = WithFlam CInt S_Aux
+{-| __C declaration:__ @T1@
+
+    __defined at:__ @edge-cases\/flam_typedef.h 5:18@
+
+    __exported by:__ @edge-cases\/flam_typedef.h@
+-}
+newtype T1 = T1 {unwrapT1 :: S} deriving stock Generic
+instance (~) ty S => HasField "unwrapT1" T1 ty
+    where hasField = \x_0 -> (\y_1 -> T1{unwrapT1 = y_1},
+                              getField @"unwrapT1" x_0)
+instance (~) ty S => HasField "unwrapT1" (Ptr T1) (Ptr ty)
+    where getField = fromPtr (Proxy @"unwrapT1")
+instance HasCField T1 "unwrapT1"
+    where type CFieldType T1 "unwrapT1" = S
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @T2@
+
+    __defined at:__ @edge-cases\/flam_typedef.h 6:18@
+
+    __exported by:__ @edge-cases\/flam_typedef.h@
+-}
+newtype T2 = T2 {unwrapT2 :: S} deriving stock Generic
+instance (~) ty S => HasField "unwrapT2" T2 ty
+    where hasField = \x_0 -> (\y_1 -> T2{unwrapT2 = y_1},
+                              getField @"unwrapT2" x_0)
+instance (~) ty S => HasField "unwrapT2" (Ptr T2) (Ptr ty)
+    where getField = fromPtr (Proxy @"unwrapT2")
+instance HasCField T2 "unwrapT2"
+    where type CFieldType T2 "unwrapT2" = S
+          offset# = \_ -> \_ -> 0
