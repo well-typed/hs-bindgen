@@ -244,8 +244,12 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 -- == 13. "HsBindgen.Frontend.Pass.ResolveInstances"
 --
 -- "HsBindgen.Frontend.Pass.ResolveInstances" annotates declarations and fields
--- with the instances of the Haskell types generated for them. For now, every
--- instance set is empty: the backend still resolves instances itself.
+-- with the instances of the Haskell types generated for them, except
+-- @ToFunPtr@ and @FromFunPtr@ (see "HsBindgen.Frontend.Pass.FunPtrInstances").
+-- It visits the declarations in dependency order over the
+-- 'HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsShape' edges, functions and
+-- globals last. For now, the backend still resolves instances itself, and
+-- panics if its instances differ from the annotations.
 --
 -- Constraints:
 --
@@ -499,8 +503,8 @@ runFrontend tracer config libraryDirs boot = do
       pure $ translateTypes macroLang afterMangleNamesPass
 
     resolveInstancesPass <- cache "resolveInstances" $ do
-      afterTranslateTypesPass <- fst <$> translateTypesPass
-      pure $ resolveInstances afterTranslateTypesPass
+      (afterTranslateTypesPass, sugars) <- translateTypesPass
+      pure $ resolveInstances sugars afterTranslateTypesPass
 
     selectPass <- cache "select" $ do
       afterParse <- parsePass

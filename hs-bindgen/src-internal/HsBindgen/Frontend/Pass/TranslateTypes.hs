@@ -238,6 +238,7 @@ processMacroType macroType = do
     ffiType <- runFFITypeM TranslateTypesMacroFFIType (FFIType.toFFITypeWithMsgs typ)
     pure TranslatedMacroType {
         typ       = typ
+      , refs      = [pair | RefLocal pair <- toList macroType.body]
       , ffiType   = ffiType
       , instances = NoInstances
       , ann       = macroType.ann

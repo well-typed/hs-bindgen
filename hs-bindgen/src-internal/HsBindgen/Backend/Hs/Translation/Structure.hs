@@ -59,7 +59,8 @@ getDeclsRegular spec decl struct = do
         (hsStruct, decls) =
           getDecls supInsts spec name ident decl struct insts'
     State.modify' $ #instanceMap %~ Map.insert ident hsStruct.instances
-    pure $ Hs.DeclData hsStruct : decls
+    pure $ Hs.checkInstances (show name) struct.instances hsStruct.instances $
+      Hs.DeclData hsStruct : decls
   where
     ident :: Hs.Identifier
     ident = decl.id.hsIdent
@@ -84,7 +85,8 @@ getDeclsFlam flam auxName spec decl struct = do
         (hsStruct, decls) =
           getDecls supInsts spec auxName auxIdent decl struct insts'
     State.modify' $ #instanceMap %~ Map.insert auxIdent hsStruct.instances
-    pure $ Hs.DeclData hsStruct : decls ++ [getHasFlamInstanceDecl hsStruct, flamDecl]
+    pure $ Hs.checkInstances (show auxName) struct.instances hsStruct.instances $
+      Hs.DeclData hsStruct : decls ++ [getHasFlamInstanceDecl hsStruct, flamDecl]
   where
     ident :: Hs.Identifier
     ident = decl.id.hsIdent

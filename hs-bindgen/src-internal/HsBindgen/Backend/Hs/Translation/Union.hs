@@ -33,10 +33,27 @@ unionDecs ::
 unionDecs decl union spec = do
     st <- State.get
     nt <- newtypeDec
-    pure $ aux st nt
+    pure $
+      Hs.checkInstances (show nt.name) union.instances nt.instances $
+      checkFieldInstances st $
+        aux st nt
   where
     newtypeIdent :: Hs.Identifier
     newtypeIdent = decl.id.hsIdent
+
+    -- The @HasField@ instances of a field need 'Inst.Storable' on its type
+    checkFieldInstances :: HsM.St -> a -> a
+    checkFieldInstances st x = foldr checkField x union.fields
+      where
+        checkField :: C.Field Final -> a -> a
+        checkField field =
+            Hs.checkInstances
+              (show field.info.name.hsName)
+              (C.elimField (.instances) (.instances) field)
+              (Hs.getInstances
+                 st.instanceMap
+                 (Set.singleton Inst.Storable)
+                 [field.typ.hs])
 
     newtypeDec :: HsM Hs.Newtype
     newtypeDec = do

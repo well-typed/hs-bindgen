@@ -4,6 +4,7 @@
 -- Intended for unqualified import.
 module HsBindgen.Frontend.Analysis.Deps (
     depsOfDecl
+  , depsOfDeclWith
     -- * Structs and unions
   , depsOfStruct
   , depsOfUnion
@@ -28,6 +29,7 @@ import HsBindgen.Macro.Interface qualified as Macro
   Get all dependencies
 -------------------------------------------------------------------------------}
 
+-- | The dependencies of a declaration, given those of its macro body
 depsOfDeclWith ::
      forall l p. IsPass p
   => (MacroBody p l -> [(Id p, Dependency)])

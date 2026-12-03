@@ -282,7 +282,7 @@ runLibrary
         macroLang <- getCached boot.macroLang
         headerPreds <- getCached frontend.headerPredicates
         let (tuTranslateTypes, sugars) = translateTypes macroLang tuMangleNames
-            tuResolveInstances = resolveInstances tuTranslateTypes
+            tuResolveInstances = resolveInstances sugars tuTranslateTypes
 
             selectCfg = SelectConfig {
                 programSlicing     = config.frontend.programSlicing
