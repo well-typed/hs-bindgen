@@ -108,7 +108,7 @@ hs_bindgen_ec3947c3928618e6 ::
   -> IO (BG.FunPtr F)
 hs_bindgen_ec3947c3928618e6 =
   \fun0 ->
-    fmap BG.castFunPtr (hs_bindgen_ec3947c3928618e6_base (BG.getField @"unwrapF" fun0))
+    fmap BG.castFunPtr (hs_bindgen_ec3947c3928618e6_base (fmap BG.toFFIType (BG.getField @"unwrapF" fun0)))
 
 -- __unique:__ @fromF@
 foreign import ccall safe "dynamic" hs_bindgen_4de86d83e18d0bbf_base ::
@@ -121,7 +121,7 @@ hs_bindgen_4de86d83e18d0bbf ::
   -> F
 hs_bindgen_4de86d83e18d0bbf =
   \funPtr0 ->
-    F (hs_bindgen_4de86d83e18d0bbf_base (BG.castFunPtr funPtr0))
+    F (fmap BG.fromFFIType (hs_bindgen_4de86d83e18d0bbf_base (BG.castFunPtr funPtr0)))
 
 instance BG.ToFunPtr F where
 
@@ -143,7 +143,7 @@ hs_bindgen_938f852d69e4b718 ::
 hs_bindgen_938f852d69e4b718 =
   \fun0 ->
     fmap BG.castFunPtr (hs_bindgen_938f852d69e4b718_base (\x1 ->
-                                                            fun0 (BG.fromFFIType x1)))
+                                                            fmap BG.toFFIType (fun0 (BG.fromFFIType x1))))
 
 -- __unique:__ @instance FromFunPtr (T -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_aa40e997bef5d441_base ::
@@ -157,7 +157,7 @@ hs_bindgen_aa40e997bef5d441 ::
 hs_bindgen_aa40e997bef5d441 =
   \funPtr0 ->
     \x1 ->
-      hs_bindgen_aa40e997bef5d441_base (BG.castFunPtr funPtr0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_aa40e997bef5d441_base (BG.castFunPtr funPtr0) (BG.toFFIType x1))
 
 instance BG.ToFunPtr (T -> IO ()) where
 

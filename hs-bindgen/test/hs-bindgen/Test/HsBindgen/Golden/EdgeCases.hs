@@ -5,13 +5,8 @@ import System.FilePath ((<.>), (</>))
 
 import HsBindgen.Config.ClangArgs
 import HsBindgen.Config.Internal
-import HsBindgen.Frontend.DeclDB (PassFailure (TranslateTypesFailed),
-                                  Unusable (..))
+import HsBindgen.Frontend.DeclDB (Unusable (..))
 import HsBindgen.Frontend.Pass.Select.IsPass
-import HsBindgen.Frontend.Pass.TranslateTypes.Error (FunPositionError (FunPositionNoFFIType),
-                                                     TranslateTypesError (TranslateTypesFunctionError))
-import HsBindgen.Frontend.Pass.TranslateTypes.IsPass.Msg (DelayedTranslateTypesMsg (TranslateTypesFunctionFFITypes),
-                                                          FFITypesMsg (FFITypesExtBindingNotSpecified))
 import HsBindgen.Frontend.Predicate
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
@@ -189,47 +184,10 @@ test_unsupported_builtin =
     declsWithMsgs = ["va_list"]
 
 test_void_types :: TestCase
-test_void_types =
-  defaultTest "edge-cases/void_types"
-    & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
-          MatchPassFailed name (TranslateTypesFailed (TranslateTypesFunctionError (FunPositionNoFFIType{} :| []))) ->
-            Just $ Expected name
-          _otherwise ->
-            Nothing
-        )
-  where
-    declsWithMsgs :: [C.DeclName]
-    declsWithMsgs = [
-        "a_foo", "a_baz"
-      , "b_foo", "b_baz"
-      , "c_foo", "c_baz"
-      , "d_foo", "d_baz"
-      , "e_foo", "e_baz"
-      , "f_foo", "f_baz"
-      ]
+test_void_types = defaultTest "edge-cases/void_types"
 
 test_void_types_external :: TestCase
-test_void_types_external =
-  defaultTest "edge-cases/void_types_external"
+test_void_types_external = defaultTest "edge-cases/void_types_external"
     & #specExternal .~
         [ foldr (</>) ("void_types_external" <.> "yaml")
                       ["test-artefacts", "headers", "golden", "edge-cases"] ]
-    & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
-          MatchPassFailed name (TranslateTypesFailed (TranslateTypesFunctionError (FunPositionNoFFIType{} :| []))) ->
-            Just $ Expected name
-          MatchDelayedTranslateTypes name (TranslateTypesFunctionFFITypes _ FFITypesExtBindingNotSpecified{})
-            | name == "a_foo" || name == "a_baz" || name == "b_foo" || name == "b_baz"
-            -> Just $ Expected name
-            | otherwise
-            -> Nothing
-          _otherwise ->
-            Nothing
-        )
-  where
-    declsWithMsgs :: [C.DeclName]
-    declsWithMsgs = [
-        "a_foo", "a_baz"
-      , "a_foo", "a_baz"
-      , "b_foo", "b_baz"
-      , "b_foo", "b_baz"
-      ]

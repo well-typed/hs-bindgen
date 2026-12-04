@@ -91,7 +91,7 @@ hs_bindgen_c293d866e22be6fc ::
 hs_bindgen_c293d866e22be6fc =
   \x0 ->
     \x1 ->
-      hs_bindgen_c293d866e22be6fc_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_c293d866e22be6fc_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @thing_fun_2@
 
@@ -128,7 +128,7 @@ hs_bindgen_cfd51a9e490a997c =
     \x1 ->
       \x2 ->
         \x3 ->
-          hs_bindgen_cfd51a9e490a997c_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2) (BG.toFFIType x3)
+          fmap BG.fromFFIType (hs_bindgen_cfd51a9e490a997c_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2) (BG.toFFIType x3))
 
 {-| __C declaration:__ @thing_fun_3a@
 

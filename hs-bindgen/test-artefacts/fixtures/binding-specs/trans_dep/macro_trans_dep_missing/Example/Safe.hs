@@ -12,7 +12,7 @@ import qualified HsBindgen.Runtime.Support
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import qualified M
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <binding-specs/trans_dep/macro_trans_dep_missing.h>"
@@ -35,7 +35,7 @@ hs_bindgen_361ca1eaf8f4495c ::
   -> IO ()
 hs_bindgen_361ca1eaf8f4495c =
   \x0 ->
-    hs_bindgen_361ca1eaf8f4495c_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_361ca1eaf8f4495c_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @foo@
 

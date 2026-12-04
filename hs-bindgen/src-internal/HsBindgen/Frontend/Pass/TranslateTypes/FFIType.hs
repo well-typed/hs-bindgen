@@ -69,7 +69,7 @@ toFFITypeWithMsgs = go
     goPrim :: Hs.PrimType -> M (Maybe Hs.FFIType)
     goPrim = \case
         Hs.PrimVoid    -> no
-        Hs.PrimUnit    -> no
+        Hs.PrimUnit    -> yes Hs.FFIPrimUnit
         -- We never generate foreign imports with the Haskell-specific @Int@
         -- type. We use @CInt@ or similar instead.
         Hs.PrimInt     -> no

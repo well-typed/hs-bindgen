@@ -8,9 +8,13 @@ module Example.Safe
     , Example.Safe.bar
     , Example.Safe.baz
     , Example.Safe.quux
+    , Example.Safe.a_foo
     , Example.Safe.a_bar
+    , Example.Safe.a_baz
     , Example.Safe.a_quux
+    , Example.Safe.b_foo
     , Example.Safe.b_bar
+    , Example.Safe.b_baz
     , Example.Safe.b_quux
     )
   where
@@ -36,7 +40,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "{"
   , "  return (bar)(arg1);"
   , "}"
-  , "void hs_bindgen_29f0ae77dffa2d1d ("
+  , "void const hs_bindgen_29f0ae77dffa2d1d ("
   , "  void const *arg1"
   , ")"
   , "{"
@@ -48,11 +52,23 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "{"
   , "  return (quux)(arg1);"
   , "}"
+  , "A hs_bindgen_6d3facbee1e00059 ("
+  , "  A *arg1"
+  , ")"
+  , "{"
+  , "  (a_foo)(arg1);"
+  , "}"
   , "A *hs_bindgen_3682f133217648c7 ("
   , "  A *arg1"
   , ")"
   , "{"
   , "  return (a_bar)(arg1);"
+  , "}"
+  , "A const hs_bindgen_38ed0232b7011800 ("
+  , "  A const *arg1"
+  , ")"
+  , "{"
+  , "  (a_baz)(arg1);"
   , "}"
   , "A const *hs_bindgen_d7962c93f70cd281 ("
   , "  A const *arg1"
@@ -60,11 +76,23 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "{"
   , "  return (a_quux)(arg1);"
   , "}"
+  , "B hs_bindgen_81d15d59b2a58133 ("
+  , "  B *arg1"
+  , ")"
+  , "{"
+  , "  (b_foo)(arg1);"
+  , "}"
   , "B *hs_bindgen_95446be220a40b31 ("
   , "  B *arg1"
   , ")"
   , "{"
   , "  return (b_bar)(arg1);"
+  , "}"
+  , "B const hs_bindgen_cc885f8ac4b5d774 ("
+  , "  B const *arg1"
+  , ")"
+  , "{"
+  , "  (b_baz)(arg1);"
   , "}"
   , "B const *hs_bindgen_ce61469bc89a2958 ("
   , "  B const *arg1"
@@ -85,7 +113,7 @@ hs_bindgen_7d5ea2f3d0c2252f ::
   -> IO ()
 hs_bindgen_7d5ea2f3d0c2252f =
   \x0 ->
-    hs_bindgen_7d5ea2f3d0c2252f_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_7d5ea2f3d0c2252f_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @foo@
 
@@ -133,7 +161,7 @@ hs_bindgen_29f0ae77dffa2d1d ::
   -> IO ()
 hs_bindgen_29f0ae77dffa2d1d =
   \x0 ->
-    hs_bindgen_29f0ae77dffa2d1d_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_29f0ae77dffa2d1d_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @baz@
 
@@ -170,6 +198,30 @@ quux ::
   -> IO (PtrConst.PtrConst ())
 quux = hs_bindgen_db71c187b5abe83c
 
+-- __unique:__ @test_edgecasesvoid_types_external_Example_Safe_a_foo@
+foreign import ccall safe "hs_bindgen_6d3facbee1e00059" hs_bindgen_6d3facbee1e00059_base ::
+     BG.Ptr BG.Void
+  -> IO ()
+
+-- __unique:__ @test_edgecasesvoid_types_external_Example_Safe_a_foo@
+hs_bindgen_6d3facbee1e00059 ::
+     BG.Ptr M.A
+  -> IO M.A
+hs_bindgen_6d3facbee1e00059 =
+  \x0 ->
+    fmap BG.fromFFIType (hs_bindgen_6d3facbee1e00059_base (BG.toFFIType x0))
+
+{-| __C declaration:__ @a_foo@
+
+    __defined at:__ @edge-cases\/void_types_external.h 12:17@
+
+    __exported by:__ @edge-cases\/void_types_external.h@
+-}
+a_foo ::
+     BG.Ptr M.A
+  -> IO M.A
+a_foo = hs_bindgen_6d3facbee1e00059
+
 -- __unique:__ @test_edgecasesvoid_types_external_Example_Safe_a_bar@
 foreign import ccall safe "hs_bindgen_3682f133217648c7" hs_bindgen_3682f133217648c7_base ::
      BG.Ptr BG.Void
@@ -193,6 +245,30 @@ a_bar ::
      BG.Ptr M.A
   -> IO (BG.Ptr M.A)
 a_bar = hs_bindgen_3682f133217648c7
+
+-- __unique:__ @test_edgecasesvoid_types_external_Example_Safe_a_baz@
+foreign import ccall safe "hs_bindgen_38ed0232b7011800" hs_bindgen_38ed0232b7011800_base ::
+     BG.Ptr BG.Void
+  -> IO ()
+
+-- __unique:__ @test_edgecasesvoid_types_external_Example_Safe_a_baz@
+hs_bindgen_38ed0232b7011800 ::
+     PtrConst.PtrConst M.A
+  -> IO M.A
+hs_bindgen_38ed0232b7011800 =
+  \x0 ->
+    fmap BG.fromFFIType (hs_bindgen_38ed0232b7011800_base (BG.toFFIType x0))
+
+{-| __C declaration:__ @a_baz@
+
+    __defined at:__ @edge-cases\/void_types_external.h 14:17@
+
+    __exported by:__ @edge-cases\/void_types_external.h@
+-}
+a_baz ::
+     PtrConst.PtrConst M.A
+  -> IO M.A
+a_baz = hs_bindgen_38ed0232b7011800
 
 -- __unique:__ @test_edgecasesvoid_types_external_Example_Safe_a_quux@
 foreign import ccall safe "hs_bindgen_d7962c93f70cd281" hs_bindgen_d7962c93f70cd281_base ::
@@ -218,6 +294,30 @@ a_quux ::
   -> IO (PtrConst.PtrConst M.A)
 a_quux = hs_bindgen_d7962c93f70cd281
 
+-- __unique:__ @test_edgecasesvoid_types_external_Example_Safe_b_foo@
+foreign import ccall safe "hs_bindgen_81d15d59b2a58133" hs_bindgen_81d15d59b2a58133_base ::
+     BG.Ptr BG.Void
+  -> IO ()
+
+-- __unique:__ @test_edgecasesvoid_types_external_Example_Safe_b_foo@
+hs_bindgen_81d15d59b2a58133 ::
+     BG.Ptr B
+  -> IO B
+hs_bindgen_81d15d59b2a58133 =
+  \x0 ->
+    fmap BG.fromFFIType (hs_bindgen_81d15d59b2a58133_base (BG.toFFIType x0))
+
+{-| __C declaration:__ @b_foo@
+
+    __defined at:__ @edge-cases\/void_types_external.h 21:18@
+
+    __exported by:__ @edge-cases\/void_types_external.h@
+-}
+b_foo ::
+     BG.Ptr B
+  -> IO B
+b_foo = hs_bindgen_81d15d59b2a58133
+
 -- __unique:__ @test_edgecasesvoid_types_external_Example_Safe_b_bar@
 foreign import ccall safe "hs_bindgen_95446be220a40b31" hs_bindgen_95446be220a40b31_base ::
      BG.Ptr BG.Void
@@ -241,6 +341,30 @@ b_bar ::
      BG.Ptr B
   -> IO (BG.Ptr B)
 b_bar = hs_bindgen_95446be220a40b31
+
+-- __unique:__ @test_edgecasesvoid_types_external_Example_Safe_b_baz@
+foreign import ccall safe "hs_bindgen_cc885f8ac4b5d774" hs_bindgen_cc885f8ac4b5d774_base ::
+     BG.Ptr BG.Void
+  -> IO ()
+
+-- __unique:__ @test_edgecasesvoid_types_external_Example_Safe_b_baz@
+hs_bindgen_cc885f8ac4b5d774 ::
+     PtrConst.PtrConst B
+  -> IO B
+hs_bindgen_cc885f8ac4b5d774 =
+  \x0 ->
+    fmap BG.fromFFIType (hs_bindgen_cc885f8ac4b5d774_base (BG.toFFIType x0))
+
+{-| __C declaration:__ @b_baz@
+
+    __defined at:__ @edge-cases\/void_types_external.h 23:18@
+
+    __exported by:__ @edge-cases\/void_types_external.h@
+-}
+b_baz ::
+     PtrConst.PtrConst B
+  -> IO B
+b_baz = hs_bindgen_cc885f8ac4b5d774
 
 -- __unique:__ @test_edgecasesvoid_types_external_Example_Safe_b_quux@
 foreign import ccall safe "hs_bindgen_ce61469bc89a2958" hs_bindgen_ce61469bc89a2958_base ::

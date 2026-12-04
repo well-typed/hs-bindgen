@@ -8,9 +8,13 @@ module Example.FunPtr
     , Example.FunPtr.bar
     , Example.FunPtr.baz
     , Example.FunPtr.quux
+    , Example.FunPtr.a_foo
     , Example.FunPtr.a_bar
+    , Example.FunPtr.a_baz
     , Example.FunPtr.a_quux
+    , Example.FunPtr.b_foo
     , Example.FunPtr.b_bar
+    , Example.FunPtr.b_baz
     , Example.FunPtr.b_quux
     )
   where
@@ -56,6 +60,14 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "{"
   , "  return &quux;"
   , "}"
+  , "/* test_edgecasesvoid_types_external_Example_get_a_foo */"
+  , "__attribute__ ((const))"
+  , "A (*hs_bindgen_84e86d5b2e2394a1 (void)) ("
+  , "  A *arg1"
+  , ")"
+  , "{"
+  , "  return &a_foo;"
+  , "}"
   , "/* test_edgecasesvoid_types_external_Example_get_a_bar */"
   , "__attribute__ ((const))"
   , "A *(*hs_bindgen_95a0825dc73d90d4 (void)) ("
@@ -63,6 +75,14 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , ")"
   , "{"
   , "  return &a_bar;"
+  , "}"
+  , "/* test_edgecasesvoid_types_external_Example_get_a_baz */"
+  , "__attribute__ ((const))"
+  , "A const (*hs_bindgen_c26af37c08b014ed (void)) ("
+  , "  A const *arg1"
+  , ")"
+  , "{"
+  , "  return &a_baz;"
   , "}"
   , "/* test_edgecasesvoid_types_external_Example_get_a_quux */"
   , "__attribute__ ((const))"
@@ -72,6 +92,14 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "{"
   , "  return &a_quux;"
   , "}"
+  , "/* test_edgecasesvoid_types_external_Example_get_b_foo */"
+  , "__attribute__ ((const))"
+  , "B (*hs_bindgen_249e436549d3d7ab (void)) ("
+  , "  B *arg1"
+  , ")"
+  , "{"
+  , "  return &b_foo;"
+  , "}"
   , "/* test_edgecasesvoid_types_external_Example_get_b_bar */"
   , "__attribute__ ((const))"
   , "B *(*hs_bindgen_2be723eeb9e42c1e (void)) ("
@@ -79,6 +107,14 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , ")"
   , "{"
   , "  return &b_bar;"
+  , "}"
+  , "/* test_edgecasesvoid_types_external_Example_get_b_baz */"
+  , "__attribute__ ((const))"
+  , "B const (*hs_bindgen_97aee26719ca0e75 (void)) ("
+  , "  B const *arg1"
+  , ")"
+  , "{"
+  , "  return &b_baz;"
   , "}"
   , "/* test_edgecasesvoid_types_external_Example_get_b_quux */"
   , "__attribute__ ((const))"
@@ -166,6 +202,26 @@ hs_bindgen_3304a0cb6a449c68 =
 quux :: BG.FunPtr (PtrConst.PtrConst () -> IO (PtrConst.PtrConst ()))
 quux = BG.unsafePerformIO hs_bindgen_3304a0cb6a449c68
 
+-- __unique:__ @test_edgecasesvoid_types_external_Example_get_a_foo@
+foreign import ccall unsafe "hs_bindgen_84e86d5b2e2394a1" hs_bindgen_84e86d5b2e2394a1_base ::
+     IO (BG.FunPtr BG.Void)
+
+-- __unique:__ @test_edgecasesvoid_types_external_Example_get_a_foo@
+hs_bindgen_84e86d5b2e2394a1 :: IO (BG.FunPtr (BG.Ptr M.A -> IO M.A))
+hs_bindgen_84e86d5b2e2394a1 =
+  fmap BG.fromFFIType hs_bindgen_84e86d5b2e2394a1_base
+
+{-# NOINLINE a_foo #-}
+{-| __C declaration:__ @a_foo@
+
+    __defined at:__ @edge-cases\/void_types_external.h 12:17@
+
+    __exported by:__ @edge-cases\/void_types_external.h@
+-}
+a_foo :: BG.FunPtr (BG.Ptr M.A -> IO M.A)
+a_foo =
+  BG.unsafePerformIO hs_bindgen_84e86d5b2e2394a1
+
 -- __unique:__ @test_edgecasesvoid_types_external_Example_get_a_bar@
 foreign import ccall unsafe "hs_bindgen_95a0825dc73d90d4" hs_bindgen_95a0825dc73d90d4_base ::
      IO (BG.FunPtr BG.Void)
@@ -185,6 +241,26 @@ hs_bindgen_95a0825dc73d90d4 =
 a_bar :: BG.FunPtr (BG.Ptr M.A -> IO (BG.Ptr M.A))
 a_bar =
   BG.unsafePerformIO hs_bindgen_95a0825dc73d90d4
+
+-- __unique:__ @test_edgecasesvoid_types_external_Example_get_a_baz@
+foreign import ccall unsafe "hs_bindgen_c26af37c08b014ed" hs_bindgen_c26af37c08b014ed_base ::
+     IO (BG.FunPtr BG.Void)
+
+-- __unique:__ @test_edgecasesvoid_types_external_Example_get_a_baz@
+hs_bindgen_c26af37c08b014ed :: IO (BG.FunPtr (PtrConst.PtrConst M.A -> IO M.A))
+hs_bindgen_c26af37c08b014ed =
+  fmap BG.fromFFIType hs_bindgen_c26af37c08b014ed_base
+
+{-# NOINLINE a_baz #-}
+{-| __C declaration:__ @a_baz@
+
+    __defined at:__ @edge-cases\/void_types_external.h 14:17@
+
+    __exported by:__ @edge-cases\/void_types_external.h@
+-}
+a_baz :: BG.FunPtr (PtrConst.PtrConst M.A -> IO M.A)
+a_baz =
+  BG.unsafePerformIO hs_bindgen_c26af37c08b014ed
 
 -- __unique:__ @test_edgecasesvoid_types_external_Example_get_a_quux@
 foreign import ccall unsafe "hs_bindgen_93f0accebc2a1f6f" hs_bindgen_93f0accebc2a1f6f_base ::
@@ -206,6 +282,26 @@ a_quux :: BG.FunPtr (PtrConst.PtrConst M.A -> IO (PtrConst.PtrConst M.A))
 a_quux =
   BG.unsafePerformIO hs_bindgen_93f0accebc2a1f6f
 
+-- __unique:__ @test_edgecasesvoid_types_external_Example_get_b_foo@
+foreign import ccall unsafe "hs_bindgen_249e436549d3d7ab" hs_bindgen_249e436549d3d7ab_base ::
+     IO (BG.FunPtr BG.Void)
+
+-- __unique:__ @test_edgecasesvoid_types_external_Example_get_b_foo@
+hs_bindgen_249e436549d3d7ab :: IO (BG.FunPtr (BG.Ptr B -> IO B))
+hs_bindgen_249e436549d3d7ab =
+  fmap BG.fromFFIType hs_bindgen_249e436549d3d7ab_base
+
+{-# NOINLINE b_foo #-}
+{-| __C declaration:__ @b_foo@
+
+    __defined at:__ @edge-cases\/void_types_external.h 21:18@
+
+    __exported by:__ @edge-cases\/void_types_external.h@
+-}
+b_foo :: BG.FunPtr (BG.Ptr B -> IO B)
+b_foo =
+  BG.unsafePerformIO hs_bindgen_249e436549d3d7ab
+
 -- __unique:__ @test_edgecasesvoid_types_external_Example_get_b_bar@
 foreign import ccall unsafe "hs_bindgen_2be723eeb9e42c1e" hs_bindgen_2be723eeb9e42c1e_base ::
      IO (BG.FunPtr BG.Void)
@@ -225,6 +321,26 @@ hs_bindgen_2be723eeb9e42c1e =
 b_bar :: BG.FunPtr (BG.Ptr B -> IO (BG.Ptr B))
 b_bar =
   BG.unsafePerformIO hs_bindgen_2be723eeb9e42c1e
+
+-- __unique:__ @test_edgecasesvoid_types_external_Example_get_b_baz@
+foreign import ccall unsafe "hs_bindgen_97aee26719ca0e75" hs_bindgen_97aee26719ca0e75_base ::
+     IO (BG.FunPtr BG.Void)
+
+-- __unique:__ @test_edgecasesvoid_types_external_Example_get_b_baz@
+hs_bindgen_97aee26719ca0e75 :: IO (BG.FunPtr (PtrConst.PtrConst B -> IO B))
+hs_bindgen_97aee26719ca0e75 =
+  fmap BG.fromFFIType hs_bindgen_97aee26719ca0e75_base
+
+{-# NOINLINE b_baz #-}
+{-| __C declaration:__ @b_baz@
+
+    __defined at:__ @edge-cases\/void_types_external.h 23:18@
+
+    __exported by:__ @edge-cases\/void_types_external.h@
+-}
+b_baz :: BG.FunPtr (PtrConst.PtrConst B -> IO B)
+b_baz =
+  BG.unsafePerformIO hs_bindgen_97aee26719ca0e75
 
 -- __unique:__ @test_edgecasesvoid_types_external_Example_get_b_quux@
 foreign import ccall unsafe "hs_bindgen_6e079437ddad4702" hs_bindgen_6e079437ddad4702_base ::

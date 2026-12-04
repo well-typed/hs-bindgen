@@ -32,7 +32,7 @@ classifyResPassingMethod ::
   -> Classified (ResPassingMethod p)
 classifyResPassingMethod ty hsType
   -- No value to pass
-  | C.isVoid ty
+  | C.isCanonicalTypeVoid ty
   = pure $ Right PassResVoid
   -- Heap types: the Haskell FFI cannot pass them by value, so they cross it
   -- through a buffer on the Haskell heap

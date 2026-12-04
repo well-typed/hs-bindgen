@@ -159,7 +159,7 @@ foreign import ccall safe "hs_bindgen_04a435522bf64978" hs_bindgen_04a435522bf64
 -- __unique:__ @test_typesstructsstruct_arg_Example_Safe_thing_fun_2@
 hs_bindgen_04a435522bf64978 :: CInt -> Ptr Thing -> IO ()
 -- __unique:__ @test_typesstructsstruct_arg_Example_Safe_thing_fun_2@
-hs_bindgen_04a435522bf64978 = \x_0 -> \x_1 -> hs_bindgen_04a435522bf64978_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_04a435522bf64978 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_04a435522bf64978_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @thing_fun_2@
 
     __defined at:__ @types\/structs\/struct_arg.h 7:14@
@@ -185,7 +185,7 @@ foreign import ccall safe "hs_bindgen_5e3271324df7ced2" hs_bindgen_5e3271324df7c
 hs_bindgen_5e3271324df7ced2 :: CInt ->
                                Ptr Thing -> CDouble -> Ptr Thing -> IO ()
 -- __unique:__ @test_typesstructsstruct_arg_Example_Safe_thing_fun_3a@
-hs_bindgen_5e3271324df7ced2 = \x_0 -> \x_1 -> \x_2 -> \x_3 -> hs_bindgen_5e3271324df7ced2_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2) (toFFIType x_3)
+hs_bindgen_5e3271324df7ced2 = \x_0 -> \x_1 -> \x_2 -> \x_3 -> fmap fromFFIType (hs_bindgen_5e3271324df7ced2_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2) (toFFIType x_3))
 {-| __C declaration:__ @thing_fun_3a@
 
     __defined at:__ @types\/structs\/struct_arg.h 9:14@
@@ -255,7 +255,7 @@ foreign import ccall unsafe "hs_bindgen_c293d866e22be6fc" hs_bindgen_c293d866e22
 -- __unique:__ @test_typesstructsstruct_arg_Example_Unsafe_thing_fun_2@
 hs_bindgen_c293d866e22be6fc :: CInt -> Ptr Thing -> IO ()
 -- __unique:__ @test_typesstructsstruct_arg_Example_Unsafe_thing_fun_2@
-hs_bindgen_c293d866e22be6fc = \x_0 -> \x_1 -> hs_bindgen_c293d866e22be6fc_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_c293d866e22be6fc = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_c293d866e22be6fc_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @thing_fun_2@
 
     __defined at:__ @types\/structs\/struct_arg.h 7:14@
@@ -281,7 +281,7 @@ foreign import ccall unsafe "hs_bindgen_cfd51a9e490a997c" hs_bindgen_cfd51a9e490
 hs_bindgen_cfd51a9e490a997c :: CInt ->
                                Ptr Thing -> CDouble -> Ptr Thing -> IO ()
 -- __unique:__ @test_typesstructsstruct_arg_Example_Unsafe_thing_fun_3a@
-hs_bindgen_cfd51a9e490a997c = \x_0 -> \x_1 -> \x_2 -> \x_3 -> hs_bindgen_cfd51a9e490a997c_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2) (toFFIType x_3)
+hs_bindgen_cfd51a9e490a997c = \x_0 -> \x_1 -> \x_2 -> \x_3 -> fmap fromFFIType (hs_bindgen_cfd51a9e490a997c_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2) (toFFIType x_3))
 {-| __C declaration:__ @thing_fun_3a@
 
     __defined at:__ @types\/structs\/struct_arg.h 9:14@

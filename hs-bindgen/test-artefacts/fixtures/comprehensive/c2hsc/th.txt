@@ -4170,7 +4170,7 @@ foreign import ccall safe "hs_bindgen_3fd2a5c6e681c44b" hs_bindgen_3fd2a5c6e681c
 -- __unique:__ @test_comprehensivec2hsc_Example_Safe_foo_function@
 hs_bindgen_3fd2a5c6e681c44b :: FunPtr (CInt -> IO CInt) -> IO ()
 -- __unique:__ @test_comprehensivec2hsc_Example_Safe_foo_function@
-hs_bindgen_3fd2a5c6e681c44b = \x_0 -> hs_bindgen_3fd2a5c6e681c44b_base (toFFIType x_0)
+hs_bindgen_3fd2a5c6e681c44b = \x_0 -> fmap fromFFIType (hs_bindgen_3fd2a5c6e681c44b_base (toFFIType x_0))
 {-| __C declaration:__ @foo_function@
 
     __defined at:__ @comprehensive\/c2hsc.h 38:6@
@@ -4258,7 +4258,7 @@ foreign import ccall unsafe "hs_bindgen_bf542a744554a894" hs_bindgen_bf542a74455
 -- __unique:__ @test_comprehensivec2hsc_Example_Unsafe_foo_function@
 hs_bindgen_bf542a744554a894 :: FunPtr (CInt -> IO CInt) -> IO ()
 -- __unique:__ @test_comprehensivec2hsc_Example_Unsafe_foo_function@
-hs_bindgen_bf542a744554a894 = \x_0 -> hs_bindgen_bf542a744554a894_base (toFFIType x_0)
+hs_bindgen_bf542a744554a894 = \x_0 -> fmap fromFFIType (hs_bindgen_bf542a744554a894_base (toFFIType x_0))
 {-| __C declaration:__ @foo_function@
 
     __defined at:__ @comprehensive\/c2hsc.h 38:6@

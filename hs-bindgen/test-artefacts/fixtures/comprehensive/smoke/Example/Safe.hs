@@ -248,7 +248,7 @@ foreign import ccall safe "hs_bindgen_2743241662e587e2" hs_bindgen_2743241662e58
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo1@
 hs_bindgen_2743241662e587e2 :: IO ()
 hs_bindgen_2743241662e587e2 =
-  hs_bindgen_2743241662e587e2_base
+  fmap BG.fromFFIType hs_bindgen_2743241662e587e2_base
 
 {-| __C declaration:__ @foo1@
 
@@ -270,7 +270,7 @@ hs_bindgen_ca1ea7ed39cf6882 ::
   -> IO ()
 hs_bindgen_ca1ea7ed39cf6882 =
   \x0 ->
-    hs_bindgen_ca1ea7ed39cf6882_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_ca1ea7ed39cf6882_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @foo2@
 
@@ -297,7 +297,7 @@ hs_bindgen_f0e8a93d6c4bd770 ::
 hs_bindgen_f0e8a93d6c4bd770 =
   \x0 ->
     \x1 ->
-      hs_bindgen_f0e8a93d6c4bd770_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_f0e8a93d6c4bd770_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @foo3@
 

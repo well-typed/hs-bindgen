@@ -12,7 +12,7 @@ import qualified HsBindgen.Runtime.Support
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import qualified M
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <macros/macro_ext_binding_dep.h>"
@@ -35,7 +35,7 @@ hs_bindgen_f1dab51ba21acc43 ::
   -> IO ()
 hs_bindgen_f1dab51ba21acc43 =
   \x0 ->
-    hs_bindgen_f1dab51ba21acc43_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_f1dab51ba21acc43_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @use_b@
 

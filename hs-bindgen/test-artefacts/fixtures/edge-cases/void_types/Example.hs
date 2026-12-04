@@ -39,7 +39,8 @@ newtype A = A
   }
   deriving stock (Eq, BG.Generic, Ord, Read, Show)
   deriving newtype
-    ( Marshal.ReadRaw
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
     , Marshal.StaticSize
     , BG.Storable
     , Marshal.WriteRaw
@@ -72,7 +73,8 @@ newtype B = B
   }
   deriving stock (Eq, BG.Generic, Ord, Read, Show)
   deriving newtype
-    ( Marshal.ReadRaw
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
     , Marshal.StaticSize
     , BG.Storable
     , Marshal.WriteRaw
@@ -105,7 +107,8 @@ newtype C = C
   }
   deriving stock (Eq, BG.Generic, Ord, Read, Show)
   deriving newtype
-    ( Marshal.ReadRaw
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
     , Marshal.StaticSize
     , BG.Storable
     , Marshal.WriteRaw
@@ -138,7 +141,8 @@ newtype D = D
   }
   deriving stock (Eq, BG.Generic, Ord, Read, Show)
   deriving newtype
-    ( Marshal.ReadRaw
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
     , Marshal.StaticSize
     , BG.Storable
     , Marshal.WriteRaw
@@ -171,7 +175,8 @@ newtype E = E
   }
   deriving stock (Eq, BG.Generic, Ord, Read, Show)
   deriving newtype
-    ( Marshal.ReadRaw
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
     , Marshal.StaticSize
     , BG.Storable
     , Marshal.WriteRaw
@@ -204,7 +209,8 @@ newtype F = F
   }
   deriving stock (Eq, BG.Generic, Ord, Read, Show)
   deriving newtype
-    ( Marshal.ReadRaw
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
     , Marshal.StaticSize
     , BG.Storable
     , Marshal.WriteRaw
