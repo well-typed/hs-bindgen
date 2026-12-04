@@ -164,6 +164,7 @@ jobs:
     - name: 🛠️ Setup Haskell
       id: setup-haskell
       uses: ./.github/actions/setup-haskell
+      timeout-minutes: 10
       with:
         ghc-version: ${{ matrix.ghc }}
         cabal-version: 3.16
@@ -224,9 +225,11 @@ jobs:
       working-directory: ${{ env.manual-hs-dir }}
       run: cabal build all --only-dependencies
 
+    # Only runs on `main` save the cache: a cache saved on a pull request or
+    # merge queue ref is visible to that ref only.
     - name: 💾 Save cache
       uses: actions/cache/save@v6
-      if: ${{ steps.cache-cabal-restore.outputs.cache-hit != 'true' }}
+      if: ${{ steps.cache-cabal-restore.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main' }}
       with:
         path: ${{ steps.setup-haskell.outputs.cabal-store }}
         key: ${{ steps.cache-cabal-restore.outputs.cache-primary-key }}

@@ -5,8 +5,9 @@ runs:
   using: composite
   steps:
     - name: Install blocks runtime
-      shell: bash
-      run: sudo apt-get update && sudo apt-get install -y libblocksruntime-dev
+      uses: ./.github/actions/setup-apt
+      with:
+        packages: libblocksruntime-dev
 
     - name: Generate and run example
       shell: bash

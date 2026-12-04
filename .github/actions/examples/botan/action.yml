@@ -8,13 +8,32 @@ runs:
     #
     # Copied and adapted from
     # https://github.com/haskell-cryptography/botan/blob/main/.github/actions/setup-botan/action.yml
+    #
+    # The cache is keyed by generate-and-run.sh, which pins the botan version
+    # and configures the build, and by the compiler, and saved once per key,
+    # on `main`: the sources do not change between runs. ccache misses on
+    # every object once the compiler changes (configure.py picks g++), and a
+    # fixed key is never overwritten, so a runner image with a new g++ needs
+    # a new key.
+    - name: Install ccache
+      uses: ./.github/actions/setup-apt
+      with:
+        packages: ccache
+
+    - name: Locate compiler
+      id: compiler
+      shell: bash
+      run: |
+        echo "hash=$(sha256sum "$(readlink -f "$(command -v g++)")" | cut -c1-16)" | tee -a "$GITHUB_OUTPUT"
+
     - name: 💾 Cache using ccache
       uses: hendrikmuhs/ccache-action@v1.2
       with:
         create-symlink: true
         variant: 'ccache'
-        key: setup-botan
-        append-timestamp: true
+        key: setup-botan-${{ hashFiles('examples/botan/generate-and-run.sh') }}-${{ steps.compiler.outputs.hash }}
+        append-timestamp: false
+        save: ${{ github.ref == 'refs/heads/main' }}
         evict-old-files: 'job'
         max-size: 50M
 
