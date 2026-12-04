@@ -11,7 +11,7 @@ module Example.Unsafe
 
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <macros/redeclaration/type/different_undef.h>"
@@ -40,7 +40,7 @@ hs_bindgen_c8af374a11669061 ::
   -> IO ()
 hs_bindgen_c8af374a11669061 =
   \x0 ->
-    hs_bindgen_c8af374a11669061_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_c8af374a11669061_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @foo@
 
@@ -65,7 +65,7 @@ hs_bindgen_16d1916b19aff123 ::
   -> IO ()
 hs_bindgen_16d1916b19aff123 =
   \x0 ->
-    hs_bindgen_16d1916b19aff123_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_16d1916b19aff123_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @bar@
 

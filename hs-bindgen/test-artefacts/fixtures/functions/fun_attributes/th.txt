@@ -485,7 +485,7 @@ foreign import ccall safe "hs_bindgen_0560fe42a40f777f" hs_bindgen_0560fe42a40f7
 -- __unique:__ @test_functionsfun_attributes_Example_Safe___f1@
 hs_bindgen_0560fe42a40f777f :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Safe___f1@
-hs_bindgen_0560fe42a40f777f = hs_bindgen_0560fe42a40f777f_base
+hs_bindgen_0560fe42a40f777f = fmap fromFFIType hs_bindgen_0560fe42a40f777f_base
 {-| __C declaration:__ @__f1@
 
     __defined at:__ @functions\/fun_attributes.h 16:13@
@@ -506,7 +506,7 @@ foreign import ccall safe "hs_bindgen_1a4676387075dc40" hs_bindgen_1a4676387075d
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_f1@
 hs_bindgen_1a4676387075dc40 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_f1@
-hs_bindgen_1a4676387075dc40 = hs_bindgen_1a4676387075dc40_base
+hs_bindgen_1a4676387075dc40 = fmap fromFFIType hs_bindgen_1a4676387075dc40_base
 {-| __C declaration:__ @f1@
 
     __defined at:__ @functions\/fun_attributes.h 19:6@
@@ -739,7 +739,7 @@ foreign import ccall safe "hs_bindgen_7b2c420d0febf062" hs_bindgen_7b2c420d0febf
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_f2@
 hs_bindgen_7b2c420d0febf062 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_f2@
-hs_bindgen_7b2c420d0febf062 = hs_bindgen_7b2c420d0febf062_base
+hs_bindgen_7b2c420d0febf062 = fmap fromFFIType hs_bindgen_7b2c420d0febf062_base
 {-| __C declaration:__ @f2@
 
     __defined at:__ @functions\/fun_attributes.h 79:65@
@@ -785,7 +785,7 @@ foreign import ccall safe "hs_bindgen_0afa6ff8226517c8" hs_bindgen_0afa6ff822651
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_fatal@
 hs_bindgen_0afa6ff8226517c8 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_fatal@
-hs_bindgen_0afa6ff8226517c8 = hs_bindgen_0afa6ff8226517c8_base
+hs_bindgen_0afa6ff8226517c8 = fmap fromFFIType hs_bindgen_0afa6ff8226517c8_base
 {-| __C declaration:__ @fatal@
 
     __defined at:__ @functions\/fun_attributes.h 102:6@
@@ -858,7 +858,7 @@ foreign import ccall safe "hs_bindgen_f1451b46f1bd3813" hs_bindgen_f1451b46f1bd3
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_foobar@
 hs_bindgen_f1451b46f1bd3813 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_foobar@
-hs_bindgen_f1451b46f1bd3813 = hs_bindgen_f1451b46f1bd3813_base
+hs_bindgen_f1451b46f1bd3813 = fmap fromFFIType hs_bindgen_f1451b46f1bd3813_base
 {-| __C declaration:__ @foobar@
 
     __defined at:__ @functions\/fun_attributes.h 119:13@
@@ -921,7 +921,7 @@ foreign import ccall safe "hs_bindgen_4ff2d7abd6099082" hs_bindgen_4ff2d7abd6099
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_f3@
 hs_bindgen_4ff2d7abd6099082 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_f3@
-hs_bindgen_4ff2d7abd6099082 = hs_bindgen_4ff2d7abd6099082_base
+hs_bindgen_4ff2d7abd6099082 = fmap fromFFIType hs_bindgen_4ff2d7abd6099082_base
 {-| __C declaration:__ @f3@
 
     __defined at:__ @functions\/fun_attributes.h 131:49@
@@ -1026,7 +1026,7 @@ foreign import ccall unsafe "hs_bindgen_52759f125bf2b140" hs_bindgen_52759f125bf
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe___f1@
 hs_bindgen_52759f125bf2b140 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe___f1@
-hs_bindgen_52759f125bf2b140 = hs_bindgen_52759f125bf2b140_base
+hs_bindgen_52759f125bf2b140 = fmap fromFFIType hs_bindgen_52759f125bf2b140_base
 {-| __C declaration:__ @__f1@
 
     __defined at:__ @functions\/fun_attributes.h 16:13@
@@ -1047,7 +1047,7 @@ foreign import ccall unsafe "hs_bindgen_80bb9d1445e894ca" hs_bindgen_80bb9d1445e
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_f1@
 hs_bindgen_80bb9d1445e894ca :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_f1@
-hs_bindgen_80bb9d1445e894ca = hs_bindgen_80bb9d1445e894ca_base
+hs_bindgen_80bb9d1445e894ca = fmap fromFFIType hs_bindgen_80bb9d1445e894ca_base
 {-| __C declaration:__ @f1@
 
     __defined at:__ @functions\/fun_attributes.h 19:6@
@@ -1280,7 +1280,7 @@ foreign import ccall unsafe "hs_bindgen_a5f34f5beb1c74f1" hs_bindgen_a5f34f5beb1
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_f2@
 hs_bindgen_a5f34f5beb1c74f1 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_f2@
-hs_bindgen_a5f34f5beb1c74f1 = hs_bindgen_a5f34f5beb1c74f1_base
+hs_bindgen_a5f34f5beb1c74f1 = fmap fromFFIType hs_bindgen_a5f34f5beb1c74f1_base
 {-| __C declaration:__ @f2@
 
     __defined at:__ @functions\/fun_attributes.h 79:65@
@@ -1326,7 +1326,7 @@ foreign import ccall unsafe "hs_bindgen_667d3280d945cd0c" hs_bindgen_667d3280d94
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_fatal@
 hs_bindgen_667d3280d945cd0c :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_fatal@
-hs_bindgen_667d3280d945cd0c = hs_bindgen_667d3280d945cd0c_base
+hs_bindgen_667d3280d945cd0c = fmap fromFFIType hs_bindgen_667d3280d945cd0c_base
 {-| __C declaration:__ @fatal@
 
     __defined at:__ @functions\/fun_attributes.h 102:6@
@@ -1399,7 +1399,7 @@ foreign import ccall unsafe "hs_bindgen_1f19397195b32853" hs_bindgen_1f19397195b
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_foobar@
 hs_bindgen_1f19397195b32853 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_foobar@
-hs_bindgen_1f19397195b32853 = hs_bindgen_1f19397195b32853_base
+hs_bindgen_1f19397195b32853 = fmap fromFFIType hs_bindgen_1f19397195b32853_base
 {-| __C declaration:__ @foobar@
 
     __defined at:__ @functions\/fun_attributes.h 119:13@
@@ -1462,7 +1462,7 @@ foreign import ccall unsafe "hs_bindgen_1d7f2cdf95b3bfa3" hs_bindgen_1d7f2cdf95b
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_f3@
 hs_bindgen_1d7f2cdf95b3bfa3 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_f3@
-hs_bindgen_1d7f2cdf95b3bfa3 = hs_bindgen_1d7f2cdf95b3bfa3_base
+hs_bindgen_1d7f2cdf95b3bfa3 = fmap fromFFIType hs_bindgen_1d7f2cdf95b3bfa3_base
 {-| __C declaration:__ @f3@
 
     __defined at:__ @functions\/fun_attributes.h 131:49@

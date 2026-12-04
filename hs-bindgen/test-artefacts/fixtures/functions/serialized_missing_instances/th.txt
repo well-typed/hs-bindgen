@@ -144,7 +144,7 @@ foreign import ccall safe "hs_bindgen_83c515f60b57a4c4" hs_bindgen_83c515f60b57a
 hs_bindgen_83c515f60b57a4c4 :: Ptr HsBindgen.Runtime.LibC.CTm ->
                                IO ()
 -- __unique:__ @test_functionsserialized_missing_i_Example_Safe_tm_res@
-hs_bindgen_83c515f60b57a4c4 = \x_0 -> hs_bindgen_83c515f60b57a4c4_base (toFFIType x_0)
+hs_bindgen_83c515f60b57a4c4 = \x_0 -> fmap fromFFIType (hs_bindgen_83c515f60b57a4c4_base (toFFIType x_0))
 {-| __C declaration:__ @tm_res@
 
     __defined at:__ @functions\/serialized_missing_instances.h 27:11@
@@ -166,7 +166,7 @@ foreign import ccall safe "hs_bindgen_d2f8da2fdc12bad4" hs_bindgen_d2f8da2fdc12b
 -- __unique:__ @test_functionsserialized_missing_i_Example_Safe_complete_res@
 hs_bindgen_d2f8da2fdc12bad4 :: Ptr Complete -> IO ()
 -- __unique:__ @test_functionsserialized_missing_i_Example_Safe_complete_res@
-hs_bindgen_d2f8da2fdc12bad4 = \x_0 -> hs_bindgen_d2f8da2fdc12bad4_base (toFFIType x_0)
+hs_bindgen_d2f8da2fdc12bad4 = \x_0 -> fmap fromFFIType (hs_bindgen_d2f8da2fdc12bad4_base (toFFIType x_0))
 {-| __C declaration:__ @complete_res@
 
     __defined at:__ @functions\/serialized_missing_instances.h 35:17@
@@ -188,7 +188,7 @@ foreign import ccall safe "hs_bindgen_53a888f3995fba16" hs_bindgen_53a888f3995fb
 -- __unique:__ @test_functionsserialized_missing_i_Example_Safe_complete_arg@
 hs_bindgen_53a888f3995fba16 :: Ptr Complete -> IO ()
 -- __unique:__ @test_functionsserialized_missing_i_Example_Safe_complete_arg@
-hs_bindgen_53a888f3995fba16 = \x_0 -> hs_bindgen_53a888f3995fba16_base (toFFIType x_0)
+hs_bindgen_53a888f3995fba16 = \x_0 -> fmap fromFFIType (hs_bindgen_53a888f3995fba16_base (toFFIType x_0))
 {-| __C declaration:__ @complete_arg@
 
     __defined at:__ @functions\/serialized_missing_instances.h 36:6@
@@ -211,7 +211,7 @@ foreign import ccall unsafe "hs_bindgen_a692c3196b8e5437" hs_bindgen_a692c3196b8
 hs_bindgen_a692c3196b8e5437 :: Ptr HsBindgen.Runtime.LibC.CTm ->
                                IO ()
 -- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_tm_res@
-hs_bindgen_a692c3196b8e5437 = \x_0 -> hs_bindgen_a692c3196b8e5437_base (toFFIType x_0)
+hs_bindgen_a692c3196b8e5437 = \x_0 -> fmap fromFFIType (hs_bindgen_a692c3196b8e5437_base (toFFIType x_0))
 {-| __C declaration:__ @tm_res@
 
     __defined at:__ @functions\/serialized_missing_instances.h 27:11@
@@ -233,7 +233,7 @@ foreign import ccall unsafe "hs_bindgen_b74ad9d752f679b2" hs_bindgen_b74ad9d752f
 -- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_complete_res@
 hs_bindgen_b74ad9d752f679b2 :: Ptr Complete -> IO ()
 -- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_complete_res@
-hs_bindgen_b74ad9d752f679b2 = \x_0 -> hs_bindgen_b74ad9d752f679b2_base (toFFIType x_0)
+hs_bindgen_b74ad9d752f679b2 = \x_0 -> fmap fromFFIType (hs_bindgen_b74ad9d752f679b2_base (toFFIType x_0))
 {-| __C declaration:__ @complete_res@
 
     __defined at:__ @functions\/serialized_missing_instances.h 35:17@
@@ -255,7 +255,7 @@ foreign import ccall unsafe "hs_bindgen_344e761d4a69a9bb" hs_bindgen_344e761d4a6
 -- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_complete_arg@
 hs_bindgen_344e761d4a69a9bb :: Ptr Complete -> IO ()
 -- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_complete_arg@
-hs_bindgen_344e761d4a69a9bb = \x_0 -> hs_bindgen_344e761d4a69a9bb_base (toFFIType x_0)
+hs_bindgen_344e761d4a69a9bb = \x_0 -> fmap fromFFIType (hs_bindgen_344e761d4a69a9bb_base (toFFIType x_0))
 {-| __C declaration:__ @complete_arg@
 
     __defined at:__ @functions\/serialized_missing_instances.h 36:6@

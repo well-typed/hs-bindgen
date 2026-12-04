@@ -11,7 +11,7 @@ module VendorCycle.Ctx.Safe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import qualified VendorCycle.Vendor
-import Prelude (IO)
+import Prelude (IO, fmap)
 import VendorCycle.Ctx
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
@@ -39,7 +39,7 @@ hs_bindgen_4267508f64ee0315 ::
 hs_bindgen_4267508f64ee0315 =
   \x0 ->
     \x1 ->
-      hs_bindgen_4267508f64ee0315_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_4267508f64ee0315_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @ctx_init@
 

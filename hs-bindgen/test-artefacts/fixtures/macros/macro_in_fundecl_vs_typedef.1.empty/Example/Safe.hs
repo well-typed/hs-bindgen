@@ -230,7 +230,7 @@ hs_bindgen_88e976dc10571000 ::
 hs_bindgen_88e976dc10571000 =
   \x0 ->
     \x1 ->
-      hs_bindgen_88e976dc10571000_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_88e976dc10571000_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @struct_typedef1@
 
@@ -260,7 +260,7 @@ hs_bindgen_edb3806d45d7605b ::
 hs_bindgen_edb3806d45d7605b =
   \x0 ->
     \x1 ->
-      hs_bindgen_edb3806d45d7605b_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_edb3806d45d7605b_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @struct_typedef2@
 
@@ -290,7 +290,7 @@ hs_bindgen_7c7f3ab0dd790fe8 ::
 hs_bindgen_7c7f3ab0dd790fe8 =
   \x0 ->
     \x1 ->
-      hs_bindgen_7c7f3ab0dd790fe8_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_7c7f3ab0dd790fe8_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @struct_typedef3@
 
@@ -320,7 +320,7 @@ hs_bindgen_2cfbb4f5834d4bcb ::
 hs_bindgen_2cfbb4f5834d4bcb =
   \x0 ->
     \x1 ->
-      hs_bindgen_2cfbb4f5834d4bcb_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_2cfbb4f5834d4bcb_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @struct_name1@
 
@@ -350,7 +350,7 @@ hs_bindgen_c8b765fa70f95167 ::
 hs_bindgen_c8b765fa70f95167 =
   \x0 ->
     \x1 ->
-      hs_bindgen_c8b765fa70f95167_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_c8b765fa70f95167_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @struct_name2@
 
@@ -380,7 +380,7 @@ hs_bindgen_0ff3632971f092bb ::
 hs_bindgen_0ff3632971f092bb =
   \x0 ->
     \x1 ->
-      hs_bindgen_0ff3632971f092bb_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_0ff3632971f092bb_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @struct_name3@
 

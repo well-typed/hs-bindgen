@@ -12,7 +12,7 @@ import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import qualified M
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <binding-specs/fun_arg/nested/no_ffitype.h>"
@@ -38,7 +38,7 @@ hs_bindgen_c216f054753a1120 ::
   -> IO ()
 hs_bindgen_c216f054753a1120 =
   \x0 ->
-    hs_bindgen_c216f054753a1120_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_c216f054753a1120_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @f@
 

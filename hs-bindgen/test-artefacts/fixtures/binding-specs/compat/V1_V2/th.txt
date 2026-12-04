@@ -31,7 +31,7 @@ foreign import ccall safe "hs_bindgen_501fef8a376fa733" hs_bindgen_501fef8a376fa
 -- __unique:__ @test_bindingspecscompatV1_V2_Example_Safe_foo@
 hs_bindgen_501fef8a376fa733 :: Example.T1 -> Example.T2 -> IO ()
 -- __unique:__ @test_bindingspecscompatV1_V2_Example_Safe_foo@
-hs_bindgen_501fef8a376fa733 = \x_0 -> \x_1 -> hs_bindgen_501fef8a376fa733_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_501fef8a376fa733 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_501fef8a376fa733_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @foo@
 
     __defined at:__ @binding-specs\/compat\/V1_V2.h 4:6@
@@ -54,7 +54,7 @@ foreign import ccall unsafe "hs_bindgen_411e6a428f5242b9" hs_bindgen_411e6a428f5
 -- __unique:__ @test_bindingspecscompatV1_V2_Example_Unsafe_foo@
 hs_bindgen_411e6a428f5242b9 :: Example.T1 -> Example.T2 -> IO ()
 -- __unique:__ @test_bindingspecscompatV1_V2_Example_Unsafe_foo@
-hs_bindgen_411e6a428f5242b9 = \x_0 -> \x_1 -> hs_bindgen_411e6a428f5242b9_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_411e6a428f5242b9 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_411e6a428f5242b9_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @foo@
 
     __defined at:__ @binding-specs\/compat\/V1_V2.h 4:6@

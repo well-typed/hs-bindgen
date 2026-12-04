@@ -647,7 +647,7 @@ hs_bindgen_f80a6e3431f69749 ::
   -> IO ()
 hs_bindgen_f80a6e3431f69749 =
   \x0 ->
-    hs_bindgen_f80a6e3431f69749_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_f80a6e3431f69749_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @struct_tm_fun@
 

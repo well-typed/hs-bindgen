@@ -14,7 +14,7 @@ import qualified HsBindgen.Runtime.IsArray as IsA
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <edge-cases/spec_examples.h>"
@@ -53,7 +53,7 @@ hs_bindgen_2311fa9c0d0d6d06 =
       \x2 ->
         \x3 ->
           \x4 ->
-            hs_bindgen_2311fa9c0d0d6d06_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2) (BG.toFFIType x3) (BG.toFFIType x4)
+            fmap BG.fromFFIType (hs_bindgen_2311fa9c0d0d6d06_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2) (BG.toFFIType x3) (BG.toFFIType x4))
 
 {-| __C declaration:__ @resample@
 

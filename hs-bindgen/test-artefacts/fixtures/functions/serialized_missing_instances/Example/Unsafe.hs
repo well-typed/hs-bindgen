@@ -15,7 +15,7 @@ import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <functions/serialized_missing_instances.h>"
@@ -50,7 +50,7 @@ hs_bindgen_a692c3196b8e5437 ::
   -> IO ()
 hs_bindgen_a692c3196b8e5437 =
   \x0 ->
-    hs_bindgen_a692c3196b8e5437_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_a692c3196b8e5437_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @tm_res@
 
@@ -74,7 +74,7 @@ hs_bindgen_b74ad9d752f679b2 ::
   -> IO ()
 hs_bindgen_b74ad9d752f679b2 =
   \x0 ->
-    hs_bindgen_b74ad9d752f679b2_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_b74ad9d752f679b2_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @complete_res@
 
@@ -98,7 +98,7 @@ hs_bindgen_344e761d4a69a9bb ::
   -> IO ()
 hs_bindgen_344e761d4a69a9bb =
   \x0 ->
-    hs_bindgen_344e761d4a69a9bb_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_344e761d4a69a9bb_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @complete_arg@
 

@@ -1001,7 +1001,7 @@ foreign import ccall safe "hs_bindgen_f80a6e3431f69749" hs_bindgen_f80a6e3431f69
 hs_bindgen_f80a6e3431f69749 :: Ptr HsBindgen.Runtime.LibC.CTm ->
                                IO ()
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_struct_tm_fun@
-hs_bindgen_f80a6e3431f69749 = \x_0 -> hs_bindgen_f80a6e3431f69749_base (toFFIType x_0)
+hs_bindgen_f80a6e3431f69749 = \x_0 -> fmap fromFFIType (hs_bindgen_f80a6e3431f69749_base (toFFIType x_0))
 {-| __C declaration:__ @struct_tm_fun@
 
     __defined at:__ @binding-specs\/stdlib\/return_values.h 60:11@
@@ -1633,7 +1633,7 @@ foreign import ccall unsafe "hs_bindgen_fbfc721bb17fe060" hs_bindgen_fbfc721bb17
 hs_bindgen_fbfc721bb17fe060 :: Ptr HsBindgen.Runtime.LibC.CTm ->
                                IO ()
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_struct_tm_fun@
-hs_bindgen_fbfc721bb17fe060 = \x_0 -> hs_bindgen_fbfc721bb17fe060_base (toFFIType x_0)
+hs_bindgen_fbfc721bb17fe060 = \x_0 -> fmap fromFFIType (hs_bindgen_fbfc721bb17fe060_base (toFFIType x_0))
 {-| __C declaration:__ @struct_tm_fun@
 
     __defined at:__ @binding-specs\/stdlib\/return_values.h 60:11@

@@ -3171,7 +3171,7 @@ foreign import ccall safe "hs_bindgen_03f0269c9296b8c0" hs_bindgen_03f0269c9296b
 hs_bindgen_03f0269c9296b8c0 :: Ptr CChar ->
                                HsBindgen.Runtime.LibC.CSize -> IO ()
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_multi_paragraph_details@
-hs_bindgen_03f0269c9296b8c0 = \x_0 -> \x_1 -> hs_bindgen_03f0269c9296b8c0_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_03f0269c9296b8c0 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_03f0269c9296b8c0_base (toFFIType x_0) (toFFIType x_1))
 {-| Multi-paragraph details.
 
     First paragraph of the detailed description. This explains the basic purpose of the function.
@@ -3306,7 +3306,7 @@ foreign import ccall safe "hs_bindgen_6f311771e5e063e6" hs_bindgen_6f311771e5e06
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_nested_inline_format@
 hs_bindgen_6f311771e5e063e6 :: CInt -> IO ()
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_nested_inline_format@
-hs_bindgen_6f311771e5e063e6 = \x_0 -> hs_bindgen_6f311771e5e063e6_base (toFFIType x_0)
+hs_bindgen_6f311771e5e063e6 = \x_0 -> fmap fromFFIType (hs_bindgen_6f311771e5e063e6_base (toFFIType x_0))
 {-| Nested inline: __bold__ , @code@ , __@bold_code@ ,__ /__emph_bold__ ./
 
     [__@x@__]: Input value
@@ -4378,7 +4378,7 @@ foreign import ccall unsafe "hs_bindgen_73270d34a2bf31b5" hs_bindgen_73270d34a2b
 hs_bindgen_73270d34a2bf31b5 :: Ptr CChar ->
                                HsBindgen.Runtime.LibC.CSize -> IO ()
 -- __unique:__ @test_documentationdoxygen_docs_Example_Unsafe_multi_paragraph_details@
-hs_bindgen_73270d34a2bf31b5 = \x_0 -> \x_1 -> hs_bindgen_73270d34a2bf31b5_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_73270d34a2bf31b5 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_73270d34a2bf31b5_base (toFFIType x_0) (toFFIType x_1))
 {-| Multi-paragraph details.
 
     First paragraph of the detailed description. This explains the basic purpose of the function.
@@ -4513,7 +4513,7 @@ foreign import ccall unsafe "hs_bindgen_b654d8047edfed77" hs_bindgen_b654d8047ed
 -- __unique:__ @test_documentationdoxygen_docs_Example_Unsafe_nested_inline_format@
 hs_bindgen_b654d8047edfed77 :: CInt -> IO ()
 -- __unique:__ @test_documentationdoxygen_docs_Example_Unsafe_nested_inline_format@
-hs_bindgen_b654d8047edfed77 = \x_0 -> hs_bindgen_b654d8047edfed77_base (toFFIType x_0)
+hs_bindgen_b654d8047edfed77 = \x_0 -> fmap fromFFIType (hs_bindgen_b654d8047edfed77_base (toFFIType x_0))
 {-| Nested inline: __bold__ , @code@ , __@bold_code@ ,__ /__emph_bold__ ./
 
     [__@x@__]: Input value

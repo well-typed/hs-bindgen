@@ -11,7 +11,7 @@ module Example.Unsafe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import qualified M
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <binding-specs/fun_arg/nested/struct_ffitype.h>"
@@ -36,7 +36,7 @@ hs_bindgen_00ed18f111fbbdfb ::
   -> IO ()
 hs_bindgen_00ed18f111fbbdfb =
   \x0 ->
-    hs_bindgen_00ed18f111fbbdfb_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_00ed18f111fbbdfb_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @f@
 

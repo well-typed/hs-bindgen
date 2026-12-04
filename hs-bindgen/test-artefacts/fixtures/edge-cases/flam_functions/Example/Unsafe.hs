@@ -73,7 +73,7 @@ hs_bindgen_2fb197c3fb9a75a3 ::
   -> IO ()
 hs_bindgen_2fb197c3fb9a75a3 =
   \x0 ->
-    hs_bindgen_2fb197c3fb9a75a3_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_2fb197c3fb9a75a3_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @vector_free@
 
@@ -98,7 +98,7 @@ hs_bindgen_c3965610d4826d1a ::
   -> IO ()
 hs_bindgen_c3965610d4826d1a =
   \x0 ->
-    hs_bindgen_c3965610d4826d1a_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_c3965610d4826d1a_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @vector_reverse@
 

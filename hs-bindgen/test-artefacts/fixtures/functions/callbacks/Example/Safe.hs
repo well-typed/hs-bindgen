@@ -206,7 +206,7 @@ hs_bindgen_84b75366c836fc85 ::
 hs_bindgen_84b75366c836fc85 =
   \x0 ->
     \x1 ->
-      hs_bindgen_84b75366c836fc85_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_84b75366c836fc85_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @watchTemperature@
 
@@ -233,7 +233,7 @@ hs_bindgen_f2580f574faa3697 ::
   -> IO ()
 hs_bindgen_f2580f574faa3697 =
   \x0 ->
-    hs_bindgen_f2580f574faa3697_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_f2580f574faa3697_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @onFileOpened@
 
@@ -258,7 +258,7 @@ hs_bindgen_654057b291ee37ea ::
   -> IO ()
 hs_bindgen_654057b291ee37ea =
   \x0 ->
-    hs_bindgen_654057b291ee37ea_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_654057b291ee37ea_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @onProgressChanged@
 
@@ -313,7 +313,7 @@ hs_bindgen_8f1bb1c4d2b5355f ::
   -> IO ()
 hs_bindgen_8f1bb1c4d2b5355f =
   \x0 ->
-    hs_bindgen_8f1bb1c4d2b5355f_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_8f1bb1c4d2b5355f_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @onNewMeasurement@
 
@@ -338,7 +338,7 @@ hs_bindgen_d805e39c6cbdd620 ::
   -> IO ()
 hs_bindgen_d805e39c6cbdd620 =
   \x0 ->
-    hs_bindgen_d805e39c6cbdd620_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_d805e39c6cbdd620_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @onNewMeasurement2@
 
@@ -363,7 +363,7 @@ hs_bindgen_8d803591bcf10ba5 ::
   -> IO ()
 hs_bindgen_8d803591bcf10ba5 =
   \x0 ->
-    hs_bindgen_8d803591bcf10ba5_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_8d803591bcf10ba5_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @onBufferReady@
 
@@ -391,7 +391,7 @@ hs_bindgen_16c298a15b737eb2 ::
 hs_bindgen_16c298a15b737eb2 =
   \x0 ->
     \x1 ->
-      hs_bindgen_16c298a15b737eb2_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_16c298a15b737eb2_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @transformMeasurement@
 
@@ -418,7 +418,7 @@ hs_bindgen_e6a073138e56764f ::
   -> IO ()
 hs_bindgen_e6a073138e56764f =
   \x0 ->
-    hs_bindgen_e6a073138e56764f_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_e6a073138e56764f_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @processWithCallbacks@
 
@@ -443,7 +443,7 @@ hs_bindgen_ece0d4f94c2319f0 ::
   -> IO ()
 hs_bindgen_ece0d4f94c2319f0 =
   \x0 ->
-    hs_bindgen_ece0d4f94c2319f0_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_ece0d4f94c2319f0_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @registerHandler@
 
@@ -471,7 +471,7 @@ hs_bindgen_d66d7470a7a213b0 ::
 hs_bindgen_d66d7470a7a213b0 =
   \x0 ->
     \x1 ->
-      hs_bindgen_d66d7470a7a213b0_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_d66d7470a7a213b0_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @executePipeline@
 
@@ -501,7 +501,7 @@ hs_bindgen_e925d3ce6e5fb395 ::
 hs_bindgen_e925d3ce6e5fb395 =
   \x0 ->
     \x1 ->
-      hs_bindgen_e925d3ce6e5fb395_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_e925d3ce6e5fb395_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @runProcessor@
 
@@ -531,7 +531,7 @@ hs_bindgen_1e432e1595a1ef55 ::
 hs_bindgen_1e432e1595a1ef55 =
   \x0 ->
     \x1 ->
-      hs_bindgen_1e432e1595a1ef55_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_1e432e1595a1ef55_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @processMeasurementWithValidation@
 
@@ -559,7 +559,7 @@ hs_bindgen_d5cd030edf2e0364 ::
   -> IO ()
 hs_bindgen_d5cd030edf2e0364 =
   \x0 ->
-    hs_bindgen_d5cd030edf2e0364_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_d5cd030edf2e0364_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @f@
 
@@ -584,7 +584,7 @@ hs_bindgen_a10eec74074627ba ::
   -> IO ()
 hs_bindgen_a10eec74074627ba =
   \x0 ->
-    hs_bindgen_a10eec74074627ba_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_a10eec74074627ba_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @f2@
 

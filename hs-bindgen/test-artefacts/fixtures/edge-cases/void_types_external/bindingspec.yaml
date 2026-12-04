@@ -16,6 +16,11 @@ hstypes:
   instances:
   - Generic
   - HasCField
+  - class: HasFFIType
+    associated:
+    - type: FFIType
+      hsmodule: HsBindgen.Runtime.Support
+      hsname: Unit
   - HasField
   - HasFieldCompat
   - HasFieldPtr

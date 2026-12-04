@@ -4245,7 +4245,7 @@ foreign import ccall safe "hs_bindgen_14b56322053baa3f" hs_bindgen_14b56322053ba
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_char1@
 hs_bindgen_14b56322053baa3f :: CInt -> CChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_char1@
-hs_bindgen_14b56322053baa3f = \x_0 -> \x_1 -> hs_bindgen_14b56322053baa3f_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_14b56322053baa3f = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_14b56322053baa3f_base (toFFIType x_0) (toFFIType x_1))
 {-| Function declarations
 
     __C declaration:__ @args_char1@
@@ -4272,7 +4272,7 @@ foreign import ccall safe "hs_bindgen_05193644052d4324" hs_bindgen_05193644052d4
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_char2@
 hs_bindgen_05193644052d4324 :: CInt -> CSChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_char2@
-hs_bindgen_05193644052d4324 = \x_0 -> \x_1 -> hs_bindgen_05193644052d4324_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_05193644052d4324 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_05193644052d4324_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_char2@
 
     __defined at:__ @macros\/reparse.h 18:6@
@@ -4295,7 +4295,7 @@ foreign import ccall safe "hs_bindgen_5b68ff22474d4775" hs_bindgen_5b68ff22474d4
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_char3@
 hs_bindgen_5b68ff22474d4775 :: CInt -> CUChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_char3@
-hs_bindgen_5b68ff22474d4775 = \x_0 -> \x_1 -> hs_bindgen_5b68ff22474d4775_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_5b68ff22474d4775 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_5b68ff22474d4775_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_char3@
 
     __defined at:__ @macros\/reparse.h 19:6@
@@ -4318,7 +4318,7 @@ foreign import ccall safe "hs_bindgen_5a7d0b078ac418a1" hs_bindgen_5a7d0b078ac41
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_short1@
 hs_bindgen_5a7d0b078ac418a1 :: CInt -> CShort -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_short1@
-hs_bindgen_5a7d0b078ac418a1 = \x_0 -> \x_1 -> hs_bindgen_5a7d0b078ac418a1_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_5a7d0b078ac418a1 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_5a7d0b078ac418a1_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_short1@
 
     __defined at:__ @macros\/reparse.h 21:6@
@@ -4341,7 +4341,7 @@ foreign import ccall safe "hs_bindgen_6d391e69fc74dd4b" hs_bindgen_6d391e69fc74d
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_short2@
 hs_bindgen_6d391e69fc74dd4b :: CInt -> CShort -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_short2@
-hs_bindgen_6d391e69fc74dd4b = \x_0 -> \x_1 -> hs_bindgen_6d391e69fc74dd4b_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_6d391e69fc74dd4b = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_6d391e69fc74dd4b_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_short2@
 
     __defined at:__ @macros\/reparse.h 22:6@
@@ -4364,7 +4364,7 @@ foreign import ccall safe "hs_bindgen_d3d74caa6f6d43ab" hs_bindgen_d3d74caa6f6d4
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_short3@
 hs_bindgen_d3d74caa6f6d43ab :: CInt -> CUShort -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_short3@
-hs_bindgen_d3d74caa6f6d43ab = \x_0 -> \x_1 -> hs_bindgen_d3d74caa6f6d43ab_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_d3d74caa6f6d43ab = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_d3d74caa6f6d43ab_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_short3@
 
     __defined at:__ @macros\/reparse.h 23:6@
@@ -4387,7 +4387,7 @@ foreign import ccall safe "hs_bindgen_d005292650dc9976" hs_bindgen_d005292650dc9
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_int1@
 hs_bindgen_d005292650dc9976 :: CInt -> CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_int1@
-hs_bindgen_d005292650dc9976 = \x_0 -> \x_1 -> hs_bindgen_d005292650dc9976_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_d005292650dc9976 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_d005292650dc9976_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_int1@
 
     __defined at:__ @macros\/reparse.h 25:6@
@@ -4410,7 +4410,7 @@ foreign import ccall safe "hs_bindgen_2dde5b36f080e07d" hs_bindgen_2dde5b36f080e
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_int2@
 hs_bindgen_2dde5b36f080e07d :: CInt -> CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_int2@
-hs_bindgen_2dde5b36f080e07d = \x_0 -> \x_1 -> hs_bindgen_2dde5b36f080e07d_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_2dde5b36f080e07d = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_2dde5b36f080e07d_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_int2@
 
     __defined at:__ @macros\/reparse.h 26:6@
@@ -4433,7 +4433,7 @@ foreign import ccall safe "hs_bindgen_e7207b4f601fa789" hs_bindgen_e7207b4f601fa
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_int3@
 hs_bindgen_e7207b4f601fa789 :: CInt -> CUInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_int3@
-hs_bindgen_e7207b4f601fa789 = \x_0 -> \x_1 -> hs_bindgen_e7207b4f601fa789_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_e7207b4f601fa789 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_e7207b4f601fa789_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_int3@
 
     __defined at:__ @macros\/reparse.h 27:6@
@@ -4456,7 +4456,7 @@ foreign import ccall safe "hs_bindgen_bc717d375990f9e5" hs_bindgen_bc717d375990f
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_long1@
 hs_bindgen_bc717d375990f9e5 :: CInt -> CLong -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_long1@
-hs_bindgen_bc717d375990f9e5 = \x_0 -> \x_1 -> hs_bindgen_bc717d375990f9e5_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_bc717d375990f9e5 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_bc717d375990f9e5_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_long1@
 
     __defined at:__ @macros\/reparse.h 29:6@
@@ -4479,7 +4479,7 @@ foreign import ccall safe "hs_bindgen_db1215183538b75a" hs_bindgen_db1215183538b
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_long2@
 hs_bindgen_db1215183538b75a :: CInt -> CLong -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_long2@
-hs_bindgen_db1215183538b75a = \x_0 -> \x_1 -> hs_bindgen_db1215183538b75a_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_db1215183538b75a = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_db1215183538b75a_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_long2@
 
     __defined at:__ @macros\/reparse.h 30:6@
@@ -4502,7 +4502,7 @@ foreign import ccall safe "hs_bindgen_3ac74c7cbfc79685" hs_bindgen_3ac74c7cbfc79
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_long3@
 hs_bindgen_3ac74c7cbfc79685 :: CInt -> CULong -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_long3@
-hs_bindgen_3ac74c7cbfc79685 = \x_0 -> \x_1 -> hs_bindgen_3ac74c7cbfc79685_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_3ac74c7cbfc79685 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_3ac74c7cbfc79685_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_long3@
 
     __defined at:__ @macros\/reparse.h 31:6@
@@ -4525,7 +4525,7 @@ foreign import ccall safe "hs_bindgen_a2388e64c2a84027" hs_bindgen_a2388e64c2a84
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_float@
 hs_bindgen_a2388e64c2a84027 :: CInt -> CFloat -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_float@
-hs_bindgen_a2388e64c2a84027 = \x_0 -> \x_1 -> hs_bindgen_a2388e64c2a84027_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_a2388e64c2a84027 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_a2388e64c2a84027_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_float@
 
     __defined at:__ @macros\/reparse.h 33:6@
@@ -4548,7 +4548,7 @@ foreign import ccall safe "hs_bindgen_e5ad67302deb9698" hs_bindgen_e5ad67302deb9
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_double@
 hs_bindgen_e5ad67302deb9698 :: CInt -> CDouble -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_double@
-hs_bindgen_e5ad67302deb9698 = \x_0 -> \x_1 -> hs_bindgen_e5ad67302deb9698_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_e5ad67302deb9698 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_e5ad67302deb9698_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_double@
 
     __defined at:__ @macros\/reparse.h 34:6@
@@ -4571,7 +4571,7 @@ foreign import ccall safe "hs_bindgen_bad730ef968d4941" hs_bindgen_bad730ef968d4
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_bool1@
 hs_bindgen_bad730ef968d4941 :: CInt -> CBool -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_bool1@
-hs_bindgen_bad730ef968d4941 = \x_0 -> \x_1 -> hs_bindgen_bad730ef968d4941_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_bad730ef968d4941 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_bad730ef968d4941_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_bool1@
 
     __defined at:__ @macros\/reparse.h 35:6@
@@ -4594,7 +4594,7 @@ foreign import ccall safe "hs_bindgen_24f835bba72f92a3" hs_bindgen_24f835bba72f9
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_struct@
 hs_bindgen_24f835bba72f92a3 :: CInt -> Ptr Some_struct -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_struct@
-hs_bindgen_24f835bba72f92a3 = \x_0 -> \x_1 -> hs_bindgen_24f835bba72f92a3_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_24f835bba72f92a3 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_24f835bba72f92a3_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_struct@
 
     __defined at:__ @macros\/reparse.h 37:6@
@@ -4617,7 +4617,7 @@ foreign import ccall safe "hs_bindgen_d06661c0e9399cf0" hs_bindgen_d06661c0e9399
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_union@
 hs_bindgen_d06661c0e9399cf0 :: CInt -> Ptr Some_union -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_union@
-hs_bindgen_d06661c0e9399cf0 = \x_0 -> \x_1 -> hs_bindgen_d06661c0e9399cf0_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_d06661c0e9399cf0 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_d06661c0e9399cf0_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_union@
 
     __defined at:__ @macros\/reparse.h 38:6@
@@ -4640,7 +4640,7 @@ foreign import ccall safe "hs_bindgen_d37243b7a8d9d58d" hs_bindgen_d37243b7a8d9d
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_enum@
 hs_bindgen_d37243b7a8d9d58d :: CInt -> Some_enum -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_enum@
-hs_bindgen_d37243b7a8d9d58d = \x_0 -> \x_1 -> hs_bindgen_d37243b7a8d9d58d_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_d37243b7a8d9d58d = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_d37243b7a8d9d58d_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_enum@
 
     __defined at:__ @macros\/reparse.h 39:6@
@@ -4663,7 +4663,7 @@ foreign import ccall safe "hs_bindgen_b3bd6759641d67eb" hs_bindgen_b3bd6759641d6
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_pointer1@
 hs_bindgen_b3bd6759641d67eb :: CInt -> Ptr CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_pointer1@
-hs_bindgen_b3bd6759641d67eb = \x_0 -> \x_1 -> hs_bindgen_b3bd6759641d67eb_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_b3bd6759641d67eb = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_b3bd6759641d67eb_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_pointer1@
 
     __defined at:__ @macros\/reparse.h 41:6@
@@ -4686,7 +4686,7 @@ foreign import ccall safe "hs_bindgen_97b00bc8a470fc69" hs_bindgen_97b00bc8a470f
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_pointer2@
 hs_bindgen_97b00bc8a470fc69 :: CInt -> Ptr (Ptr CInt) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_pointer2@
-hs_bindgen_97b00bc8a470fc69 = \x_0 -> \x_1 -> hs_bindgen_97b00bc8a470fc69_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_97b00bc8a470fc69 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_97b00bc8a470fc69_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_pointer2@
 
     __defined at:__ @macros\/reparse.h 42:6@
@@ -4709,7 +4709,7 @@ foreign import ccall safe "hs_bindgen_07e7d187d95f6ca2" hs_bindgen_07e7d187d95f6
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_pointer3@
 hs_bindgen_07e7d187d95f6ca2 :: CInt -> Ptr () -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_pointer3@
-hs_bindgen_07e7d187d95f6ca2 = \x_0 -> \x_1 -> hs_bindgen_07e7d187d95f6ca2_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_07e7d187d95f6ca2 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_07e7d187d95f6ca2_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_pointer3@
 
     __defined at:__ @macros\/reparse.h 43:6@
@@ -5083,7 +5083,7 @@ foreign import ccall safe "hs_bindgen_e6010e994241dd23" hs_bindgen_e6010e994241d
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_ret_struct@
 hs_bindgen_e6010e994241dd23 :: CInt -> Ptr Some_struct -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_ret_struct@
-hs_bindgen_e6010e994241dd23 = \x_0 -> \x_1 -> hs_bindgen_e6010e994241dd23_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_e6010e994241dd23 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_e6010e994241dd23_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @ret_struct@
 
     __defined at:__ @macros\/reparse.h 69:20@
@@ -5106,7 +5106,7 @@ foreign import ccall safe "hs_bindgen_00be97ea5e3606e4" hs_bindgen_00be97ea5e360
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_ret_union@
 hs_bindgen_00be97ea5e3606e4 :: CInt -> Ptr Some_union -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_ret_union@
-hs_bindgen_00be97ea5e3606e4 = \x_0 -> \x_1 -> hs_bindgen_00be97ea5e3606e4_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_00be97ea5e3606e4 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_00be97ea5e3606e4_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @ret_union@
 
     __defined at:__ @macros\/reparse.h 70:20@
@@ -5261,7 +5261,7 @@ foreign import ccall safe "hs_bindgen_ddfc5cefdbda545b" hs_bindgen_ddfc5cefdbda5
 hs_bindgen_ddfc5cefdbda545b :: CInt ->
                                Ptr (Complex CFloat) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_complex_float@
-hs_bindgen_ddfc5cefdbda545b = \x_0 -> \x_1 -> hs_bindgen_ddfc5cefdbda545b_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_ddfc5cefdbda545b = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_ddfc5cefdbda545b_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_complex_float@
 
     __defined at:__ @macros\/reparse.h 84:6@
@@ -5285,7 +5285,7 @@ foreign import ccall safe "hs_bindgen_cbf4ca3c6e7f80aa" hs_bindgen_cbf4ca3c6e7f8
 hs_bindgen_cbf4ca3c6e7f80aa :: CInt ->
                                Ptr (Complex CDouble) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_complex_double@
-hs_bindgen_cbf4ca3c6e7f80aa = \x_0 -> \x_1 -> hs_bindgen_cbf4ca3c6e7f80aa_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_cbf4ca3c6e7f80aa = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_cbf4ca3c6e7f80aa_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_complex_double@
 
     __defined at:__ @macros\/reparse.h 85:6@
@@ -5309,7 +5309,7 @@ foreign import ccall safe "hs_bindgen_0f1f6ea0917ce0ca" hs_bindgen_0f1f6ea0917ce
 hs_bindgen_0f1f6ea0917ce0ca :: CInt ->
                                Ptr (Complex CFloat) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_ret_complex_float@
-hs_bindgen_0f1f6ea0917ce0ca = \x_0 -> \x_1 -> hs_bindgen_0f1f6ea0917ce0ca_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_0f1f6ea0917ce0ca = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_0f1f6ea0917ce0ca_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @ret_complex_float@
 
     __defined at:__ @macros\/reparse.h 86:17@
@@ -5333,7 +5333,7 @@ foreign import ccall safe "hs_bindgen_955f1c0b383d9a7c" hs_bindgen_955f1c0b383d9
 hs_bindgen_955f1c0b383d9a7c :: CInt ->
                                Ptr (Complex CDouble) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_ret_complex_double@
-hs_bindgen_955f1c0b383d9a7c = \x_0 -> \x_1 -> hs_bindgen_955f1c0b383d9a7c_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_955f1c0b383d9a7c = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_955f1c0b383d9a7c_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @ret_complex_double@
 
     __defined at:__ @macros\/reparse.h 87:17@
@@ -5356,7 +5356,7 @@ foreign import ccall safe "hs_bindgen_61695282305a53ac" hs_bindgen_61695282305a5
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_bespoke_args1@
 hs_bindgen_61695282305a53ac :: CInt -> CBool -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_bespoke_args1@
-hs_bindgen_61695282305a53ac = \x_0 -> \x_1 -> hs_bindgen_61695282305a53ac_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_61695282305a53ac = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_61695282305a53ac_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @bespoke_args1@
 
     __defined at:__ @macros\/reparse.h 94:6@
@@ -5380,7 +5380,7 @@ foreign import ccall safe "hs_bindgen_4c244649666e88b3" hs_bindgen_4c244649666e8
 hs_bindgen_4c244649666e88b3 :: CInt ->
                                HsBindgen.Runtime.LibC.CSize -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_bespoke_args2@
-hs_bindgen_4c244649666e88b3 = \x_0 -> \x_1 -> hs_bindgen_4c244649666e88b3_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_4c244649666e88b3 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_4c244649666e88b3_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @bespoke_args2@
 
     __defined at:__ @macros\/reparse.h 95:6@
@@ -5448,7 +5448,7 @@ foreign import ccall safe "hs_bindgen_8588314c8f45b7e1" hs_bindgen_8588314c8f45b
 hs_bindgen_8588314c8f45b7e1 :: Ptr (Elem (IncompleteArray CInt)) ->
                                IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_arr_args1@
-hs_bindgen_8588314c8f45b7e1 = \x_0 -> hs_bindgen_8588314c8f45b7e1_base (toFFIType x_0)
+hs_bindgen_8588314c8f45b7e1 = \x_0 -> fmap fromFFIType (hs_bindgen_8588314c8f45b7e1_base (toFFIType x_0))
 {-| Arrays
 
     __C declaration:__ @arr_args1@
@@ -5475,7 +5475,7 @@ foreign import ccall safe "hs_bindgen_2eb08d216276c1b7" hs_bindgen_2eb08d216276c
 hs_bindgen_2eb08d216276c1b7 :: Ptr (Elem (IncompleteArray (Ptr CInt))) ->
                                IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_arr_args2@
-hs_bindgen_2eb08d216276c1b7 = \x_0 -> hs_bindgen_2eb08d216276c1b7_base (toFFIType x_0)
+hs_bindgen_2eb08d216276c1b7 = \x_0 -> fmap fromFFIType (hs_bindgen_2eb08d216276c1b7_base (toFFIType x_0))
 {-| __C declaration:__ @arr_args2@
 
     __defined at:__ @macros\/reparse.h 105:6@
@@ -5498,7 +5498,7 @@ foreign import ccall safe "hs_bindgen_9e0ebe19b98832b7" hs_bindgen_9e0ebe19b9883
 hs_bindgen_9e0ebe19b98832b7 :: Ptr (Elem (ConstantArray 5 CInt)) ->
                                IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_arr_args3@
-hs_bindgen_9e0ebe19b98832b7 = \x_0 -> hs_bindgen_9e0ebe19b98832b7_base (toFFIType x_0)
+hs_bindgen_9e0ebe19b98832b7 = \x_0 -> fmap fromFFIType (hs_bindgen_9e0ebe19b98832b7_base (toFFIType x_0))
 {-| __C declaration:__ @arr_args3@
 
     __defined at:__ @macros\/reparse.h 106:6@
@@ -5522,7 +5522,7 @@ hs_bindgen_46bbe5c4f9a7db28 :: Ptr (Elem (ConstantArray 5
                                                         (Ptr CInt))) ->
                                IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_arr_args4@
-hs_bindgen_46bbe5c4f9a7db28 = \x_0 -> hs_bindgen_46bbe5c4f9a7db28_base (toFFIType x_0)
+hs_bindgen_46bbe5c4f9a7db28 = \x_0 -> fmap fromFFIType (hs_bindgen_46bbe5c4f9a7db28_base (toFFIType x_0))
 {-| __C declaration:__ @arr_args4@
 
     __defined at:__ @macros\/reparse.h 107:6@
@@ -5545,7 +5545,7 @@ foreign import ccall safe "hs_bindgen_38985300d47b4487" hs_bindgen_38985300d47b4
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_funptr_args1@
 hs_bindgen_38985300d47b4487 :: CInt -> FunPtr (IO ()) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_funptr_args1@
-hs_bindgen_38985300d47b4487 = \x_0 -> \x_1 -> hs_bindgen_38985300d47b4487_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_38985300d47b4487 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_38985300d47b4487_base (toFFIType x_0) (toFFIType x_1))
 {-| Function pointers
 
     __C declaration:__ @funptr_args1@
@@ -5572,7 +5572,7 @@ foreign import ccall safe "hs_bindgen_23d1626952d2a132" hs_bindgen_23d1626952d2a
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_funptr_args2@
 hs_bindgen_23d1626952d2a132 :: CInt -> FunPtr (IO CInt) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_funptr_args2@
-hs_bindgen_23d1626952d2a132 = \x_0 -> \x_1 -> hs_bindgen_23d1626952d2a132_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_23d1626952d2a132 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_23d1626952d2a132_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @funptr_args2@
 
     __defined at:__ @macros\/reparse.h 127:6@
@@ -5596,7 +5596,7 @@ foreign import ccall safe "hs_bindgen_69073b33110db81a" hs_bindgen_69073b33110db
 hs_bindgen_69073b33110db81a :: CInt ->
                                FunPtr (CInt -> IO ()) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_funptr_args3@
-hs_bindgen_69073b33110db81a = \x_0 -> \x_1 -> hs_bindgen_69073b33110db81a_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_69073b33110db81a = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_69073b33110db81a_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @funptr_args3@
 
     __defined at:__ @macros\/reparse.h 128:6@
@@ -5620,7 +5620,7 @@ foreign import ccall safe "hs_bindgen_9e6495d8345f7848" hs_bindgen_9e6495d8345f7
 hs_bindgen_9e6495d8345f7848 :: CInt ->
                                FunPtr (CInt -> CDouble -> IO CChar) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_funptr_args4@
-hs_bindgen_9e6495d8345f7848 = \x_0 -> \x_1 -> hs_bindgen_9e6495d8345f7848_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_9e6495d8345f7848 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_9e6495d8345f7848_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @funptr_args4@
 
     __defined at:__ @macros\/reparse.h 129:6@
@@ -5645,7 +5645,7 @@ foreign import ccall safe "hs_bindgen_d5ab1b462ff6c176" hs_bindgen_d5ab1b462ff6c
 hs_bindgen_d5ab1b462ff6c176 :: CInt ->
                                FunPtr (CInt -> CDouble -> IO (Ptr CInt)) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_funptr_args5@
-hs_bindgen_d5ab1b462ff6c176 = \x_0 -> \x_1 -> hs_bindgen_d5ab1b462ff6c176_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_d5ab1b462ff6c176 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_d5ab1b462ff6c176_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @funptr_args5@
 
     __defined at:__ @macros\/reparse.h 130:6@
@@ -5668,7 +5668,7 @@ foreign import ccall safe "hs_bindgen_17cfdc4afa81f262" hs_bindgen_17cfdc4afa81f
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_comments1@
 hs_bindgen_17cfdc4afa81f262 :: CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_comments1@
-hs_bindgen_17cfdc4afa81f262 = \x_0 -> hs_bindgen_17cfdc4afa81f262_base (toFFIType x_0)
+hs_bindgen_17cfdc4afa81f262 = \x_0 -> fmap fromFFIType (hs_bindgen_17cfdc4afa81f262_base (toFFIType x_0))
 {-| Comments in awkward places
 
     (Prior to language-c we failed to parse there.)
@@ -5699,7 +5699,7 @@ foreign import ccall safe "hs_bindgen_62dad052d7ac99e6" hs_bindgen_62dad052d7ac9
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_prim_before1@
 hs_bindgen_62dad052d7ac99e6 :: CInt -> CChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_prim_before1@
-hs_bindgen_62dad052d7ac99e6 = \x_0 -> \x_1 -> hs_bindgen_62dad052d7ac99e6_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_62dad052d7ac99e6 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_62dad052d7ac99e6_base (toFFIType x_0) (toFFIType x_1))
 {-| @const@ qualifier
 
     NOTE: These were not parsed correctly prior to the switch to language-c.
@@ -5730,7 +5730,7 @@ foreign import ccall safe "hs_bindgen_6a954623e8847292" hs_bindgen_6a954623e8847
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_prim_before2@
 hs_bindgen_6a954623e8847292 :: CInt -> CSChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_prim_before2@
-hs_bindgen_6a954623e8847292 = \x_0 -> \x_1 -> hs_bindgen_6a954623e8847292_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_6a954623e8847292 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_6a954623e8847292_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_prim_before2@
 
     __defined at:__ @macros\/reparse.h 178:6@
@@ -5753,7 +5753,7 @@ foreign import ccall safe "hs_bindgen_5c4e5530b1f695b7" hs_bindgen_5c4e5530b1f69
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_prim_before3@
 hs_bindgen_5c4e5530b1f695b7 :: CInt -> CUChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_prim_before3@
-hs_bindgen_5c4e5530b1f695b7 = \x_0 -> \x_1 -> hs_bindgen_5c4e5530b1f695b7_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_5c4e5530b1f695b7 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_5c4e5530b1f695b7_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_prim_before3@
 
     __defined at:__ @macros\/reparse.h 179:6@
@@ -5776,7 +5776,7 @@ foreign import ccall safe "hs_bindgen_d219b88b917d72cf" hs_bindgen_d219b88b917d7
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_prim_after1@
 hs_bindgen_d219b88b917d72cf :: CInt -> CChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_prim_after1@
-hs_bindgen_d219b88b917d72cf = \x_0 -> \x_1 -> hs_bindgen_d219b88b917d72cf_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_d219b88b917d72cf = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_d219b88b917d72cf_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_prim_after1@
 
     __defined at:__ @macros\/reparse.h 180:6@
@@ -5799,7 +5799,7 @@ foreign import ccall safe "hs_bindgen_79a466a4f64a4db1" hs_bindgen_79a466a4f64a4
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_prim_after2@
 hs_bindgen_79a466a4f64a4db1 :: CInt -> CSChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_prim_after2@
-hs_bindgen_79a466a4f64a4db1 = \x_0 -> \x_1 -> hs_bindgen_79a466a4f64a4db1_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_79a466a4f64a4db1 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_79a466a4f64a4db1_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_prim_after2@
 
     __defined at:__ @macros\/reparse.h 181:6@
@@ -5822,7 +5822,7 @@ foreign import ccall safe "hs_bindgen_a13884c8125a5f80" hs_bindgen_a13884c8125a5
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_prim_after3@
 hs_bindgen_a13884c8125a5f80 :: CInt -> CUChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_prim_after3@
-hs_bindgen_a13884c8125a5f80 = \x_0 -> \x_1 -> hs_bindgen_a13884c8125a5f80_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_a13884c8125a5f80 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_a13884c8125a5f80_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_prim_after3@
 
     __defined at:__ @macros\/reparse.h 182:6@
@@ -5845,7 +5845,7 @@ foreign import ccall safe "hs_bindgen_5433c1896cba42d3" hs_bindgen_5433c1896cba4
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before1@
 hs_bindgen_5433c1896cba42d3 :: CInt -> CFloat -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before1@
-hs_bindgen_5433c1896cba42d3 = \x_0 -> \x_1 -> hs_bindgen_5433c1896cba42d3_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_5433c1896cba42d3 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_5433c1896cba42d3_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before1@
 
     __defined at:__ @macros\/reparse.h 186:6@
@@ -5868,7 +5868,7 @@ foreign import ccall safe "hs_bindgen_8300ce11589589f2" hs_bindgen_8300ce1158958
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before2@
 hs_bindgen_8300ce11589589f2 :: CInt -> CDouble -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before2@
-hs_bindgen_8300ce11589589f2 = \x_0 -> \x_1 -> hs_bindgen_8300ce11589589f2_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_8300ce11589589f2 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_8300ce11589589f2_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before2@
 
     __defined at:__ @macros\/reparse.h 187:6@
@@ -5891,7 +5891,7 @@ foreign import ccall safe "hs_bindgen_be304ec839983d7b" hs_bindgen_be304ec839983
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before3@
 hs_bindgen_be304ec839983d7b :: CInt -> CBool -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before3@
-hs_bindgen_be304ec839983d7b = \x_0 -> \x_1 -> hs_bindgen_be304ec839983d7b_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_be304ec839983d7b = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_be304ec839983d7b_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before3@
 
     __defined at:__ @macros\/reparse.h 188:6@
@@ -5915,7 +5915,7 @@ foreign import ccall safe "hs_bindgen_445a2c238c734060" hs_bindgen_445a2c238c734
 hs_bindgen_445a2c238c734060 :: CInt ->
                                PtrConst Some_struct -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before4@
-hs_bindgen_445a2c238c734060 = \x_0 -> \x_1 -> hs_bindgen_445a2c238c734060_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_445a2c238c734060 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_445a2c238c734060_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before4@
 
     __defined at:__ @macros\/reparse.h 189:6@
@@ -5938,7 +5938,7 @@ foreign import ccall safe "hs_bindgen_b5a05c2c1589c243" hs_bindgen_b5a05c2c1589c
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before5@
 hs_bindgen_b5a05c2c1589c243 :: CInt -> PtrConst Some_union -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before5@
-hs_bindgen_b5a05c2c1589c243 = \x_0 -> \x_1 -> hs_bindgen_b5a05c2c1589c243_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_b5a05c2c1589c243 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_b5a05c2c1589c243_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before5@
 
     __defined at:__ @macros\/reparse.h 190:6@
@@ -5961,7 +5961,7 @@ foreign import ccall safe "hs_bindgen_8217e6e9e19e7627" hs_bindgen_8217e6e9e19e7
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before6@
 hs_bindgen_8217e6e9e19e7627 :: CInt -> Some_enum -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before6@
-hs_bindgen_8217e6e9e19e7627 = \x_0 -> \x_1 -> hs_bindgen_8217e6e9e19e7627_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_8217e6e9e19e7627 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_8217e6e9e19e7627_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before6@
 
     __defined at:__ @macros\/reparse.h 191:6@
@@ -5984,7 +5984,7 @@ foreign import ccall safe "hs_bindgen_cbcb3411df130b42" hs_bindgen_cbcb3411df130
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before7@
 hs_bindgen_cbcb3411df130b42 :: CInt -> CBool -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before7@
-hs_bindgen_cbcb3411df130b42 = \x_0 -> \x_1 -> hs_bindgen_cbcb3411df130b42_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_cbcb3411df130b42 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_cbcb3411df130b42_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before7@
 
     __defined at:__ @macros\/reparse.h 192:6@
@@ -6008,7 +6008,7 @@ foreign import ccall safe "hs_bindgen_fb0ddd12de072fd8" hs_bindgen_fb0ddd12de072
 hs_bindgen_fb0ddd12de072fd8 :: CInt ->
                                HsBindgen.Runtime.LibC.CSize -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before8@
-hs_bindgen_fb0ddd12de072fd8 = \x_0 -> \x_1 -> hs_bindgen_fb0ddd12de072fd8_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_fb0ddd12de072fd8 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_fb0ddd12de072fd8_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before8@
 
     __defined at:__ @macros\/reparse.h 193:6@
@@ -6032,7 +6032,7 @@ foreign import ccall safe "hs_bindgen_91e81e2ec29aa772" hs_bindgen_91e81e2ec29aa
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after1@
 hs_bindgen_91e81e2ec29aa772 :: CInt -> CFloat -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after1@
-hs_bindgen_91e81e2ec29aa772 = \x_0 -> \x_1 -> hs_bindgen_91e81e2ec29aa772_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_91e81e2ec29aa772 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_91e81e2ec29aa772_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after1@
 
     __defined at:__ @macros\/reparse.h 195:6@
@@ -6055,7 +6055,7 @@ foreign import ccall safe "hs_bindgen_6703a37e4fd098b1" hs_bindgen_6703a37e4fd09
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after2@
 hs_bindgen_6703a37e4fd098b1 :: CInt -> CDouble -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after2@
-hs_bindgen_6703a37e4fd098b1 = \x_0 -> \x_1 -> hs_bindgen_6703a37e4fd098b1_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_6703a37e4fd098b1 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_6703a37e4fd098b1_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after2@
 
     __defined at:__ @macros\/reparse.h 196:6@
@@ -6078,7 +6078,7 @@ foreign import ccall safe "hs_bindgen_054259024219dbcc" hs_bindgen_054259024219d
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after3@
 hs_bindgen_054259024219dbcc :: CInt -> CBool -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after3@
-hs_bindgen_054259024219dbcc = \x_0 -> \x_1 -> hs_bindgen_054259024219dbcc_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_054259024219dbcc = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_054259024219dbcc_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after3@
 
     __defined at:__ @macros\/reparse.h 197:6@
@@ -6102,7 +6102,7 @@ foreign import ccall safe "hs_bindgen_eb4880610136c7bb" hs_bindgen_eb4880610136c
 hs_bindgen_eb4880610136c7bb :: CInt ->
                                PtrConst Some_struct -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after4@
-hs_bindgen_eb4880610136c7bb = \x_0 -> \x_1 -> hs_bindgen_eb4880610136c7bb_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_eb4880610136c7bb = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_eb4880610136c7bb_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after4@
 
     __defined at:__ @macros\/reparse.h 198:6@
@@ -6125,7 +6125,7 @@ foreign import ccall safe "hs_bindgen_c0478c5f65c7e32e" hs_bindgen_c0478c5f65c7e
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after5@
 hs_bindgen_c0478c5f65c7e32e :: CInt -> PtrConst Some_union -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after5@
-hs_bindgen_c0478c5f65c7e32e = \x_0 -> \x_1 -> hs_bindgen_c0478c5f65c7e32e_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_c0478c5f65c7e32e = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_c0478c5f65c7e32e_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after5@
 
     __defined at:__ @macros\/reparse.h 199:6@
@@ -6148,7 +6148,7 @@ foreign import ccall safe "hs_bindgen_764dd29ada03ac05" hs_bindgen_764dd29ada03a
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after6@
 hs_bindgen_764dd29ada03ac05 :: CInt -> Some_enum -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after6@
-hs_bindgen_764dd29ada03ac05 = \x_0 -> \x_1 -> hs_bindgen_764dd29ada03ac05_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_764dd29ada03ac05 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_764dd29ada03ac05_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after6@
 
     __defined at:__ @macros\/reparse.h 200:6@
@@ -6171,7 +6171,7 @@ foreign import ccall safe "hs_bindgen_62f2db62740aa47c" hs_bindgen_62f2db62740aa
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after7@
 hs_bindgen_62f2db62740aa47c :: CInt -> CBool -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after7@
-hs_bindgen_62f2db62740aa47c = \x_0 -> \x_1 -> hs_bindgen_62f2db62740aa47c_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_62f2db62740aa47c = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_62f2db62740aa47c_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after7@
 
     __defined at:__ @macros\/reparse.h 201:6@
@@ -6195,7 +6195,7 @@ foreign import ccall safe "hs_bindgen_f9349cbf0c433984" hs_bindgen_f9349cbf0c433
 hs_bindgen_f9349cbf0c433984 :: CInt ->
                                HsBindgen.Runtime.LibC.CSize -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after8@
-hs_bindgen_f9349cbf0c433984 = \x_0 -> \x_1 -> hs_bindgen_f9349cbf0c433984_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_f9349cbf0c433984 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_f9349cbf0c433984_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after8@
 
     __defined at:__ @macros\/reparse.h 202:6@
@@ -6219,7 +6219,7 @@ foreign import ccall safe "hs_bindgen_05103ac5c64a70c5" hs_bindgen_05103ac5c64a7
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_pointers_args1@
 hs_bindgen_05103ac5c64a70c5 :: CInt -> PtrConst CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_pointers_args1@
-hs_bindgen_05103ac5c64a70c5 = \x_0 -> \x_1 -> hs_bindgen_05103ac5c64a70c5_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_05103ac5c64a70c5 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_05103ac5c64a70c5_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_pointers_args1@
 
     __defined at:__ @macros\/reparse.h 206:6@
@@ -6242,7 +6242,7 @@ foreign import ccall safe "hs_bindgen_2adbdab03502d7c3" hs_bindgen_2adbdab03502d
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_pointers_args2@
 hs_bindgen_2adbdab03502d7c3 :: CInt -> PtrConst CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_pointers_args2@
-hs_bindgen_2adbdab03502d7c3 = \x_0 -> \x_1 -> hs_bindgen_2adbdab03502d7c3_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_2adbdab03502d7c3 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_2adbdab03502d7c3_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_pointers_args2@
 
     __defined at:__ @macros\/reparse.h 207:6@
@@ -6265,7 +6265,7 @@ foreign import ccall safe "hs_bindgen_02735f713f3663a0" hs_bindgen_02735f713f366
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_pointers_args3@
 hs_bindgen_02735f713f3663a0 :: CInt -> Ptr CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_pointers_args3@
-hs_bindgen_02735f713f3663a0 = \x_0 -> \x_1 -> hs_bindgen_02735f713f3663a0_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_02735f713f3663a0 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_02735f713f3663a0_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_pointers_args3@
 
     __defined at:__ @macros\/reparse.h 208:6@
@@ -6288,7 +6288,7 @@ foreign import ccall safe "hs_bindgen_7be4b56f499736ec" hs_bindgen_7be4b56f49973
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_pointers_args4@
 hs_bindgen_7be4b56f499736ec :: CInt -> PtrConst CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_pointers_args4@
-hs_bindgen_7be4b56f499736ec = \x_0 -> \x_1 -> hs_bindgen_7be4b56f499736ec_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_7be4b56f499736ec = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_7be4b56f499736ec_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_pointers_args4@
 
     __defined at:__ @macros\/reparse.h 209:6@
@@ -6311,7 +6311,7 @@ foreign import ccall safe "hs_bindgen_07806340121e9d7a" hs_bindgen_07806340121e9
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_pointers_args5@
 hs_bindgen_07806340121e9d7a :: CInt -> PtrConst CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_pointers_args5@
-hs_bindgen_07806340121e9d7a = \x_0 -> \x_1 -> hs_bindgen_07806340121e9d7a_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_07806340121e9d7a = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_07806340121e9d7a_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_pointers_args5@
 
     __defined at:__ @macros\/reparse.h 210:6@
@@ -6444,7 +6444,7 @@ foreign import ccall safe "hs_bindgen_85897c18c4db8c38" hs_bindgen_85897c18c4db8
 hs_bindgen_85897c18c4db8c38 :: PtrConst (Elem (IncompleteArray CInt)) ->
                                IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_array_elem1@
-hs_bindgen_85897c18c4db8c38 = \x_0 -> hs_bindgen_85897c18c4db8c38_base (toFFIType x_0)
+hs_bindgen_85897c18c4db8c38 = \x_0 -> fmap fromFFIType (hs_bindgen_85897c18c4db8c38_base (toFFIType x_0))
 {-| __C declaration:__ @const_array_elem1@
 
     __defined at:__ @macros\/reparse.h 244:6@
@@ -6468,7 +6468,7 @@ foreign import ccall safe "hs_bindgen_7d19c28372388bd5" hs_bindgen_7d19c28372388
 hs_bindgen_7d19c28372388bd5 :: Ptr (Elem (IncompleteArray (PtrConst CInt))) ->
                                IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_array_elem2@
-hs_bindgen_7d19c28372388bd5 = \x_0 -> hs_bindgen_7d19c28372388bd5_base (toFFIType x_0)
+hs_bindgen_7d19c28372388bd5 = \x_0 -> fmap fromFFIType (hs_bindgen_7d19c28372388bd5_base (toFFIType x_0))
 {-| __C declaration:__ @const_array_elem2@
 
     __defined at:__ @macros\/reparse.h 245:6@
@@ -6492,7 +6492,7 @@ foreign import ccall safe "hs_bindgen_b72db4cfe06fec75" hs_bindgen_b72db4cfe06fe
 hs_bindgen_b72db4cfe06fec75 :: PtrConst (Elem (IncompleteArray (Ptr CInt))) ->
                                IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_array_elem3@
-hs_bindgen_b72db4cfe06fec75 = \x_0 -> hs_bindgen_b72db4cfe06fec75_base (toFFIType x_0)
+hs_bindgen_b72db4cfe06fec75 = \x_0 -> fmap fromFFIType (hs_bindgen_b72db4cfe06fec75_base (toFFIType x_0))
 {-| __C declaration:__ @const_array_elem3@
 
     __defined at:__ @macros\/reparse.h 246:6@
@@ -6562,7 +6562,7 @@ foreign import ccall safe "hs_bindgen_7cfe278ffc125a35" hs_bindgen_7cfe278ffc125
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_noParams3@
 hs_bindgen_7cfe278ffc125a35 :: CInt -> FunPtr (IO CInt) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_noParams3@
-hs_bindgen_7cfe278ffc125a35 = \x_0 -> \x_1 -> hs_bindgen_7cfe278ffc125a35_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_7cfe278ffc125a35 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_7cfe278ffc125a35_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @noParams3@
 
     __defined at:__ @macros\/reparse.h 256:6@
@@ -6819,7 +6819,7 @@ foreign import ccall unsafe "hs_bindgen_dbcf45ae88784a43" hs_bindgen_dbcf45ae887
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_char1@
 hs_bindgen_dbcf45ae88784a43 :: CInt -> CChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_char1@
-hs_bindgen_dbcf45ae88784a43 = \x_0 -> \x_1 -> hs_bindgen_dbcf45ae88784a43_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_dbcf45ae88784a43 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_dbcf45ae88784a43_base (toFFIType x_0) (toFFIType x_1))
 {-| Function declarations
 
     __C declaration:__ @args_char1@
@@ -6846,7 +6846,7 @@ foreign import ccall unsafe "hs_bindgen_c72087f2b9c0a851" hs_bindgen_c72087f2b9c
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_char2@
 hs_bindgen_c72087f2b9c0a851 :: CInt -> CSChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_char2@
-hs_bindgen_c72087f2b9c0a851 = \x_0 -> \x_1 -> hs_bindgen_c72087f2b9c0a851_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_c72087f2b9c0a851 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_c72087f2b9c0a851_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_char2@
 
     __defined at:__ @macros\/reparse.h 18:6@
@@ -6869,7 +6869,7 @@ foreign import ccall unsafe "hs_bindgen_d23034ca037d7ee2" hs_bindgen_d23034ca037
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_char3@
 hs_bindgen_d23034ca037d7ee2 :: CInt -> CUChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_char3@
-hs_bindgen_d23034ca037d7ee2 = \x_0 -> \x_1 -> hs_bindgen_d23034ca037d7ee2_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_d23034ca037d7ee2 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_d23034ca037d7ee2_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_char3@
 
     __defined at:__ @macros\/reparse.h 19:6@
@@ -6892,7 +6892,7 @@ foreign import ccall unsafe "hs_bindgen_7aba582bac3cdd4c" hs_bindgen_7aba582bac3
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_short1@
 hs_bindgen_7aba582bac3cdd4c :: CInt -> CShort -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_short1@
-hs_bindgen_7aba582bac3cdd4c = \x_0 -> \x_1 -> hs_bindgen_7aba582bac3cdd4c_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_7aba582bac3cdd4c = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_7aba582bac3cdd4c_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_short1@
 
     __defined at:__ @macros\/reparse.h 21:6@
@@ -6915,7 +6915,7 @@ foreign import ccall unsafe "hs_bindgen_72e80c0c19b73bd1" hs_bindgen_72e80c0c19b
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_short2@
 hs_bindgen_72e80c0c19b73bd1 :: CInt -> CShort -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_short2@
-hs_bindgen_72e80c0c19b73bd1 = \x_0 -> \x_1 -> hs_bindgen_72e80c0c19b73bd1_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_72e80c0c19b73bd1 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_72e80c0c19b73bd1_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_short2@
 
     __defined at:__ @macros\/reparse.h 22:6@
@@ -6938,7 +6938,7 @@ foreign import ccall unsafe "hs_bindgen_1d779b6db021542e" hs_bindgen_1d779b6db02
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_short3@
 hs_bindgen_1d779b6db021542e :: CInt -> CUShort -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_short3@
-hs_bindgen_1d779b6db021542e = \x_0 -> \x_1 -> hs_bindgen_1d779b6db021542e_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_1d779b6db021542e = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_1d779b6db021542e_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_short3@
 
     __defined at:__ @macros\/reparse.h 23:6@
@@ -6961,7 +6961,7 @@ foreign import ccall unsafe "hs_bindgen_dadb0390936fa7a6" hs_bindgen_dadb0390936
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_int1@
 hs_bindgen_dadb0390936fa7a6 :: CInt -> CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_int1@
-hs_bindgen_dadb0390936fa7a6 = \x_0 -> \x_1 -> hs_bindgen_dadb0390936fa7a6_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_dadb0390936fa7a6 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_dadb0390936fa7a6_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_int1@
 
     __defined at:__ @macros\/reparse.h 25:6@
@@ -6984,7 +6984,7 @@ foreign import ccall unsafe "hs_bindgen_cc4dd71da3d83f3e" hs_bindgen_cc4dd71da3d
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_int2@
 hs_bindgen_cc4dd71da3d83f3e :: CInt -> CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_int2@
-hs_bindgen_cc4dd71da3d83f3e = \x_0 -> \x_1 -> hs_bindgen_cc4dd71da3d83f3e_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_cc4dd71da3d83f3e = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_cc4dd71da3d83f3e_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_int2@
 
     __defined at:__ @macros\/reparse.h 26:6@
@@ -7007,7 +7007,7 @@ foreign import ccall unsafe "hs_bindgen_c1aa1895338c9c06" hs_bindgen_c1aa1895338
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_int3@
 hs_bindgen_c1aa1895338c9c06 :: CInt -> CUInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_int3@
-hs_bindgen_c1aa1895338c9c06 = \x_0 -> \x_1 -> hs_bindgen_c1aa1895338c9c06_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_c1aa1895338c9c06 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_c1aa1895338c9c06_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_int3@
 
     __defined at:__ @macros\/reparse.h 27:6@
@@ -7030,7 +7030,7 @@ foreign import ccall unsafe "hs_bindgen_ea3ab52d35940c9c" hs_bindgen_ea3ab52d359
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_long1@
 hs_bindgen_ea3ab52d35940c9c :: CInt -> CLong -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_long1@
-hs_bindgen_ea3ab52d35940c9c = \x_0 -> \x_1 -> hs_bindgen_ea3ab52d35940c9c_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_ea3ab52d35940c9c = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_ea3ab52d35940c9c_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_long1@
 
     __defined at:__ @macros\/reparse.h 29:6@
@@ -7053,7 +7053,7 @@ foreign import ccall unsafe "hs_bindgen_1ead52aa138d51cf" hs_bindgen_1ead52aa138
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_long2@
 hs_bindgen_1ead52aa138d51cf :: CInt -> CLong -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_long2@
-hs_bindgen_1ead52aa138d51cf = \x_0 -> \x_1 -> hs_bindgen_1ead52aa138d51cf_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_1ead52aa138d51cf = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_1ead52aa138d51cf_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_long2@
 
     __defined at:__ @macros\/reparse.h 30:6@
@@ -7076,7 +7076,7 @@ foreign import ccall unsafe "hs_bindgen_93b713dccaf06fed" hs_bindgen_93b713dccaf
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_long3@
 hs_bindgen_93b713dccaf06fed :: CInt -> CULong -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_long3@
-hs_bindgen_93b713dccaf06fed = \x_0 -> \x_1 -> hs_bindgen_93b713dccaf06fed_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_93b713dccaf06fed = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_93b713dccaf06fed_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_long3@
 
     __defined at:__ @macros\/reparse.h 31:6@
@@ -7099,7 +7099,7 @@ foreign import ccall unsafe "hs_bindgen_d091d2dc36843d19" hs_bindgen_d091d2dc368
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_float@
 hs_bindgen_d091d2dc36843d19 :: CInt -> CFloat -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_float@
-hs_bindgen_d091d2dc36843d19 = \x_0 -> \x_1 -> hs_bindgen_d091d2dc36843d19_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_d091d2dc36843d19 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_d091d2dc36843d19_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_float@
 
     __defined at:__ @macros\/reparse.h 33:6@
@@ -7122,7 +7122,7 @@ foreign import ccall unsafe "hs_bindgen_6ea5acb5ec6f40c4" hs_bindgen_6ea5acb5ec6
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_double@
 hs_bindgen_6ea5acb5ec6f40c4 :: CInt -> CDouble -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_double@
-hs_bindgen_6ea5acb5ec6f40c4 = \x_0 -> \x_1 -> hs_bindgen_6ea5acb5ec6f40c4_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_6ea5acb5ec6f40c4 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_6ea5acb5ec6f40c4_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_double@
 
     __defined at:__ @macros\/reparse.h 34:6@
@@ -7145,7 +7145,7 @@ foreign import ccall unsafe "hs_bindgen_689ef6ac4e916b3a" hs_bindgen_689ef6ac4e9
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_bool1@
 hs_bindgen_689ef6ac4e916b3a :: CInt -> CBool -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_bool1@
-hs_bindgen_689ef6ac4e916b3a = \x_0 -> \x_1 -> hs_bindgen_689ef6ac4e916b3a_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_689ef6ac4e916b3a = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_689ef6ac4e916b3a_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_bool1@
 
     __defined at:__ @macros\/reparse.h 35:6@
@@ -7168,7 +7168,7 @@ foreign import ccall unsafe "hs_bindgen_3d21d6b68f84eba6" hs_bindgen_3d21d6b68f8
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_struct@
 hs_bindgen_3d21d6b68f84eba6 :: CInt -> Ptr Some_struct -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_struct@
-hs_bindgen_3d21d6b68f84eba6 = \x_0 -> \x_1 -> hs_bindgen_3d21d6b68f84eba6_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_3d21d6b68f84eba6 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_3d21d6b68f84eba6_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_struct@
 
     __defined at:__ @macros\/reparse.h 37:6@
@@ -7191,7 +7191,7 @@ foreign import ccall unsafe "hs_bindgen_6c2746bae9e4dab9" hs_bindgen_6c2746bae9e
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_union@
 hs_bindgen_6c2746bae9e4dab9 :: CInt -> Ptr Some_union -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_union@
-hs_bindgen_6c2746bae9e4dab9 = \x_0 -> \x_1 -> hs_bindgen_6c2746bae9e4dab9_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_6c2746bae9e4dab9 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_6c2746bae9e4dab9_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_union@
 
     __defined at:__ @macros\/reparse.h 38:6@
@@ -7214,7 +7214,7 @@ foreign import ccall unsafe "hs_bindgen_6c549405e9baffcf" hs_bindgen_6c549405e9b
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_enum@
 hs_bindgen_6c549405e9baffcf :: CInt -> Some_enum -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_enum@
-hs_bindgen_6c549405e9baffcf = \x_0 -> \x_1 -> hs_bindgen_6c549405e9baffcf_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_6c549405e9baffcf = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_6c549405e9baffcf_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_enum@
 
     __defined at:__ @macros\/reparse.h 39:6@
@@ -7237,7 +7237,7 @@ foreign import ccall unsafe "hs_bindgen_34dfa5eaf97951ec" hs_bindgen_34dfa5eaf97
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_pointer1@
 hs_bindgen_34dfa5eaf97951ec :: CInt -> Ptr CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_pointer1@
-hs_bindgen_34dfa5eaf97951ec = \x_0 -> \x_1 -> hs_bindgen_34dfa5eaf97951ec_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_34dfa5eaf97951ec = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_34dfa5eaf97951ec_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_pointer1@
 
     __defined at:__ @macros\/reparse.h 41:6@
@@ -7260,7 +7260,7 @@ foreign import ccall unsafe "hs_bindgen_0d71e7152a20efbd" hs_bindgen_0d71e7152a2
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_pointer2@
 hs_bindgen_0d71e7152a20efbd :: CInt -> Ptr (Ptr CInt) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_pointer2@
-hs_bindgen_0d71e7152a20efbd = \x_0 -> \x_1 -> hs_bindgen_0d71e7152a20efbd_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_0d71e7152a20efbd = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_0d71e7152a20efbd_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_pointer2@
 
     __defined at:__ @macros\/reparse.h 42:6@
@@ -7283,7 +7283,7 @@ foreign import ccall unsafe "hs_bindgen_1ac8f30e6858a673" hs_bindgen_1ac8f30e685
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_pointer3@
 hs_bindgen_1ac8f30e6858a673 :: CInt -> Ptr () -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_pointer3@
-hs_bindgen_1ac8f30e6858a673 = \x_0 -> \x_1 -> hs_bindgen_1ac8f30e6858a673_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_1ac8f30e6858a673 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_1ac8f30e6858a673_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_pointer3@
 
     __defined at:__ @macros\/reparse.h 43:6@
@@ -7657,7 +7657,7 @@ foreign import ccall unsafe "hs_bindgen_db41d471db80076d" hs_bindgen_db41d471db8
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_struct@
 hs_bindgen_db41d471db80076d :: CInt -> Ptr Some_struct -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_struct@
-hs_bindgen_db41d471db80076d = \x_0 -> \x_1 -> hs_bindgen_db41d471db80076d_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_db41d471db80076d = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_db41d471db80076d_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @ret_struct@
 
     __defined at:__ @macros\/reparse.h 69:20@
@@ -7680,7 +7680,7 @@ foreign import ccall unsafe "hs_bindgen_a2761d3935650b5c" hs_bindgen_a2761d39356
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_union@
 hs_bindgen_a2761d3935650b5c :: CInt -> Ptr Some_union -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_union@
-hs_bindgen_a2761d3935650b5c = \x_0 -> \x_1 -> hs_bindgen_a2761d3935650b5c_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_a2761d3935650b5c = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_a2761d3935650b5c_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @ret_union@
 
     __defined at:__ @macros\/reparse.h 70:20@
@@ -7835,7 +7835,7 @@ foreign import ccall unsafe "hs_bindgen_4a4cdf60b6a4885d" hs_bindgen_4a4cdf60b6a
 hs_bindgen_4a4cdf60b6a4885d :: CInt ->
                                Ptr (Complex CFloat) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_complex_float@
-hs_bindgen_4a4cdf60b6a4885d = \x_0 -> \x_1 -> hs_bindgen_4a4cdf60b6a4885d_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_4a4cdf60b6a4885d = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_4a4cdf60b6a4885d_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_complex_float@
 
     __defined at:__ @macros\/reparse.h 84:6@
@@ -7859,7 +7859,7 @@ foreign import ccall unsafe "hs_bindgen_4b113ac08bbb35bd" hs_bindgen_4b113ac08bb
 hs_bindgen_4b113ac08bbb35bd :: CInt ->
                                Ptr (Complex CDouble) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_complex_double@
-hs_bindgen_4b113ac08bbb35bd = \x_0 -> \x_1 -> hs_bindgen_4b113ac08bbb35bd_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_4b113ac08bbb35bd = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_4b113ac08bbb35bd_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @args_complex_double@
 
     __defined at:__ @macros\/reparse.h 85:6@
@@ -7883,7 +7883,7 @@ foreign import ccall unsafe "hs_bindgen_63483820a803fad0" hs_bindgen_63483820a80
 hs_bindgen_63483820a803fad0 :: CInt ->
                                Ptr (Complex CFloat) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_complex_float@
-hs_bindgen_63483820a803fad0 = \x_0 -> \x_1 -> hs_bindgen_63483820a803fad0_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_63483820a803fad0 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_63483820a803fad0_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @ret_complex_float@
 
     __defined at:__ @macros\/reparse.h 86:17@
@@ -7907,7 +7907,7 @@ foreign import ccall unsafe "hs_bindgen_00dc8901b39e6dd3" hs_bindgen_00dc8901b39
 hs_bindgen_00dc8901b39e6dd3 :: CInt ->
                                Ptr (Complex CDouble) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_complex_double@
-hs_bindgen_00dc8901b39e6dd3 = \x_0 -> \x_1 -> hs_bindgen_00dc8901b39e6dd3_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_00dc8901b39e6dd3 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_00dc8901b39e6dd3_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @ret_complex_double@
 
     __defined at:__ @macros\/reparse.h 87:17@
@@ -7930,7 +7930,7 @@ foreign import ccall unsafe "hs_bindgen_c4123c64e3799da5" hs_bindgen_c4123c64e37
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_bespoke_args1@
 hs_bindgen_c4123c64e3799da5 :: CInt -> CBool -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_bespoke_args1@
-hs_bindgen_c4123c64e3799da5 = \x_0 -> \x_1 -> hs_bindgen_c4123c64e3799da5_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_c4123c64e3799da5 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_c4123c64e3799da5_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @bespoke_args1@
 
     __defined at:__ @macros\/reparse.h 94:6@
@@ -7954,7 +7954,7 @@ foreign import ccall unsafe "hs_bindgen_56568d64374ea82a" hs_bindgen_56568d64374
 hs_bindgen_56568d64374ea82a :: CInt ->
                                HsBindgen.Runtime.LibC.CSize -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_bespoke_args2@
-hs_bindgen_56568d64374ea82a = \x_0 -> \x_1 -> hs_bindgen_56568d64374ea82a_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_56568d64374ea82a = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_56568d64374ea82a_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @bespoke_args2@
 
     __defined at:__ @macros\/reparse.h 95:6@
@@ -8023,7 +8023,7 @@ foreign import ccall unsafe "hs_bindgen_085cd2205e0daeff" hs_bindgen_085cd2205e0
 hs_bindgen_085cd2205e0daeff :: Ptr (Elem (IncompleteArray CInt)) ->
                                IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_arr_args1@
-hs_bindgen_085cd2205e0daeff = \x_0 -> hs_bindgen_085cd2205e0daeff_base (toFFIType x_0)
+hs_bindgen_085cd2205e0daeff = \x_0 -> fmap fromFFIType (hs_bindgen_085cd2205e0daeff_base (toFFIType x_0))
 {-| Arrays
 
     __C declaration:__ @arr_args1@
@@ -8050,7 +8050,7 @@ foreign import ccall unsafe "hs_bindgen_0df3319af542c072" hs_bindgen_0df3319af54
 hs_bindgen_0df3319af542c072 :: Ptr (Elem (IncompleteArray (Ptr CInt))) ->
                                IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_arr_args2@
-hs_bindgen_0df3319af542c072 = \x_0 -> hs_bindgen_0df3319af542c072_base (toFFIType x_0)
+hs_bindgen_0df3319af542c072 = \x_0 -> fmap fromFFIType (hs_bindgen_0df3319af542c072_base (toFFIType x_0))
 {-| __C declaration:__ @arr_args2@
 
     __defined at:__ @macros\/reparse.h 105:6@
@@ -8074,7 +8074,7 @@ foreign import ccall unsafe "hs_bindgen_4839d1f4a2742c03" hs_bindgen_4839d1f4a27
 hs_bindgen_4839d1f4a2742c03 :: Ptr (Elem (ConstantArray 5 CInt)) ->
                                IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_arr_args3@
-hs_bindgen_4839d1f4a2742c03 = \x_0 -> hs_bindgen_4839d1f4a2742c03_base (toFFIType x_0)
+hs_bindgen_4839d1f4a2742c03 = \x_0 -> fmap fromFFIType (hs_bindgen_4839d1f4a2742c03_base (toFFIType x_0))
 {-| __C declaration:__ @arr_args3@
 
     __defined at:__ @macros\/reparse.h 106:6@
@@ -8098,7 +8098,7 @@ hs_bindgen_c7e68dd8759c969a :: Ptr (Elem (ConstantArray 5
                                                         (Ptr CInt))) ->
                                IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_arr_args4@
-hs_bindgen_c7e68dd8759c969a = \x_0 -> hs_bindgen_c7e68dd8759c969a_base (toFFIType x_0)
+hs_bindgen_c7e68dd8759c969a = \x_0 -> fmap fromFFIType (hs_bindgen_c7e68dd8759c969a_base (toFFIType x_0))
 {-| __C declaration:__ @arr_args4@
 
     __defined at:__ @macros\/reparse.h 107:6@
@@ -8122,7 +8122,7 @@ foreign import ccall unsafe "hs_bindgen_bf24f137d6217c14" hs_bindgen_bf24f137d62
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args1@
 hs_bindgen_bf24f137d6217c14 :: CInt -> FunPtr (IO ()) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args1@
-hs_bindgen_bf24f137d6217c14 = \x_0 -> \x_1 -> hs_bindgen_bf24f137d6217c14_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_bf24f137d6217c14 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_bf24f137d6217c14_base (toFFIType x_0) (toFFIType x_1))
 {-| Function pointers
 
     __C declaration:__ @funptr_args1@
@@ -8149,7 +8149,7 @@ foreign import ccall unsafe "hs_bindgen_2b6cd604640b023f" hs_bindgen_2b6cd604640
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args2@
 hs_bindgen_2b6cd604640b023f :: CInt -> FunPtr (IO CInt) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args2@
-hs_bindgen_2b6cd604640b023f = \x_0 -> \x_1 -> hs_bindgen_2b6cd604640b023f_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_2b6cd604640b023f = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_2b6cd604640b023f_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @funptr_args2@
 
     __defined at:__ @macros\/reparse.h 127:6@
@@ -8173,7 +8173,7 @@ foreign import ccall unsafe "hs_bindgen_9c35d7346db373f0" hs_bindgen_9c35d7346db
 hs_bindgen_9c35d7346db373f0 :: CInt ->
                                FunPtr (CInt -> IO ()) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args3@
-hs_bindgen_9c35d7346db373f0 = \x_0 -> \x_1 -> hs_bindgen_9c35d7346db373f0_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_9c35d7346db373f0 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_9c35d7346db373f0_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @funptr_args3@
 
     __defined at:__ @macros\/reparse.h 128:6@
@@ -8197,7 +8197,7 @@ foreign import ccall unsafe "hs_bindgen_60245cd22b3cd59b" hs_bindgen_60245cd22b3
 hs_bindgen_60245cd22b3cd59b :: CInt ->
                                FunPtr (CInt -> CDouble -> IO CChar) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args4@
-hs_bindgen_60245cd22b3cd59b = \x_0 -> \x_1 -> hs_bindgen_60245cd22b3cd59b_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_60245cd22b3cd59b = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_60245cd22b3cd59b_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @funptr_args4@
 
     __defined at:__ @macros\/reparse.h 129:6@
@@ -8222,7 +8222,7 @@ foreign import ccall unsafe "hs_bindgen_bcd5e0817da0463b" hs_bindgen_bcd5e0817da
 hs_bindgen_bcd5e0817da0463b :: CInt ->
                                FunPtr (CInt -> CDouble -> IO (Ptr CInt)) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args5@
-hs_bindgen_bcd5e0817da0463b = \x_0 -> \x_1 -> hs_bindgen_bcd5e0817da0463b_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_bcd5e0817da0463b = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_bcd5e0817da0463b_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @funptr_args5@
 
     __defined at:__ @macros\/reparse.h 130:6@
@@ -8245,7 +8245,7 @@ foreign import ccall unsafe "hs_bindgen_fd3d542dfefd036e" hs_bindgen_fd3d542dfef
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_comments1@
 hs_bindgen_fd3d542dfefd036e :: CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_comments1@
-hs_bindgen_fd3d542dfefd036e = \x_0 -> hs_bindgen_fd3d542dfefd036e_base (toFFIType x_0)
+hs_bindgen_fd3d542dfefd036e = \x_0 -> fmap fromFFIType (hs_bindgen_fd3d542dfefd036e_base (toFFIType x_0))
 {-| Comments in awkward places
 
     (Prior to language-c we failed to parse there.)
@@ -8276,7 +8276,7 @@ foreign import ccall unsafe "hs_bindgen_0819c4409f0cb04f" hs_bindgen_0819c4409f0
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_prim_before1@
 hs_bindgen_0819c4409f0cb04f :: CInt -> CChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_prim_before1@
-hs_bindgen_0819c4409f0cb04f = \x_0 -> \x_1 -> hs_bindgen_0819c4409f0cb04f_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_0819c4409f0cb04f = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_0819c4409f0cb04f_base (toFFIType x_0) (toFFIType x_1))
 {-| @const@ qualifier
 
     NOTE: These were not parsed correctly prior to the switch to language-c.
@@ -8307,7 +8307,7 @@ foreign import ccall unsafe "hs_bindgen_d31ae17d88140355" hs_bindgen_d31ae17d881
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_prim_before2@
 hs_bindgen_d31ae17d88140355 :: CInt -> CSChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_prim_before2@
-hs_bindgen_d31ae17d88140355 = \x_0 -> \x_1 -> hs_bindgen_d31ae17d88140355_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_d31ae17d88140355 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_d31ae17d88140355_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_prim_before2@
 
     __defined at:__ @macros\/reparse.h 178:6@
@@ -8330,7 +8330,7 @@ foreign import ccall unsafe "hs_bindgen_f0ed5f637cefe96f" hs_bindgen_f0ed5f637ce
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_prim_before3@
 hs_bindgen_f0ed5f637cefe96f :: CInt -> CUChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_prim_before3@
-hs_bindgen_f0ed5f637cefe96f = \x_0 -> \x_1 -> hs_bindgen_f0ed5f637cefe96f_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_f0ed5f637cefe96f = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_f0ed5f637cefe96f_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_prim_before3@
 
     __defined at:__ @macros\/reparse.h 179:6@
@@ -8353,7 +8353,7 @@ foreign import ccall unsafe "hs_bindgen_0215a515d1fa3dfa" hs_bindgen_0215a515d1f
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_prim_after1@
 hs_bindgen_0215a515d1fa3dfa :: CInt -> CChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_prim_after1@
-hs_bindgen_0215a515d1fa3dfa = \x_0 -> \x_1 -> hs_bindgen_0215a515d1fa3dfa_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_0215a515d1fa3dfa = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_0215a515d1fa3dfa_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_prim_after1@
 
     __defined at:__ @macros\/reparse.h 180:6@
@@ -8376,7 +8376,7 @@ foreign import ccall unsafe "hs_bindgen_e103c029e3630b33" hs_bindgen_e103c029e36
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_prim_after2@
 hs_bindgen_e103c029e3630b33 :: CInt -> CSChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_prim_after2@
-hs_bindgen_e103c029e3630b33 = \x_0 -> \x_1 -> hs_bindgen_e103c029e3630b33_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_e103c029e3630b33 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_e103c029e3630b33_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_prim_after2@
 
     __defined at:__ @macros\/reparse.h 181:6@
@@ -8399,7 +8399,7 @@ foreign import ccall unsafe "hs_bindgen_bef8a67258cb736b" hs_bindgen_bef8a67258c
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_prim_after3@
 hs_bindgen_bef8a67258cb736b :: CInt -> CUChar -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_prim_after3@
-hs_bindgen_bef8a67258cb736b = \x_0 -> \x_1 -> hs_bindgen_bef8a67258cb736b_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_bef8a67258cb736b = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_bef8a67258cb736b_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_prim_after3@
 
     __defined at:__ @macros\/reparse.h 182:6@
@@ -8422,7 +8422,7 @@ foreign import ccall unsafe "hs_bindgen_589e465944877183" hs_bindgen_589e4659448
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before1@
 hs_bindgen_589e465944877183 :: CInt -> CFloat -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before1@
-hs_bindgen_589e465944877183 = \x_0 -> \x_1 -> hs_bindgen_589e465944877183_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_589e465944877183 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_589e465944877183_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before1@
 
     __defined at:__ @macros\/reparse.h 186:6@
@@ -8445,7 +8445,7 @@ foreign import ccall unsafe "hs_bindgen_fef23ca0f7241d44" hs_bindgen_fef23ca0f72
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before2@
 hs_bindgen_fef23ca0f7241d44 :: CInt -> CDouble -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before2@
-hs_bindgen_fef23ca0f7241d44 = \x_0 -> \x_1 -> hs_bindgen_fef23ca0f7241d44_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_fef23ca0f7241d44 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_fef23ca0f7241d44_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before2@
 
     __defined at:__ @macros\/reparse.h 187:6@
@@ -8468,7 +8468,7 @@ foreign import ccall unsafe "hs_bindgen_12ed6589e368a6d9" hs_bindgen_12ed6589e36
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before3@
 hs_bindgen_12ed6589e368a6d9 :: CInt -> CBool -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before3@
-hs_bindgen_12ed6589e368a6d9 = \x_0 -> \x_1 -> hs_bindgen_12ed6589e368a6d9_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_12ed6589e368a6d9 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_12ed6589e368a6d9_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before3@
 
     __defined at:__ @macros\/reparse.h 188:6@
@@ -8492,7 +8492,7 @@ foreign import ccall unsafe "hs_bindgen_acfc6cbb94266577" hs_bindgen_acfc6cbb942
 hs_bindgen_acfc6cbb94266577 :: CInt ->
                                PtrConst Some_struct -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before4@
-hs_bindgen_acfc6cbb94266577 = \x_0 -> \x_1 -> hs_bindgen_acfc6cbb94266577_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_acfc6cbb94266577 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_acfc6cbb94266577_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before4@
 
     __defined at:__ @macros\/reparse.h 189:6@
@@ -8515,7 +8515,7 @@ foreign import ccall unsafe "hs_bindgen_e452087578f98911" hs_bindgen_e452087578f
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before5@
 hs_bindgen_e452087578f98911 :: CInt -> PtrConst Some_union -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before5@
-hs_bindgen_e452087578f98911 = \x_0 -> \x_1 -> hs_bindgen_e452087578f98911_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_e452087578f98911 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_e452087578f98911_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before5@
 
     __defined at:__ @macros\/reparse.h 190:6@
@@ -8538,7 +8538,7 @@ foreign import ccall unsafe "hs_bindgen_a943f6ee50043676" hs_bindgen_a943f6ee500
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before6@
 hs_bindgen_a943f6ee50043676 :: CInt -> Some_enum -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before6@
-hs_bindgen_a943f6ee50043676 = \x_0 -> \x_1 -> hs_bindgen_a943f6ee50043676_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_a943f6ee50043676 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_a943f6ee50043676_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before6@
 
     __defined at:__ @macros\/reparse.h 191:6@
@@ -8561,7 +8561,7 @@ foreign import ccall unsafe "hs_bindgen_425f71a0e411bca9" hs_bindgen_425f71a0e41
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before7@
 hs_bindgen_425f71a0e411bca9 :: CInt -> CBool -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before7@
-hs_bindgen_425f71a0e411bca9 = \x_0 -> \x_1 -> hs_bindgen_425f71a0e411bca9_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_425f71a0e411bca9 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_425f71a0e411bca9_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before7@
 
     __defined at:__ @macros\/reparse.h 192:6@
@@ -8585,7 +8585,7 @@ foreign import ccall unsafe "hs_bindgen_297d1f2aa423722a" hs_bindgen_297d1f2aa42
 hs_bindgen_297d1f2aa423722a :: CInt ->
                                HsBindgen.Runtime.LibC.CSize -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before8@
-hs_bindgen_297d1f2aa423722a = \x_0 -> \x_1 -> hs_bindgen_297d1f2aa423722a_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_297d1f2aa423722a = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_297d1f2aa423722a_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_before8@
 
     __defined at:__ @macros\/reparse.h 193:6@
@@ -8609,7 +8609,7 @@ foreign import ccall unsafe "hs_bindgen_136c1c8ee6a77c65" hs_bindgen_136c1c8ee6a
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after1@
 hs_bindgen_136c1c8ee6a77c65 :: CInt -> CFloat -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after1@
-hs_bindgen_136c1c8ee6a77c65 = \x_0 -> \x_1 -> hs_bindgen_136c1c8ee6a77c65_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_136c1c8ee6a77c65 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_136c1c8ee6a77c65_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after1@
 
     __defined at:__ @macros\/reparse.h 195:6@
@@ -8632,7 +8632,7 @@ foreign import ccall unsafe "hs_bindgen_876526a42ba48417" hs_bindgen_876526a42ba
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after2@
 hs_bindgen_876526a42ba48417 :: CInt -> CDouble -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after2@
-hs_bindgen_876526a42ba48417 = \x_0 -> \x_1 -> hs_bindgen_876526a42ba48417_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_876526a42ba48417 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_876526a42ba48417_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after2@
 
     __defined at:__ @macros\/reparse.h 196:6@
@@ -8655,7 +8655,7 @@ foreign import ccall unsafe "hs_bindgen_b309fa8d82dd7b72" hs_bindgen_b309fa8d82d
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after3@
 hs_bindgen_b309fa8d82dd7b72 :: CInt -> CBool -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after3@
-hs_bindgen_b309fa8d82dd7b72 = \x_0 -> \x_1 -> hs_bindgen_b309fa8d82dd7b72_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_b309fa8d82dd7b72 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_b309fa8d82dd7b72_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after3@
 
     __defined at:__ @macros\/reparse.h 197:6@
@@ -8679,7 +8679,7 @@ foreign import ccall unsafe "hs_bindgen_b7b3fe289c724859" hs_bindgen_b7b3fe289c7
 hs_bindgen_b7b3fe289c724859 :: CInt ->
                                PtrConst Some_struct -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after4@
-hs_bindgen_b7b3fe289c724859 = \x_0 -> \x_1 -> hs_bindgen_b7b3fe289c724859_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_b7b3fe289c724859 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_b7b3fe289c724859_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after4@
 
     __defined at:__ @macros\/reparse.h 198:6@
@@ -8702,7 +8702,7 @@ foreign import ccall unsafe "hs_bindgen_55b1796019967748" hs_bindgen_55b17960199
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after5@
 hs_bindgen_55b1796019967748 :: CInt -> PtrConst Some_union -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after5@
-hs_bindgen_55b1796019967748 = \x_0 -> \x_1 -> hs_bindgen_55b1796019967748_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_55b1796019967748 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_55b1796019967748_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after5@
 
     __defined at:__ @macros\/reparse.h 199:6@
@@ -8725,7 +8725,7 @@ foreign import ccall unsafe "hs_bindgen_b10d1e8f7c40c632" hs_bindgen_b10d1e8f7c4
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after6@
 hs_bindgen_b10d1e8f7c40c632 :: CInt -> Some_enum -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after6@
-hs_bindgen_b10d1e8f7c40c632 = \x_0 -> \x_1 -> hs_bindgen_b10d1e8f7c40c632_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_b10d1e8f7c40c632 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_b10d1e8f7c40c632_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after6@
 
     __defined at:__ @macros\/reparse.h 200:6@
@@ -8748,7 +8748,7 @@ foreign import ccall unsafe "hs_bindgen_04406c6b24b54172" hs_bindgen_04406c6b24b
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after7@
 hs_bindgen_04406c6b24b54172 :: CInt -> CBool -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after7@
-hs_bindgen_04406c6b24b54172 = \x_0 -> \x_1 -> hs_bindgen_04406c6b24b54172_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_04406c6b24b54172 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_04406c6b24b54172_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after7@
 
     __defined at:__ @macros\/reparse.h 201:6@
@@ -8772,7 +8772,7 @@ foreign import ccall unsafe "hs_bindgen_ae945fd854416c29" hs_bindgen_ae945fd8544
 hs_bindgen_ae945fd854416c29 :: CInt ->
                                HsBindgen.Runtime.LibC.CSize -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after8@
-hs_bindgen_ae945fd854416c29 = \x_0 -> \x_1 -> hs_bindgen_ae945fd854416c29_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_ae945fd854416c29 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_ae945fd854416c29_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_withoutSign_after8@
 
     __defined at:__ @macros\/reparse.h 202:6@
@@ -8796,7 +8796,7 @@ foreign import ccall unsafe "hs_bindgen_315fb7a4e52f51bb" hs_bindgen_315fb7a4e52
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args1@
 hs_bindgen_315fb7a4e52f51bb :: CInt -> PtrConst CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args1@
-hs_bindgen_315fb7a4e52f51bb = \x_0 -> \x_1 -> hs_bindgen_315fb7a4e52f51bb_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_315fb7a4e52f51bb = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_315fb7a4e52f51bb_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_pointers_args1@
 
     __defined at:__ @macros\/reparse.h 206:6@
@@ -8819,7 +8819,7 @@ foreign import ccall unsafe "hs_bindgen_c8fe0d37027b1cbd" hs_bindgen_c8fe0d37027
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args2@
 hs_bindgen_c8fe0d37027b1cbd :: CInt -> PtrConst CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args2@
-hs_bindgen_c8fe0d37027b1cbd = \x_0 -> \x_1 -> hs_bindgen_c8fe0d37027b1cbd_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_c8fe0d37027b1cbd = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_c8fe0d37027b1cbd_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_pointers_args2@
 
     __defined at:__ @macros\/reparse.h 207:6@
@@ -8842,7 +8842,7 @@ foreign import ccall unsafe "hs_bindgen_585e1489b3f5af58" hs_bindgen_585e1489b3f
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args3@
 hs_bindgen_585e1489b3f5af58 :: CInt -> Ptr CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args3@
-hs_bindgen_585e1489b3f5af58 = \x_0 -> \x_1 -> hs_bindgen_585e1489b3f5af58_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_585e1489b3f5af58 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_585e1489b3f5af58_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_pointers_args3@
 
     __defined at:__ @macros\/reparse.h 208:6@
@@ -8865,7 +8865,7 @@ foreign import ccall unsafe "hs_bindgen_b9568a159c32cefc" hs_bindgen_b9568a159c3
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args4@
 hs_bindgen_b9568a159c32cefc :: CInt -> PtrConst CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args4@
-hs_bindgen_b9568a159c32cefc = \x_0 -> \x_1 -> hs_bindgen_b9568a159c32cefc_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_b9568a159c32cefc = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_b9568a159c32cefc_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_pointers_args4@
 
     __defined at:__ @macros\/reparse.h 209:6@
@@ -8888,7 +8888,7 @@ foreign import ccall unsafe "hs_bindgen_85f146afc2a27268" hs_bindgen_85f146afc2a
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args5@
 hs_bindgen_85f146afc2a27268 :: CInt -> PtrConst CInt -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args5@
-hs_bindgen_85f146afc2a27268 = \x_0 -> \x_1 -> hs_bindgen_85f146afc2a27268_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_85f146afc2a27268 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_85f146afc2a27268_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @const_pointers_args5@
 
     __defined at:__ @macros\/reparse.h 210:6@
@@ -9021,7 +9021,7 @@ foreign import ccall unsafe "hs_bindgen_445aea27fa0b55be" hs_bindgen_445aea27fa0
 hs_bindgen_445aea27fa0b55be :: PtrConst (Elem (IncompleteArray CInt)) ->
                                IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_array_elem1@
-hs_bindgen_445aea27fa0b55be = \x_0 -> hs_bindgen_445aea27fa0b55be_base (toFFIType x_0)
+hs_bindgen_445aea27fa0b55be = \x_0 -> fmap fromFFIType (hs_bindgen_445aea27fa0b55be_base (toFFIType x_0))
 {-| __C declaration:__ @const_array_elem1@
 
     __defined at:__ @macros\/reparse.h 244:6@
@@ -9045,7 +9045,7 @@ foreign import ccall unsafe "hs_bindgen_2f9fd49dce178c29" hs_bindgen_2f9fd49dce1
 hs_bindgen_2f9fd49dce178c29 :: Ptr (Elem (IncompleteArray (PtrConst CInt))) ->
                                IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_array_elem2@
-hs_bindgen_2f9fd49dce178c29 = \x_0 -> hs_bindgen_2f9fd49dce178c29_base (toFFIType x_0)
+hs_bindgen_2f9fd49dce178c29 = \x_0 -> fmap fromFFIType (hs_bindgen_2f9fd49dce178c29_base (toFFIType x_0))
 {-| __C declaration:__ @const_array_elem2@
 
     __defined at:__ @macros\/reparse.h 245:6@
@@ -9069,7 +9069,7 @@ foreign import ccall unsafe "hs_bindgen_99716bef732a1af1" hs_bindgen_99716bef732
 hs_bindgen_99716bef732a1af1 :: PtrConst (Elem (IncompleteArray (Ptr CInt))) ->
                                IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_array_elem3@
-hs_bindgen_99716bef732a1af1 = \x_0 -> hs_bindgen_99716bef732a1af1_base (toFFIType x_0)
+hs_bindgen_99716bef732a1af1 = \x_0 -> fmap fromFFIType (hs_bindgen_99716bef732a1af1_base (toFFIType x_0))
 {-| __C declaration:__ @const_array_elem3@
 
     __defined at:__ @macros\/reparse.h 246:6@
@@ -9139,7 +9139,7 @@ foreign import ccall unsafe "hs_bindgen_d15b46c7c30f29ac" hs_bindgen_d15b46c7c30
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_noParams3@
 hs_bindgen_d15b46c7c30f29ac :: CInt -> FunPtr (IO CInt) -> IO ()
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_noParams3@
-hs_bindgen_d15b46c7c30f29ac = \x_0 -> \x_1 -> hs_bindgen_d15b46c7c30f29ac_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_d15b46c7c30f29ac = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_d15b46c7c30f29ac_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @noParams3@
 
     __defined at:__ @macros\/reparse.h 256:6@

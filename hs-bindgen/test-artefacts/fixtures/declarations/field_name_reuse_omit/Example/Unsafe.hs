@@ -9,8 +9,9 @@ module Example.Unsafe
     )
   where
 
+import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <declarations/field_name_reuse_omit.h>"
@@ -27,7 +28,7 @@ foreign import ccall unsafe "hs_bindgen_b64ebb06c53fc1b3" hs_bindgen_b64ebb06c53
 -- __unique:__ @test_declarationsfield_name_reuse__Example_Unsafe_bar@
 hs_bindgen_b64ebb06c53fc1b3 :: IO ()
 hs_bindgen_b64ebb06c53fc1b3 =
-  hs_bindgen_b64ebb06c53fc1b3_base
+  fmap BG.fromFFIType hs_bindgen_b64ebb06c53fc1b3_base
 
 {-| __C declaration:__ @bar@
 

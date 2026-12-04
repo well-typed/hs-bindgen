@@ -128,7 +128,7 @@ hs_bindgen_d1d8b9d5cfb7a853 =
   \x0 ->
     \x1 ->
       \x2 ->
-        hs_bindgen_d1d8b9d5cfb7a853_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2)
+        fmap BG.fromFFIType (hs_bindgen_d1d8b9d5cfb7a853_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2))
 
 {-| __C declaration:__ @shape_for_each_point@
 

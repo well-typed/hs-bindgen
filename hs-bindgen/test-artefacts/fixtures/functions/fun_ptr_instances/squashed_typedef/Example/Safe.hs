@@ -11,7 +11,7 @@ module Example.Safe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <functions/fun_ptr_instances/squashed_typedef.h>"
@@ -36,7 +36,7 @@ hs_bindgen_cfc42f16d6bff675 ::
   -> IO ()
 hs_bindgen_cfc42f16d6bff675 =
   \x0 ->
-    hs_bindgen_cfc42f16d6bff675_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_cfc42f16d6bff675_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @h@
 

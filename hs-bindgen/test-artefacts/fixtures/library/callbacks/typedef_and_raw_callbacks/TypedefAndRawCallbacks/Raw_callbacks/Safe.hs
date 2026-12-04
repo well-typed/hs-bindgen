@@ -14,7 +14,7 @@ import qualified HsBindgen.Runtime.PtrConst as PtrConst
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import qualified TypedefAndRawCallbacks.Typedef_callback
-import Prelude (IO)
+import Prelude (IO, fmap)
 import TypedefAndRawCallbacks.Raw_callbacks
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
@@ -64,7 +64,7 @@ hs_bindgen_68aa85ebc1990c7d =
   \x0 ->
     \x1 ->
       \x2 ->
-        hs_bindgen_68aa85ebc1990c7d_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2)
+        fmap BG.fromFFIType (hs_bindgen_68aa85ebc1990c7d_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2))
 
 {-| __C declaration:__ @takes_typedef_callback@
 
@@ -96,7 +96,7 @@ hs_bindgen_b240da91b7e68e87 ::
 hs_bindgen_b240da91b7e68e87 =
   \x0 ->
     \x1 ->
-      hs_bindgen_b240da91b7e68e87_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_b240da91b7e68e87_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @takes_raw_callback@
 
@@ -123,7 +123,7 @@ hs_bindgen_b7a9bbf3c8eb0a40 ::
   -> IO ()
 hs_bindgen_b7a9bbf3c8eb0a40 =
   \x0 ->
-    hs_bindgen_b7a9bbf3c8eb0a40_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_b7a9bbf3c8eb0a40_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @takes_primitive_raw_callback@
 

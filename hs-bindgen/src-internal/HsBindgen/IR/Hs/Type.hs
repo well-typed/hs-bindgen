@@ -225,6 +225,9 @@ data FFIType =
   | FFIPtrVoid
   | FFIFunPtrVoid
 
+    -- * Unit
+  | FFIPrimUnit
+
     -- * Primitive
   | FFIPrimCChar
   | FFIPrimCSChar
@@ -252,6 +255,7 @@ ffiExtRef = \case
     FFIExternal r  -> r
     FFIPtrVoid     -> mkExtRef "HsBindgen.Runtime.Support" "PtrVoid"
     FFIFunPtrVoid  -> mkExtRef "HsBindgen.Runtime.Support" "FunPtrVoid"
+    FFIPrimUnit    -> mkExtRef "HsBindgen.Runtime.Support" "Unit"
     FFIPrimCChar   -> mkExtRef "HsBindgen.Runtime.Support" "CChar"
     FFIPrimCSChar  -> mkExtRef "HsBindgen.Runtime.Support" "CSChar"
     FFIPrimCUChar  -> mkExtRef "HsBindgen.Runtime.Support" "CUChar"

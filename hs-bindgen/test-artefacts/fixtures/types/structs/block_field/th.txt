@@ -191,7 +191,7 @@ foreign import ccall safe "wrapper" hs_bindgen_41bcbb73cdb9f2b7_base ::
 -- __unique:__ @toB_Aux@
 hs_bindgen_41bcbb73cdb9f2b7 :: B_Aux -> IO (FunPtr B_Aux)
 -- __unique:__ @toB_Aux@
-hs_bindgen_41bcbb73cdb9f2b7 = \fun_0 -> fmap castFunPtr (hs_bindgen_41bcbb73cdb9f2b7_base (\x_1 -> getField @"unwrapB_Aux" fun_0 (fromFFIType x_1)))
+hs_bindgen_41bcbb73cdb9f2b7 = \fun_0 -> fmap castFunPtr (hs_bindgen_41bcbb73cdb9f2b7_base (\x_1 -> fmap toFFIType (getField @"unwrapB_Aux" fun_0 (fromFFIType x_1))))
 -- __unique:__ @fromB_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_d974ccffb3d4d0d5_base ::
     FunPtr (CInt -> IO ())
@@ -200,7 +200,7 @@ foreign import ccall safe "dynamic" hs_bindgen_d974ccffb3d4d0d5_base ::
 -- __unique:__ @fromB_Aux@
 hs_bindgen_d974ccffb3d4d0d5 :: FunPtr B_Aux -> B_Aux
 -- __unique:__ @fromB_Aux@
-hs_bindgen_d974ccffb3d4d0d5 = \funPtr_0 -> B_Aux (\x_1 -> hs_bindgen_d974ccffb3d4d0d5_base (castFunPtr funPtr_0) (toFFIType x_1))
+hs_bindgen_d974ccffb3d4d0d5 = \funPtr_0 -> B_Aux (\x_1 -> fmap fromFFIType (hs_bindgen_d974ccffb3d4d0d5_base (castFunPtr funPtr_0) (toFFIType x_1)))
 instance ToFunPtr B_Aux
     where toFunPtr = hs_bindgen_41bcbb73cdb9f2b7
 instance FromFunPtr B_Aux
@@ -212,7 +212,7 @@ foreign import ccall safe "hs_bindgen_2ee1fe0358f8da7d" hs_bindgen_2ee1fe0358f8d
 -- __unique:__ @test_typesstructsblock_field_Example_Safe_f@
 hs_bindgen_2ee1fe0358f8da7d :: Ptr S -> IO ()
 -- __unique:__ @test_typesstructsblock_field_Example_Safe_f@
-hs_bindgen_2ee1fe0358f8da7d = \x_0 -> hs_bindgen_2ee1fe0358f8da7d_base (toFFIType x_0)
+hs_bindgen_2ee1fe0358f8da7d = \x_0 -> fmap fromFFIType (hs_bindgen_2ee1fe0358f8da7d_base (toFFIType x_0))
 {-| __C declaration:__ @f@
 
     __defined at:__ @types\/structs\/block_field.h 16:6@
@@ -234,7 +234,7 @@ foreign import ccall safe "hs_bindgen_6534033203a30ddd" hs_bindgen_6534033203a30
 -- __unique:__ @test_typesstructsblock_field_Example_Safe_g@
 hs_bindgen_6534033203a30ddd :: Ptr T -> IO ()
 -- __unique:__ @test_typesstructsblock_field_Example_Safe_g@
-hs_bindgen_6534033203a30ddd = \x_0 -> hs_bindgen_6534033203a30ddd_base (toFFIType x_0)
+hs_bindgen_6534033203a30ddd = \x_0 -> fmap fromFFIType (hs_bindgen_6534033203a30ddd_base (toFFIType x_0))
 {-| __C declaration:__ @g@
 
     __defined at:__ @types\/structs\/block_field.h 17:10@
@@ -256,7 +256,7 @@ foreign import ccall unsafe "hs_bindgen_07befec05d3e59de" hs_bindgen_07befec05d3
 -- __unique:__ @test_typesstructsblock_field_Example_Unsafe_f@
 hs_bindgen_07befec05d3e59de :: Ptr S -> IO ()
 -- __unique:__ @test_typesstructsblock_field_Example_Unsafe_f@
-hs_bindgen_07befec05d3e59de = \x_0 -> hs_bindgen_07befec05d3e59de_base (toFFIType x_0)
+hs_bindgen_07befec05d3e59de = \x_0 -> fmap fromFFIType (hs_bindgen_07befec05d3e59de_base (toFFIType x_0))
 {-| __C declaration:__ @f@
 
     __defined at:__ @types\/structs\/block_field.h 16:6@
@@ -278,7 +278,7 @@ foreign import ccall unsafe "hs_bindgen_aa787416b5571adf" hs_bindgen_aa787416b55
 -- __unique:__ @test_typesstructsblock_field_Example_Unsafe_g@
 hs_bindgen_aa787416b5571adf :: Ptr T -> IO ()
 -- __unique:__ @test_typesstructsblock_field_Example_Unsafe_g@
-hs_bindgen_aa787416b5571adf = \x_0 -> hs_bindgen_aa787416b5571adf_base (toFFIType x_0)
+hs_bindgen_aa787416b5571adf = \x_0 -> fmap fromFFIType (hs_bindgen_aa787416b5571adf_base (toFFIType x_0))
 {-| __C declaration:__ @g@
 
     __defined at:__ @types\/structs\/block_field.h 17:10@

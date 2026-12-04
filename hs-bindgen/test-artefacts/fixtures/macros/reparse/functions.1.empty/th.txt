@@ -100,7 +100,7 @@ foreign import ccall safe "hs_bindgen_9b92d478f1b3a709" hs_bindgen_9b92d478f1b3a
 -- __unique:__ @test_macrosreparsefunctions_1_emp_Example_Safe_foo@
 hs_bindgen_9b92d478f1b3a709 :: CInt -> IO ()
 -- __unique:__ @test_macrosreparsefunctions_1_emp_Example_Safe_foo@
-hs_bindgen_9b92d478f1b3a709 = \x_0 -> hs_bindgen_9b92d478f1b3a709_base (toFFIType x_0)
+hs_bindgen_9b92d478f1b3a709 = \x_0 -> fmap fromFFIType (hs_bindgen_9b92d478f1b3a709_base (toFFIType x_0))
 {-| __C declaration:__ @foo@
 
     __defined at:__ @macros\/reparse\/functions.h 7:6@
@@ -166,7 +166,7 @@ foreign import ccall unsafe "hs_bindgen_630c30830ae4c332" hs_bindgen_630c30830ae
 -- __unique:__ @test_macrosreparsefunctions_1_emp_Example_Unsafe_foo@
 hs_bindgen_630c30830ae4c332 :: CInt -> IO ()
 -- __unique:__ @test_macrosreparsefunctions_1_emp_Example_Unsafe_foo@
-hs_bindgen_630c30830ae4c332 = \x_0 -> hs_bindgen_630c30830ae4c332_base (toFFIType x_0)
+hs_bindgen_630c30830ae4c332 = \x_0 -> fmap fromFFIType (hs_bindgen_630c30830ae4c332_base (toFFIType x_0))
 {-| __C declaration:__ @foo@
 
     __defined at:__ @macros\/reparse\/functions.h 7:6@

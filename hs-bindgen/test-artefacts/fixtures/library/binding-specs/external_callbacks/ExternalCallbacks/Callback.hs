@@ -23,7 +23,7 @@ hs_bindgen_3854dd8c57873539 =
   \fun0 ->
     fmap BG.castFunPtr (hs_bindgen_3854dd8c57873539_base (\x1 ->
                                                             \x2 ->
-                                                              fun0 (BG.fromFFIType x1) (BG.fromFFIType x2)))
+                                                              fmap BG.toFFIType (fun0 (BG.fromFFIType x1) (BG.fromFFIType x2))))
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr ExternalCallbacks.Handlers.Handlers -> BG.Ptr GeneratedSpecs.Same_header.Same_header -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_60917db5d1d671af_base ::
@@ -38,7 +38,7 @@ hs_bindgen_60917db5d1d671af =
   \funPtr0 ->
     \x1 ->
       \x2 ->
-        hs_bindgen_60917db5d1d671af_base (BG.castFunPtr funPtr0) (BG.toFFIType x1) (BG.toFFIType x2)
+        fmap BG.fromFFIType (hs_bindgen_60917db5d1d671af_base (BG.castFunPtr funPtr0) (BG.toFFIType x1) (BG.toFFIType x2))
 
 instance BG.ToFunPtr (BG.Ptr ExternalCallbacks.Handlers.Handlers -> BG.Ptr GeneratedSpecs.Same_header.Same_header -> IO ()) where
 

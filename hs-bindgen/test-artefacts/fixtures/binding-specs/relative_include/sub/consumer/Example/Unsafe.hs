@@ -11,7 +11,7 @@ module Example.Unsafe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <binding-specs/relative_include/sub/consumer.h>"
@@ -34,7 +34,7 @@ hs_bindgen_206a5cae524a3fcb ::
   -> IO ()
 hs_bindgen_206a5cae524a3fcb =
   \x0 ->
-    hs_bindgen_206a5cae524a3fcb_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_206a5cae524a3fcb_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @use_widget@
 

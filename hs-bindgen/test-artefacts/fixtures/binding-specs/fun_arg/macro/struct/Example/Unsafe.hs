@@ -18,7 +18,7 @@ import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import qualified M
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <binding-specs/fun_arg/macro/struct.h>"
@@ -71,7 +71,7 @@ hs_bindgen_9dbeca9fa307eee9 ::
   -> IO ()
 hs_bindgen_9dbeca9fa307eee9 =
   \x0 ->
-    hs_bindgen_9dbeca9fa307eee9_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_9dbeca9fa307eee9_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @foo@
 
@@ -99,7 +99,7 @@ hs_bindgen_fb94ee6f22de1d89 ::
   -> IO ()
 hs_bindgen_fb94ee6f22de1d89 =
   \x0 ->
-    hs_bindgen_fb94ee6f22de1d89_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_fb94ee6f22de1d89_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @fooA@
 
@@ -127,7 +127,7 @@ hs_bindgen_f8f83a7090687b7e ::
   -> IO ()
 hs_bindgen_f8f83a7090687b7e =
   \x0 ->
-    hs_bindgen_f8f83a7090687b7e_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_f8f83a7090687b7e_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @fooB@
 
@@ -155,7 +155,7 @@ hs_bindgen_f1d253a32d18ddb1 ::
   -> IO ()
 hs_bindgen_f1d253a32d18ddb1 =
   \x0 ->
-    hs_bindgen_f1d253a32d18ddb1_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_f1d253a32d18ddb1_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @fooC@
 
@@ -183,7 +183,7 @@ hs_bindgen_2ee0831a468707cf ::
   -> IO ()
 hs_bindgen_2ee0831a468707cf =
   \x0 ->
-    hs_bindgen_2ee0831a468707cf_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_2ee0831a468707cf_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @fooD@
 
@@ -211,7 +211,7 @@ hs_bindgen_21fc30db2a015ba1 ::
   -> IO ()
 hs_bindgen_21fc30db2a015ba1 =
   \x0 ->
-    hs_bindgen_21fc30db2a015ba1_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_21fc30db2a015ba1_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @fooE@
 

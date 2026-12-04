@@ -1258,7 +1258,7 @@ foreign import ccall safe "hs_bindgen_2743241662e587e2" hs_bindgen_2743241662e58
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo1@
 hs_bindgen_2743241662e587e2 :: IO ()
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo1@
-hs_bindgen_2743241662e587e2 = hs_bindgen_2743241662e587e2_base
+hs_bindgen_2743241662e587e2 = fmap fromFFIType hs_bindgen_2743241662e587e2_base
 {-| __C declaration:__ @foo1@
 
     __defined at:__ @comprehensive\/smoke.h 10:9@
@@ -1280,7 +1280,7 @@ foreign import ccall safe "hs_bindgen_ca1ea7ed39cf6882" hs_bindgen_ca1ea7ed39cf6
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo2@
 hs_bindgen_ca1ea7ed39cf6882 :: CInt -> IO ()
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo2@
-hs_bindgen_ca1ea7ed39cf6882 = \x_0 -> hs_bindgen_ca1ea7ed39cf6882_base (toFFIType x_0)
+hs_bindgen_ca1ea7ed39cf6882 = \x_0 -> fmap fromFFIType (hs_bindgen_ca1ea7ed39cf6882_base (toFFIType x_0))
 {-| __C declaration:__ @foo2@
 
     __defined at:__ @comprehensive\/smoke.h 11:9@
@@ -1303,7 +1303,7 @@ foreign import ccall safe "hs_bindgen_f0e8a93d6c4bd770" hs_bindgen_f0e8a93d6c4bd
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo3@
 hs_bindgen_f0e8a93d6c4bd770 :: CInt -> CInt -> IO ()
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo3@
-hs_bindgen_f0e8a93d6c4bd770 = \x_0 -> \x_1 -> hs_bindgen_f0e8a93d6c4bd770_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_f0e8a93d6c4bd770 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_f0e8a93d6c4bd770_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @foo3@
 
     __defined at:__ @comprehensive\/smoke.h 12:9@
@@ -1924,7 +1924,7 @@ foreign import ccall unsafe "hs_bindgen_c3403d27760c03de" hs_bindgen_c3403d27760
 -- __unique:__ @test_comprehensivesmoke_Example_Unsafe_foo1@
 hs_bindgen_c3403d27760c03de :: IO ()
 -- __unique:__ @test_comprehensivesmoke_Example_Unsafe_foo1@
-hs_bindgen_c3403d27760c03de = hs_bindgen_c3403d27760c03de_base
+hs_bindgen_c3403d27760c03de = fmap fromFFIType hs_bindgen_c3403d27760c03de_base
 {-| __C declaration:__ @foo1@
 
     __defined at:__ @comprehensive\/smoke.h 10:9@
@@ -1946,7 +1946,7 @@ foreign import ccall unsafe "hs_bindgen_4be46c6638f43029" hs_bindgen_4be46c6638f
 -- __unique:__ @test_comprehensivesmoke_Example_Unsafe_foo2@
 hs_bindgen_4be46c6638f43029 :: CInt -> IO ()
 -- __unique:__ @test_comprehensivesmoke_Example_Unsafe_foo2@
-hs_bindgen_4be46c6638f43029 = \x_0 -> hs_bindgen_4be46c6638f43029_base (toFFIType x_0)
+hs_bindgen_4be46c6638f43029 = \x_0 -> fmap fromFFIType (hs_bindgen_4be46c6638f43029_base (toFFIType x_0))
 {-| __C declaration:__ @foo2@
 
     __defined at:__ @comprehensive\/smoke.h 11:9@
@@ -1969,7 +1969,7 @@ foreign import ccall unsafe "hs_bindgen_e8661399efa3c25e" hs_bindgen_e8661399efa
 -- __unique:__ @test_comprehensivesmoke_Example_Unsafe_foo3@
 hs_bindgen_e8661399efa3c25e :: CInt -> CInt -> IO ()
 -- __unique:__ @test_comprehensivesmoke_Example_Unsafe_foo3@
-hs_bindgen_e8661399efa3c25e = \x_0 -> \x_1 -> hs_bindgen_e8661399efa3c25e_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_e8661399efa3c25e = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_e8661399efa3c25e_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @foo3@
 
     __defined at:__ @comprehensive\/smoke.h 12:9@

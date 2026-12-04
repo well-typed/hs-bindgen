@@ -126,7 +126,7 @@ foreign import ccall safe "hs_bindgen_d3aecc79bd3c1993" hs_bindgen_d3aecc79bd3c1
 -- __unique:__ @test_edgecasesflam_functions_Example_Safe_vector_free@
 hs_bindgen_d3aecc79bd3c1993 :: Ptr Vector -> IO ()
 -- __unique:__ @test_edgecasesflam_functions_Example_Safe_vector_free@
-hs_bindgen_d3aecc79bd3c1993 = \x_0 -> hs_bindgen_d3aecc79bd3c1993_base (toFFIType x_0)
+hs_bindgen_d3aecc79bd3c1993 = \x_0 -> fmap fromFFIType (hs_bindgen_d3aecc79bd3c1993_base (toFFIType x_0))
 {-| __C declaration:__ @vector_free@
 
     __defined at:__ @edge-cases\/flam_functions.h 8:6@
@@ -148,7 +148,7 @@ foreign import ccall safe "hs_bindgen_bfc48cbf5e4cc2ca" hs_bindgen_bfc48cbf5e4cc
 -- __unique:__ @test_edgecasesflam_functions_Example_Safe_vector_reverse@
 hs_bindgen_bfc48cbf5e4cc2ca :: Ptr Vector -> IO ()
 -- __unique:__ @test_edgecasesflam_functions_Example_Safe_vector_reverse@
-hs_bindgen_bfc48cbf5e4cc2ca = \x_0 -> hs_bindgen_bfc48cbf5e4cc2ca_base (toFFIType x_0)
+hs_bindgen_bfc48cbf5e4cc2ca = \x_0 -> fmap fromFFIType (hs_bindgen_bfc48cbf5e4cc2ca_base (toFFIType x_0))
 {-| __C declaration:__ @vector_reverse@
 
     __defined at:__ @edge-cases\/flam_functions.h 10:6@
@@ -192,7 +192,7 @@ foreign import ccall unsafe "hs_bindgen_2fb197c3fb9a75a3" hs_bindgen_2fb197c3fb9
 -- __unique:__ @test_edgecasesflam_functions_Example_Unsafe_vector_free@
 hs_bindgen_2fb197c3fb9a75a3 :: Ptr Vector -> IO ()
 -- __unique:__ @test_edgecasesflam_functions_Example_Unsafe_vector_free@
-hs_bindgen_2fb197c3fb9a75a3 = \x_0 -> hs_bindgen_2fb197c3fb9a75a3_base (toFFIType x_0)
+hs_bindgen_2fb197c3fb9a75a3 = \x_0 -> fmap fromFFIType (hs_bindgen_2fb197c3fb9a75a3_base (toFFIType x_0))
 {-| __C declaration:__ @vector_free@
 
     __defined at:__ @edge-cases\/flam_functions.h 8:6@
@@ -214,7 +214,7 @@ foreign import ccall unsafe "hs_bindgen_c3965610d4826d1a" hs_bindgen_c3965610d48
 -- __unique:__ @test_edgecasesflam_functions_Example_Unsafe_vector_reverse@
 hs_bindgen_c3965610d4826d1a :: Ptr Vector -> IO ()
 -- __unique:__ @test_edgecasesflam_functions_Example_Unsafe_vector_reverse@
-hs_bindgen_c3965610d4826d1a = \x_0 -> hs_bindgen_c3965610d4826d1a_base (toFFIType x_0)
+hs_bindgen_c3965610d4826d1a = \x_0 -> fmap fromFFIType (hs_bindgen_c3965610d4826d1a_base (toFFIType x_0))
 {-| __C declaration:__ @vector_reverse@
 
     __defined at:__ @edge-cases\/flam_functions.h 10:6@

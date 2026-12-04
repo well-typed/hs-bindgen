@@ -120,7 +120,7 @@ foreign import ccall unsafe "hs_bindgen_9ea56ae4fab9a418" hs_bindgen_9ea56ae4fab
 -- __unique:__ @test_functionssimple_func_Example_Unsafe_no_args@
 hs_bindgen_9ea56ae4fab9a418 :: IO ()
 hs_bindgen_9ea56ae4fab9a418 =
-  hs_bindgen_9ea56ae4fab9a418_base
+  fmap BG.fromFFIType hs_bindgen_9ea56ae4fab9a418_base
 
 {-| __C declaration:__ @no_args@
 
@@ -138,7 +138,7 @@ foreign import ccall unsafe "hs_bindgen_a3d1783059ec7820" hs_bindgen_a3d1783059e
 -- __unique:__ @test_functionssimple_func_Example_Unsafe_no_args_no_void@
 hs_bindgen_a3d1783059ec7820 :: IO ()
 hs_bindgen_a3d1783059ec7820 =
-  hs_bindgen_a3d1783059ec7820_base
+  fmap BG.fromFFIType hs_bindgen_a3d1783059ec7820_base
 
 {-| __C declaration:__ @no_args_no_void@
 

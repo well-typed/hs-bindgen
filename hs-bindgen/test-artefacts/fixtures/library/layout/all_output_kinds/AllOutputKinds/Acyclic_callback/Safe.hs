@@ -11,7 +11,7 @@ module AllOutputKinds.Acyclic_callback.Safe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import AllOutputKinds.Acyclic_callback
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <all_output_kinds.h>"
@@ -34,7 +34,7 @@ hs_bindgen_0038bd779d46aea0 ::
   -> IO ()
 hs_bindgen_0038bd779d46aea0 =
   \x0 ->
-    hs_bindgen_0038bd779d46aea0_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_0038bd779d46aea0_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @acyclic_callback_register@
 

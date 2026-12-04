@@ -426,7 +426,7 @@ foreign import ccall safe "hs_bindgen_3f27c62fb190454a" hs_bindgen_3f27c62fb1904
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f0@
 hs_bindgen_3f27c62fb190454a :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f0@
-hs_bindgen_3f27c62fb190454a = hs_bindgen_3f27c62fb190454a_base
+hs_bindgen_3f27c62fb190454a = fmap fromFFIType hs_bindgen_3f27c62fb190454a_base
 {-| __C declaration:__ @f0@
 
     __defined at:__ @attributes\/visibility\/functions.h 14:56@
@@ -447,7 +447,7 @@ foreign import ccall safe "hs_bindgen_1baf9aba48bb8585" hs_bindgen_1baf9aba48bb8
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f1@
 hs_bindgen_1baf9aba48bb8585 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f1@
-hs_bindgen_1baf9aba48bb8585 = hs_bindgen_1baf9aba48bb8585_base
+hs_bindgen_1baf9aba48bb8585 = fmap fromFFIType hs_bindgen_1baf9aba48bb8585_base
 {-| __C declaration:__ @f1@
 
     __defined at:__ @attributes\/visibility\/functions.h 15:56@
@@ -468,7 +468,7 @@ foreign import ccall safe "hs_bindgen_9de994ef69391f75" hs_bindgen_9de994ef69391
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f2@
 hs_bindgen_9de994ef69391f75 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f2@
-hs_bindgen_9de994ef69391f75 = hs_bindgen_9de994ef69391f75_base
+hs_bindgen_9de994ef69391f75 = fmap fromFFIType hs_bindgen_9de994ef69391f75_base
 {-| __C declaration:__ @f2@
 
     __defined at:__ @attributes\/visibility\/functions.h 16:56@
@@ -489,7 +489,7 @@ foreign import ccall safe "hs_bindgen_e7b6b3fe1e458b05" hs_bindgen_e7b6b3fe1e458
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f3@
 hs_bindgen_e7b6b3fe1e458b05 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f3@
-hs_bindgen_e7b6b3fe1e458b05 = hs_bindgen_e7b6b3fe1e458b05_base
+hs_bindgen_e7b6b3fe1e458b05 = fmap fromFFIType hs_bindgen_e7b6b3fe1e458b05_base
 {-| __C declaration:__ @f3@
 
     __defined at:__ @attributes\/visibility\/functions.h 17:56@
@@ -510,7 +510,7 @@ foreign import ccall safe "hs_bindgen_55f6714f782d28a7" hs_bindgen_55f6714f782d2
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f4@
 hs_bindgen_55f6714f782d28a7 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f4@
-hs_bindgen_55f6714f782d28a7 = hs_bindgen_55f6714f782d28a7_base
+hs_bindgen_55f6714f782d28a7 = fmap fromFFIType hs_bindgen_55f6714f782d28a7_base
 {-| __C declaration:__ @f4@
 
     __defined at:__ @attributes\/visibility\/functions.h 18:56@
@@ -531,7 +531,7 @@ foreign import ccall safe "hs_bindgen_08ec707e7bc17377" hs_bindgen_08ec707e7bc17
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f5@
 hs_bindgen_08ec707e7bc17377 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f5@
-hs_bindgen_08ec707e7bc17377 = hs_bindgen_08ec707e7bc17377_base
+hs_bindgen_08ec707e7bc17377 = fmap fromFFIType hs_bindgen_08ec707e7bc17377_base
 {-| __C declaration:__ @f5@
 
     __defined at:__ @attributes\/visibility\/functions.h 21:56@
@@ -552,7 +552,7 @@ foreign import ccall safe "hs_bindgen_610d965a82ee5d22" hs_bindgen_610d965a82ee5
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f6@
 hs_bindgen_610d965a82ee5d22 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f6@
-hs_bindgen_610d965a82ee5d22 = hs_bindgen_610d965a82ee5d22_base
+hs_bindgen_610d965a82ee5d22 = fmap fromFFIType hs_bindgen_610d965a82ee5d22_base
 {-| __C declaration:__ @f6@
 
     __defined at:__ @attributes\/visibility\/functions.h 22:56@
@@ -573,7 +573,7 @@ foreign import ccall safe "hs_bindgen_5f54d7b893c2f695" hs_bindgen_5f54d7b893c2f
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f7@
 hs_bindgen_5f54d7b893c2f695 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f7@
-hs_bindgen_5f54d7b893c2f695 = hs_bindgen_5f54d7b893c2f695_base
+hs_bindgen_5f54d7b893c2f695 = fmap fromFFIType hs_bindgen_5f54d7b893c2f695_base
 {-| __C declaration:__ @f7@
 
     __defined at:__ @attributes\/visibility\/functions.h 23:56@
@@ -594,7 +594,7 @@ foreign import ccall safe "hs_bindgen_219c458bfad16b17" hs_bindgen_219c458bfad16
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f8@
 hs_bindgen_219c458bfad16b17 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f8@
-hs_bindgen_219c458bfad16b17 = hs_bindgen_219c458bfad16b17_base
+hs_bindgen_219c458bfad16b17 = fmap fromFFIType hs_bindgen_219c458bfad16b17_base
 {-| __C declaration:__ @f8@
 
     __defined at:__ @attributes\/visibility\/functions.h 24:56@
@@ -615,7 +615,7 @@ foreign import ccall safe "hs_bindgen_5d3fb29d7697a006" hs_bindgen_5d3fb29d7697a
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f9@
 hs_bindgen_5d3fb29d7697a006 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f9@
-hs_bindgen_5d3fb29d7697a006 = hs_bindgen_5d3fb29d7697a006_base
+hs_bindgen_5d3fb29d7697a006 = fmap fromFFIType hs_bindgen_5d3fb29d7697a006_base
 {-| __C declaration:__ @f9@
 
     __defined at:__ @attributes\/visibility\/functions.h 25:56@
@@ -636,7 +636,7 @@ foreign import ccall safe "hs_bindgen_5064aed792451d33" hs_bindgen_5064aed792451
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f10@
 hs_bindgen_5064aed792451d33 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f10@
-hs_bindgen_5064aed792451d33 = hs_bindgen_5064aed792451d33_base
+hs_bindgen_5064aed792451d33 = fmap fromFFIType hs_bindgen_5064aed792451d33_base
 {-| __C declaration:__ @f10@
 
     __defined at:__ @attributes\/visibility\/functions.h 28:56@
@@ -657,7 +657,7 @@ foreign import ccall safe "hs_bindgen_25e0cdea1045ed28" hs_bindgen_25e0cdea1045e
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f11@
 hs_bindgen_25e0cdea1045ed28 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f11@
-hs_bindgen_25e0cdea1045ed28 = hs_bindgen_25e0cdea1045ed28_base
+hs_bindgen_25e0cdea1045ed28 = fmap fromFFIType hs_bindgen_25e0cdea1045ed28_base
 {-| __C declaration:__ @f11@
 
     __defined at:__ @attributes\/visibility\/functions.h 29:56@
@@ -678,7 +678,7 @@ foreign import ccall safe "hs_bindgen_729b9541b191c0a9" hs_bindgen_729b9541b191c
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f12@
 hs_bindgen_729b9541b191c0a9 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f12@
-hs_bindgen_729b9541b191c0a9 = hs_bindgen_729b9541b191c0a9_base
+hs_bindgen_729b9541b191c0a9 = fmap fromFFIType hs_bindgen_729b9541b191c0a9_base
 {-| __C declaration:__ @f12@
 
     __defined at:__ @attributes\/visibility\/functions.h 30:56@
@@ -699,7 +699,7 @@ foreign import ccall safe "hs_bindgen_570476629e39b1ad" hs_bindgen_570476629e39b
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f13@
 hs_bindgen_570476629e39b1ad :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f13@
-hs_bindgen_570476629e39b1ad = hs_bindgen_570476629e39b1ad_base
+hs_bindgen_570476629e39b1ad = fmap fromFFIType hs_bindgen_570476629e39b1ad_base
 {-| __C declaration:__ @f13@
 
     __defined at:__ @attributes\/visibility\/functions.h 31:56@
@@ -720,7 +720,7 @@ foreign import ccall safe "hs_bindgen_094d4428896cec1a" hs_bindgen_094d4428896ce
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f14@
 hs_bindgen_094d4428896cec1a :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f14@
-hs_bindgen_094d4428896cec1a = hs_bindgen_094d4428896cec1a_base
+hs_bindgen_094d4428896cec1a = fmap fromFFIType hs_bindgen_094d4428896cec1a_base
 {-| __C declaration:__ @f14@
 
     __defined at:__ @attributes\/visibility\/functions.h 32:56@
@@ -741,7 +741,7 @@ foreign import ccall safe "hs_bindgen_a15c67349afb7d1b" hs_bindgen_a15c67349afb7
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f15@
 hs_bindgen_a15c67349afb7d1b :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f15@
-hs_bindgen_a15c67349afb7d1b = hs_bindgen_a15c67349afb7d1b_base
+hs_bindgen_a15c67349afb7d1b = fmap fromFFIType hs_bindgen_a15c67349afb7d1b_base
 {-| __C declaration:__ @f15@
 
     __defined at:__ @attributes\/visibility\/functions.h 35:56@
@@ -762,7 +762,7 @@ foreign import ccall safe "hs_bindgen_024506459e135eeb" hs_bindgen_024506459e135
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f16@
 hs_bindgen_024506459e135eeb :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f16@
-hs_bindgen_024506459e135eeb = hs_bindgen_024506459e135eeb_base
+hs_bindgen_024506459e135eeb = fmap fromFFIType hs_bindgen_024506459e135eeb_base
 {-| __C declaration:__ @f16@
 
     __defined at:__ @attributes\/visibility\/functions.h 36:56@
@@ -783,7 +783,7 @@ foreign import ccall safe "hs_bindgen_8297e7356e9a3699" hs_bindgen_8297e7356e9a3
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f17@
 hs_bindgen_8297e7356e9a3699 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f17@
-hs_bindgen_8297e7356e9a3699 = hs_bindgen_8297e7356e9a3699_base
+hs_bindgen_8297e7356e9a3699 = fmap fromFFIType hs_bindgen_8297e7356e9a3699_base
 {-| __C declaration:__ @f17@
 
     __defined at:__ @attributes\/visibility\/functions.h 37:56@
@@ -804,7 +804,7 @@ foreign import ccall safe "hs_bindgen_8c9d69b89b46c409" hs_bindgen_8c9d69b89b46c
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f18@
 hs_bindgen_8c9d69b89b46c409 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f18@
-hs_bindgen_8c9d69b89b46c409 = hs_bindgen_8c9d69b89b46c409_base
+hs_bindgen_8c9d69b89b46c409 = fmap fromFFIType hs_bindgen_8c9d69b89b46c409_base
 {-| __C declaration:__ @f18@
 
     __defined at:__ @attributes\/visibility\/functions.h 38:56@
@@ -825,7 +825,7 @@ foreign import ccall safe "hs_bindgen_411e20c811bb4f75" hs_bindgen_411e20c811bb4
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f19@
 hs_bindgen_411e20c811bb4f75 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f19@
-hs_bindgen_411e20c811bb4f75 = hs_bindgen_411e20c811bb4f75_base
+hs_bindgen_411e20c811bb4f75 = fmap fromFFIType hs_bindgen_411e20c811bb4f75_base
 {-| __C declaration:__ @f19@
 
     __defined at:__ @attributes\/visibility\/functions.h 39:56@
@@ -846,7 +846,7 @@ foreign import ccall safe "hs_bindgen_57573c31920ee01d" hs_bindgen_57573c31920ee
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f20@
 hs_bindgen_57573c31920ee01d :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f20@
-hs_bindgen_57573c31920ee01d = hs_bindgen_57573c31920ee01d_base
+hs_bindgen_57573c31920ee01d = fmap fromFFIType hs_bindgen_57573c31920ee01d_base
 {-| __C declaration:__ @f20@
 
     __defined at:__ @attributes\/visibility\/functions.h 42:56@
@@ -867,7 +867,7 @@ foreign import ccall safe "hs_bindgen_0f3e02be6a27086a" hs_bindgen_0f3e02be6a270
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f21@
 hs_bindgen_0f3e02be6a27086a :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f21@
-hs_bindgen_0f3e02be6a27086a = hs_bindgen_0f3e02be6a27086a_base
+hs_bindgen_0f3e02be6a27086a = fmap fromFFIType hs_bindgen_0f3e02be6a27086a_base
 {-| __C declaration:__ @f21@
 
     __defined at:__ @attributes\/visibility\/functions.h 43:56@
@@ -888,7 +888,7 @@ foreign import ccall safe "hs_bindgen_03810317ee329129" hs_bindgen_03810317ee329
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f22@
 hs_bindgen_03810317ee329129 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f22@
-hs_bindgen_03810317ee329129 = hs_bindgen_03810317ee329129_base
+hs_bindgen_03810317ee329129 = fmap fromFFIType hs_bindgen_03810317ee329129_base
 {-| __C declaration:__ @f22@
 
     __defined at:__ @attributes\/visibility\/functions.h 44:56@
@@ -909,7 +909,7 @@ foreign import ccall safe "hs_bindgen_e2fd13d795062844" hs_bindgen_e2fd13d795062
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f23@
 hs_bindgen_e2fd13d795062844 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f23@
-hs_bindgen_e2fd13d795062844 = hs_bindgen_e2fd13d795062844_base
+hs_bindgen_e2fd13d795062844 = fmap fromFFIType hs_bindgen_e2fd13d795062844_base
 {-| __C declaration:__ @f23@
 
     __defined at:__ @attributes\/visibility\/functions.h 45:56@
@@ -930,7 +930,7 @@ foreign import ccall safe "hs_bindgen_87272e2adfb6015b" hs_bindgen_87272e2adfb60
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f24@
 hs_bindgen_87272e2adfb6015b :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f24@
-hs_bindgen_87272e2adfb6015b = hs_bindgen_87272e2adfb6015b_base
+hs_bindgen_87272e2adfb6015b = fmap fromFFIType hs_bindgen_87272e2adfb6015b_base
 {-| __C declaration:__ @f24@
 
     __defined at:__ @attributes\/visibility\/functions.h 46:56@
@@ -951,7 +951,7 @@ foreign import ccall safe "hs_bindgen_b573824e77968985" hs_bindgen_b573824e77968
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f25@
 hs_bindgen_b573824e77968985 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f25@
-hs_bindgen_b573824e77968985 = hs_bindgen_b573824e77968985_base
+hs_bindgen_b573824e77968985 = fmap fromFFIType hs_bindgen_b573824e77968985_base
 {-| __C declaration:__ @f25@
 
     __defined at:__ @attributes\/visibility\/functions.h 49:56@
@@ -972,7 +972,7 @@ foreign import ccall safe "hs_bindgen_9b5ba03996903917" hs_bindgen_9b5ba03996903
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f26@
 hs_bindgen_9b5ba03996903917 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f26@
-hs_bindgen_9b5ba03996903917 = hs_bindgen_9b5ba03996903917_base
+hs_bindgen_9b5ba03996903917 = fmap fromFFIType hs_bindgen_9b5ba03996903917_base
 {-| __C declaration:__ @f26@
 
     __defined at:__ @attributes\/visibility\/functions.h 50:56@
@@ -993,7 +993,7 @@ foreign import ccall safe "hs_bindgen_4d6e2dac36287b1e" hs_bindgen_4d6e2dac36287
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f27@
 hs_bindgen_4d6e2dac36287b1e :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f27@
-hs_bindgen_4d6e2dac36287b1e = hs_bindgen_4d6e2dac36287b1e_base
+hs_bindgen_4d6e2dac36287b1e = fmap fromFFIType hs_bindgen_4d6e2dac36287b1e_base
 {-| __C declaration:__ @f27@
 
     __defined at:__ @attributes\/visibility\/functions.h 51:56@
@@ -1014,7 +1014,7 @@ foreign import ccall safe "hs_bindgen_d8e66fca82e1889d" hs_bindgen_d8e66fca82e18
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f28@
 hs_bindgen_d8e66fca82e1889d :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f28@
-hs_bindgen_d8e66fca82e1889d = hs_bindgen_d8e66fca82e1889d_base
+hs_bindgen_d8e66fca82e1889d = fmap fromFFIType hs_bindgen_d8e66fca82e1889d_base
 {-| __C declaration:__ @f28@
 
     __defined at:__ @attributes\/visibility\/functions.h 52:56@
@@ -1035,7 +1035,7 @@ foreign import ccall safe "hs_bindgen_600c38ba2dfb8c71" hs_bindgen_600c38ba2dfb8
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f29@
 hs_bindgen_600c38ba2dfb8c71 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Safe_f29@
-hs_bindgen_600c38ba2dfb8c71 = hs_bindgen_600c38ba2dfb8c71_base
+hs_bindgen_600c38ba2dfb8c71 = fmap fromFFIType hs_bindgen_600c38ba2dfb8c71_base
 {-| __C declaration:__ @f29@
 
     __defined at:__ @attributes\/visibility\/functions.h 53:56@
@@ -1056,7 +1056,7 @@ foreign import ccall unsafe "hs_bindgen_effdd993df42b356" hs_bindgen_effdd993df4
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f0@
 hs_bindgen_effdd993df42b356 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f0@
-hs_bindgen_effdd993df42b356 = hs_bindgen_effdd993df42b356_base
+hs_bindgen_effdd993df42b356 = fmap fromFFIType hs_bindgen_effdd993df42b356_base
 {-| __C declaration:__ @f0@
 
     __defined at:__ @attributes\/visibility\/functions.h 14:56@
@@ -1077,7 +1077,7 @@ foreign import ccall unsafe "hs_bindgen_8197d65e56e329f3" hs_bindgen_8197d65e56e
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f1@
 hs_bindgen_8197d65e56e329f3 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f1@
-hs_bindgen_8197d65e56e329f3 = hs_bindgen_8197d65e56e329f3_base
+hs_bindgen_8197d65e56e329f3 = fmap fromFFIType hs_bindgen_8197d65e56e329f3_base
 {-| __C declaration:__ @f1@
 
     __defined at:__ @attributes\/visibility\/functions.h 15:56@
@@ -1098,7 +1098,7 @@ foreign import ccall unsafe "hs_bindgen_d39f970af8a8a222" hs_bindgen_d39f970af8a
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f2@
 hs_bindgen_d39f970af8a8a222 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f2@
-hs_bindgen_d39f970af8a8a222 = hs_bindgen_d39f970af8a8a222_base
+hs_bindgen_d39f970af8a8a222 = fmap fromFFIType hs_bindgen_d39f970af8a8a222_base
 {-| __C declaration:__ @f2@
 
     __defined at:__ @attributes\/visibility\/functions.h 16:56@
@@ -1119,7 +1119,7 @@ foreign import ccall unsafe "hs_bindgen_be64763ec1549ecf" hs_bindgen_be64763ec15
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f3@
 hs_bindgen_be64763ec1549ecf :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f3@
-hs_bindgen_be64763ec1549ecf = hs_bindgen_be64763ec1549ecf_base
+hs_bindgen_be64763ec1549ecf = fmap fromFFIType hs_bindgen_be64763ec1549ecf_base
 {-| __C declaration:__ @f3@
 
     __defined at:__ @attributes\/visibility\/functions.h 17:56@
@@ -1140,7 +1140,7 @@ foreign import ccall unsafe "hs_bindgen_79aec631efd41b2a" hs_bindgen_79aec631efd
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f4@
 hs_bindgen_79aec631efd41b2a :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f4@
-hs_bindgen_79aec631efd41b2a = hs_bindgen_79aec631efd41b2a_base
+hs_bindgen_79aec631efd41b2a = fmap fromFFIType hs_bindgen_79aec631efd41b2a_base
 {-| __C declaration:__ @f4@
 
     __defined at:__ @attributes\/visibility\/functions.h 18:56@
@@ -1161,7 +1161,7 @@ foreign import ccall unsafe "hs_bindgen_def05384051a5dd9" hs_bindgen_def05384051
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f5@
 hs_bindgen_def05384051a5dd9 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f5@
-hs_bindgen_def05384051a5dd9 = hs_bindgen_def05384051a5dd9_base
+hs_bindgen_def05384051a5dd9 = fmap fromFFIType hs_bindgen_def05384051a5dd9_base
 {-| __C declaration:__ @f5@
 
     __defined at:__ @attributes\/visibility\/functions.h 21:56@
@@ -1182,7 +1182,7 @@ foreign import ccall unsafe "hs_bindgen_92d1f9974393a261" hs_bindgen_92d1f997439
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f6@
 hs_bindgen_92d1f9974393a261 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f6@
-hs_bindgen_92d1f9974393a261 = hs_bindgen_92d1f9974393a261_base
+hs_bindgen_92d1f9974393a261 = fmap fromFFIType hs_bindgen_92d1f9974393a261_base
 {-| __C declaration:__ @f6@
 
     __defined at:__ @attributes\/visibility\/functions.h 22:56@
@@ -1203,7 +1203,7 @@ foreign import ccall unsafe "hs_bindgen_90f3068e094c2abd" hs_bindgen_90f3068e094
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f7@
 hs_bindgen_90f3068e094c2abd :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f7@
-hs_bindgen_90f3068e094c2abd = hs_bindgen_90f3068e094c2abd_base
+hs_bindgen_90f3068e094c2abd = fmap fromFFIType hs_bindgen_90f3068e094c2abd_base
 {-| __C declaration:__ @f7@
 
     __defined at:__ @attributes\/visibility\/functions.h 23:56@
@@ -1224,7 +1224,7 @@ foreign import ccall unsafe "hs_bindgen_6d1cfd91b3d13e55" hs_bindgen_6d1cfd91b3d
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f8@
 hs_bindgen_6d1cfd91b3d13e55 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f8@
-hs_bindgen_6d1cfd91b3d13e55 = hs_bindgen_6d1cfd91b3d13e55_base
+hs_bindgen_6d1cfd91b3d13e55 = fmap fromFFIType hs_bindgen_6d1cfd91b3d13e55_base
 {-| __C declaration:__ @f8@
 
     __defined at:__ @attributes\/visibility\/functions.h 24:56@
@@ -1245,7 +1245,7 @@ foreign import ccall unsafe "hs_bindgen_d35fb9045bcdab71" hs_bindgen_d35fb9045bc
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f9@
 hs_bindgen_d35fb9045bcdab71 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f9@
-hs_bindgen_d35fb9045bcdab71 = hs_bindgen_d35fb9045bcdab71_base
+hs_bindgen_d35fb9045bcdab71 = fmap fromFFIType hs_bindgen_d35fb9045bcdab71_base
 {-| __C declaration:__ @f9@
 
     __defined at:__ @attributes\/visibility\/functions.h 25:56@
@@ -1266,7 +1266,7 @@ foreign import ccall unsafe "hs_bindgen_40c723b61f2bee28" hs_bindgen_40c723b61f2
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f10@
 hs_bindgen_40c723b61f2bee28 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f10@
-hs_bindgen_40c723b61f2bee28 = hs_bindgen_40c723b61f2bee28_base
+hs_bindgen_40c723b61f2bee28 = fmap fromFFIType hs_bindgen_40c723b61f2bee28_base
 {-| __C declaration:__ @f10@
 
     __defined at:__ @attributes\/visibility\/functions.h 28:56@
@@ -1287,7 +1287,7 @@ foreign import ccall unsafe "hs_bindgen_53a546d2dc84168b" hs_bindgen_53a546d2dc8
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f11@
 hs_bindgen_53a546d2dc84168b :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f11@
-hs_bindgen_53a546d2dc84168b = hs_bindgen_53a546d2dc84168b_base
+hs_bindgen_53a546d2dc84168b = fmap fromFFIType hs_bindgen_53a546d2dc84168b_base
 {-| __C declaration:__ @f11@
 
     __defined at:__ @attributes\/visibility\/functions.h 29:56@
@@ -1308,7 +1308,7 @@ foreign import ccall unsafe "hs_bindgen_47e1da4038b5a9b4" hs_bindgen_47e1da4038b
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f12@
 hs_bindgen_47e1da4038b5a9b4 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f12@
-hs_bindgen_47e1da4038b5a9b4 = hs_bindgen_47e1da4038b5a9b4_base
+hs_bindgen_47e1da4038b5a9b4 = fmap fromFFIType hs_bindgen_47e1da4038b5a9b4_base
 {-| __C declaration:__ @f12@
 
     __defined at:__ @attributes\/visibility\/functions.h 30:56@
@@ -1329,7 +1329,7 @@ foreign import ccall unsafe "hs_bindgen_3b90be410cc76ded" hs_bindgen_3b90be410cc
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f13@
 hs_bindgen_3b90be410cc76ded :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f13@
-hs_bindgen_3b90be410cc76ded = hs_bindgen_3b90be410cc76ded_base
+hs_bindgen_3b90be410cc76ded = fmap fromFFIType hs_bindgen_3b90be410cc76ded_base
 {-| __C declaration:__ @f13@
 
     __defined at:__ @attributes\/visibility\/functions.h 31:56@
@@ -1350,7 +1350,7 @@ foreign import ccall unsafe "hs_bindgen_d7d157b17d6f4d9e" hs_bindgen_d7d157b17d6
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f14@
 hs_bindgen_d7d157b17d6f4d9e :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f14@
-hs_bindgen_d7d157b17d6f4d9e = hs_bindgen_d7d157b17d6f4d9e_base
+hs_bindgen_d7d157b17d6f4d9e = fmap fromFFIType hs_bindgen_d7d157b17d6f4d9e_base
 {-| __C declaration:__ @f14@
 
     __defined at:__ @attributes\/visibility\/functions.h 32:56@
@@ -1371,7 +1371,7 @@ foreign import ccall unsafe "hs_bindgen_32a0e71bc346c633" hs_bindgen_32a0e71bc34
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f15@
 hs_bindgen_32a0e71bc346c633 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f15@
-hs_bindgen_32a0e71bc346c633 = hs_bindgen_32a0e71bc346c633_base
+hs_bindgen_32a0e71bc346c633 = fmap fromFFIType hs_bindgen_32a0e71bc346c633_base
 {-| __C declaration:__ @f15@
 
     __defined at:__ @attributes\/visibility\/functions.h 35:56@
@@ -1392,7 +1392,7 @@ foreign import ccall unsafe "hs_bindgen_084799171b269718" hs_bindgen_084799171b2
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f16@
 hs_bindgen_084799171b269718 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f16@
-hs_bindgen_084799171b269718 = hs_bindgen_084799171b269718_base
+hs_bindgen_084799171b269718 = fmap fromFFIType hs_bindgen_084799171b269718_base
 {-| __C declaration:__ @f16@
 
     __defined at:__ @attributes\/visibility\/functions.h 36:56@
@@ -1413,7 +1413,7 @@ foreign import ccall unsafe "hs_bindgen_9399b438ad7d1540" hs_bindgen_9399b438ad7
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f17@
 hs_bindgen_9399b438ad7d1540 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f17@
-hs_bindgen_9399b438ad7d1540 = hs_bindgen_9399b438ad7d1540_base
+hs_bindgen_9399b438ad7d1540 = fmap fromFFIType hs_bindgen_9399b438ad7d1540_base
 {-| __C declaration:__ @f17@
 
     __defined at:__ @attributes\/visibility\/functions.h 37:56@
@@ -1434,7 +1434,7 @@ foreign import ccall unsafe "hs_bindgen_b0cfd100fa7549bb" hs_bindgen_b0cfd100fa7
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f18@
 hs_bindgen_b0cfd100fa7549bb :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f18@
-hs_bindgen_b0cfd100fa7549bb = hs_bindgen_b0cfd100fa7549bb_base
+hs_bindgen_b0cfd100fa7549bb = fmap fromFFIType hs_bindgen_b0cfd100fa7549bb_base
 {-| __C declaration:__ @f18@
 
     __defined at:__ @attributes\/visibility\/functions.h 38:56@
@@ -1455,7 +1455,7 @@ foreign import ccall unsafe "hs_bindgen_00c6e9c82555231a" hs_bindgen_00c6e9c8255
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f19@
 hs_bindgen_00c6e9c82555231a :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f19@
-hs_bindgen_00c6e9c82555231a = hs_bindgen_00c6e9c82555231a_base
+hs_bindgen_00c6e9c82555231a = fmap fromFFIType hs_bindgen_00c6e9c82555231a_base
 {-| __C declaration:__ @f19@
 
     __defined at:__ @attributes\/visibility\/functions.h 39:56@
@@ -1476,7 +1476,7 @@ foreign import ccall unsafe "hs_bindgen_6630b37e4a8fd258" hs_bindgen_6630b37e4a8
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f20@
 hs_bindgen_6630b37e4a8fd258 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f20@
-hs_bindgen_6630b37e4a8fd258 = hs_bindgen_6630b37e4a8fd258_base
+hs_bindgen_6630b37e4a8fd258 = fmap fromFFIType hs_bindgen_6630b37e4a8fd258_base
 {-| __C declaration:__ @f20@
 
     __defined at:__ @attributes\/visibility\/functions.h 42:56@
@@ -1497,7 +1497,7 @@ foreign import ccall unsafe "hs_bindgen_1e5e762b3fc32381" hs_bindgen_1e5e762b3fc
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f21@
 hs_bindgen_1e5e762b3fc32381 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f21@
-hs_bindgen_1e5e762b3fc32381 = hs_bindgen_1e5e762b3fc32381_base
+hs_bindgen_1e5e762b3fc32381 = fmap fromFFIType hs_bindgen_1e5e762b3fc32381_base
 {-| __C declaration:__ @f21@
 
     __defined at:__ @attributes\/visibility\/functions.h 43:56@
@@ -1518,7 +1518,7 @@ foreign import ccall unsafe "hs_bindgen_7a55ac9a1d761c51" hs_bindgen_7a55ac9a1d7
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f22@
 hs_bindgen_7a55ac9a1d761c51 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f22@
-hs_bindgen_7a55ac9a1d761c51 = hs_bindgen_7a55ac9a1d761c51_base
+hs_bindgen_7a55ac9a1d761c51 = fmap fromFFIType hs_bindgen_7a55ac9a1d761c51_base
 {-| __C declaration:__ @f22@
 
     __defined at:__ @attributes\/visibility\/functions.h 44:56@
@@ -1539,7 +1539,7 @@ foreign import ccall unsafe "hs_bindgen_6941e6411b943f0b" hs_bindgen_6941e6411b9
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f23@
 hs_bindgen_6941e6411b943f0b :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f23@
-hs_bindgen_6941e6411b943f0b = hs_bindgen_6941e6411b943f0b_base
+hs_bindgen_6941e6411b943f0b = fmap fromFFIType hs_bindgen_6941e6411b943f0b_base
 {-| __C declaration:__ @f23@
 
     __defined at:__ @attributes\/visibility\/functions.h 45:56@
@@ -1560,7 +1560,7 @@ foreign import ccall unsafe "hs_bindgen_654278bb511c1626" hs_bindgen_654278bb511
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f24@
 hs_bindgen_654278bb511c1626 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f24@
-hs_bindgen_654278bb511c1626 = hs_bindgen_654278bb511c1626_base
+hs_bindgen_654278bb511c1626 = fmap fromFFIType hs_bindgen_654278bb511c1626_base
 {-| __C declaration:__ @f24@
 
     __defined at:__ @attributes\/visibility\/functions.h 46:56@
@@ -1581,7 +1581,7 @@ foreign import ccall unsafe "hs_bindgen_5222f10cec613983" hs_bindgen_5222f10cec6
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f25@
 hs_bindgen_5222f10cec613983 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f25@
-hs_bindgen_5222f10cec613983 = hs_bindgen_5222f10cec613983_base
+hs_bindgen_5222f10cec613983 = fmap fromFFIType hs_bindgen_5222f10cec613983_base
 {-| __C declaration:__ @f25@
 
     __defined at:__ @attributes\/visibility\/functions.h 49:56@
@@ -1602,7 +1602,7 @@ foreign import ccall unsafe "hs_bindgen_aa77927916c2e213" hs_bindgen_aa77927916c
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f26@
 hs_bindgen_aa77927916c2e213 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f26@
-hs_bindgen_aa77927916c2e213 = hs_bindgen_aa77927916c2e213_base
+hs_bindgen_aa77927916c2e213 = fmap fromFFIType hs_bindgen_aa77927916c2e213_base
 {-| __C declaration:__ @f26@
 
     __defined at:__ @attributes\/visibility\/functions.h 50:56@
@@ -1623,7 +1623,7 @@ foreign import ccall unsafe "hs_bindgen_102db79a88a6b692" hs_bindgen_102db79a88a
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f27@
 hs_bindgen_102db79a88a6b692 :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f27@
-hs_bindgen_102db79a88a6b692 = hs_bindgen_102db79a88a6b692_base
+hs_bindgen_102db79a88a6b692 = fmap fromFFIType hs_bindgen_102db79a88a6b692_base
 {-| __C declaration:__ @f27@
 
     __defined at:__ @attributes\/visibility\/functions.h 51:56@
@@ -1644,7 +1644,7 @@ foreign import ccall unsafe "hs_bindgen_d475a551dd32819d" hs_bindgen_d475a551dd3
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f28@
 hs_bindgen_d475a551dd32819d :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f28@
-hs_bindgen_d475a551dd32819d = hs_bindgen_d475a551dd32819d_base
+hs_bindgen_d475a551dd32819d = fmap fromFFIType hs_bindgen_d475a551dd32819d_base
 {-| __C declaration:__ @f28@
 
     __defined at:__ @attributes\/visibility\/functions.h 52:56@
@@ -1665,7 +1665,7 @@ foreign import ccall unsafe "hs_bindgen_afb63d27b0dea11b" hs_bindgen_afb63d27b0d
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f29@
 hs_bindgen_afb63d27b0dea11b :: IO ()
 -- __unique:__ @test_attributesvisibilityfunction_Example_Unsafe_f29@
-hs_bindgen_afb63d27b0dea11b = hs_bindgen_afb63d27b0dea11b_base
+hs_bindgen_afb63d27b0dea11b = fmap fromFFIType hs_bindgen_afb63d27b0dea11b_base
 {-| __C declaration:__ @f29@
 
     __defined at:__ @attributes\/visibility\/functions.h 53:56@

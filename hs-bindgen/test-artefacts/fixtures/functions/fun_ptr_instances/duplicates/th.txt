@@ -190,7 +190,7 @@ foreign import ccall safe "wrapper" hs_bindgen_938f852d69e4b718_base ::
 hs_bindgen_938f852d69e4b718 :: (T -> IO ()) ->
                                IO (FunPtr (T -> IO ()))
 -- __unique:__ @instance ToFunPtr (T -> IO ())@
-hs_bindgen_938f852d69e4b718 = \fun_0 -> fmap castFunPtr (hs_bindgen_938f852d69e4b718_base (\x_1 -> fun_0 (fromFFIType x_1)))
+hs_bindgen_938f852d69e4b718 = \fun_0 -> fmap castFunPtr (hs_bindgen_938f852d69e4b718_base (\x_1 -> fmap toFFIType (fun_0 (fromFFIType x_1))))
 -- __unique:__ @instance FromFunPtr (T -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_aa40e997bef5d441_base ::
     FunPtr (CInt -> IO ())
@@ -199,7 +199,7 @@ foreign import ccall safe "dynamic" hs_bindgen_aa40e997bef5d441_base ::
 -- __unique:__ @instance FromFunPtr (T -> IO ())@
 hs_bindgen_aa40e997bef5d441 :: FunPtr (T -> IO ()) -> T -> IO ()
 -- __unique:__ @instance FromFunPtr (T -> IO ())@
-hs_bindgen_aa40e997bef5d441 = \funPtr_0 -> \x_1 -> hs_bindgen_aa40e997bef5d441_base (castFunPtr funPtr_0) (toFFIType x_1)
+hs_bindgen_aa40e997bef5d441 = \funPtr_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_aa40e997bef5d441_base (castFunPtr funPtr_0) (toFFIType x_1))
 instance ToFunPtr (T -> IO ())
     where toFunPtr = hs_bindgen_938f852d69e4b718
 instance FromFunPtr (T -> IO ())
@@ -212,7 +212,7 @@ foreign import ccall safe "wrapper" hs_bindgen_86e0703874ba870d_base ::
 hs_bindgen_86e0703874ba870d :: (FunPtr (T -> IO ()) -> IO ()) ->
                                IO (FunPtr (FunPtr (T -> IO ()) -> IO ()))
 -- __unique:__ @instance ToFunPtr (BG.FunPtr (T -> IO ()) -> IO ())@
-hs_bindgen_86e0703874ba870d = \fun_0 -> fmap castFunPtr (hs_bindgen_86e0703874ba870d_base (\x_1 -> fun_0 (fromFFIType x_1)))
+hs_bindgen_86e0703874ba870d = \fun_0 -> fmap castFunPtr (hs_bindgen_86e0703874ba870d_base (\x_1 -> fmap toFFIType (fun_0 (fromFFIType x_1))))
 -- __unique:__ @instance FromFunPtr (BG.FunPtr (T -> IO ()) -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_d1c65e3640cf4367_base ::
     FunPtr (FunPtr Void -> IO ())
@@ -223,7 +223,7 @@ hs_bindgen_d1c65e3640cf4367 :: FunPtr (FunPtr (T -> IO ()) ->
                                        IO ()) ->
                                FunPtr (T -> IO ()) -> IO ()
 -- __unique:__ @instance FromFunPtr (BG.FunPtr (T -> IO ()) -> IO ())@
-hs_bindgen_d1c65e3640cf4367 = \funPtr_0 -> \x_1 -> hs_bindgen_d1c65e3640cf4367_base (castFunPtr funPtr_0) (toFFIType x_1)
+hs_bindgen_d1c65e3640cf4367 = \funPtr_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_d1c65e3640cf4367_base (castFunPtr funPtr_0) (toFFIType x_1))
 instance ToFunPtr (FunPtr (T -> IO ()) -> IO ())
     where toFunPtr = hs_bindgen_86e0703874ba870d
 instance FromFunPtr (FunPtr (T -> IO ()) -> IO ())
@@ -236,7 +236,7 @@ foreign import ccall safe "wrapper" hs_bindgen_3a11d92b7d8961e6_base ::
 hs_bindgen_3a11d92b7d8961e6 :: (Ptr S -> IO ()) ->
                                IO (FunPtr (Ptr S -> IO ()))
 -- __unique:__ @instance ToFunPtr (BG.Ptr S -> IO ())@
-hs_bindgen_3a11d92b7d8961e6 = \fun_0 -> fmap castFunPtr (hs_bindgen_3a11d92b7d8961e6_base (\x_1 -> fun_0 (fromFFIType x_1)))
+hs_bindgen_3a11d92b7d8961e6 = \fun_0 -> fmap castFunPtr (hs_bindgen_3a11d92b7d8961e6_base (\x_1 -> fmap toFFIType (fun_0 (fromFFIType x_1))))
 -- __unique:__ @instance FromFunPtr (BG.Ptr S -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_16b157993d4d5b48_base ::
     FunPtr (Ptr Void -> IO ())
@@ -246,7 +246,7 @@ foreign import ccall safe "dynamic" hs_bindgen_16b157993d4d5b48_base ::
 hs_bindgen_16b157993d4d5b48 :: FunPtr (Ptr S -> IO ()) ->
                                Ptr S -> IO ()
 -- __unique:__ @instance FromFunPtr (BG.Ptr S -> IO ())@
-hs_bindgen_16b157993d4d5b48 = \funPtr_0 -> \x_1 -> hs_bindgen_16b157993d4d5b48_base (castFunPtr funPtr_0) (toFFIType x_1)
+hs_bindgen_16b157993d4d5b48 = \funPtr_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_16b157993d4d5b48_base (castFunPtr funPtr_0) (toFFIType x_1))
 instance ToFunPtr (Ptr S -> IO ())
     where toFunPtr = hs_bindgen_3a11d92b7d8961e6
 instance FromFunPtr (Ptr S -> IO ())
@@ -260,7 +260,7 @@ foreign import ccall safe "hs_bindgen_5c6f2e55013c8e99" hs_bindgen_5c6f2e55013c8
 hs_bindgen_5c6f2e55013c8e99 :: FunPtr (T -> IO ()) ->
                                FunPtr (T -> IO ()) -> IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_Safe_d@
-hs_bindgen_5c6f2e55013c8e99 = \x_0 -> \x_1 -> hs_bindgen_5c6f2e55013c8e99_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_5c6f2e55013c8e99 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_5c6f2e55013c8e99_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @d@
 
     __defined at:__ @functions\/fun_ptr_instances\/duplicates.h 6:6@
@@ -285,7 +285,7 @@ hs_bindgen_7240c8d348fed165 :: FunPtr (FunPtr (T -> IO ()) ->
                                        IO ()) ->
                                FunPtr (FunPtr (T -> IO ()) -> IO ()) -> IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_Safe_e@
-hs_bindgen_7240c8d348fed165 = \x_0 -> \x_1 -> hs_bindgen_7240c8d348fed165_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_7240c8d348fed165 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_7240c8d348fed165_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @e@
 
     __defined at:__ @functions\/fun_ptr_instances\/duplicates.h 9:6@
@@ -310,7 +310,7 @@ foreign import ccall safe "hs_bindgen_d096ff4db3bb9cdf" hs_bindgen_d096ff4db3bb9
 hs_bindgen_d096ff4db3bb9cdf :: FunPtr (Ptr S -> IO ()) ->
                                FunPtr (Ptr S -> IO ()) -> IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_Safe_f@
-hs_bindgen_d096ff4db3bb9cdf = \x_0 -> \x_1 -> hs_bindgen_d096ff4db3bb9cdf_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_d096ff4db3bb9cdf = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_d096ff4db3bb9cdf_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @f@
 
     __defined at:__ @functions\/fun_ptr_instances\/duplicates.h 13:6@
@@ -335,7 +335,7 @@ foreign import ccall unsafe "hs_bindgen_93eb7cb73ea7709d" hs_bindgen_93eb7cb73ea
 hs_bindgen_93eb7cb73ea7709d :: FunPtr (T -> IO ()) ->
                                FunPtr (T -> IO ()) -> IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_Unsafe_d@
-hs_bindgen_93eb7cb73ea7709d = \x_0 -> \x_1 -> hs_bindgen_93eb7cb73ea7709d_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_93eb7cb73ea7709d = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_93eb7cb73ea7709d_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @d@
 
     __defined at:__ @functions\/fun_ptr_instances\/duplicates.h 6:6@
@@ -360,7 +360,7 @@ hs_bindgen_5c262dc098f92ec7 :: FunPtr (FunPtr (T -> IO ()) ->
                                        IO ()) ->
                                FunPtr (FunPtr (T -> IO ()) -> IO ()) -> IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_Unsafe_e@
-hs_bindgen_5c262dc098f92ec7 = \x_0 -> \x_1 -> hs_bindgen_5c262dc098f92ec7_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_5c262dc098f92ec7 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_5c262dc098f92ec7_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @e@
 
     __defined at:__ @functions\/fun_ptr_instances\/duplicates.h 9:6@
@@ -385,7 +385,7 @@ foreign import ccall unsafe "hs_bindgen_f086a1810867f008" hs_bindgen_f086a181086
 hs_bindgen_f086a1810867f008 :: FunPtr (Ptr S -> IO ()) ->
                                FunPtr (Ptr S -> IO ()) -> IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_Unsafe_f@
-hs_bindgen_f086a1810867f008 = \x_0 -> \x_1 -> hs_bindgen_f086a1810867f008_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_f086a1810867f008 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_f086a1810867f008_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @f@
 
     __defined at:__ @functions\/fun_ptr_instances\/duplicates.h 13:6@
