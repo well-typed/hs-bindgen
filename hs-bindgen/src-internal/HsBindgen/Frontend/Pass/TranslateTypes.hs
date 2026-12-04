@@ -130,7 +130,7 @@ processField = \case
 processRegularField :: C.RegularField MangleNames -> DM l (C.RegularField TranslateTypes)
 processRegularField field = pure C.RegularField{
       info   = coercePass field.info
-    , typ    = processType Translation.Top field.typ
+    , typ    = processType field.typ
     , offset = field.offset
     , width  = field.width
     , ann    = field.ann
@@ -141,7 +141,7 @@ processImplicitField field = do
     indirect' <- mapM processIndirectField field.indirect
     pure C.ImplicitField{
         info     = coercePass field.info
-      , typRef   = processType Translation.Top field.typRef
+      , typRef   = processType field.typRef
       , offset   = field.offset
       , indirect = indirect'
       , ann      = field.ann
@@ -150,10 +150,10 @@ processImplicitField field = do
 processIndirectField :: C.IndirectField MangleNames -> DM l (C.IndirectField TranslateTypes)
 processIndirectField field = pure C.IndirectField{
       info   = coercePass field.info
-    , typ    = processType Translation.Top field.typ
+    , typ    = processType field.typ
     , offset = field.offset
     , width  = field.width
-    , path   = map (processType Translation.Top) field.path
+    , path   = map processType field.path
     , ann    = coercePassAnn (Proxy @'("IndirectField", MangleNames, TranslateTypes)) field.ann
     }
 
@@ -170,10 +170,10 @@ processTypedef typedef = do
     hs   :: Hs.Type
     (typ', hs) = case typedef.typ of
       C.TypedefFun sig NoAnn ->
-        let hsFun = Translation.topLevel (C.TypeFun sig)
+        let hsFun = Translation.translateType (C.TypeFun sig)
         in  (C.TypedefFun (C.coerceTypeFunSig sig) hsFun, hsFun)
       C.TypedefFunIndirect indirections sig auxNames ->
-        let auxHs  = Translation.topLevel (C.TypeFun sig)
+        let auxHs  = Translation.translateType (C.TypeFun sig)
             mainHs = Translation.indirectionsType indirections $
               Hs.TypRef auxNames.typeConstr
             types  = AuxTypes{
@@ -182,12 +182,12 @@ processTypedef typedef = do
               }
         in  (C.TypedefFunIndirect indirections (C.coerceTypeFunSig sig) (auxNames, types), mainHs)
       C.TypedefOther typ ->
-        let translated = processType Translation.Top typ
+        let translated = processType typ
         in  (C.TypedefOther translated, translated.hs)
 
 processEnum :: C.Enum MangleNames -> DM l (C.Enum TranslateTypes)
 processEnum enum = do
-    let typ' = processType Translation.Top enum.typ
+    let typ' = processType enum.typ
     registerSugarInfoM $ Sugar typ'.hs
     pure C.Enum{
         typ       = typ'
@@ -201,7 +201,7 @@ processUntaggedEnumConstant ::
      C.UntaggedEnumConstant MangleNames
   -> DM l (C.UntaggedEnumConstant TranslateTypes)
 processUntaggedEnumConstant enumConst = pure C.UntaggedEnumConstant{
-      typ      = processType Translation.Top enumConst.typ
+      typ      = processType enumConst.typ
     , constant = coercePass enumConst.constant
     }
 
@@ -270,7 +270,7 @@ processFunctionArg i arg = do
         index = i
       , name  = (.cName) <$> arg.name
       }
-    typ' = processType Translation.FunArg arg.typ
+    typ' = processType arg.typ
 
 processFunctionRes ::
      C.FunctionRes MangleNames
@@ -282,7 +282,7 @@ processFunctionRes res = do
       , ann = ann
       }
   where
-    typ' = processType Translation.FunRes res.typ
+    typ' = processType res.typ
 
 classified ::
      FunPosition
@@ -292,9 +292,9 @@ classified pos = runFFITypeM (TranslateTypesFunctionFFITypes pos)
 
 processGlobal :: C.Global MangleNames -> DM l (C.Global TranslateTypes)
 processGlobal global = pure C.Global{
-      typ = processType Translation.Top global.typ
+      typ = processType global.typ
     , ann = AddressStub{
-          typ     = Translation.topLevel (C.TypePointers 1 global.typ)
+          typ     = Translation.translateType (C.TypePointers 1 global.typ)
         , ffiType = FFIType.pointerTo (Translation.pointee global.typ)
         }
     }
@@ -305,14 +305,13 @@ processGlobal global = pure C.Global{
 
 processType ::
      ( CoercePass f MangleNames TranslateTypes
-     , Translation.InContext (f MangleNames)
+     , Translation.TranslateType (f MangleNames)
      )
-  => Translation.TypeContext
-  -> f MangleNames
+  => f MangleNames
   -> Translated f TranslateTypes
-processType ctx typ = Translated{
+processType typ = Translated{
       c  = coercePass typ
-    , hs = Translation.inContext ctx typ
+    , hs = Translation.translateType typ
     }
 
 {-------------------------------------------------------------------------------
