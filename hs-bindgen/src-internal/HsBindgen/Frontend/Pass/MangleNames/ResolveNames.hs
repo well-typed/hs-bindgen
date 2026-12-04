@@ -213,7 +213,7 @@ lookupScopedNamePairR declId scopedName =
     ScopedNamePair scopedName <$> lookupScopedNameR declId scopedName
 
 {-------------------------------------------------------------------------------
-  Traversal 3: Resolve instances
+  Traversal 3: the 'Resolve' class and its instances per IR type
 -------------------------------------------------------------------------------}
 
 class Resolve a where
