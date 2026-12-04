@@ -41,7 +41,7 @@ classifyResPassingMethod refTarget ty hsType
   -- through a buffer on the Haskell heap
   | isHeapType ty
   = pure $ Right $ PassResNonVoid $ PassSerialized
-      (serializedPointer refTarget Translation.FunRes ty)
+      (serializedPointer refTarget ty)
       (C.isErasedTypeConstQualified ty)
   -- Other types
   | otherwise
@@ -61,7 +61,7 @@ classifyArgPassingMethod refTarget pos ty hsType
   -- through a buffer on the Haskell heap
   | isHeapType ty
   = pure $ Right $ PassSerialized
-      (serializedPointer refTarget Translation.FunArg ty)
+      (serializedPointer refTarget ty)
       (C.isErasedTypeConstQualified ty)
   -- Other types
   | otherwise
@@ -78,12 +78,11 @@ isHeapType ty =
 serializedPointer ::
      Translation.IsPassCompat p
   => Translation.RefTarget
-  -> Translation.TypeContext
   -> C.Type p
   -> TranslatedTypes p
-serializedPointer refTarget ctx ty = Translated{
+serializedPointer refTarget ty = Translated{
       c  = ty'
-    , hs = Translation.inContext refTarget ctx ty'
+    , hs = Translation.translateType refTarget ty'
     }
   where
     ty' = C.TypePointers 1 ty

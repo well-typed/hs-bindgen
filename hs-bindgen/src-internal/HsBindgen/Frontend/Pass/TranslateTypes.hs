@@ -133,7 +133,7 @@ processField = \case
 
 processRegularField :: C.RegularField MangleNames -> DM l (C.RegularField TranslateTypes)
 processRegularField field = do
-    typ' <- processType Translation.Top field.typ
+    typ' <- processType field.typ
     pure C.RegularField{
         info      = coercePass field.info
       , typ       = typ'
@@ -145,7 +145,7 @@ processRegularField field = do
 
 processImplicitField :: C.ImplicitField MangleNames -> DM l (C.ImplicitField TranslateTypes)
 processImplicitField field = do
-    typRef'   <- processType Translation.Top field.typRef
+    typRef'   <- processType field.typRef
     indirect' <- mapM processIndirectField field.indirect
     pure C.ImplicitField{
         info      = coercePass field.info
@@ -158,8 +158,8 @@ processImplicitField field = do
 
 processIndirectField :: C.IndirectField MangleNames -> DM l (C.IndirectField TranslateTypes)
 processIndirectField field = do
-    typ'  <- processType Translation.Top field.typ
-    path' <- mapM (processType Translation.Top) field.path
+    typ'  <- processType field.typ
+    path' <- mapM processType field.path
     pure C.IndirectField{
         info      = coercePass field.info
       , typ       = typ'
@@ -203,12 +203,12 @@ processTypedef typedef = do
           , mainHs
           )
       C.TypedefOther typ -> do
-        translated <- processType Translation.Top typ
+        translated <- processType typ
         pure (C.TypedefOther translated, translated.hs)
 
 processEnum :: C.Enum MangleNames -> DM l (C.Enum TranslateTypes)
 processEnum enum = do
-    typ' <- processType Translation.Top enum.typ
+    typ' <- processType enum.typ
     registerSugarInfoM $ Sugar typ'.hs
     pure C.Enum{
         typ       = typ'
@@ -223,7 +223,7 @@ processUntaggedEnumConstant ::
      C.UntaggedEnumConstant MangleNames
   -> DM l (C.UntaggedEnumConstant TranslateTypes)
 processUntaggedEnumConstant enumConst = do
-    typ' <- processType Translation.Top enumConst.typ
+    typ' <- processType enumConst.typ
     pure C.UntaggedEnumConstant{
         typ      = typ'
       , constant = coercePass enumConst.constant
@@ -280,7 +280,7 @@ processFunctionArg ::
   -> DM l (Either FunPositionError (C.FunctionArg TranslateTypes))
 processFunctionArg pos arg = do
     refTarget <- asks (.refTarget)
-    typ'      <- processType Translation.FunArg arg.typ
+    typ'      <- processType arg.typ
     eAnn <- classified pos $
       classifyArgPassingMethod refTarget pos typ'.c.typ typ'.hs
     pure $ eAnn <&> \ann -> C.FunctionArg{
@@ -294,7 +294,7 @@ processFunctionRes ::
   -> DM l (Either FunPositionError (C.FunctionRes TranslateTypes))
 processFunctionRes res = do
     refTarget <- asks (.refTarget)
-    typ'      <- processType Translation.FunRes res.typ
+    typ'      <- processType res.typ
     eAnn <- classified FunPositionRes $
       classifyResPassingMethod refTarget typ'.c typ'.hs
     pure $ eAnn <&> \ann -> C.FunctionRes{
@@ -310,7 +310,7 @@ classified pos = runFFITypeM (TranslateTypesFunctionFFITypes pos)
 
 processGlobal :: C.Global MangleNames -> DM l (C.Global TranslateTypes)
 processGlobal global = do
-    typ'    <- processType Translation.Top global.typ
+    typ'    <- processType global.typ
     stubTyp <- topLevel (C.TypePointers 1 global.typ)
     pure C.Global{
         typ = typ'
@@ -327,22 +327,21 @@ processGlobal global = do
 
 processType ::
      ( CoercePass f MangleNames TranslateTypes
-     , Translation.InContext (f MangleNames)
+     , Translation.TranslateType (f MangleNames)
      )
-  => Translation.TypeContext
-  -> f MangleNames
+  => f MangleNames
   -> DM l (Translated f TranslateTypes)
-processType ctx typ = do
+processType typ = do
     refTarget <- asks (.refTarget)
     pure Translated{
         c  = coercePass typ
-      , hs = Translation.inContext refTarget ctx typ
+      , hs = Translation.translateType refTarget typ
       }
 
 topLevel :: C.Type MangleNames -> DM l Hs.Type
 topLevel typ = do
     refTarget <- asks (.refTarget)
-    pure $ Translation.topLevel refTarget typ
+    pure $ Translation.translateType refTarget typ
 
 {-------------------------------------------------------------------------------
   FFI types
