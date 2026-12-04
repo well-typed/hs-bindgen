@@ -317,9 +317,9 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
     applyHsTypeSpec = case mHsTypeSpec of
       Nothing         -> return (decl, Nothing)
       Just hsTypeSpec -> do
-        -- TODO <https://github.com/well-typed/hs-bindgen/issues/1447>
+        -- TODO <https://github.com/well-typed/hs-bindgen/issues/1758>
         -- We should validate instances only set for supported kinds
-        -- (instances themselves are to be resolved in a separate pass)
+        -- (instances themselves are resolved by @ResolveInstances@)
         (decl', hsRep') <- case hsTypeSpec.hsRep of
           Nothing    -> return (decl, Nothing)
           Just hsRep -> case hsRep of
@@ -333,7 +333,7 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
          BindingSpec.HsRecordRep
       -> MaybeT (M l) (C.Decl l PreviousPass, Maybe BindingSpec.HsTypeRep)
     auxRecord recordRep =
-      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1447>
+      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1758>
       -- We should validate the record type and number of fields.
       return (decl, Just (BindingSpec.HsTypeRepRecord recordRep))
 
@@ -341,7 +341,7 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
          BindingSpec.HsNewtypeRep
       -> MaybeT (M l) (C.Decl l PreviousPass, Maybe BindingSpec.HsTypeRep)
     auxNewtype newtypeRep =
-      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1447>
+      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1758>
       -- We should validate enum, typedef, or macro type
       return (decl, Just (BindingSpec.HsTypeRepNewtype newtypeRep))
 
@@ -391,7 +391,7 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
     auxTypeAlias ::
       MaybeT (M l) (C.Decl l PreviousPass, Maybe BindingSpec.HsTypeRep)
     auxTypeAlias =
-      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1447>
+      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1758>
       -- We should validate types.
       -- Return different decl?
       return (decl, Just BindingSpec.HsTypeRepTypeAlias)
