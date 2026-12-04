@@ -4,12 +4,10 @@
 --
 -- > import HsBindgen.Frontend.Pass.TranslateTypes.Translation qualified as Translation
 module HsBindgen.Frontend.Pass.TranslateTypes.Translation (
-    -- * Contextual translation
-    TypeContext(..)
-  , IsPassCompat
-  , InContext(..)
-    -- ** Helper functions
-  , topLevel
+    -- * Translate types
+    IsPassCompat
+  , TranslateType(..)
+    -- * Helper functions
   , funType
   , refType
     -- * Pointers
@@ -33,15 +31,8 @@ import HsBindgen.IR.Pass
 import HsBindgen.IR.Translation
 
 {-------------------------------------------------------------------------------
-  Contextual translation
+  Translate types
 -------------------------------------------------------------------------------}
-
-data TypeContext =
-    Top     -- ^ Anything else
-  | FunArg  -- ^ Function argument
-  | FunRes  -- ^ Function result
-  | PtrArg  -- ^ Pointer argument
-  deriving stock (Show)
 
 -- | Constraints for compatible passes for C type translation
 --
@@ -55,47 +46,29 @@ type IsPassCompat p = (
   , MacroUnderlying p ~ C.Type p
   )
 
-class InContext a where
-  inContext :: HasCallStack => TypeContext -> a -> Hs.Type
+class TranslateType a where
+  translateType :: HasCallStack => a -> Hs.Type
 
-instance IsPassCompat p => InContext (C.Type p) where
-  inContext = typeInContext
+instance IsPassCompat p => TranslateType (C.Type p) where
+  translateType = translateTypeImpl
 
-instance IsPassCompat p => InContext (C.TypeFunArg p) where
-  inContext ctx arg = funArg ctx arg.typ
+instance IsPassCompat p => TranslateType (C.TypeFunArg p) where
+  translateType arg = funArg arg.typ
 
-instance IsPassCompat p => InContext (C.AnonRef p) where
-  inContext ctx = typeInContext ctx . C.anonRefType
+instance IsPassCompat p => TranslateType (C.AnonRef p) where
+  translateType = translateType . C.anonRefType
 
-instance IsPassCompat p => InContext (C.FunctionArg p) where
-  inContext ctx arg = inContext ctx (cTypeFunArg (Proxy @p) arg.typ)
+instance IsPassCompat p => TranslateType (C.FunctionArg p) where
+  translateType arg = translateType (cTypeFunArg (Proxy @p) arg.typ)
 
-instance IsPassCompat p => InContext (C.FunctionRes p) where
-  inContext ctx res = typeInContext ctx (cType (Proxy @p) res.typ)
+instance IsPassCompat p => TranslateType (C.FunctionRes p) where
+  translateType res = translateType (cType (Proxy @p) res.typ)
 
-{-------------------------------------------------------------------------------
-  Helper functions
--------------------------------------------------------------------------------}
-
-topLevel :: (HasCallStack, IsPassCompat p) => C.Type p -> Hs.Type
-topLevel = inContext Top
-
--- | Haskell type of a function type
-funType ::
-     FunSig Hs.Type Hs.Type -- ^ Translated in contexts 'FunArg' and 'FunRes'
-  -> Hs.Type
-funType sig = foldr Hs.Fun (Hs.IO sig.res) sig.args
-
-{-------------------------------------------------------------------------------
-  Auxiliary functions
--------------------------------------------------------------------------------}
-
-typeInContext ::
+translateTypeImpl ::
      (HasCallStack, IsPassCompat p)
-  => TypeContext
-  -> C.Type p
+  => C.Type p
   -> Hs.Type
-typeInContext ctx = \case
+translateTypeImpl = \case
     C.TypePrim p ->
       Hs.PrimType (translateCPrimType p)
     C.TypeComplex p ->
@@ -105,19 +78,19 @@ typeInContext ctx = \case
     C.TypeMacro ref -> refType ref.name
     C.TypeTypedef ref -> refType ref.name
     C.TypePointers n ty ->
-      pointers n (pointee ty) (typeInContext PtrArg ty)
+      pointers n (pointee ty) (translateTypeImpl ty)
     C.TypeConstArray n ty ->
-      Hs.ConstArray n (typeInContext Top ty)
+      Hs.ConstArray n (translateTypeImpl ty)
     C.TypeIncompleteArray ty ->
-      Hs.IncompleteArray (typeInContext Top ty)
+      Hs.IncompleteArray (translateTypeImpl ty)
     C.TypeFun sig ->
-      funType $ bimap (inContext FunArg) (typeInContext FunRes) sig
+      funType $ bimap translateType translateTypeImpl sig
     C.TypeVoid ->
       Hs.PrimType Hs.PrimUnit
     C.TypeBlock ty ->
-      Hs.Block $ typeInContext Top ty
+      Hs.Block $ translateTypeImpl ty
     C.TypeQual C.QualConst ty ->
-      typeInContext ctx ty
+      translateTypeImpl ty
 
 -- | The Haskell type of a reference
 --
@@ -129,6 +102,16 @@ refType ::
 refType = \case
     RefLocal declIdPair -> Hs.TypRef declIdPair.hsIdent
     RefExt   ext        -> Hs.ExtBinding ext.hsName ext.cSpec ext.hsSpec
+
+{-------------------------------------------------------------------------------
+  Helper functions
+-------------------------------------------------------------------------------}
+
+-- | Haskell type of a function type
+funType ::
+     FunSig Hs.Type Hs.Type
+  -> Hs.Type
+funType sig = foldr Hs.Fun (Hs.IO sig.res) sig.args
 
 {-------------------------------------------------------------------------------
   Pointers
@@ -184,10 +167,6 @@ pointers n p ty =
 -- * only qualifiers below: 'PointeeFunction';
 -- * a @const@ qualifier below, possibly behind arrays: 'PointeeConstObject';
 -- * otherwise: 'PointeeObject'.
---
--- The 'TypeContext' does not matter: it affects only the translation of
--- @void@, which cannot occur in the indirections, and the function type is
--- translated independently of its context.
 indirectionsType ::
      NonEmpty C.Indirection -- ^ Outermost first
   -> Hs.Type                -- ^ Haskell type of the function type
@@ -234,17 +213,16 @@ indirectionsType indirections fun = go (toList indirections)
 -- See 'adjustFunArg'.
 funArg ::
      (HasCallStack, IsPassCompat p)
-  => TypeContext
-  -> C.Type p
+  => C.Type p
   -> Hs.Type
-funArg ctx ty = case adjustFunArg ty of
+funArg ty = case adjustFunArg ty of
     AdjustArray
       | C.isErasedTypeConstQualified ty ->
-          Hs.PtrConstArrayElem (typeInContext Top ty)
+          Hs.PtrConstArrayElem (translateType ty)
       | otherwise ->
-          Hs.PtrArrayElem (typeInContext Top ty)
-    AdjustFunction -> typeInContext ctx (C.TypePointers 1 ty)
-    NoAdjust -> typeInContext ctx ty
+          Hs.PtrArrayElem (translateType ty)
+    AdjustFunction -> translateType (C.TypePointers 1 ty)
+    NoAdjust -> translateType ty
 
 -- | Adjust function argument types
 --
