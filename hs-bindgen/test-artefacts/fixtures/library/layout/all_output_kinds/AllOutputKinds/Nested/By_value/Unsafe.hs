@@ -76,7 +76,7 @@ hs_bindgen_e30a08896a4de68e =
   \x0 ->
     \x1 ->
       \x2 ->
-        hs_bindgen_e30a08896a4de68e_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2)
+        fmap BG.fromFFIType (hs_bindgen_e30a08896a4de68e_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2))
 
 {-| __C declaration:__ @by_value_add@
 

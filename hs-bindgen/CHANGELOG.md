@@ -97,6 +97,14 @@
 [is-742]: https://github.com/well-typed/hs-bindgen/issues/742
 [manual-library-mode]: https://github.com/well-typed/hs-bindgen/blob/main/manual/low-level/usage/library-mode.md
 
+* All `void` C types are now supported in function results. This includes
+  `typedef`s, macro types, and qualifiers on top the `void` type. They are
+  translated to (newtypes of) `()` and their FFI type is
+  `HsBindgen.Runtime.Support.Unit` (a short-hand for `()`) by default. See
+  [issue #2361][is-2361].
+
+[is-2361]: https://github.com/well-typed/hs-bindgen/issues/2361
+
 ### Minor changes
 
 * A macro definition that cannot be read into name, parameters and

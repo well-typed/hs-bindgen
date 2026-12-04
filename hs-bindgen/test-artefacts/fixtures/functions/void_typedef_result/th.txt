@@ -1,4 +1,19 @@
 -- addDependentFile test-artefacts/headers/golden/functions/void_typedef_result.h
+-- #include <functions/void_typedef_result.h>
+-- V hs_bindgen_2932b7280cf541ba (void)
+-- {
+--   (f)();
+-- }
+-- V hs_bindgen_ea411330f31410d7 (void)
+-- {
+--   (f)();
+-- }
+-- /* test_functionsvoid_typedef_result_Example_get_f */
+-- __attribute__ ((const))
+-- V (*hs_bindgen_31ab0c21ef6cc220 (void)) (void)
+-- {
+--   return &f;
+-- }
 {-| __C declaration:__ @V@
 
     __defined at:__ @functions\/void_typedef_result.h 3:14@
@@ -8,7 +23,11 @@
 newtype V
     = V {unwrapV :: ()}
     deriving stock (Eq, Generic, Ord, Read, Show)
-    deriving newtype (ReadRaw, StaticSize, Storable, WriteRaw)
+    deriving newtype (HasFFIType,
+                      ReadRaw,
+                      StaticSize,
+                      Storable,
+                      WriteRaw)
 instance (~) ty () => HasField "unwrapV" V ty
     where hasField = \x_0 -> (\y_1 -> V{unwrapV = y_1},
                               getField @"unwrapV" x_0)
@@ -17,3 +36,67 @@ instance (~) ty () => HasField "unwrapV" (Ptr V) (Ptr ty)
 instance HasCField V "unwrapV"
     where type CFieldType V "unwrapV" = ()
           offset# = \_ -> \_ -> 0
+-- __unique:__ @test_functionsvoid_typedef_result_Example_Safe_f@
+foreign import ccall safe "hs_bindgen_2932b7280cf541ba" hs_bindgen_2932b7280cf541ba_base ::
+    IO ()
+-- __unique:__ @test_functionsvoid_typedef_result_Example_Safe_f@
+hs_bindgen_2932b7280cf541ba :: IO V
+-- __unique:__ @test_functionsvoid_typedef_result_Example_Safe_f@
+hs_bindgen_2932b7280cf541ba = fmap fromFFIType hs_bindgen_2932b7280cf541ba_base
+{-| __C declaration:__ @f@
+
+    __defined at:__ @functions\/void_typedef_result.h 5:3@
+
+    __exported by:__ @functions\/void_typedef_result.h@
+-}
+f_safe :: IO V
+{-| __C declaration:__ @f@
+
+    __defined at:__ @functions\/void_typedef_result.h 5:3@
+
+    __exported by:__ @functions\/void_typedef_result.h@
+-}
+f_safe = hs_bindgen_2932b7280cf541ba
+-- __unique:__ @test_functionsvoid_typedef_result_Example_Unsafe_f@
+foreign import ccall unsafe "hs_bindgen_ea411330f31410d7" hs_bindgen_ea411330f31410d7_base ::
+    IO ()
+-- __unique:__ @test_functionsvoid_typedef_result_Example_Unsafe_f@
+hs_bindgen_ea411330f31410d7 :: IO V
+-- __unique:__ @test_functionsvoid_typedef_result_Example_Unsafe_f@
+hs_bindgen_ea411330f31410d7 = fmap fromFFIType hs_bindgen_ea411330f31410d7_base
+{-| __C declaration:__ @f@
+
+    __defined at:__ @functions\/void_typedef_result.h 5:3@
+
+    __exported by:__ @functions\/void_typedef_result.h@
+-}
+f_unsafe :: IO V
+{-| __C declaration:__ @f@
+
+    __defined at:__ @functions\/void_typedef_result.h 5:3@
+
+    __exported by:__ @functions\/void_typedef_result.h@
+-}
+f_unsafe = hs_bindgen_ea411330f31410d7
+-- __unique:__ @test_functionsvoid_typedef_result_Example_get_f@
+foreign import ccall unsafe "hs_bindgen_31ab0c21ef6cc220" hs_bindgen_31ab0c21ef6cc220_base ::
+    IO (FunPtr Void)
+-- __unique:__ @test_functionsvoid_typedef_result_Example_get_f@
+hs_bindgen_31ab0c21ef6cc220 :: IO (FunPtr (IO V))
+-- __unique:__ @test_functionsvoid_typedef_result_Example_get_f@
+hs_bindgen_31ab0c21ef6cc220 = fmap fromFFIType hs_bindgen_31ab0c21ef6cc220_base
+{-# NOINLINE f_funptr #-}
+{-| __C declaration:__ @f@
+
+    __defined at:__ @functions\/void_typedef_result.h 5:3@
+
+    __exported by:__ @functions\/void_typedef_result.h@
+-}
+f_funptr :: FunPtr (IO V)
+{-| __C declaration:__ @f@
+
+    __defined at:__ @functions\/void_typedef_result.h 5:3@
+
+    __exported by:__ @functions\/void_typedef_result.h@
+-}
+f_funptr = unsafePerformIO hs_bindgen_31ab0c21ef6cc220

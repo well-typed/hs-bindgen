@@ -12,7 +12,7 @@ module Example.Safe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <functions/fun_ptr_instances/void_typedef_result.h>"
@@ -45,7 +45,7 @@ hs_bindgen_740066311785f776 ::
   -> IO ()
 hs_bindgen_740066311785f776 =
   \x0 ->
-    hs_bindgen_740066311785f776_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_740066311785f776_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @g@
 
@@ -70,7 +70,7 @@ hs_bindgen_f0890062cbfca39e ::
   -> IO ()
 hs_bindgen_f0890062cbfca39e =
   \x0 ->
-    hs_bindgen_f0890062cbfca39e_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_f0890062cbfca39e_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @k@
 

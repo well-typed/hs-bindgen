@@ -14,7 +14,7 @@ module Example.Safe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <edge-cases/mangle_fun_param_names.h>"
@@ -55,7 +55,7 @@ hs_bindgen_32fb10fccaa5c64b ::
   -> IO ()
 hs_bindgen_32fb10fccaa5c64b =
   \x0 ->
-    hs_bindgen_32fb10fccaa5c64b_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_32fb10fccaa5c64b_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @param_underscore@
 
@@ -82,7 +82,7 @@ hs_bindgen_5888c48ab8bc55c6 ::
   -> IO ()
 hs_bindgen_5888c48ab8bc55c6 =
   \x0 ->
-    hs_bindgen_5888c48ab8bc55c6_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_5888c48ab8bc55c6_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @param_uppercase@
 
@@ -110,7 +110,7 @@ hs_bindgen_330a5861a2d663d1 ::
   -> IO ()
 hs_bindgen_330a5861a2d663d1 =
   \x0 ->
-    hs_bindgen_330a5861a2d663d1_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_330a5861a2d663d1_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @param_undersore_capital@
 
@@ -137,7 +137,7 @@ hs_bindgen_8db88cfd2f21fdb1 ::
   -> IO ()
 hs_bindgen_8db88cfd2f21fdb1 =
   \x0 ->
-    hs_bindgen_8db88cfd2f21fdb1_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_8db88cfd2f21fdb1_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @param_haskell_reserved_name@
 

@@ -241,7 +241,7 @@ hs_bindgen_857e504970476dc4 =
   \fun0 ->
     fmap BG.castFunPtr (hs_bindgen_857e504970476dc4_base (\x1 ->
                                                             \x2 ->
-                                                              BG.getField @"unwrapAcyclic_callback_Aux" fun0 (BG.fromFFIType x1) (BG.fromFFIType x2)))
+                                                              fmap BG.toFFIType (BG.getField @"unwrapAcyclic_callback_Aux" fun0 (BG.fromFFIType x1) (BG.fromFFIType x2))))
 
 -- __unique:__ @fromAcyclic_callback_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_01102796b37891a5_base ::
@@ -256,7 +256,7 @@ hs_bindgen_01102796b37891a5 =
   \funPtr0 ->
     Acyclic_callback_Aux (\x1 ->
                             \x2 ->
-                              hs_bindgen_01102796b37891a5_base (BG.castFunPtr funPtr0) (BG.toFFIType x1) (BG.toFFIType x2))
+                              fmap BG.fromFFIType (hs_bindgen_01102796b37891a5_base (BG.castFunPtr funPtr0) (BG.toFFIType x1) (BG.toFFIType x2)))
 
 instance BG.ToFunPtr Acyclic_callback_Aux where
 

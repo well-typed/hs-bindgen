@@ -322,7 +322,7 @@ classify loc funType = do
       where
         direct :: ResPassingMethod Select -> Either FunPosition FunPtrRes
         direct = \case
-          PassResVoid                     -> Right FunPtrRes{hs = res.hs, ffi = Hs.FFIResIOUnit}
+          PassResVoid t                   -> Right FunPtrRes{hs = res.hs, ffi = Hs.FFIResIO t}
           PassResNonVoid (PassDirect t)   -> Right FunPtrRes{hs = res.hs, ffi = Hs.FFIResIO t}
           PassResNonVoid PassSerialized{} -> Left FunPositionRes
 

@@ -50,6 +50,14 @@ type signature by converting function arguments to their FFI type, invoking the
 `foreign import`, and converting the function result back from its FFI type. We
 will show [Examples][t:examples] of what this looks like later.
 
+> [!NOTE]
+>
+> Typically, FFI types can appear in both function argument or result potions in
+> a `foreign import`. One exception is the C `void` type. `void` is translated
+> to `()`, and it is only valid as a function *result*. Regardless, `()` has an
+> FFI type that maps to itself (`HsBindgen.Runtime.Support.Unit` to be exact,
+> which is just a short-hand that can be used in external binding specs).
+
 To generate such bindings, `hs-bindgen` essentially needs to decide on two
 pieces of information about a type such as `T`:
 

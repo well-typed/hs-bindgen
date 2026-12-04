@@ -52,6 +52,7 @@ module HsBindgen.Runtime.Support (
   , HasFFIType(fromFFIType, toFFIType)
   , PtrVoid
   , FunPtrVoid
+  , Unit
 
     -- * Unsafe
   , unsafePerformIO
@@ -139,7 +140,7 @@ import Text.Read (readListDefault, readListPrec, readListPrecDefault, readPrec)
 
 import HsBindgen.Runtime.HasFFIType (FunPtrVoid,
                                      HasFFIType (fromFFIType, toFFIType),
-                                     PtrVoid)
+                                     PtrVoid, Unit)
 import HsBindgen.Runtime.Support.Bitfield (Bitfield)
 import HsBindgen.Runtime.Support.ByteArray (getUnionPayload,
                                             getUnionPayloadBits,

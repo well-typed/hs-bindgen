@@ -199,7 +199,7 @@ foreign import ccall safe "hs_bindgen_2a6ef3a515232132" hs_bindgen_2a6ef3a515232
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_foo@
 hs_bindgen_2a6ef3a515232132 :: Ptr (Elem MyArray) -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_foo@
-hs_bindgen_2a6ef3a515232132 = \x_0 -> hs_bindgen_2a6ef3a515232132_base (toFFIType x_0)
+hs_bindgen_2a6ef3a515232132 = \x_0 -> fmap fromFFIType (hs_bindgen_2a6ef3a515232132_base (toFFIType x_0))
 {-| __C declaration:__ @foo@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/array_known_size.h 6:6@
@@ -221,7 +221,7 @@ foreign import ccall safe "hs_bindgen_4449a68917cbc499" hs_bindgen_4449a68917cbc
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooA@
 hs_bindgen_4449a68917cbc499 :: Ptr (Elem A) -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooA@
-hs_bindgen_4449a68917cbc499 = \x_0 -> hs_bindgen_4449a68917cbc499_base (toFFIType x_0)
+hs_bindgen_4449a68917cbc499 = \x_0 -> fmap fromFFIType (hs_bindgen_4449a68917cbc499_base (toFFIType x_0))
 {-| __C declaration:__ @fooA@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/array_known_size.h 12:6@
@@ -243,7 +243,7 @@ foreign import ccall safe "hs_bindgen_05766199d1b077bb" hs_bindgen_05766199d1b07
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooB@
 hs_bindgen_05766199d1b077bb :: Ptr (Elem B) -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooB@
-hs_bindgen_05766199d1b077bb = \x_0 -> hs_bindgen_05766199d1b077bb_base (toFFIType x_0)
+hs_bindgen_05766199d1b077bb = \x_0 -> fmap fromFFIType (hs_bindgen_05766199d1b077bb_base (toFFIType x_0))
 {-| __C declaration:__ @fooB@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/array_known_size.h 13:6@
@@ -265,7 +265,7 @@ foreign import ccall safe "hs_bindgen_adeb3a183d6676ee" hs_bindgen_adeb3a183d667
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooC@
 hs_bindgen_adeb3a183d6676ee :: Ptr (Elem M.C) -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooC@
-hs_bindgen_adeb3a183d6676ee = \x_0 -> hs_bindgen_adeb3a183d6676ee_base (toFFIType x_0)
+hs_bindgen_adeb3a183d6676ee = \x_0 -> fmap fromFFIType (hs_bindgen_adeb3a183d6676ee_base (toFFIType x_0))
 {-| __C declaration:__ @fooC@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/array_known_size.h 33:6@
@@ -287,7 +287,7 @@ foreign import ccall safe "hs_bindgen_e9321a5f27f4381e" hs_bindgen_e9321a5f27f43
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooD@
 hs_bindgen_e9321a5f27f4381e :: Ptr (Elem M.D) -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooD@
-hs_bindgen_e9321a5f27f4381e = \x_0 -> hs_bindgen_e9321a5f27f4381e_base (toFFIType x_0)
+hs_bindgen_e9321a5f27f4381e = \x_0 -> fmap fromFFIType (hs_bindgen_e9321a5f27f4381e_base (toFFIType x_0))
 {-| __C declaration:__ @fooD@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/array_known_size.h 34:6@
@@ -309,7 +309,7 @@ foreign import ccall safe "hs_bindgen_257d56ad8cb31970" hs_bindgen_257d56ad8cb31
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooE@
 hs_bindgen_257d56ad8cb31970 :: Ptr (Elem E) -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooE@
-hs_bindgen_257d56ad8cb31970 = \x_0 -> hs_bindgen_257d56ad8cb31970_base (toFFIType x_0)
+hs_bindgen_257d56ad8cb31970 = \x_0 -> fmap fromFFIType (hs_bindgen_257d56ad8cb31970_base (toFFIType x_0))
 {-| __C declaration:__ @fooE@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/array_known_size.h 35:6@
@@ -331,7 +331,7 @@ foreign import ccall unsafe "hs_bindgen_969f916bf9590709" hs_bindgen_969f916bf95
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_foo@
 hs_bindgen_969f916bf9590709 :: Ptr (Elem MyArray) -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_foo@
-hs_bindgen_969f916bf9590709 = \x_0 -> hs_bindgen_969f916bf9590709_base (toFFIType x_0)
+hs_bindgen_969f916bf9590709 = \x_0 -> fmap fromFFIType (hs_bindgen_969f916bf9590709_base (toFFIType x_0))
 {-| __C declaration:__ @foo@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/array_known_size.h 6:6@
@@ -353,7 +353,7 @@ foreign import ccall unsafe "hs_bindgen_fb89f30695d9a112" hs_bindgen_fb89f30695d
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooA@
 hs_bindgen_fb89f30695d9a112 :: Ptr (Elem A) -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooA@
-hs_bindgen_fb89f30695d9a112 = \x_0 -> hs_bindgen_fb89f30695d9a112_base (toFFIType x_0)
+hs_bindgen_fb89f30695d9a112 = \x_0 -> fmap fromFFIType (hs_bindgen_fb89f30695d9a112_base (toFFIType x_0))
 {-| __C declaration:__ @fooA@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/array_known_size.h 12:6@
@@ -375,7 +375,7 @@ foreign import ccall unsafe "hs_bindgen_6882cd6e82766148" hs_bindgen_6882cd6e827
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooB@
 hs_bindgen_6882cd6e82766148 :: Ptr (Elem B) -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooB@
-hs_bindgen_6882cd6e82766148 = \x_0 -> hs_bindgen_6882cd6e82766148_base (toFFIType x_0)
+hs_bindgen_6882cd6e82766148 = \x_0 -> fmap fromFFIType (hs_bindgen_6882cd6e82766148_base (toFFIType x_0))
 {-| __C declaration:__ @fooB@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/array_known_size.h 13:6@
@@ -397,7 +397,7 @@ foreign import ccall unsafe "hs_bindgen_97086d4192532ee4" hs_bindgen_97086d41925
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooC@
 hs_bindgen_97086d4192532ee4 :: Ptr (Elem M.C) -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooC@
-hs_bindgen_97086d4192532ee4 = \x_0 -> hs_bindgen_97086d4192532ee4_base (toFFIType x_0)
+hs_bindgen_97086d4192532ee4 = \x_0 -> fmap fromFFIType (hs_bindgen_97086d4192532ee4_base (toFFIType x_0))
 {-| __C declaration:__ @fooC@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/array_known_size.h 33:6@
@@ -419,7 +419,7 @@ foreign import ccall unsafe "hs_bindgen_ca769b1357fca61c" hs_bindgen_ca769b1357f
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooD@
 hs_bindgen_ca769b1357fca61c :: Ptr (Elem M.D) -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooD@
-hs_bindgen_ca769b1357fca61c = \x_0 -> hs_bindgen_ca769b1357fca61c_base (toFFIType x_0)
+hs_bindgen_ca769b1357fca61c = \x_0 -> fmap fromFFIType (hs_bindgen_ca769b1357fca61c_base (toFFIType x_0))
 {-| __C declaration:__ @fooD@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/array_known_size.h 34:6@
@@ -441,7 +441,7 @@ foreign import ccall unsafe "hs_bindgen_eea5d25f5323ea60" hs_bindgen_eea5d25f532
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooE@
 hs_bindgen_eea5d25f5323ea60 :: Ptr (Elem E) -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooE@
-hs_bindgen_eea5d25f5323ea60 = \x_0 -> hs_bindgen_eea5d25f5323ea60_base (toFFIType x_0)
+hs_bindgen_eea5d25f5323ea60 = \x_0 -> fmap fromFFIType (hs_bindgen_eea5d25f5323ea60_base (toFFIType x_0))
 {-| __C declaration:__ @fooE@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/array_known_size.h 35:6@

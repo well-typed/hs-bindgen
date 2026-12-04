@@ -37,7 +37,8 @@ newtype V = V
   }
   deriving stock (Eq, BG.Generic, Ord, Read, Show)
   deriving newtype
-    ( Marshal.ReadRaw
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
     , Marshal.StaticSize
     , BG.Storable
     , Marshal.WriteRaw
@@ -115,7 +116,7 @@ hs_bindgen_938f852d69e4b718 ::
 hs_bindgen_938f852d69e4b718 =
   \fun0 ->
     fmap BG.castFunPtr (hs_bindgen_938f852d69e4b718_base (\x1 ->
-                                                            fun0 (BG.fromFFIType x1)))
+                                                            fmap BG.toFFIType (fun0 (BG.fromFFIType x1))))
 
 -- __unique:__ @instance FromFunPtr (T -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_aa40e997bef5d441_base ::
@@ -129,7 +130,7 @@ hs_bindgen_aa40e997bef5d441 ::
 hs_bindgen_aa40e997bef5d441 =
   \funPtr0 ->
     \x1 ->
-      hs_bindgen_aa40e997bef5d441_base (BG.castFunPtr funPtr0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_aa40e997bef5d441_base (BG.castFunPtr funPtr0) (BG.toFFIType x1))
 
 instance BG.ToFunPtr (T -> IO ()) where
 

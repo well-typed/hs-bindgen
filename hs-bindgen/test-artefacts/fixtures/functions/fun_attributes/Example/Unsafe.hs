@@ -173,7 +173,7 @@ foreign import ccall unsafe "hs_bindgen_52759f125bf2b140" hs_bindgen_52759f125bf
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe___f1@
 hs_bindgen_52759f125bf2b140 :: IO ()
 hs_bindgen_52759f125bf2b140 =
-  hs_bindgen_52759f125bf2b140_base
+  fmap BG.fromFFIType hs_bindgen_52759f125bf2b140_base
 
 {-| __C declaration:__ @__f1@
 
@@ -191,7 +191,7 @@ foreign import ccall unsafe "hs_bindgen_80bb9d1445e894ca" hs_bindgen_80bb9d1445e
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_f1@
 hs_bindgen_80bb9d1445e894ca :: IO ()
 hs_bindgen_80bb9d1445e894ca =
-  hs_bindgen_80bb9d1445e894ca_base
+  fmap BG.fromFFIType hs_bindgen_80bb9d1445e894ca_base
 
 {-| __C declaration:__ @f1@
 
@@ -445,7 +445,7 @@ foreign import ccall unsafe "hs_bindgen_a5f34f5beb1c74f1" hs_bindgen_a5f34f5beb1
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_f2@
 hs_bindgen_a5f34f5beb1c74f1 :: IO ()
 hs_bindgen_a5f34f5beb1c74f1 =
-  hs_bindgen_a5f34f5beb1c74f1_base
+  fmap BG.fromFFIType hs_bindgen_a5f34f5beb1c74f1_base
 
 {-| __C declaration:__ @f2@
 
@@ -498,7 +498,7 @@ foreign import ccall unsafe "hs_bindgen_667d3280d945cd0c" hs_bindgen_667d3280d94
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_fatal@
 hs_bindgen_667d3280d945cd0c :: IO ()
 hs_bindgen_667d3280d945cd0c =
-  hs_bindgen_667d3280d945cd0c_base
+  fmap BG.fromFFIType hs_bindgen_667d3280d945cd0c_base
 
 {-| __C declaration:__ @fatal@
 
@@ -569,7 +569,7 @@ foreign import ccall unsafe "hs_bindgen_1f19397195b32853" hs_bindgen_1f19397195b
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_foobar@
 hs_bindgen_1f19397195b32853 :: IO ()
 hs_bindgen_1f19397195b32853 =
-  hs_bindgen_1f19397195b32853_base
+  fmap BG.fromFFIType hs_bindgen_1f19397195b32853_base
 
 {-| __C declaration:__ @foobar@
 
@@ -623,7 +623,7 @@ foreign import ccall unsafe "hs_bindgen_1d7f2cdf95b3bfa3" hs_bindgen_1d7f2cdf95b
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_f3@
 hs_bindgen_1d7f2cdf95b3bfa3 :: IO ()
 hs_bindgen_1d7f2cdf95b3bfa3 =
-  hs_bindgen_1d7f2cdf95b3bfa3_base
+  fmap BG.fromFFIType hs_bindgen_1d7f2cdf95b3bfa3_base
 
 {-| __C declaration:__ @f3@
 

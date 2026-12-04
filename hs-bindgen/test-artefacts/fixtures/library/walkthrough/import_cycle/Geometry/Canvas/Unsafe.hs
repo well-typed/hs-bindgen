@@ -13,7 +13,7 @@ import qualified HsBindgen.Runtime.PtrConst as PtrConst
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Geometry.Canvas
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <import_cycle.h>"
@@ -40,7 +40,7 @@ hs_bindgen_45bc0ea1b8e70c0e ::
 hs_bindgen_45bc0ea1b8e70c0e =
   \x0 ->
     \x1 ->
-      hs_bindgen_45bc0ea1b8e70c0e_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_45bc0ea1b8e70c0e_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @canvas_draw@
 

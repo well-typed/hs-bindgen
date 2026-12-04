@@ -11,7 +11,7 @@ module GeneratedSpecs.Other_header.Safe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import GeneratedSpecs.Other_header
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <generated_specs.h>"
@@ -38,7 +38,7 @@ hs_bindgen_ae90947491835d95 ::
 hs_bindgen_ae90947491835d95 =
   \x0 ->
     \x1 ->
-      hs_bindgen_ae90947491835d95_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_ae90947491835d95_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @other_header_make@
 

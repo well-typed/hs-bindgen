@@ -12,7 +12,7 @@ import qualified Example
 import qualified HsBindgen.Runtime.Support
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <binding-specs/compat/V1_V2.h>"
@@ -39,7 +39,7 @@ hs_bindgen_501fef8a376fa733 ::
 hs_bindgen_501fef8a376fa733 =
   \x0 ->
     \x1 ->
-      hs_bindgen_501fef8a376fa733_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_501fef8a376fa733_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @foo@
 

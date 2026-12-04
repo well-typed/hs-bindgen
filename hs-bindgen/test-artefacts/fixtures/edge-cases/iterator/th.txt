@@ -426,7 +426,7 @@ foreign import ccall safe "hs_bindgen_602b40e971b06c72" hs_bindgen_602b40e971b06
 -- __unique:__ @test_edgecasesiterator_Example_Safe_releaseToggle@
 hs_bindgen_602b40e971b06c72 :: Toggle -> IO ()
 -- __unique:__ @test_edgecasesiterator_Example_Safe_releaseToggle@
-hs_bindgen_602b40e971b06c72 = \x_0 -> hs_bindgen_602b40e971b06c72_base (toFFIType x_0)
+hs_bindgen_602b40e971b06c72 = \x_0 -> fmap fromFFIType (hs_bindgen_602b40e971b06c72_base (toFFIType x_0))
 {-| __C declaration:__ @releaseToggle@
 
     __defined at:__ @edge-cases\/iterator.h 6:6@
@@ -493,7 +493,7 @@ foreign import ccall safe "hs_bindgen_e42dcbee8a114957" hs_bindgen_e42dcbee8a114
 -- __unique:__ @test_edgecasesiterator_Example_Safe_releaseCounter@
 hs_bindgen_e42dcbee8a114957 :: Counter -> IO ()
 -- __unique:__ @test_edgecasesiterator_Example_Safe_releaseCounter@
-hs_bindgen_e42dcbee8a114957 = \x_0 -> hs_bindgen_e42dcbee8a114957_base (toFFIType x_0)
+hs_bindgen_e42dcbee8a114957 = \x_0 -> fmap fromFFIType (hs_bindgen_e42dcbee8a114957_base (toFFIType x_0))
 {-| __C declaration:__ @releaseCounter@
 
     __defined at:__ @edge-cases\/iterator.h 13:6@
@@ -560,7 +560,7 @@ foreign import ccall safe "hs_bindgen_8423b076f7c9df21" hs_bindgen_8423b076f7c9d
 -- __unique:__ @test_edgecasesiterator_Example_Safe_releaseVarCounter@
 hs_bindgen_8423b076f7c9df21 :: VarCounter -> IO ()
 -- __unique:__ @test_edgecasesiterator_Example_Safe_releaseVarCounter@
-hs_bindgen_8423b076f7c9df21 = \x_0 -> hs_bindgen_8423b076f7c9df21_base (toFFIType x_0)
+hs_bindgen_8423b076f7c9df21 = \x_0 -> fmap fromFFIType (hs_bindgen_8423b076f7c9df21_base (toFFIType x_0))
 {-| __C declaration:__ @releaseVarCounter@
 
     __defined at:__ @edge-cases\/iterator.h 20:6@
@@ -626,7 +626,7 @@ foreign import ccall unsafe "hs_bindgen_ddbe11e76502cbdc" hs_bindgen_ddbe11e7650
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_releaseToggle@
 hs_bindgen_ddbe11e76502cbdc :: Toggle -> IO ()
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_releaseToggle@
-hs_bindgen_ddbe11e76502cbdc = \x_0 -> hs_bindgen_ddbe11e76502cbdc_base (toFFIType x_0)
+hs_bindgen_ddbe11e76502cbdc = \x_0 -> fmap fromFFIType (hs_bindgen_ddbe11e76502cbdc_base (toFFIType x_0))
 {-| __C declaration:__ @releaseToggle@
 
     __defined at:__ @edge-cases\/iterator.h 6:6@
@@ -693,7 +693,7 @@ foreign import ccall unsafe "hs_bindgen_429845bb55a5a7b5" hs_bindgen_429845bb55a
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_releaseCounter@
 hs_bindgen_429845bb55a5a7b5 :: Counter -> IO ()
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_releaseCounter@
-hs_bindgen_429845bb55a5a7b5 = \x_0 -> hs_bindgen_429845bb55a5a7b5_base (toFFIType x_0)
+hs_bindgen_429845bb55a5a7b5 = \x_0 -> fmap fromFFIType (hs_bindgen_429845bb55a5a7b5_base (toFFIType x_0))
 {-| __C declaration:__ @releaseCounter@
 
     __defined at:__ @edge-cases\/iterator.h 13:6@
@@ -760,7 +760,7 @@ foreign import ccall unsafe "hs_bindgen_32e5b257124f69a2" hs_bindgen_32e5b257124
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_releaseVarCounter@
 hs_bindgen_32e5b257124f69a2 :: VarCounter -> IO ()
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_releaseVarCounter@
-hs_bindgen_32e5b257124f69a2 = \x_0 -> hs_bindgen_32e5b257124f69a2_base (toFFIType x_0)
+hs_bindgen_32e5b257124f69a2 = \x_0 -> fmap fromFFIType (hs_bindgen_32e5b257124f69a2_base (toFFIType x_0))
 {-| __C declaration:__ @releaseVarCounter@
 
     __defined at:__ @edge-cases\/iterator.h 20:6@

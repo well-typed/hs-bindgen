@@ -11,7 +11,7 @@ module Geometry.Layer.Safe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Geometry.Layer
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <import_cycle.h>"
@@ -42,7 +42,7 @@ hs_bindgen_ce27507f98bc0ae5 =
   \x0 ->
     \x1 ->
       \x2 ->
-        hs_bindgen_ce27507f98bc0ae5_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2)
+        fmap BG.fromFFIType (hs_bindgen_ce27507f98bc0ae5_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2))
 
 {-| __C declaration:__ @layer_paint_all@
 

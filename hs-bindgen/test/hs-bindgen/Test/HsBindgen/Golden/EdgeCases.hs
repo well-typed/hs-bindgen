@@ -5,13 +5,8 @@ import System.FilePath ((<.>), (</>))
 
 import HsBindgen.Config.ClangArgs
 import HsBindgen.Config.Internal
-import HsBindgen.Frontend.DeclDB (PassFailure (TranslateTypesFailed),
-                                  Unusable (..), UnusableReason (ParseFailed))
+import HsBindgen.Frontend.DeclDB (Unusable (..), UnusableReason (ParseFailed))
 import HsBindgen.Frontend.Pass.Select.IsPass
-import HsBindgen.Frontend.Pass.TranslateTypes.Error (FunPositionError (FunPositionNoFFIType),
-                                                     TranslateTypesError (TranslateTypesFunctionError))
-import HsBindgen.Frontend.Pass.TranslateTypes.IsPass.Msg (DelayedTranslateTypesMsg (TranslateTypesFunctionFFITypes),
-                                                          FFITypesMsg (FFITypesExtBindingNotSpecified))
 import HsBindgen.Frontend.Predicate
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
@@ -195,9 +190,6 @@ test_void_types =
           MatchUnusable name (ParseFailed ParseUnsupportedVoidGlobal)
             | name `elem` unsupportedVoidGlobals
             -> Just $ Expected name
-          MatchPassFailed name (TranslateTypesFailed (TranslateTypesFunctionError (FunPositionNoFFIType{} :| [])))
-            | name `elem` noFFITypes
-            -> Just $ Expected name
           _otherwise ->
             Nothing
         )
@@ -205,7 +197,6 @@ test_void_types =
     declsWithMsgs :: [C.DeclName]
     declsWithMsgs = concat [
         unsupportedVoidGlobals
-      , noFFITypes
       ]
 
     -- ParseUnsupportedVoidGlobal
@@ -221,32 +212,14 @@ test_void_types =
       , "g_xyzzy", "g_fnord"
       ]
 
-    -- FunPositionNoFFIType
-    noFFITypes :: [C.DeclName]
-    noFFITypes = [
-        "a_foo", "a_baz"
-      , "b_foo", "b_baz"
-      , "c_foo", "c_baz"
-      , "d_foo", "d_baz"
-      , "e_foo", "e_baz"
-      , "f_foo", "f_baz"
-      ]
-
 test_void_types_external :: TestCase
-test_void_types_external =
-  defaultTest "edge-cases/void_types_external"
+test_void_types_external = defaultTest "edge-cases/void_types_external"
     & #specExternal .~
         [ foldr (</>) ("void_types_external" <.> "yaml")
                       ["test-artefacts", "headers", "golden", "edge-cases"] ]
     & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
           MatchUnusable name (ParseFailed ParseUnsupportedVoidGlobal)
             | name `elem` unsupportedVoidGlobals
-            -> Just $ Expected name
-          MatchPassFailed name (TranslateTypesFailed (TranslateTypesFunctionError (FunPositionNoFFIType{} :| [])))
-            | name `elem` noFFITypes
-            -> Just $ Expected name
-          MatchDelayedTranslateTypes name (TranslateTypesFunctionFFITypes _ FFITypesExtBindingNotSpecified{})
-            | name `elem` noExtFFITypes
             -> Just $ Expected name
           _otherwise ->
             Nothing
@@ -255,8 +228,6 @@ test_void_types_external =
     declsWithMsgs :: [C.DeclName]
     declsWithMsgs = concat [
         unsupportedVoidGlobals
-      , noFFITypes
-      , noExtFFITypes
       ]
 
     -- ParseUnsupportedVoidGlobal
@@ -265,18 +236,4 @@ test_void_types_external =
           "xyzzy",   "fnord"
       , "a_xyzzy", "a_fnord"
       , "b_xyzzy", "b_fnord"
-      ]
-
-    -- FunPositionNoFFIType
-    noFFITypes :: [C.DeclName]
-    noFFITypes = [
-        "a_foo", "a_baz"
-      , "b_foo", "b_baz"
-      ]
-
-    -- FFITypesExtBindingNotSpecified
-    noExtFFITypes :: [C.DeclName]
-    noExtFFITypes = [
-        "a_foo", "a_baz"
-      , "b_foo", "b_baz"
       ]

@@ -34,7 +34,8 @@ newtype V = V
   }
   deriving stock (Eq, BG.Generic, Ord, Read, Show)
   deriving newtype
-    ( Marshal.ReadRaw
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
     , Marshal.StaticSize
     , BG.Storable
     , Marshal.WriteRaw

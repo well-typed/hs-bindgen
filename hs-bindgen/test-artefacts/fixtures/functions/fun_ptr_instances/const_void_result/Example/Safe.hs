@@ -12,11 +12,11 @@ module Example.Safe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <functions/fun_ptr_instances/const_void_result.h>"
-  , "void hs_bindgen_ff5885a24b218ebf (void)"
+  , "void const hs_bindgen_ff5885a24b218ebf (void)"
   , "{"
   , "  (f)();"
   , "}"
@@ -37,7 +37,7 @@ foreign import ccall safe "hs_bindgen_ff5885a24b218ebf" hs_bindgen_ff5885a24b218
 -- __unique:__ @test_functionsfun_ptr_instancesco_Example_Safe_f@
 hs_bindgen_ff5885a24b218ebf :: IO ()
 hs_bindgen_ff5885a24b218ebf =
-  hs_bindgen_ff5885a24b218ebf_base
+  fmap BG.fromFFIType hs_bindgen_ff5885a24b218ebf_base
 
 {-| __C declaration:__ @f@
 
@@ -59,7 +59,7 @@ hs_bindgen_a67ac6388237bfd7 ::
   -> IO ()
 hs_bindgen_a67ac6388237bfd7 =
   \x0 ->
-    hs_bindgen_a67ac6388237bfd7_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_a67ac6388237bfd7_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @n@
 

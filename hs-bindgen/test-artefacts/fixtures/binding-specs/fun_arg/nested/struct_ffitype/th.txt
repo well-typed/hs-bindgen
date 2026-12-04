@@ -66,7 +66,7 @@ foreign import ccall safe "hs_bindgen_3b493f531c63c4d3" hs_bindgen_3b493f531c63c
 -- __unique:__ @test_bindingspecsfun_argnesteds_Example_Safe_f@
 hs_bindgen_3b493f531c63c4d3 :: FunPtr (M.C -> IO ()) -> IO ()
 -- __unique:__ @test_bindingspecsfun_argnesteds_Example_Safe_f@
-hs_bindgen_3b493f531c63c4d3 = \x_0 -> hs_bindgen_3b493f531c63c4d3_base (toFFIType x_0)
+hs_bindgen_3b493f531c63c4d3 = \x_0 -> fmap fromFFIType (hs_bindgen_3b493f531c63c4d3_base (toFFIType x_0))
 {-| __C declaration:__ @f@
 
     __defined at:__ @binding-specs\/fun_arg\/nested\/struct_ffitype.h 10:6@
@@ -88,7 +88,7 @@ foreign import ccall unsafe "hs_bindgen_00ed18f111fbbdfb" hs_bindgen_00ed18f111f
 -- __unique:__ @test_bindingspecsfun_argnesteds_Example_Unsafe_f@
 hs_bindgen_00ed18f111fbbdfb :: FunPtr (M.C -> IO ()) -> IO ()
 -- __unique:__ @test_bindingspecsfun_argnesteds_Example_Unsafe_f@
-hs_bindgen_00ed18f111fbbdfb = \x_0 -> hs_bindgen_00ed18f111fbbdfb_base (toFFIType x_0)
+hs_bindgen_00ed18f111fbbdfb = \x_0 -> fmap fromFFIType (hs_bindgen_00ed18f111fbbdfb_base (toFFIType x_0))
 {-| __C declaration:__ @f@
 
     __defined at:__ @binding-specs\/fun_arg\/nested\/struct_ffitype.h 10:6@

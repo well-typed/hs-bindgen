@@ -463,6 +463,7 @@ translateFFIType = \case
     Hs.FFIExternal r -> TRef (RefExt r)
     Hs.FFIPtrVoid -> TApp (tBindgenGlobal Foreign_Ptr_type) (tBindgenGlobal Void_type)
     Hs.FFIFunPtrVoid -> TApp (tBindgenGlobal Foreign_FunPtr_type) (tBindgenGlobal Void_type)
+    Hs.FFIPrimUnit -> TUnit
     Hs.FFIPrimCChar -> tBindgenGlobal CChar_type
     Hs.FFIPrimCSChar -> tBindgenGlobal CSChar_type
     Hs.FFIPrimCUChar -> tBindgenGlobal CUChar_type

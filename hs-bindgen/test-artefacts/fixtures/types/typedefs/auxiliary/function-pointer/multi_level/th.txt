@@ -301,7 +301,7 @@ foreign import ccall safe "wrapper" hs_bindgen_00d16e666202ed6c_base ::
 -- __unique:__ @toF1_Aux@
 hs_bindgen_00d16e666202ed6c :: F1_Aux -> IO (FunPtr F1_Aux)
 -- __unique:__ @toF1_Aux@
-hs_bindgen_00d16e666202ed6c = \fun_0 -> fmap castFunPtr (hs_bindgen_00d16e666202ed6c_base (\x_1 -> \x_2 -> getField @"unwrapF1_Aux" fun_0 (fromFFIType x_1) (fromFFIType x_2)))
+hs_bindgen_00d16e666202ed6c = \fun_0 -> fmap castFunPtr (hs_bindgen_00d16e666202ed6c_base (\x_1 -> \x_2 -> fmap toFFIType (getField @"unwrapF1_Aux" fun_0 (fromFFIType x_1) (fromFFIType x_2))))
 -- __unique:__ @fromF1_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_ddeb5206e8192425_base ::
     FunPtr (CInt -> CInt -> IO ())
@@ -311,7 +311,7 @@ foreign import ccall safe "dynamic" hs_bindgen_ddeb5206e8192425_base ::
 -- __unique:__ @fromF1_Aux@
 hs_bindgen_ddeb5206e8192425 :: FunPtr F1_Aux -> F1_Aux
 -- __unique:__ @fromF1_Aux@
-hs_bindgen_ddeb5206e8192425 = \funPtr_0 -> F1_Aux (\x_1 -> \x_2 -> hs_bindgen_ddeb5206e8192425_base (castFunPtr funPtr_0) (toFFIType x_1) (toFFIType x_2))
+hs_bindgen_ddeb5206e8192425 = \funPtr_0 -> F1_Aux (\x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_ddeb5206e8192425_base (castFunPtr funPtr_0) (toFFIType x_1) (toFFIType x_2)))
 instance ToFunPtr F1_Aux
     where toFunPtr = hs_bindgen_00d16e666202ed6c
 instance FromFunPtr F1_Aux
@@ -323,7 +323,7 @@ foreign import ccall safe "wrapper" hs_bindgen_c39d7524b75b54e8_base ::
 -- __unique:__ @toF2_Aux@
 hs_bindgen_c39d7524b75b54e8 :: F2_Aux -> IO (FunPtr F2_Aux)
 -- __unique:__ @toF2_Aux@
-hs_bindgen_c39d7524b75b54e8 = \fun_0 -> fmap castFunPtr (hs_bindgen_c39d7524b75b54e8_base (\x_1 -> \x_2 -> getField @"unwrapF2_Aux" fun_0 (fromFFIType x_1) (fromFFIType x_2)))
+hs_bindgen_c39d7524b75b54e8 = \fun_0 -> fmap castFunPtr (hs_bindgen_c39d7524b75b54e8_base (\x_1 -> \x_2 -> fmap toFFIType (getField @"unwrapF2_Aux" fun_0 (fromFFIType x_1) (fromFFIType x_2))))
 -- __unique:__ @fromF2_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_e15bcd26f1ed1df7_base ::
     FunPtr (CInt -> CInt -> IO ())
@@ -333,7 +333,7 @@ foreign import ccall safe "dynamic" hs_bindgen_e15bcd26f1ed1df7_base ::
 -- __unique:__ @fromF2_Aux@
 hs_bindgen_e15bcd26f1ed1df7 :: FunPtr F2_Aux -> F2_Aux
 -- __unique:__ @fromF2_Aux@
-hs_bindgen_e15bcd26f1ed1df7 = \funPtr_0 -> F2_Aux (\x_1 -> \x_2 -> hs_bindgen_e15bcd26f1ed1df7_base (castFunPtr funPtr_0) (toFFIType x_1) (toFFIType x_2))
+hs_bindgen_e15bcd26f1ed1df7 = \funPtr_0 -> F2_Aux (\x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_e15bcd26f1ed1df7_base (castFunPtr funPtr_0) (toFFIType x_1) (toFFIType x_2)))
 instance ToFunPtr F2_Aux
     where toFunPtr = hs_bindgen_c39d7524b75b54e8
 instance FromFunPtr F2_Aux
@@ -345,7 +345,7 @@ foreign import ccall safe "wrapper" hs_bindgen_4a960721e7d1dcef_base ::
 -- __unique:__ @toF3_Aux@
 hs_bindgen_4a960721e7d1dcef :: F3_Aux -> IO (FunPtr F3_Aux)
 -- __unique:__ @toF3_Aux@
-hs_bindgen_4a960721e7d1dcef = \fun_0 -> fmap castFunPtr (hs_bindgen_4a960721e7d1dcef_base (\x_1 -> \x_2 -> getField @"unwrapF3_Aux" fun_0 (fromFFIType x_1) (fromFFIType x_2)))
+hs_bindgen_4a960721e7d1dcef = \fun_0 -> fmap castFunPtr (hs_bindgen_4a960721e7d1dcef_base (\x_1 -> \x_2 -> fmap toFFIType (getField @"unwrapF3_Aux" fun_0 (fromFFIType x_1) (fromFFIType x_2))))
 -- __unique:__ @fromF3_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_66460422a7197535_base ::
     FunPtr (CInt -> CInt -> IO ())
@@ -355,7 +355,7 @@ foreign import ccall safe "dynamic" hs_bindgen_66460422a7197535_base ::
 -- __unique:__ @fromF3_Aux@
 hs_bindgen_66460422a7197535 :: FunPtr F3_Aux -> F3_Aux
 -- __unique:__ @fromF3_Aux@
-hs_bindgen_66460422a7197535 = \funPtr_0 -> F3_Aux (\x_1 -> \x_2 -> hs_bindgen_66460422a7197535_base (castFunPtr funPtr_0) (toFFIType x_1) (toFFIType x_2))
+hs_bindgen_66460422a7197535 = \funPtr_0 -> F3_Aux (\x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_66460422a7197535_base (castFunPtr funPtr_0) (toFFIType x_1) (toFFIType x_2)))
 instance ToFunPtr F3_Aux
     where toFunPtr = hs_bindgen_4a960721e7d1dcef
 instance FromFunPtr F3_Aux
@@ -387,7 +387,7 @@ foreign import ccall safe "wrapper" hs_bindgen_6891cbd81d6f42b9_base ::
 -- __unique:__ @toF5_Aux@
 hs_bindgen_6891cbd81d6f42b9 :: F5_Aux -> IO (FunPtr F5_Aux)
 -- __unique:__ @toF5_Aux@
-hs_bindgen_6891cbd81d6f42b9 = \fun_0 -> fmap castFunPtr (hs_bindgen_6891cbd81d6f42b9_base (getField @"unwrapF5_Aux" fun_0))
+hs_bindgen_6891cbd81d6f42b9 = \fun_0 -> fmap castFunPtr (hs_bindgen_6891cbd81d6f42b9_base (fmap toFFIType (getField @"unwrapF5_Aux" fun_0)))
 -- __unique:__ @fromF5_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_586f6635c057975f_base ::
     FunPtr (IO ())
@@ -395,7 +395,7 @@ foreign import ccall safe "dynamic" hs_bindgen_586f6635c057975f_base ::
 -- __unique:__ @fromF5_Aux@
 hs_bindgen_586f6635c057975f :: FunPtr F5_Aux -> F5_Aux
 -- __unique:__ @fromF5_Aux@
-hs_bindgen_586f6635c057975f = \funPtr_0 -> F5_Aux (hs_bindgen_586f6635c057975f_base (castFunPtr funPtr_0))
+hs_bindgen_586f6635c057975f = \funPtr_0 -> F5_Aux (fmap fromFFIType (hs_bindgen_586f6635c057975f_base (castFunPtr funPtr_0)))
 instance ToFunPtr F5_Aux
     where toFunPtr = hs_bindgen_6891cbd81d6f42b9
 instance FromFunPtr F5_Aux
@@ -407,7 +407,7 @@ foreign import ccall safe "wrapper" hs_bindgen_c1baf73f98614f45_base ::
 -- __unique:__ @toF6_Aux@
 hs_bindgen_c1baf73f98614f45 :: F6_Aux -> IO (FunPtr F6_Aux)
 -- __unique:__ @toF6_Aux@
-hs_bindgen_c1baf73f98614f45 = \fun_0 -> fmap castFunPtr (hs_bindgen_c1baf73f98614f45_base (\x_1 -> getField @"unwrapF6_Aux" fun_0 (fromFFIType x_1)))
+hs_bindgen_c1baf73f98614f45 = \fun_0 -> fmap castFunPtr (hs_bindgen_c1baf73f98614f45_base (\x_1 -> fmap toFFIType (getField @"unwrapF6_Aux" fun_0 (fromFFIType x_1))))
 -- __unique:__ @fromF6_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_a887947b26e58f0c_base ::
     FunPtr (CInt -> IO ())
@@ -416,7 +416,7 @@ foreign import ccall safe "dynamic" hs_bindgen_a887947b26e58f0c_base ::
 -- __unique:__ @fromF6_Aux@
 hs_bindgen_a887947b26e58f0c :: FunPtr F6_Aux -> F6_Aux
 -- __unique:__ @fromF6_Aux@
-hs_bindgen_a887947b26e58f0c = \funPtr_0 -> F6_Aux (\x_1 -> hs_bindgen_a887947b26e58f0c_base (castFunPtr funPtr_0) (toFFIType x_1))
+hs_bindgen_a887947b26e58f0c = \funPtr_0 -> F6_Aux (\x_1 -> fmap fromFFIType (hs_bindgen_a887947b26e58f0c_base (castFunPtr funPtr_0) (toFFIType x_1)))
 instance ToFunPtr F6_Aux
     where toFunPtr = hs_bindgen_c1baf73f98614f45
 instance FromFunPtr F6_Aux

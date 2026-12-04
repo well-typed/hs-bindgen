@@ -67,7 +67,7 @@ hs_bindgen_51580f6056b315c6 :: (Ptr (Elem (ConstantArray 3 T)) ->
                                 IO ()) ->
                                IO (FunPtr (Ptr (Elem (ConstantArray 3 T)) -> IO ()))
 -- __unique:__ @instance ToFunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ())@
-hs_bindgen_51580f6056b315c6 = \fun_0 -> fmap castFunPtr (hs_bindgen_51580f6056b315c6_base (\x_1 -> fun_0 (fromFFIType x_1)))
+hs_bindgen_51580f6056b315c6 = \fun_0 -> fmap castFunPtr (hs_bindgen_51580f6056b315c6_base (\x_1 -> fmap toFFIType (fun_0 (fromFFIType x_1))))
 -- __unique:__ @instance FromFunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_461f765741b54ba8_base ::
     FunPtr (Ptr Void -> IO ())
@@ -79,7 +79,7 @@ hs_bindgen_461f765741b54ba8 :: FunPtr (Ptr (Elem (ConstantArray 3
                                        IO ()) ->
                                Ptr (Elem (ConstantArray 3 T)) -> IO ()
 -- __unique:__ @instance FromFunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ())@
-hs_bindgen_461f765741b54ba8 = \funPtr_0 -> \x_1 -> hs_bindgen_461f765741b54ba8_base (castFunPtr funPtr_0) (toFFIType x_1)
+hs_bindgen_461f765741b54ba8 = \funPtr_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_461f765741b54ba8_base (castFunPtr funPtr_0) (toFFIType x_1))
 instance ToFunPtr (Ptr (Elem (ConstantArray 3 T)) -> IO ())
     where toFunPtr = hs_bindgen_51580f6056b315c6
 instance FromFunPtr (Ptr (Elem (ConstantArray 3 T)) -> IO ())
@@ -94,7 +94,7 @@ hs_bindgen_e18829d03b61c1a3 :: FunPtr (Ptr (Elem (ConstantArray 3
                                        IO ()) ->
                                IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_a@
-hs_bindgen_e18829d03b61c1a3 = \x_0 -> hs_bindgen_e18829d03b61c1a3_base (toFFIType x_0)
+hs_bindgen_e18829d03b61c1a3 = \x_0 -> fmap fromFFIType (hs_bindgen_e18829d03b61c1a3_base (toFFIType x_0))
 {-| __C declaration:__ @a@
 
     __defined at:__ @functions\/fun_ptr_instances\/array_param.h 6:6@
@@ -119,7 +119,7 @@ hs_bindgen_54b0e4d35b7eab53 :: FunPtr (Ptr (Elem (ConstantArray 3
                                        IO ()) ->
                                IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Unsafe_a@
-hs_bindgen_54b0e4d35b7eab53 = \x_0 -> hs_bindgen_54b0e4d35b7eab53_base (toFFIType x_0)
+hs_bindgen_54b0e4d35b7eab53 = \x_0 -> fmap fromFFIType (hs_bindgen_54b0e4d35b7eab53_base (toFFIType x_0))
 {-| __C declaration:__ @a@
 
     __defined at:__ @functions\/fun_ptr_instances\/array_param.h 6:6@

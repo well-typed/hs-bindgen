@@ -1138,7 +1138,7 @@ hs_bindgen_03f0269c9296b8c0 ::
 hs_bindgen_03f0269c9296b8c0 =
   \x0 ->
     \x1 ->
-      hs_bindgen_03f0269c9296b8c0_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_03f0269c9296b8c0_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| Multi-paragraph details.
 
@@ -1269,7 +1269,7 @@ hs_bindgen_6f311771e5e063e6 ::
   -> IO ()
 hs_bindgen_6f311771e5e063e6 =
   \x0 ->
-    hs_bindgen_6f311771e5e063e6_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_6f311771e5e063e6_base (BG.toFFIType x0))
 
 {-| Nested inline: __bold__ , @code@ , __@bold_code@ ,__ /__emph_bold__ ./
 

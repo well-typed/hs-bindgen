@@ -11,7 +11,7 @@ module Example.Unsafe
 
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <types/complex/hsb_complex_test.h>"
@@ -50,7 +50,7 @@ hs_bindgen_e5e3172c2163672b =
   \x0 ->
     \x1 ->
       \x2 ->
-        hs_bindgen_e5e3172c2163672b_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2)
+        fmap BG.fromFFIType (hs_bindgen_e5e3172c2163672b_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2))
 
 {-| __C declaration:__ @multiply_complex_f@
 
@@ -89,7 +89,7 @@ hs_bindgen_28f2705e917973ab =
   \x0 ->
     \x1 ->
       \x2 ->
-        hs_bindgen_28f2705e917973ab_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2)
+        fmap BG.fromFFIType (hs_bindgen_28f2705e917973ab_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2))
 
 {-| __C declaration:__ @add_complex@
 
