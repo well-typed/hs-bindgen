@@ -189,7 +189,7 @@ instance PrettyForTrace BindingSpecReadMsg where
       ]
     BindingSpecReadHashIncludeArg path msg ->
       prettyForTrace msg >< " in " >< PP.string path
-    BindingSpecReadConvertVersion path versionFrom versionTo -> PP.cat [
+    BindingSpecReadConvertVersion path versionFrom versionTo -> PP.hcat [
         "converting binding specification: "
       , PP.string path
       , " (from version "
