@@ -1575,7 +1575,7 @@ instance HasCField Unsigned_long_long_struct
     __exported by:__ @comprehensive\/c2hsc.h@
 -}
 data Ordinary_void_pointer_struct
-    = Ordinary_void_pointer_struct {ordinary_void_pointer_member :: (Ptr Void)
+    = Ordinary_void_pointer_struct {ordinary_void_pointer_member :: (Ptr ())
                                     {- ^ __C declaration:__ @ordinary_void_pointer_member@
 
                                          __defined at:__ @comprehensive\/c2hsc.h 235:71@
@@ -1593,13 +1593,13 @@ instance WriteRaw Ordinary_void_pointer_struct
                                        Ordinary_void_pointer_struct ordinary_void_pointer_member_2 -> writeRaw (Proxy @"ordinary_void_pointer_member") ptr_0 ordinary_void_pointer_member_2
 deriving via (EquivStorable Ordinary_void_pointer_struct) instance Storable Ordinary_void_pointer_struct
 deriving via (IsStructViaReadRaw Ordinary_void_pointer_struct) instance IsStruct Ordinary_void_pointer_struct
-instance (~) ty (Ptr Void) =>
+instance (~) ty (Ptr ()) =>
          HasField "ordinary_void_pointer_member"
                   Ordinary_void_pointer_struct
                   ty
     where hasField = \x_0 -> (\y_1 -> Ordinary_void_pointer_struct{ordinary_void_pointer_member = y_1},
                               getField @"ordinary_void_pointer_member" x_0)
-instance (~) ty (Ptr Void) =>
+instance (~) ty (Ptr ()) =>
          HasField "ordinary_void_pointer_member"
                   (Ptr Ordinary_void_pointer_struct)
                   (Ptr ty)
@@ -1607,7 +1607,7 @@ instance (~) ty (Ptr Void) =>
 instance HasCField Ordinary_void_pointer_struct
                    "ordinary_void_pointer_member"
     where type CFieldType Ordinary_void_pointer_struct
-                          "ordinary_void_pointer_member" = Ptr Void
+                          "ordinary_void_pointer_member" = Ptr ()
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @struct ordinary_float_pointer_struct@
 
@@ -3028,7 +3028,7 @@ instance HasCField Unsigned_long_long_array_struct
 -}
 data Ordinary_void_pointer_array_struct
     = Ordinary_void_pointer_array_struct {ordinary_void_pointer_array_member :: (ConstantArray 10
-                                                                                               (Ptr Void))
+                                                                                               (Ptr ()))
                                           {- ^ __C declaration:__ @ordinary_void_pointer_array_member@
 
                                                __defined at:__ @comprehensive\/c2hsc.h 296:77@
@@ -3046,13 +3046,13 @@ instance WriteRaw Ordinary_void_pointer_array_struct
                                        Ordinary_void_pointer_array_struct ordinary_void_pointer_array_member_2 -> writeRaw (Proxy @"ordinary_void_pointer_array_member") ptr_0 ordinary_void_pointer_array_member_2
 deriving via (EquivStorable Ordinary_void_pointer_array_struct) instance Storable Ordinary_void_pointer_array_struct
 deriving via (IsStructViaReadRaw Ordinary_void_pointer_array_struct) instance IsStruct Ordinary_void_pointer_array_struct
-instance (~) ty (ConstantArray 10 (Ptr Void)) =>
+instance (~) ty (ConstantArray 10 (Ptr ())) =>
          HasField "ordinary_void_pointer_array_member"
                   Ordinary_void_pointer_array_struct
                   ty
     where hasField = \x_0 -> (\y_1 -> Ordinary_void_pointer_array_struct{ordinary_void_pointer_array_member = y_1},
                               getField @"ordinary_void_pointer_array_member" x_0)
-instance (~) ty (ConstantArray 10 (Ptr Void)) =>
+instance (~) ty (ConstantArray 10 (Ptr ())) =>
          HasField "ordinary_void_pointer_array_member"
                   (Ptr Ordinary_void_pointer_array_struct)
                   (Ptr ty)
@@ -3060,7 +3060,7 @@ instance (~) ty (ConstantArray 10 (Ptr Void)) =>
 instance HasCField Ordinary_void_pointer_array_struct
                    "ordinary_void_pointer_array_member"
     where type CFieldType Ordinary_void_pointer_array_struct
-                          "ordinary_void_pointer_array_member" = ConstantArray 10 (Ptr Void)
+                          "ordinary_void_pointer_array_member" = ConstantArray 10 (Ptr ())
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @struct ordinary_float_pointer_array_struct@
 
@@ -4170,7 +4170,7 @@ foreign import ccall safe "hs_bindgen_3fd2a5c6e681c44b" hs_bindgen_3fd2a5c6e681c
 -- __unique:__ @test_comprehensivec2hsc_Example_Safe_foo_function@
 hs_bindgen_3fd2a5c6e681c44b :: FunPtr (CInt -> IO CInt) -> IO ()
 -- __unique:__ @test_comprehensivec2hsc_Example_Safe_foo_function@
-hs_bindgen_3fd2a5c6e681c44b = \x_0 -> hs_bindgen_3fd2a5c6e681c44b_base (toFFIType x_0)
+hs_bindgen_3fd2a5c6e681c44b = \x_0 -> fmap fromFFIType (hs_bindgen_3fd2a5c6e681c44b_base (toFFIType x_0))
 {-| __C declaration:__ @foo_function@
 
     __defined at:__ @comprehensive\/c2hsc.h 38:6@
@@ -4258,7 +4258,7 @@ foreign import ccall unsafe "hs_bindgen_bf542a744554a894" hs_bindgen_bf542a74455
 -- __unique:__ @test_comprehensivec2hsc_Example_Unsafe_foo_function@
 hs_bindgen_bf542a744554a894 :: FunPtr (CInt -> IO CInt) -> IO ()
 -- __unique:__ @test_comprehensivec2hsc_Example_Unsafe_foo_function@
-hs_bindgen_bf542a744554a894 = \x_0 -> hs_bindgen_bf542a744554a894_base (toFFIType x_0)
+hs_bindgen_bf542a744554a894 = \x_0 -> fmap fromFFIType (hs_bindgen_bf542a744554a894_base (toFFIType x_0))
 {-| __C declaration:__ @foo_function@
 
     __defined at:__ @comprehensive\/c2hsc.h 38:6@
@@ -4838,7 +4838,7 @@ unsigned_long_long = unsafePerformIO hs_bindgen_8654be9a041c2116
 foreign import ccall unsafe "hs_bindgen_d6cafaa0834895a2" hs_bindgen_d6cafaa0834895a2_base ::
     IO (Ptr Void)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_void_pointer@
-hs_bindgen_d6cafaa0834895a2 :: IO (Ptr (Ptr Void))
+hs_bindgen_d6cafaa0834895a2 :: IO (Ptr (Ptr ()))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_void_pointer@
 hs_bindgen_d6cafaa0834895a2 = fmap fromFFIType hs_bindgen_d6cafaa0834895a2_base
 {-# NOINLINE ordinary_void_pointer #-}
@@ -4850,7 +4850,7 @@ hs_bindgen_d6cafaa0834895a2 = fmap fromFFIType hs_bindgen_d6cafaa0834895a2_base
 
     __exported by:__ @comprehensive\/c2hsc.h@
 -}
-ordinary_void_pointer :: Ptr (Ptr Void)
+ordinary_void_pointer :: Ptr (Ptr ())
 {-| Pointers: primitive types which cannot be signed
 
     __C declaration:__ @ordinary_void_pointer@
@@ -5616,8 +5616,7 @@ unsigned_long_long_array = unsafePerformIO hs_bindgen_af47cf5cc0016405
 foreign import ccall unsafe "hs_bindgen_b0da135021f97e27" hs_bindgen_b0da135021f97e27_base ::
     IO (Ptr Void)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_void_pointer_array@
-hs_bindgen_b0da135021f97e27 :: IO (Ptr (ConstantArray 10
-                                                      (Ptr Void)))
+hs_bindgen_b0da135021f97e27 :: IO (Ptr (ConstantArray 10 (Ptr ())))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_void_pointer_array@
 hs_bindgen_b0da135021f97e27 = fmap fromFFIType hs_bindgen_b0da135021f97e27_base
 {-# NOINLINE ordinary_void_pointer_array #-}
@@ -5629,7 +5628,7 @@ hs_bindgen_b0da135021f97e27 = fmap fromFFIType hs_bindgen_b0da135021f97e27_base
 
     __exported by:__ @comprehensive\/c2hsc.h@
 -}
-ordinary_void_pointer_array :: Ptr (ConstantArray 10 (Ptr Void))
+ordinary_void_pointer_array :: Ptr (ConstantArray 10 (Ptr ()))
 {-| Arrays of pointers
 
     __C declaration:__ @ordinary_void_pointer_array@

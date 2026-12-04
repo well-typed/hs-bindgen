@@ -2067,7 +2067,7 @@ instance HasCField.HasCField Unsigned_long_long_struct "unsigned_long_long_membe
     __exported by:__ @comprehensive\/c2hsc.h@
 -}
 data Ordinary_void_pointer_struct = Ordinary_void_pointer_struct
-  { ordinary_void_pointer_member :: BG.Ptr BG.Void
+  { ordinary_void_pointer_member :: BG.Ptr ()
     {- ^ __C declaration:__ @ordinary_void_pointer_member@
 
          __defined at:__ @comprehensive\/c2hsc.h 235:71@
@@ -2109,7 +2109,7 @@ deriving via Struct.IsStructViaReadRaw Ordinary_void_pointer_struct instance Str
 
     __exported by:__ @comprehensive\/c2hsc.h@
 -}
-instance ( ty ~ BG.Ptr BG.Void
+instance ( ty ~ BG.Ptr ()
          ) => BG.CompatHasField.HasField "ordinary_void_pointer_member" Ordinary_void_pointer_struct ty where
 
   hasField =
@@ -2119,7 +2119,7 @@ instance ( ty ~ BG.Ptr BG.Void
       , BG.getField @"ordinary_void_pointer_member" x0
       )
 
-instance ( ty ~ BG.Ptr BG.Void
+instance ( ty ~ BG.Ptr ()
          ) => BG.HasField "ordinary_void_pointer_member" (BG.Ptr Ordinary_void_pointer_struct) (BG.Ptr ty) where
 
   getField =
@@ -2128,7 +2128,7 @@ instance ( ty ~ BG.Ptr BG.Void
 instance HasCField.HasCField Ordinary_void_pointer_struct "ordinary_void_pointer_member" where
 
   type CFieldType Ordinary_void_pointer_struct "ordinary_void_pointer_member" =
-    BG.Ptr BG.Void
+    BG.Ptr ()
 
   offset# = \_ -> \_ -> 0
 
@@ -4597,7 +4597,7 @@ instance HasCField.HasCField Unsigned_long_long_array_struct "unsigned_long_long
     __exported by:__ @comprehensive\/c2hsc.h@
 -}
 data Ordinary_void_pointer_array_struct = Ordinary_void_pointer_array_struct
-  { ordinary_void_pointer_array_member :: CA.ConstantArray 10 (BG.Ptr BG.Void)
+  { ordinary_void_pointer_array_member :: CA.ConstantArray 10 (BG.Ptr ())
     {- ^ __C declaration:__ @ordinary_void_pointer_array_member@
 
          __defined at:__ @comprehensive\/c2hsc.h 296:77@
@@ -4639,7 +4639,7 @@ deriving via Struct.IsStructViaReadRaw Ordinary_void_pointer_array_struct instan
 
     __exported by:__ @comprehensive\/c2hsc.h@
 -}
-instance ( ty ~ CA.ConstantArray 10 (BG.Ptr BG.Void)
+instance ( ty ~ CA.ConstantArray 10 (BG.Ptr ())
          ) => BG.CompatHasField.HasField "ordinary_void_pointer_array_member" Ordinary_void_pointer_array_struct ty where
 
   hasField =
@@ -4649,7 +4649,7 @@ instance ( ty ~ CA.ConstantArray 10 (BG.Ptr BG.Void)
       , BG.getField @"ordinary_void_pointer_array_member" x0
       )
 
-instance ( ty ~ CA.ConstantArray 10 (BG.Ptr BG.Void)
+instance ( ty ~ CA.ConstantArray 10 (BG.Ptr ())
          ) => BG.HasField "ordinary_void_pointer_array_member" (BG.Ptr Ordinary_void_pointer_array_struct) (BG.Ptr ty) where
 
   getField =
@@ -4658,7 +4658,7 @@ instance ( ty ~ CA.ConstantArray 10 (BG.Ptr BG.Void)
 instance HasCField.HasCField Ordinary_void_pointer_array_struct "ordinary_void_pointer_array_member" where
 
   type CFieldType Ordinary_void_pointer_array_struct "ordinary_void_pointer_array_member" =
-    CA.ConstantArray 10 (BG.Ptr BG.Void)
+    CA.ConstantArray 10 (BG.Ptr ())
 
   offset# = \_ -> \_ -> 0
 

@@ -4,11 +4,10 @@ module Test.HsBindgen.Golden.Functions (testCases) where
 import HsBindgen.Backend.Category
 import HsBindgen.Config.ClangArgs
 import HsBindgen.Config.Internal
-import HsBindgen.Frontend.DeclDB (PassFailure (..), UnusableReason (..))
+import HsBindgen.Frontend.DeclDB (UnusableReason (..))
 import HsBindgen.Frontend.Pass.FunPtrInstances.IsPass.Msg
 import HsBindgen.Frontend.Pass.Parse.Result (NotAttemptedReason (..))
 import HsBindgen.Frontend.Pass.Select.IsPass
-import HsBindgen.Frontend.Pass.TranslateTypes.Error
 import HsBindgen.Frontend.Predicate
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
@@ -140,21 +139,10 @@ test_fun_ptr_instances_struct_result =
     declsWithMsgs :: [C.DeclName]
     declsWithMsgs = ["h"]
 
--- | A function type with a typedef of @void@ as result type does not get
--- instances
---
--- @g@ and @F@ share the function type @IO V@, reported once, at @g@, which
--- comes first in output order.
+-- | A function type with a typedef of @void@ as result type gets instances
 test_fun_ptr_instances_void_typedef_result :: TestCase
 test_fun_ptr_instances_void_typedef_result =
-    testTraceMulti "functions/fun_ptr_instances/void_typedef_result" declsWithMsgs $ \case
-      MatchFunPtrInstances name FunPtrInstancesPositionErrors{} ->
-        Just $ Expected name
-      _otherwise ->
-        Nothing
-  where
-    declsWithMsgs :: [C.DeclName]
-    declsWithMsgs = ["g", "k"]
+    defaultTest "functions/fun_ptr_instances/void_typedef_result"
 
 -- | @#define@ root directives reach the generation /and/ compilation stage
 --
@@ -242,14 +230,6 @@ test_varargs =
     declsWithMsgs :: [C.DeclName]
     declsWithMsgs = ["f", "g"]
 
--- | A typedef of @void@ as result type has no FFI type
+-- | A typedef of @void@ as result type has an FFI type
 test_void_typedef_result :: TestCase
-test_void_typedef_result =
-    testTraceMulti "functions/void_typedef_result" declsWithMsgs $ \case
-      MatchPassFailed name (TranslateTypesFailed (TranslateTypesFunctionError (FunPositionNoFFIType{} :| []))) ->
-        Just $ Expected name
-      _otherwise ->
-        Nothing
-  where
-    declsWithMsgs :: [C.DeclName]
-    declsWithMsgs = ["f"]
+test_void_typedef_result = defaultTest "functions/void_typedef_result"

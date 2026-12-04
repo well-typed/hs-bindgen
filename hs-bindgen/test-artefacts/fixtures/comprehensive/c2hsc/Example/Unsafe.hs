@@ -57,7 +57,7 @@ hs_bindgen_bf542a744554a894 ::
   -> IO ()
 hs_bindgen_bf542a744554a894 =
   \x0 ->
-    hs_bindgen_bf542a744554a894_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_bf542a744554a894_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @foo_function@
 

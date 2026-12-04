@@ -360,7 +360,5 @@ mkConvArg g =  ConvArg $ \_typ idx ->
 -- This is used to convert a function result to\/from an FFI type.
 mkConvRes :: BindgenGlobalTerm -> ConvRes
 mkConvRes g = ConvRes $ \typ e -> case typ of
-    Hs.IO (Hs.PrimType Hs.PrimUnit) -> e
-    Hs.PrimType Hs.PrimUnit -> e
     Hs.IO{} -> eBindgenGlobal Functor_fmap `EApp` eBindgenGlobal g `EApp` e
-    _ -> eBindgenGlobal g `EApp` e
+    _       -> eBindgenGlobal g `EApp` e

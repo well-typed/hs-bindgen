@@ -250,15 +250,12 @@ isDefinedInCurrentModule db =
       _otherwise -> False
 
 -- | A function type, with the Haskell types of its arguments and result
---
--- The arguments are translated in context @FunArg@, the result in context
--- @FunRes@.
 type FunType = FunSig (TranslatedTypeFunArg Select) (TranslatedTypes Select)
 
 translateFunType :: C.TypeFunSig Select -> FunType
 translateFunType = bimap
-    (\arg -> Translated{c = arg, hs = Translation.inContext Translation.FunArg arg})
-    (\res -> Translated{c = res, hs = Translation.inContext Translation.FunRes res})
+    (\arg -> Translated{c = arg, hs = Translation.translateType arg})
+    (\res -> Translated{c = res, hs = Translation.translateType res})
 
 -- | The Haskell type of the function type, as in the instance head
 funTypeHs :: FunType -> Hs.Type

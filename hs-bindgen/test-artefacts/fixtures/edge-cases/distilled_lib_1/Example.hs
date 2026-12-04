@@ -461,7 +461,7 @@ data A_typedef_struct_t = A_typedef_struct_t
 
          __exported by:__ @edge-cases\/distilled_lib_1.h@
     -}
-  , a_typedef_struct_t_field_6 :: BG.Ptr BG.Void
+  , a_typedef_struct_t_field_6 :: BG.Ptr ()
     {- ^ __C declaration:__ @field_6@
 
          __defined at:__ @edge-cases\/distilled_lib_1.h 43:31@
@@ -802,7 +802,7 @@ instance HasCField.HasCField A_typedef_struct_t "a_typedef_struct_t_field_5" whe
 
     __exported by:__ @edge-cases\/distilled_lib_1.h@
 -}
-instance ( ty ~ BG.Ptr BG.Void
+instance ( ty ~ BG.Ptr ()
          ) => BG.CompatHasField.HasField "a_typedef_struct_t_field_6" A_typedef_struct_t ty where
 
   hasField =
@@ -823,7 +823,7 @@ instance ( ty ~ BG.Ptr BG.Void
       , BG.getField @"a_typedef_struct_t_field_6" x0
       )
 
-instance ( ty ~ BG.Ptr BG.Void
+instance ( ty ~ BG.Ptr ()
          ) => BG.HasField "a_typedef_struct_t_field_6" (BG.Ptr A_typedef_struct_t) (BG.Ptr ty) where
 
   getField =
@@ -832,7 +832,7 @@ instance ( ty ~ BG.Ptr BG.Void
 instance HasCField.HasCField A_typedef_struct_t "a_typedef_struct_t_field_6" where
 
   type CFieldType A_typedef_struct_t "a_typedef_struct_t_field_6" =
-    BG.Ptr BG.Void
+    BG.Ptr ()
 
   offset# = \_ -> \_ -> 24
 
@@ -1182,11 +1182,11 @@ pattern ENUM_CASE_3 = A_typedef_enum_e 3
     __exported by:__ @edge-cases\/distilled_lib_1.h@
 -}
 newtype Callback_t_Aux = Callback_t_Aux
-  { unwrapCallback_t_Aux :: BG.Ptr BG.Void -> HsBindgen.Runtime.LibC.Word32 -> IO HsBindgen.Runtime.LibC.Word32
+  { unwrapCallback_t_Aux :: BG.Ptr () -> HsBindgen.Runtime.LibC.Word32 -> IO HsBindgen.Runtime.LibC.Word32
   }
   deriving stock (BG.Generic)
 
-instance ( ty ~ (BG.Ptr BG.Void -> HsBindgen.Runtime.LibC.Word32 -> IO HsBindgen.Runtime.LibC.Word32)
+instance ( ty ~ (BG.Ptr () -> HsBindgen.Runtime.LibC.Word32 -> IO HsBindgen.Runtime.LibC.Word32)
          ) => BG.CompatHasField.HasField "unwrapCallback_t_Aux" Callback_t_Aux ty where
 
   hasField =
@@ -1195,7 +1195,7 @@ instance ( ty ~ (BG.Ptr BG.Void -> HsBindgen.Runtime.LibC.Word32 -> IO HsBindgen
       , BG.getField @"unwrapCallback_t_Aux" x0
       )
 
-instance ( ty ~ (BG.Ptr BG.Void -> HsBindgen.Runtime.LibC.Word32 -> IO HsBindgen.Runtime.LibC.Word32)
+instance ( ty ~ (BG.Ptr () -> HsBindgen.Runtime.LibC.Word32 -> IO HsBindgen.Runtime.LibC.Word32)
          ) => BG.HasField "unwrapCallback_t_Aux" (BG.Ptr Callback_t_Aux) (BG.Ptr ty) where
 
   getField =
@@ -1204,7 +1204,7 @@ instance ( ty ~ (BG.Ptr BG.Void -> HsBindgen.Runtime.LibC.Word32 -> IO HsBindgen
 instance HasCField.HasCField Callback_t_Aux "unwrapCallback_t_Aux" where
 
   type CFieldType Callback_t_Aux "unwrapCallback_t_Aux" =
-    BG.Ptr BG.Void -> HsBindgen.Runtime.LibC.Word32 -> IO HsBindgen.Runtime.LibC.Word32
+    BG.Ptr () -> HsBindgen.Runtime.LibC.Word32 -> IO HsBindgen.Runtime.LibC.Word32
 
   offset# = \_ -> \_ -> 0
 

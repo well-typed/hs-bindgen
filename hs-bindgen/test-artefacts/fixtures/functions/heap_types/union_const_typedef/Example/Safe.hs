@@ -12,7 +12,7 @@ import qualified HsBindgen.Runtime.PtrConst as PtrConst
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <functions/heap_types/union_const_typedef.h>"
@@ -39,7 +39,7 @@ hs_bindgen_8a303cd5b4f7787b ::
 hs_bindgen_8a303cd5b4f7787b =
   \x0 ->
     \x1 ->
-      hs_bindgen_8a303cd5b4f7787b_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_8a303cd5b4f7787b_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @fun@
 

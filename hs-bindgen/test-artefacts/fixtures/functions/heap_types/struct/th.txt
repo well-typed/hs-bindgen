@@ -143,7 +143,7 @@ foreign import ccall safe "hs_bindgen_a5d53f538e59b1fc" hs_bindgen_a5d53f538e59b
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_fun@
 hs_bindgen_a5d53f538e59b1fc :: Ptr T -> Ptr T -> IO ()
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_fun@
-hs_bindgen_a5d53f538e59b1fc = \x_0 -> \x_1 -> hs_bindgen_a5d53f538e59b1fc_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_a5d53f538e59b1fc = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_a5d53f538e59b1fc_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @fun@
 
     __defined at:__ @functions\/heap_types\/struct.h 9:3@
@@ -165,7 +165,7 @@ foreign import ccall safe "hs_bindgen_8b003c42270f977d" hs_bindgen_8b003c42270f9
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_underscore@
 hs_bindgen_8b003c42270f977d :: Ptr T -> IO ()
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_underscore@
-hs_bindgen_8b003c42270f977d = \x_0 -> hs_bindgen_8b003c42270f977d_base (toFFIType x_0)
+hs_bindgen_8b003c42270f977d = \x_0 -> fmap fromFFIType (hs_bindgen_8b003c42270f977d_base (toFFIType x_0))
 {-| __C declaration:__ @param_underscore@
 
     __defined at:__ @functions\/heap_types\/struct.h 12:6@
@@ -187,7 +187,7 @@ foreign import ccall safe "hs_bindgen_820d4de13c1d8dff" hs_bindgen_820d4de13c1d8
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_uppercase@
 hs_bindgen_820d4de13c1d8dff :: Ptr T -> IO ()
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_uppercase@
-hs_bindgen_820d4de13c1d8dff = \x_0 -> hs_bindgen_820d4de13c1d8dff_base (toFFIType x_0)
+hs_bindgen_820d4de13c1d8dff = \x_0 -> fmap fromFFIType (hs_bindgen_820d4de13c1d8dff_base (toFFIType x_0))
 {-| __C declaration:__ @param_uppercase@
 
     __defined at:__ @functions\/heap_types\/struct.h 13:6@
@@ -209,7 +209,7 @@ foreign import ccall safe "hs_bindgen_aa622269ffe58e15" hs_bindgen_aa622269ffe58
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_undersore_capital@
 hs_bindgen_aa622269ffe58e15 :: Ptr T -> IO ()
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_undersore_capital@
-hs_bindgen_aa622269ffe58e15 = \x_0 -> hs_bindgen_aa622269ffe58e15_base (toFFIType x_0)
+hs_bindgen_aa622269ffe58e15 = \x_0 -> fmap fromFFIType (hs_bindgen_aa622269ffe58e15_base (toFFIType x_0))
 {-| __C declaration:__ @param_undersore_capital@
 
     __defined at:__ @functions\/heap_types\/struct.h 14:6@
@@ -231,7 +231,7 @@ foreign import ccall safe "hs_bindgen_40fff9d72335931a" hs_bindgen_40fff9d723359
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_haskell_reserved_name@
 hs_bindgen_40fff9d72335931a :: Ptr T -> IO ()
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_haskell_reserved_name@
-hs_bindgen_40fff9d72335931a = \x_0 -> hs_bindgen_40fff9d72335931a_base (toFFIType x_0)
+hs_bindgen_40fff9d72335931a = \x_0 -> fmap fromFFIType (hs_bindgen_40fff9d72335931a_base (toFFIType x_0))
 {-| __C declaration:__ @param_haskell_reserved_name@
 
     __defined at:__ @functions\/heap_types\/struct.h 15:6@
@@ -254,7 +254,7 @@ foreign import ccall unsafe "hs_bindgen_c4af6bb824712c6a" hs_bindgen_c4af6bb8247
 -- __unique:__ @test_functionsheap_typesstruct_Example_Unsafe_fun@
 hs_bindgen_c4af6bb824712c6a :: Ptr T -> Ptr T -> IO ()
 -- __unique:__ @test_functionsheap_typesstruct_Example_Unsafe_fun@
-hs_bindgen_c4af6bb824712c6a = \x_0 -> \x_1 -> hs_bindgen_c4af6bb824712c6a_base (toFFIType x_0) (toFFIType x_1)
+hs_bindgen_c4af6bb824712c6a = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_c4af6bb824712c6a_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @fun@
 
     __defined at:__ @functions\/heap_types\/struct.h 9:3@
@@ -276,7 +276,7 @@ foreign import ccall unsafe "hs_bindgen_80a83be02e40bf03" hs_bindgen_80a83be02e4
 -- __unique:__ @test_functionsheap_typesstruct_Example_Unsafe_param_underscore@
 hs_bindgen_80a83be02e40bf03 :: Ptr T -> IO ()
 -- __unique:__ @test_functionsheap_typesstruct_Example_Unsafe_param_underscore@
-hs_bindgen_80a83be02e40bf03 = \x_0 -> hs_bindgen_80a83be02e40bf03_base (toFFIType x_0)
+hs_bindgen_80a83be02e40bf03 = \x_0 -> fmap fromFFIType (hs_bindgen_80a83be02e40bf03_base (toFFIType x_0))
 {-| __C declaration:__ @param_underscore@
 
     __defined at:__ @functions\/heap_types\/struct.h 12:6@
@@ -298,7 +298,7 @@ foreign import ccall unsafe "hs_bindgen_bda30535ff7fd9f4" hs_bindgen_bda30535ff7
 -- __unique:__ @test_functionsheap_typesstruct_Example_Unsafe_param_uppercase@
 hs_bindgen_bda30535ff7fd9f4 :: Ptr T -> IO ()
 -- __unique:__ @test_functionsheap_typesstruct_Example_Unsafe_param_uppercase@
-hs_bindgen_bda30535ff7fd9f4 = \x_0 -> hs_bindgen_bda30535ff7fd9f4_base (toFFIType x_0)
+hs_bindgen_bda30535ff7fd9f4 = \x_0 -> fmap fromFFIType (hs_bindgen_bda30535ff7fd9f4_base (toFFIType x_0))
 {-| __C declaration:__ @param_uppercase@
 
     __defined at:__ @functions\/heap_types\/struct.h 13:6@
@@ -320,7 +320,7 @@ foreign import ccall unsafe "hs_bindgen_7b5f5cbdd8a5ff0e" hs_bindgen_7b5f5cbdd8a
 -- __unique:__ @test_functionsheap_typesstruct_Example_Unsafe_param_undersore_capital@
 hs_bindgen_7b5f5cbdd8a5ff0e :: Ptr T -> IO ()
 -- __unique:__ @test_functionsheap_typesstruct_Example_Unsafe_param_undersore_capital@
-hs_bindgen_7b5f5cbdd8a5ff0e = \x_0 -> hs_bindgen_7b5f5cbdd8a5ff0e_base (toFFIType x_0)
+hs_bindgen_7b5f5cbdd8a5ff0e = \x_0 -> fmap fromFFIType (hs_bindgen_7b5f5cbdd8a5ff0e_base (toFFIType x_0))
 {-| __C declaration:__ @param_undersore_capital@
 
     __defined at:__ @functions\/heap_types\/struct.h 14:6@
@@ -342,7 +342,7 @@ foreign import ccall unsafe "hs_bindgen_5b71629b3ccc3fa8" hs_bindgen_5b71629b3cc
 -- __unique:__ @test_functionsheap_typesstruct_Example_Unsafe_param_haskell_reserved_name@
 hs_bindgen_5b71629b3ccc3fa8 :: Ptr T -> IO ()
 -- __unique:__ @test_functionsheap_typesstruct_Example_Unsafe_param_haskell_reserved_name@
-hs_bindgen_5b71629b3ccc3fa8 = \x_0 -> hs_bindgen_5b71629b3ccc3fa8_base (toFFIType x_0)
+hs_bindgen_5b71629b3ccc3fa8 = \x_0 -> fmap fromFFIType (hs_bindgen_5b71629b3ccc3fa8_base (toFFIType x_0))
 {-| __C declaration:__ @param_haskell_reserved_name@
 
     __defined at:__ @functions\/heap_types\/struct.h 15:6@

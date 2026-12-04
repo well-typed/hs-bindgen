@@ -224,7 +224,7 @@ data FILE
 
                  __exported by:__ @attributes\/attributes.h@
             -},
-            fILE__close :: (FunPtr (Ptr Void -> IO CInt))
+            fILE__close :: (FunPtr (Ptr () -> IO CInt))
             {- ^ __C declaration:__ @_close@
 
                  __defined at:__ @attributes\/attributes.h 37:22@
@@ -264,16 +264,16 @@ instance (~) ty CInt => HasField "fILE__w" (Ptr FILE) (Ptr ty)
 instance HasCField FILE "fILE__w"
     where type CFieldType FILE "fILE__w" = CInt
           offset# = \_ -> \_ -> 4
-instance (~) ty (FunPtr (Ptr Void -> IO CInt)) =>
+instance (~) ty (FunPtr (Ptr () -> IO CInt)) =>
          HasField "fILE__close" FILE ty
     where hasField = \x_0 -> (\y_1 -> FILE{fILE__close = y_1,
                                            fILE__r = getField @"fILE__r" x_0,
                                            fILE__w = getField @"fILE__w" x_0},
                               getField @"fILE__close" x_0)
-instance (~) ty (FunPtr (Ptr Void -> IO CInt)) =>
+instance (~) ty (FunPtr (Ptr () -> IO CInt)) =>
          HasField "fILE__close" (Ptr FILE) (Ptr ty)
     where getField = fromPtr (Proxy @"fILE__close")
 instance HasCField FILE "fILE__close"
-    where type CFieldType FILE "fILE__close" = FunPtr (Ptr Void ->
+    where type CFieldType FILE "fILE__close" = FunPtr (Ptr () ->
                                                        IO CInt)
           offset# = \_ -> \_ -> 8

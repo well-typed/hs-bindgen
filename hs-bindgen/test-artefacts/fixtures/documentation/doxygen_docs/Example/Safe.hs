@@ -494,8 +494,8 @@ foreign import ccall safe "hs_bindgen_17264dcff7e9b698" hs_bindgen_17264dcff7e9b
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_dangerous_function@
 hs_bindgen_17264dcff7e9b698 ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 hs_bindgen_17264dcff7e9b698 =
   \x0 ->
     fmap BG.fromFFIType (hs_bindgen_17264dcff7e9b698_base (BG.toFFIType x0))
@@ -519,14 +519,14 @@ hs_bindgen_17264dcff7e9b698 =
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
 dangerous_function ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
      {- ^
 
           [__@ptr@__]: Pointer to data
 
           __C declaration:__ @ptr@
      -}
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 dangerous_function = hs_bindgen_17264dcff7e9b698
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_detailed_return_codes@
@@ -706,10 +706,10 @@ foreign import ccall safe "hs_bindgen_294db77671f95524" hs_bindgen_294db77671f95
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_my_memcpy@
 hs_bindgen_294db77671f95524 ::
-     BG.Ptr BG.Void
-  -> PtrConst.PtrConst BG.Void
+     BG.Ptr ()
+  -> PtrConst.PtrConst ()
   -> HsBindgen.Runtime.LibC.CSize
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 hs_bindgen_294db77671f95524 =
   \x0 ->
     \x1 ->
@@ -733,14 +733,14 @@ hs_bindgen_294db77671f95524 =
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
 my_memcpy ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
      {- ^
 
           [__@dest@__]: Destination buffer (restrict)
 
           __C declaration:__ @dest@
      -}
-  -> PtrConst.PtrConst BG.Void
+  -> PtrConst.PtrConst ()
      {- ^
 
           [__@src@__]: Source buffer (restrict)
@@ -754,7 +754,7 @@ my_memcpy ::
 
           __C declaration:__ @n@
      -}
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 my_memcpy = hs_bindgen_294db77671f95524
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_double_value@
@@ -803,7 +803,7 @@ foreign import ccall safe "hs_bindgen_3545f99d29c4fc53" hs_bindgen_3545f99d29c4f
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_read_chunk@
 hs_bindgen_3545f99d29c4fc53 ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> HsBindgen.Runtime.LibC.CSize
   -> IO BG.CInt
 hs_bindgen_3545f99d29c4fc53 =
@@ -838,7 +838,7 @@ read_chunk ::
 
           __C declaration:__ @fd@
      -}
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
      {- ^
 
           [__@buf@__]: Output buffer
@@ -865,7 +865,7 @@ foreign import ccall safe "hs_bindgen_839c1d19dfe95042" hs_bindgen_839c1d19dfe95
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_write_chunk@
 hs_bindgen_839c1d19dfe95042 ::
      BG.CInt
-  -> PtrConst.PtrConst BG.Void
+  -> PtrConst.PtrConst ()
   -> HsBindgen.Runtime.LibC.CSize
   -> IO BG.CInt
 hs_bindgen_839c1d19dfe95042 =
@@ -898,7 +898,7 @@ write_chunk ::
 
           __C declaration:__ @fd@
      -}
-  -> PtrConst.PtrConst BG.Void
+  -> PtrConst.PtrConst ()
      {- ^
 
           [__@buf@__]: Input buffer
@@ -1138,7 +1138,7 @@ hs_bindgen_03f0269c9296b8c0 ::
 hs_bindgen_03f0269c9296b8c0 =
   \x0 ->
     \x1 ->
-      hs_bindgen_03f0269c9296b8c0_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_03f0269c9296b8c0_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| Multi-paragraph details.
 
@@ -1269,7 +1269,7 @@ hs_bindgen_6f311771e5e063e6 ::
   -> IO ()
 hs_bindgen_6f311771e5e063e6 =
   \x0 ->
-    hs_bindgen_6f311771e5e063e6_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_6f311771e5e063e6_base (BG.toFFIType x0))
 
 {-| Nested inline: __bold__ , @code@ , __@bold_code@ ,__ /__emph_bold__ ./
 

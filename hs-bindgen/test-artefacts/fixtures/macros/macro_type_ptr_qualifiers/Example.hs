@@ -36,7 +36,7 @@ import Prelude (Eq, Ord, Show, type (~))
     __exported by:__ @macros\/macro_type_ptr_qualifiers.h@
 -}
 newtype PtrToVoid = PtrToVoid
-  { unwrapPtrToVoid :: BG.Ptr BG.Void
+  { unwrapPtrToVoid :: BG.Ptr ()
   }
   deriving stock (Eq, BG.Generic, Ord, Show)
   deriving newtype
@@ -47,7 +47,7 @@ newtype PtrToVoid = PtrToVoid
     , Marshal.WriteRaw
     )
 
-instance ( ty ~ BG.Ptr BG.Void
+instance ( ty ~ BG.Ptr ()
          ) => BG.CompatHasField.HasField "unwrapPtrToVoid" PtrToVoid ty where
 
   hasField =
@@ -55,7 +55,7 @@ instance ( ty ~ BG.Ptr BG.Void
       (\y1 ->
          PtrToVoid {unwrapPtrToVoid = y1}, BG.getField @"unwrapPtrToVoid" x0)
 
-instance ( ty ~ BG.Ptr BG.Void
+instance ( ty ~ BG.Ptr ()
          ) => BG.HasField "unwrapPtrToVoid" (BG.Ptr PtrToVoid) (BG.Ptr ty) where
 
   getField =
@@ -64,7 +64,7 @@ instance ( ty ~ BG.Ptr BG.Void
 instance HasCField.HasCField PtrToVoid "unwrapPtrToVoid" where
 
   type CFieldType PtrToVoid "unwrapPtrToVoid" =
-    BG.Ptr BG.Void
+    BG.Ptr ()
 
   offset# = \_ -> \_ -> 0
 
@@ -75,7 +75,7 @@ instance HasCField.HasCField PtrToVoid "unwrapPtrToVoid" where
     __exported by:__ @macros\/macro_type_ptr_qualifiers.h@
 -}
 newtype PtrToConstVoidL = PtrToConstVoidL
-  { unwrapPtrToConstVoidL :: PtrConst.PtrConst BG.Void
+  { unwrapPtrToConstVoidL :: PtrConst.PtrConst ()
   }
   deriving stock (Eq, BG.Generic, Ord, Show)
   deriving newtype
@@ -86,7 +86,7 @@ newtype PtrToConstVoidL = PtrToConstVoidL
     , Marshal.WriteRaw
     )
 
-instance ( ty ~ PtrConst.PtrConst BG.Void
+instance ( ty ~ PtrConst.PtrConst ()
          ) => BG.CompatHasField.HasField "unwrapPtrToConstVoidL" PtrToConstVoidL ty where
 
   hasField =
@@ -95,7 +95,7 @@ instance ( ty ~ PtrConst.PtrConst BG.Void
       , BG.getField @"unwrapPtrToConstVoidL" x0
       )
 
-instance ( ty ~ PtrConst.PtrConst BG.Void
+instance ( ty ~ PtrConst.PtrConst ()
          ) => BG.HasField "unwrapPtrToConstVoidL" (BG.Ptr PtrToConstVoidL) (BG.Ptr ty) where
 
   getField =
@@ -104,7 +104,7 @@ instance ( ty ~ PtrConst.PtrConst BG.Void
 instance HasCField.HasCField PtrToConstVoidL "unwrapPtrToConstVoidL" where
 
   type CFieldType PtrToConstVoidL "unwrapPtrToConstVoidL" =
-    PtrConst.PtrConst BG.Void
+    PtrConst.PtrConst ()
 
   offset# = \_ -> \_ -> 0
 
@@ -115,7 +115,7 @@ instance HasCField.HasCField PtrToConstVoidL "unwrapPtrToConstVoidL" where
     __exported by:__ @macros\/macro_type_ptr_qualifiers.h@
 -}
 newtype PtrToConstVoidR = PtrToConstVoidR
-  { unwrapPtrToConstVoidR :: PtrConst.PtrConst BG.Void
+  { unwrapPtrToConstVoidR :: PtrConst.PtrConst ()
   }
   deriving stock (Eq, BG.Generic, Ord, Show)
   deriving newtype
@@ -126,7 +126,7 @@ newtype PtrToConstVoidR = PtrToConstVoidR
     , Marshal.WriteRaw
     )
 
-instance ( ty ~ PtrConst.PtrConst BG.Void
+instance ( ty ~ PtrConst.PtrConst ()
          ) => BG.CompatHasField.HasField "unwrapPtrToConstVoidR" PtrToConstVoidR ty where
 
   hasField =
@@ -135,7 +135,7 @@ instance ( ty ~ PtrConst.PtrConst BG.Void
       , BG.getField @"unwrapPtrToConstVoidR" x0
       )
 
-instance ( ty ~ PtrConst.PtrConst BG.Void
+instance ( ty ~ PtrConst.PtrConst ()
          ) => BG.HasField "unwrapPtrToConstVoidR" (BG.Ptr PtrToConstVoidR) (BG.Ptr ty) where
 
   getField =
@@ -144,7 +144,7 @@ instance ( ty ~ PtrConst.PtrConst BG.Void
 instance HasCField.HasCField PtrToConstVoidR "unwrapPtrToConstVoidR" where
 
   type CFieldType PtrToConstVoidR "unwrapPtrToConstVoidR" =
-    PtrConst.PtrConst BG.Void
+    PtrConst.PtrConst ()
 
   offset# = \_ -> \_ -> 0
 

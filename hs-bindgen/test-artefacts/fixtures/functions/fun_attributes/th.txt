@@ -485,7 +485,7 @@ foreign import ccall safe "hs_bindgen_0560fe42a40f777f" hs_bindgen_0560fe42a40f7
 -- __unique:__ @test_functionsfun_attributes_Example_Safe___f1@
 hs_bindgen_0560fe42a40f777f :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Safe___f1@
-hs_bindgen_0560fe42a40f777f = hs_bindgen_0560fe42a40f777f_base
+hs_bindgen_0560fe42a40f777f = fmap fromFFIType hs_bindgen_0560fe42a40f777f_base
 {-| __C declaration:__ @__f1@
 
     __defined at:__ @functions\/fun_attributes.h 16:13@
@@ -506,7 +506,7 @@ foreign import ccall safe "hs_bindgen_1a4676387075dc40" hs_bindgen_1a4676387075d
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_f1@
 hs_bindgen_1a4676387075dc40 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_f1@
-hs_bindgen_1a4676387075dc40 = hs_bindgen_1a4676387075dc40_base
+hs_bindgen_1a4676387075dc40 = fmap fromFFIType hs_bindgen_1a4676387075dc40_base
 {-| __C declaration:__ @f1@
 
     __defined at:__ @functions\/fun_attributes.h 19:6@
@@ -527,7 +527,7 @@ foreign import ccall safe "hs_bindgen_63adcb061045c5ac" hs_bindgen_63adcb061045c
  -> CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_my_memalign@
-hs_bindgen_63adcb061045c5ac :: Size_t -> Size_t -> IO (Ptr Void)
+hs_bindgen_63adcb061045c5ac :: Size_t -> Size_t -> IO (Ptr ())
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_my_memalign@
 hs_bindgen_63adcb061045c5ac = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_63adcb061045c5ac_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @my_memalign@
@@ -536,7 +536,7 @@ hs_bindgen_63adcb061045c5ac = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_63adc
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_memalign_safe :: Size_t -> Size_t -> IO (Ptr Void)
+my_memalign_safe :: Size_t -> Size_t -> IO (Ptr ())
 {-| __C declaration:__ @my_memalign@
 
     __defined at:__ @functions\/fun_attributes.h 23:7@
@@ -550,7 +550,7 @@ foreign import ccall safe "hs_bindgen_733b29547ce864f6" hs_bindgen_733b29547ce86
  -> CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_my_calloc@
-hs_bindgen_733b29547ce864f6 :: Size_t -> Size_t -> IO (Ptr Void)
+hs_bindgen_733b29547ce864f6 :: Size_t -> Size_t -> IO (Ptr ())
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_my_calloc@
 hs_bindgen_733b29547ce864f6 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_733b29547ce864f6_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @my_calloc@
@@ -559,7 +559,7 @@ hs_bindgen_733b29547ce864f6 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_733b2
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_calloc_safe :: Size_t -> Size_t -> IO (Ptr Void)
+my_calloc_safe :: Size_t -> Size_t -> IO (Ptr ())
 {-| __C declaration:__ @my_calloc@
 
     __defined at:__ @functions\/fun_attributes.h 28:7@
@@ -573,7 +573,7 @@ foreign import ccall safe "hs_bindgen_4c69efa2a8a2b7c0" hs_bindgen_4c69efa2a8a2b
  -> CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_my_realloc@
-hs_bindgen_4c69efa2a8a2b7c0 :: Ptr Void -> Size_t -> IO (Ptr Void)
+hs_bindgen_4c69efa2a8a2b7c0 :: Ptr () -> Size_t -> IO (Ptr ())
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_my_realloc@
 hs_bindgen_4c69efa2a8a2b7c0 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_4c69efa2a8a2b7c0_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @my_realloc@
@@ -582,7 +582,7 @@ hs_bindgen_4c69efa2a8a2b7c0 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_4c69e
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_realloc_safe :: Ptr Void -> Size_t -> IO (Ptr Void)
+my_realloc_safe :: Ptr () -> Size_t -> IO (Ptr ())
 {-| __C declaration:__ @my_realloc@
 
     __defined at:__ @functions\/fun_attributes.h 29:7@
@@ -595,7 +595,7 @@ foreign import ccall safe "hs_bindgen_1eae846583dd415c" hs_bindgen_1eae846583dd4
     CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_my_alloc1@
-hs_bindgen_1eae846583dd415c :: Size_t -> IO (Ptr Void)
+hs_bindgen_1eae846583dd415c :: Size_t -> IO (Ptr ())
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_my_alloc1@
 hs_bindgen_1eae846583dd415c = \x_0 -> fmap fromFFIType (hs_bindgen_1eae846583dd415c_base (toFFIType x_0))
 {-| __C declaration:__ @my_alloc1@
@@ -604,7 +604,7 @@ hs_bindgen_1eae846583dd415c = \x_0 -> fmap fromFFIType (hs_bindgen_1eae846583dd4
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_alloc1_safe :: Size_t -> IO (Ptr Void)
+my_alloc1_safe :: Size_t -> IO (Ptr ())
 {-| __C declaration:__ @my_alloc1@
 
     __defined at:__ @functions\/fun_attributes.h 34:7@
@@ -617,7 +617,7 @@ foreign import ccall safe "hs_bindgen_790482b4016de326" hs_bindgen_790482b4016de
     CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_my_alloc2@
-hs_bindgen_790482b4016de326 :: Size_t -> IO (Ptr Void)
+hs_bindgen_790482b4016de326 :: Size_t -> IO (Ptr ())
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_my_alloc2@
 hs_bindgen_790482b4016de326 = \x_0 -> fmap fromFFIType (hs_bindgen_790482b4016de326_base (toFFIType x_0))
 {-| __C declaration:__ @my_alloc2@
@@ -626,7 +626,7 @@ hs_bindgen_790482b4016de326 = \x_0 -> fmap fromFFIType (hs_bindgen_790482b4016de
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_alloc2_safe :: Size_t -> IO (Ptr Void)
+my_alloc2_safe :: Size_t -> IO (Ptr ())
 {-| __C declaration:__ @my_alloc2@
 
     __defined at:__ @functions\/fun_attributes.h 35:7@
@@ -739,7 +739,7 @@ foreign import ccall safe "hs_bindgen_7b2c420d0febf062" hs_bindgen_7b2c420d0febf
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_f2@
 hs_bindgen_7b2c420d0febf062 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_f2@
-hs_bindgen_7b2c420d0febf062 = hs_bindgen_7b2c420d0febf062_base
+hs_bindgen_7b2c420d0febf062 = fmap fromFFIType hs_bindgen_7b2c420d0febf062_base
 {-| __C declaration:__ @f2@
 
     __defined at:__ @functions\/fun_attributes.h 79:65@
@@ -761,8 +761,8 @@ foreign import ccall safe "hs_bindgen_af1f131d9e98a2ff" hs_bindgen_af1f131d9e98a
  -> CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_my_memcpy@
-hs_bindgen_af1f131d9e98a2ff :: Ptr Void ->
-                               PtrConst Void -> Size_t -> IO (Ptr Void)
+hs_bindgen_af1f131d9e98a2ff :: Ptr () ->
+                               PtrConst () -> Size_t -> IO (Ptr ())
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_my_memcpy@
 hs_bindgen_af1f131d9e98a2ff = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_af1f131d9e98a2ff_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2))
 {-| __C declaration:__ @my_memcpy@
@@ -771,8 +771,7 @@ hs_bindgen_af1f131d9e98a2ff = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindg
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_memcpy_safe :: Ptr Void ->
-                  PtrConst Void -> Size_t -> IO (Ptr Void)
+my_memcpy_safe :: Ptr () -> PtrConst () -> Size_t -> IO (Ptr ())
 {-| __C declaration:__ @my_memcpy@
 
     __defined at:__ @functions\/fun_attributes.h 85:1@
@@ -786,7 +785,7 @@ foreign import ccall safe "hs_bindgen_0afa6ff8226517c8" hs_bindgen_0afa6ff822651
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_fatal@
 hs_bindgen_0afa6ff8226517c8 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_fatal@
-hs_bindgen_0afa6ff8226517c8 = hs_bindgen_0afa6ff8226517c8_base
+hs_bindgen_0afa6ff8226517c8 = fmap fromFFIType hs_bindgen_0afa6ff8226517c8_base
 {-| __C declaration:__ @fatal@
 
     __defined at:__ @functions\/fun_attributes.h 102:6@
@@ -836,7 +835,7 @@ foreign import ccall safe "hs_bindgen_60517fb6ae2517ff" hs_bindgen_60517fb6ae251
     CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_mymalloc@
-hs_bindgen_60517fb6ae2517ff :: Size_t -> IO (Ptr Void)
+hs_bindgen_60517fb6ae2517ff :: Size_t -> IO (Ptr ())
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_mymalloc@
 hs_bindgen_60517fb6ae2517ff = \x_0 -> fmap fromFFIType (hs_bindgen_60517fb6ae2517ff_base (toFFIType x_0))
 {-| __C declaration:__ @mymalloc@
@@ -845,7 +844,7 @@ hs_bindgen_60517fb6ae2517ff = \x_0 -> fmap fromFFIType (hs_bindgen_60517fb6ae251
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-mymalloc_safe :: Size_t -> IO (Ptr Void)
+mymalloc_safe :: Size_t -> IO (Ptr ())
 {-| __C declaration:__ @mymalloc@
 
     __defined at:__ @functions\/fun_attributes.h 115:1@
@@ -859,7 +858,7 @@ foreign import ccall safe "hs_bindgen_f1451b46f1bd3813" hs_bindgen_f1451b46f1bd3
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_foobar@
 hs_bindgen_f1451b46f1bd3813 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_foobar@
-hs_bindgen_f1451b46f1bd3813 = hs_bindgen_f1451b46f1bd3813_base
+hs_bindgen_f1451b46f1bd3813 = fmap fromFFIType hs_bindgen_f1451b46f1bd3813_base
 {-| __C declaration:__ @foobar@
 
     __defined at:__ @functions\/fun_attributes.h 119:13@
@@ -922,7 +921,7 @@ foreign import ccall safe "hs_bindgen_4ff2d7abd6099082" hs_bindgen_4ff2d7abd6099
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_f3@
 hs_bindgen_4ff2d7abd6099082 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Safe_f3@
-hs_bindgen_4ff2d7abd6099082 = hs_bindgen_4ff2d7abd6099082_base
+hs_bindgen_4ff2d7abd6099082 = fmap fromFFIType hs_bindgen_4ff2d7abd6099082_base
 {-| __C declaration:__ @f3@
 
     __defined at:__ @functions\/fun_attributes.h 131:49@
@@ -1027,7 +1026,7 @@ foreign import ccall unsafe "hs_bindgen_52759f125bf2b140" hs_bindgen_52759f125bf
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe___f1@
 hs_bindgen_52759f125bf2b140 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe___f1@
-hs_bindgen_52759f125bf2b140 = hs_bindgen_52759f125bf2b140_base
+hs_bindgen_52759f125bf2b140 = fmap fromFFIType hs_bindgen_52759f125bf2b140_base
 {-| __C declaration:__ @__f1@
 
     __defined at:__ @functions\/fun_attributes.h 16:13@
@@ -1048,7 +1047,7 @@ foreign import ccall unsafe "hs_bindgen_80bb9d1445e894ca" hs_bindgen_80bb9d1445e
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_f1@
 hs_bindgen_80bb9d1445e894ca :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_f1@
-hs_bindgen_80bb9d1445e894ca = hs_bindgen_80bb9d1445e894ca_base
+hs_bindgen_80bb9d1445e894ca = fmap fromFFIType hs_bindgen_80bb9d1445e894ca_base
 {-| __C declaration:__ @f1@
 
     __defined at:__ @functions\/fun_attributes.h 19:6@
@@ -1069,7 +1068,7 @@ foreign import ccall unsafe "hs_bindgen_ebf8d1f009064640" hs_bindgen_ebf8d1f0090
  -> CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_memalign@
-hs_bindgen_ebf8d1f009064640 :: Size_t -> Size_t -> IO (Ptr Void)
+hs_bindgen_ebf8d1f009064640 :: Size_t -> Size_t -> IO (Ptr ())
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_memalign@
 hs_bindgen_ebf8d1f009064640 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_ebf8d1f009064640_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @my_memalign@
@@ -1078,7 +1077,7 @@ hs_bindgen_ebf8d1f009064640 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_ebf8d
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_memalign_unsafe :: Size_t -> Size_t -> IO (Ptr Void)
+my_memalign_unsafe :: Size_t -> Size_t -> IO (Ptr ())
 {-| __C declaration:__ @my_memalign@
 
     __defined at:__ @functions\/fun_attributes.h 23:7@
@@ -1092,7 +1091,7 @@ foreign import ccall unsafe "hs_bindgen_a062d8e757dc6824" hs_bindgen_a062d8e757d
  -> CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_calloc@
-hs_bindgen_a062d8e757dc6824 :: Size_t -> Size_t -> IO (Ptr Void)
+hs_bindgen_a062d8e757dc6824 :: Size_t -> Size_t -> IO (Ptr ())
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_calloc@
 hs_bindgen_a062d8e757dc6824 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_a062d8e757dc6824_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @my_calloc@
@@ -1101,7 +1100,7 @@ hs_bindgen_a062d8e757dc6824 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_a062d
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_calloc_unsafe :: Size_t -> Size_t -> IO (Ptr Void)
+my_calloc_unsafe :: Size_t -> Size_t -> IO (Ptr ())
 {-| __C declaration:__ @my_calloc@
 
     __defined at:__ @functions\/fun_attributes.h 28:7@
@@ -1115,7 +1114,7 @@ foreign import ccall unsafe "hs_bindgen_899561850b80c305" hs_bindgen_899561850b8
  -> CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_realloc@
-hs_bindgen_899561850b80c305 :: Ptr Void -> Size_t -> IO (Ptr Void)
+hs_bindgen_899561850b80c305 :: Ptr () -> Size_t -> IO (Ptr ())
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_realloc@
 hs_bindgen_899561850b80c305 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_899561850b80c305_base (toFFIType x_0) (toFFIType x_1))
 {-| __C declaration:__ @my_realloc@
@@ -1124,7 +1123,7 @@ hs_bindgen_899561850b80c305 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_89956
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_realloc_unsafe :: Ptr Void -> Size_t -> IO (Ptr Void)
+my_realloc_unsafe :: Ptr () -> Size_t -> IO (Ptr ())
 {-| __C declaration:__ @my_realloc@
 
     __defined at:__ @functions\/fun_attributes.h 29:7@
@@ -1137,7 +1136,7 @@ foreign import ccall unsafe "hs_bindgen_d5eb45f9de991bca" hs_bindgen_d5eb45f9de9
     CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_alloc1@
-hs_bindgen_d5eb45f9de991bca :: Size_t -> IO (Ptr Void)
+hs_bindgen_d5eb45f9de991bca :: Size_t -> IO (Ptr ())
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_alloc1@
 hs_bindgen_d5eb45f9de991bca = \x_0 -> fmap fromFFIType (hs_bindgen_d5eb45f9de991bca_base (toFFIType x_0))
 {-| __C declaration:__ @my_alloc1@
@@ -1146,7 +1145,7 @@ hs_bindgen_d5eb45f9de991bca = \x_0 -> fmap fromFFIType (hs_bindgen_d5eb45f9de991
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_alloc1_unsafe :: Size_t -> IO (Ptr Void)
+my_alloc1_unsafe :: Size_t -> IO (Ptr ())
 {-| __C declaration:__ @my_alloc1@
 
     __defined at:__ @functions\/fun_attributes.h 34:7@
@@ -1159,7 +1158,7 @@ foreign import ccall unsafe "hs_bindgen_a7aa3949fa7cae3f" hs_bindgen_a7aa3949fa7
     CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_alloc2@
-hs_bindgen_a7aa3949fa7cae3f :: Size_t -> IO (Ptr Void)
+hs_bindgen_a7aa3949fa7cae3f :: Size_t -> IO (Ptr ())
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_alloc2@
 hs_bindgen_a7aa3949fa7cae3f = \x_0 -> fmap fromFFIType (hs_bindgen_a7aa3949fa7cae3f_base (toFFIType x_0))
 {-| __C declaration:__ @my_alloc2@
@@ -1168,7 +1167,7 @@ hs_bindgen_a7aa3949fa7cae3f = \x_0 -> fmap fromFFIType (hs_bindgen_a7aa3949fa7ca
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_alloc2_unsafe :: Size_t -> IO (Ptr Void)
+my_alloc2_unsafe :: Size_t -> IO (Ptr ())
 {-| __C declaration:__ @my_alloc2@
 
     __defined at:__ @functions\/fun_attributes.h 35:7@
@@ -1281,7 +1280,7 @@ foreign import ccall unsafe "hs_bindgen_a5f34f5beb1c74f1" hs_bindgen_a5f34f5beb1
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_f2@
 hs_bindgen_a5f34f5beb1c74f1 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_f2@
-hs_bindgen_a5f34f5beb1c74f1 = hs_bindgen_a5f34f5beb1c74f1_base
+hs_bindgen_a5f34f5beb1c74f1 = fmap fromFFIType hs_bindgen_a5f34f5beb1c74f1_base
 {-| __C declaration:__ @f2@
 
     __defined at:__ @functions\/fun_attributes.h 79:65@
@@ -1303,8 +1302,8 @@ foreign import ccall unsafe "hs_bindgen_0f3586df383dffea" hs_bindgen_0f3586df383
  -> CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_memcpy@
-hs_bindgen_0f3586df383dffea :: Ptr Void ->
-                               PtrConst Void -> Size_t -> IO (Ptr Void)
+hs_bindgen_0f3586df383dffea :: Ptr () ->
+                               PtrConst () -> Size_t -> IO (Ptr ())
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_memcpy@
 hs_bindgen_0f3586df383dffea = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_0f3586df383dffea_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2))
 {-| __C declaration:__ @my_memcpy@
@@ -1313,8 +1312,7 @@ hs_bindgen_0f3586df383dffea = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindg
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_memcpy_unsafe :: Ptr Void ->
-                    PtrConst Void -> Size_t -> IO (Ptr Void)
+my_memcpy_unsafe :: Ptr () -> PtrConst () -> Size_t -> IO (Ptr ())
 {-| __C declaration:__ @my_memcpy@
 
     __defined at:__ @functions\/fun_attributes.h 85:1@
@@ -1328,7 +1326,7 @@ foreign import ccall unsafe "hs_bindgen_667d3280d945cd0c" hs_bindgen_667d3280d94
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_fatal@
 hs_bindgen_667d3280d945cd0c :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_fatal@
-hs_bindgen_667d3280d945cd0c = hs_bindgen_667d3280d945cd0c_base
+hs_bindgen_667d3280d945cd0c = fmap fromFFIType hs_bindgen_667d3280d945cd0c_base
 {-| __C declaration:__ @fatal@
 
     __defined at:__ @functions\/fun_attributes.h 102:6@
@@ -1378,7 +1376,7 @@ foreign import ccall unsafe "hs_bindgen_5594a84fb65782e1" hs_bindgen_5594a84fb65
     CInt
  -> IO (Ptr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_mymalloc@
-hs_bindgen_5594a84fb65782e1 :: Size_t -> IO (Ptr Void)
+hs_bindgen_5594a84fb65782e1 :: Size_t -> IO (Ptr ())
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_mymalloc@
 hs_bindgen_5594a84fb65782e1 = \x_0 -> fmap fromFFIType (hs_bindgen_5594a84fb65782e1_base (toFFIType x_0))
 {-| __C declaration:__ @mymalloc@
@@ -1387,7 +1385,7 @@ hs_bindgen_5594a84fb65782e1 = \x_0 -> fmap fromFFIType (hs_bindgen_5594a84fb6578
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-mymalloc_unsafe :: Size_t -> IO (Ptr Void)
+mymalloc_unsafe :: Size_t -> IO (Ptr ())
 {-| __C declaration:__ @mymalloc@
 
     __defined at:__ @functions\/fun_attributes.h 115:1@
@@ -1401,7 +1399,7 @@ foreign import ccall unsafe "hs_bindgen_1f19397195b32853" hs_bindgen_1f19397195b
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_foobar@
 hs_bindgen_1f19397195b32853 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_foobar@
-hs_bindgen_1f19397195b32853 = hs_bindgen_1f19397195b32853_base
+hs_bindgen_1f19397195b32853 = fmap fromFFIType hs_bindgen_1f19397195b32853_base
 {-| __C declaration:__ @foobar@
 
     __defined at:__ @functions\/fun_attributes.h 119:13@
@@ -1464,7 +1462,7 @@ foreign import ccall unsafe "hs_bindgen_1d7f2cdf95b3bfa3" hs_bindgen_1d7f2cdf95b
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_f3@
 hs_bindgen_1d7f2cdf95b3bfa3 :: IO ()
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_f3@
-hs_bindgen_1d7f2cdf95b3bfa3 = hs_bindgen_1d7f2cdf95b3bfa3_base
+hs_bindgen_1d7f2cdf95b3bfa3 = fmap fromFFIType hs_bindgen_1d7f2cdf95b3bfa3_base
 {-| __C declaration:__ @f3@
 
     __defined at:__ @functions\/fun_attributes.h 131:49@
@@ -1612,7 +1610,7 @@ foreign import ccall unsafe "hs_bindgen_16a2a5a807cc26ec" hs_bindgen_16a2a5a807c
     IO (FunPtr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_get_my_memalign@
 hs_bindgen_16a2a5a807cc26ec :: IO (FunPtr (Size_t ->
-                                           Size_t -> IO (Ptr Void)))
+                                           Size_t -> IO (Ptr ())))
 -- __unique:__ @test_functionsfun_attributes_Example_get_my_memalign@
 hs_bindgen_16a2a5a807cc26ec = fmap fromFFIType hs_bindgen_16a2a5a807cc26ec_base
 {-# NOINLINE my_memalign_funptr #-}
@@ -1622,7 +1620,7 @@ hs_bindgen_16a2a5a807cc26ec = fmap fromFFIType hs_bindgen_16a2a5a807cc26ec_base
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_memalign_funptr :: FunPtr (Size_t -> Size_t -> IO (Ptr Void))
+my_memalign_funptr :: FunPtr (Size_t -> Size_t -> IO (Ptr ()))
 {-| __C declaration:__ @my_memalign@
 
     __defined at:__ @functions\/fun_attributes.h 23:7@
@@ -1635,7 +1633,7 @@ foreign import ccall unsafe "hs_bindgen_976df97f9c9c1223" hs_bindgen_976df97f9c9
     IO (FunPtr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_get_my_calloc@
 hs_bindgen_976df97f9c9c1223 :: IO (FunPtr (Size_t ->
-                                           Size_t -> IO (Ptr Void)))
+                                           Size_t -> IO (Ptr ())))
 -- __unique:__ @test_functionsfun_attributes_Example_get_my_calloc@
 hs_bindgen_976df97f9c9c1223 = fmap fromFFIType hs_bindgen_976df97f9c9c1223_base
 {-# NOINLINE my_calloc_funptr #-}
@@ -1645,7 +1643,7 @@ hs_bindgen_976df97f9c9c1223 = fmap fromFFIType hs_bindgen_976df97f9c9c1223_base
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_calloc_funptr :: FunPtr (Size_t -> Size_t -> IO (Ptr Void))
+my_calloc_funptr :: FunPtr (Size_t -> Size_t -> IO (Ptr ()))
 {-| __C declaration:__ @my_calloc@
 
     __defined at:__ @functions\/fun_attributes.h 28:7@
@@ -1657,8 +1655,8 @@ my_calloc_funptr = unsafePerformIO hs_bindgen_976df97f9c9c1223
 foreign import ccall unsafe "hs_bindgen_4021d3c6eae30c8c" hs_bindgen_4021d3c6eae30c8c_base ::
     IO (FunPtr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_get_my_realloc@
-hs_bindgen_4021d3c6eae30c8c :: IO (FunPtr (Ptr Void ->
-                                           Size_t -> IO (Ptr Void)))
+hs_bindgen_4021d3c6eae30c8c :: IO (FunPtr (Ptr () ->
+                                           Size_t -> IO (Ptr ())))
 -- __unique:__ @test_functionsfun_attributes_Example_get_my_realloc@
 hs_bindgen_4021d3c6eae30c8c = fmap fromFFIType hs_bindgen_4021d3c6eae30c8c_base
 {-# NOINLINE my_realloc_funptr #-}
@@ -1668,7 +1666,7 @@ hs_bindgen_4021d3c6eae30c8c = fmap fromFFIType hs_bindgen_4021d3c6eae30c8c_base
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_realloc_funptr :: FunPtr (Ptr Void -> Size_t -> IO (Ptr Void))
+my_realloc_funptr :: FunPtr (Ptr () -> Size_t -> IO (Ptr ()))
 {-| __C declaration:__ @my_realloc@
 
     __defined at:__ @functions\/fun_attributes.h 29:7@
@@ -1680,8 +1678,7 @@ my_realloc_funptr = unsafePerformIO hs_bindgen_4021d3c6eae30c8c
 foreign import ccall unsafe "hs_bindgen_2ca35d0827c76ff7" hs_bindgen_2ca35d0827c76ff7_base ::
     IO (FunPtr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_get_my_alloc1@
-hs_bindgen_2ca35d0827c76ff7 :: IO (FunPtr (Size_t ->
-                                           IO (Ptr Void)))
+hs_bindgen_2ca35d0827c76ff7 :: IO (FunPtr (Size_t -> IO (Ptr ())))
 -- __unique:__ @test_functionsfun_attributes_Example_get_my_alloc1@
 hs_bindgen_2ca35d0827c76ff7 = fmap fromFFIType hs_bindgen_2ca35d0827c76ff7_base
 {-# NOINLINE my_alloc1_funptr #-}
@@ -1691,7 +1688,7 @@ hs_bindgen_2ca35d0827c76ff7 = fmap fromFFIType hs_bindgen_2ca35d0827c76ff7_base
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_alloc1_funptr :: FunPtr (Size_t -> IO (Ptr Void))
+my_alloc1_funptr :: FunPtr (Size_t -> IO (Ptr ()))
 {-| __C declaration:__ @my_alloc1@
 
     __defined at:__ @functions\/fun_attributes.h 34:7@
@@ -1703,8 +1700,7 @@ my_alloc1_funptr = unsafePerformIO hs_bindgen_2ca35d0827c76ff7
 foreign import ccall unsafe "hs_bindgen_a43746fed9206f42" hs_bindgen_a43746fed9206f42_base ::
     IO (FunPtr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_get_my_alloc2@
-hs_bindgen_a43746fed9206f42 :: IO (FunPtr (Size_t ->
-                                           IO (Ptr Void)))
+hs_bindgen_a43746fed9206f42 :: IO (FunPtr (Size_t -> IO (Ptr ())))
 -- __unique:__ @test_functionsfun_attributes_Example_get_my_alloc2@
 hs_bindgen_a43746fed9206f42 = fmap fromFFIType hs_bindgen_a43746fed9206f42_base
 {-# NOINLINE my_alloc2_funptr #-}
@@ -1714,7 +1710,7 @@ hs_bindgen_a43746fed9206f42 = fmap fromFFIType hs_bindgen_a43746fed9206f42_base
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_alloc2_funptr :: FunPtr (Size_t -> IO (Ptr Void))
+my_alloc2_funptr :: FunPtr (Size_t -> IO (Ptr ()))
 {-| __C declaration:__ @my_alloc2@
 
     __defined at:__ @functions\/fun_attributes.h 35:7@
@@ -1839,8 +1835,8 @@ f2_funptr = unsafePerformIO hs_bindgen_fa90d405c15977a2
 foreign import ccall unsafe "hs_bindgen_481e3a75205c85f2" hs_bindgen_481e3a75205c85f2_base ::
     IO (FunPtr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_get_my_memcpy@
-hs_bindgen_481e3a75205c85f2 :: IO (FunPtr (Ptr Void ->
-                                           PtrConst Void -> Size_t -> IO (Ptr Void)))
+hs_bindgen_481e3a75205c85f2 :: IO (FunPtr (Ptr () ->
+                                           PtrConst () -> Size_t -> IO (Ptr ())))
 -- __unique:__ @test_functionsfun_attributes_Example_get_my_memcpy@
 hs_bindgen_481e3a75205c85f2 = fmap fromFFIType hs_bindgen_481e3a75205c85f2_base
 {-# NOINLINE my_memcpy_funptr #-}
@@ -1850,8 +1846,8 @@ hs_bindgen_481e3a75205c85f2 = fmap fromFFIType hs_bindgen_481e3a75205c85f2_base
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-my_memcpy_funptr :: FunPtr (Ptr Void ->
-                            PtrConst Void -> Size_t -> IO (Ptr Void))
+my_memcpy_funptr :: FunPtr (Ptr () ->
+                            PtrConst () -> Size_t -> IO (Ptr ()))
 {-| __C declaration:__ @my_memcpy@
 
     __defined at:__ @functions\/fun_attributes.h 85:1@
@@ -1907,8 +1903,7 @@ hash_funptr = unsafePerformIO hs_bindgen_196cbfce2a9df94f
 foreign import ccall unsafe "hs_bindgen_ae6b503283507bd2" hs_bindgen_ae6b503283507bd2_base ::
     IO (FunPtr Void)
 -- __unique:__ @test_functionsfun_attributes_Example_get_mymalloc@
-hs_bindgen_ae6b503283507bd2 :: IO (FunPtr (Size_t ->
-                                           IO (Ptr Void)))
+hs_bindgen_ae6b503283507bd2 :: IO (FunPtr (Size_t -> IO (Ptr ())))
 -- __unique:__ @test_functionsfun_attributes_Example_get_mymalloc@
 hs_bindgen_ae6b503283507bd2 = fmap fromFFIType hs_bindgen_ae6b503283507bd2_base
 {-# NOINLINE mymalloc_funptr #-}
@@ -1918,7 +1913,7 @@ hs_bindgen_ae6b503283507bd2 = fmap fromFFIType hs_bindgen_ae6b503283507bd2_base
 
     __exported by:__ @functions\/fun_attributes.h@
 -}
-mymalloc_funptr :: FunPtr (Size_t -> IO (Ptr Void))
+mymalloc_funptr :: FunPtr (Size_t -> IO (Ptr ()))
 {-| __C declaration:__ @mymalloc@
 
     __defined at:__ @functions\/fun_attributes.h 115:1@

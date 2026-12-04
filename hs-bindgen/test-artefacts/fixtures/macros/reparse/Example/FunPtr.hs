@@ -1509,7 +1509,7 @@ foreign import ccall unsafe "hs_bindgen_8e680c501eeba095" hs_bindgen_8e680c501ee
      IO (BG.FunPtr BG.Void)
 
 -- __unique:__ @test_macrosreparse_Example_get_args_pointer3@
-hs_bindgen_8e680c501eeba095 :: IO (BG.FunPtr (A -> BG.Ptr BG.Void -> IO ()))
+hs_bindgen_8e680c501eeba095 :: IO (BG.FunPtr (A -> BG.Ptr () -> IO ()))
 hs_bindgen_8e680c501eeba095 =
   fmap BG.fromFFIType hs_bindgen_8e680c501eeba095_base
 
@@ -1520,7 +1520,7 @@ hs_bindgen_8e680c501eeba095 =
 
     __exported by:__ @macros\/reparse.h@
 -}
-args_pointer3 :: BG.FunPtr (A -> BG.Ptr BG.Void -> IO ())
+args_pointer3 :: BG.FunPtr (A -> BG.Ptr () -> IO ())
 args_pointer3 =
   BG.unsafePerformIO hs_bindgen_8e680c501eeba095
 
@@ -1949,7 +1949,7 @@ foreign import ccall unsafe "hs_bindgen_12135a6384fcfda7" hs_bindgen_12135a6384f
      IO (BG.FunPtr BG.Void)
 
 -- __unique:__ @test_macrosreparse_Example_get_ret_pointer3@
-hs_bindgen_12135a6384fcfda7 :: IO (BG.FunPtr (A -> IO (BG.Ptr BG.Void)))
+hs_bindgen_12135a6384fcfda7 :: IO (BG.FunPtr (A -> IO (BG.Ptr ())))
 hs_bindgen_12135a6384fcfda7 =
   fmap BG.fromFFIType hs_bindgen_12135a6384fcfda7_base
 
@@ -1960,7 +1960,7 @@ hs_bindgen_12135a6384fcfda7 =
 
     __exported by:__ @macros\/reparse.h@
 -}
-ret_pointer3 :: BG.FunPtr (A -> IO (BG.Ptr BG.Void))
+ret_pointer3 :: BG.FunPtr (A -> IO (BG.Ptr ()))
 ret_pointer3 =
   BG.unsafePerformIO hs_bindgen_12135a6384fcfda7
 

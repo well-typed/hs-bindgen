@@ -46,4 +46,27 @@ hstypes:
   - Storable
   - WriteRaw
 - hsname: V
-  representation: emptydata
+  representation:
+    newtype:
+      constructor: V
+      fields:
+      - unwrapV
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - class: HasFFIType
+    associated:
+    - type: FFIType
+      hsmodule: HsBindgen.Runtime.Support
+      hsname: Unit
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - Ord
+  - Read
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw

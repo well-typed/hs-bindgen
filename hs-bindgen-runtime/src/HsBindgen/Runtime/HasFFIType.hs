@@ -6,6 +6,7 @@ module HsBindgen.Runtime.HasFFIType (
     -- * Shorthand types
   , PtrVoid
   , FunPtrVoid
+  , Unit
     -- * Deriving-via
   , ViaIdentity (..)
   ) where
@@ -76,6 +77,9 @@ type PtrVoid = Ptr Void
 -- | 'FunPtr' 'Void'
 type FunPtrVoid = FunPtr Void
 
+-- | '()'
+type Unit = ()
+
 {-------------------------------------------------------------------------------
   Deriving-via
 -------------------------------------------------------------------------------}
@@ -96,6 +100,7 @@ instance HasFFIType (ViaIdentity a) where
 
 -- === Prelude ===
 
+deriving via ViaIdentity ()     instance HasFFIType ()
 deriving via ViaIdentity Char   instance HasFFIType Char
 deriving via ViaIdentity Int    instance HasFFIType Int
 deriving via ViaIdentity Double instance HasFFIType Double

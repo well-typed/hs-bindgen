@@ -472,23 +472,11 @@ typedefDecl ::
 typedefDecl enclosing ctx declId info = \curr -> do
     typedefType <-
       fromCXType ctx =<< clang_getTypedefDeclUnderlyingType curr
-
-    declKind <-
-      case typedefType of
-        C.TypeVoid ->
-          -- We regard
-          --
-          -- > typedef void foo
-          --
-          -- as the declaration of an opaque type.
-          return (C.DeclOpaque Nothing)
-        _otherwise -> do
-          typedefAnn <- getReparseInfo curr
-          return $ C.DeclTypedef C.Typedef{
-              typ = C.classifyTypedef typedefType
-            , ann = typedefAnn
-            }
-
+    typedefAnn <- getReparseInfo curr
+    let declKind = C.DeclTypedef C.Typedef{
+            typ = C.classifyTypedef typedefType
+          , ann = typedefAnn
+          }
     let decl :: C.Decl l Parse
         decl = C.Decl{
             info      = info

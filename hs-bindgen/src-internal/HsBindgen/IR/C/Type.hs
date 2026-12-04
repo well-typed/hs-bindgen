@@ -60,7 +60,7 @@ module HsBindgen.IR.C.Type (
   , dequalify
 
     -- * Classification
-  , isVoid
+  , isCanonicalTypeVoid
   , isCanonicalTypeComplex
   , isCanonicalTypeFunction
   , isCanonicalTypeStruct
@@ -772,14 +772,13 @@ dequalifyArg arg = TypeFunArgF {
   Classification: simple classifiers
 -------------------------------------------------------------------------------}
 
--- | Is the type @void@, possibly qualified?
---
--- Does not see through typedefs.
-isVoid :: Type p -> Bool
-isVoid = \case
-    TypeVoid     -> True
-    TypeQual _ t -> isVoid t
-    _otherwise   -> False
+-- | Is the canonical type a @void@ type?
+isCanonicalTypeVoid ::
+     (Normalize tag Canonical, MacroUnderlying p ~ Type p)
+  => TypeF tag p -> Bool
+isCanonicalTypeVoid ty = case getCanonicalType ty of
+    TypeVoid   -> True
+    _otherwise -> False
 
 -- | Is the canonical type a complex type?
 isCanonicalTypeComplex ::
