@@ -54,8 +54,8 @@ void shape_for_each_point(struct shape *shape, void (*visit)(struct point *point
 int svg_export(const struct shape *shape, const char *path);
 ```
 
-A dry run with these three input headers lists the files that library mode
-writes for them:
+A dry run with these three input headers lists the modules that library mode
+generates for them, each with its header, and then the files it writes:
 
 ```
 hs-bindgen-cli preprocess \
@@ -74,6 +74,10 @@ hs-bindgen-cli preprocess \
 ```
 
 ```
+Geometry.Io.Svg_export: geometry/io/svg-export.h
+Geometry.Point: geometry/point.h
+Geometry.Shape: geometry/shape.h
+
 bindingspecs/Geometry.Point.bindingspec.yaml
 bindingspecs/Geometry.Shape.bindingspec.yaml
 generated/Geometry/Callback.hs

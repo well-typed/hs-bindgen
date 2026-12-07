@@ -54,7 +54,6 @@ import HsBindgen.Config.Internal
 import HsBindgen.Frontend
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
-import HsBindgen.Library (OutputFile)
 import HsBindgen.Macro qualified as Macro
 import HsBindgen.TraceMsg
 import HsBindgen.Util.Tracer
@@ -414,10 +413,10 @@ runTestHsBindgenSuccess report getTestResources test artefacts = do
 
 -- | Run 'hsBindgen' in library mode
 --
--- The run creates the output directories it needs and overwrites existing
--- files. It returns the files the library plan predicts, which are the files
--- a dry run lists. As in 'runTestHsBindgen', the trace messages must satisfy
--- the predicate of the test.
+-- The @hs-bindgen@ run creates the output directories it needs and overwrites
+-- existing files. It returns what it writes, as a dry run lists it. As in
+-- 'runTestHsBindgen', the trace messages must satisfy the predicate of the
+-- test.
 runTestHsBindgenLibrary ::
      (String -> IO ())
   -> IO TestResources
@@ -425,7 +424,7 @@ runTestHsBindgenLibrary ::
   -> [FilePath]     -- ^ Library directories, relative to the package root
   -> FilePath       -- ^ Haskell output directory
   -> Maybe FilePath -- ^ Binding specification directory
-  -> IO (Either BindgenError [OutputFile])
+  -> IO (Either BindgenError DryRunListing)
 runTestHsBindgenLibrary
   report
   getTestResources

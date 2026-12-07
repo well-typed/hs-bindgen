@@ -17,7 +17,9 @@ module HsBindgen.ArtefactM (
   , emitTrace
     -- ** Actions
   , delay
+  , delayedSoFar
   , DelayedIO(..)
+  , delayedFiles
   , ExecutionMode(..)
   , executeDelayedIOActions
     -- * Errors
@@ -28,7 +30,7 @@ module HsBindgen.ArtefactM (
 
 import Control.Monad.Except (ExceptT, MonadError (..))
 import Control.Monad.Reader (MonadReader (..), ReaderT (..))
-import Control.Monad.State (StateT (..), modify)
+import Control.Monad.State (StateT (..), gets, modify)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as BSS
 import System.Directory qualified as Dir
@@ -151,10 +153,21 @@ runCached = unsafeIO . getCached
 delay :: DelayedIO -> ArtefactM ()
 delay a = WrapArtefactM $ modify (a :)
 
+-- | The actions delayed so far, in the order of their delays
+delayedSoFar :: ArtefactM [DelayedIO]
+delayedSoFar = WrapArtefactM $ gets reverse
+
 -- | Delayed IO action
 data DelayedIO =
       WriteToStdOut  FileContent
     | WriteToFile    FileDescription
+
+-- | The path of every file that the actions write, in their order
+delayedFiles :: [DelayedIO] -> [FilePath]
+delayedFiles actions = [
+      fileLocationToPath fd.location
+    | WriteToFile fd <- actions
+    ]
 
 -- | Whether an @hs-bindgen@ run writes its output files
 --
@@ -231,8 +244,8 @@ instance PrettyForTrace DelayedIOMsg where
 instance IsTrace SafeLevel DelayedIOMsg where
   getDefaultLogLevel = \case
     DelayedIOWriteToFile{}      -> SafeInfo
-    -- A dry run exists to list these files, so show them by default.
-    DelayedIOWouldWriteToFile{} -> SafeNotice
+    -- A dry run lists these files on standard output (see "HsBindgen.DryRun").
+    DelayedIOWouldWriteToFile{} -> SafeInfo
   getSource = const HsBindgen
   getTraceId = \case
     DelayedIOWriteToFile{}      -> "delayedio-write-file"

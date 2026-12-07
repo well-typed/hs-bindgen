@@ -54,11 +54,13 @@
 [is-368]: https://github.com/well-typed/hs-bindgen/issues/368
 [manual-macros]: https://github.com/well-typed/hs-bindgen/blob/main/manual/low-level/translation/macros.md#macro-fallback
 
-* `hs-bindgen-cli preprocess --dry-run` checks the output files as a real run
-  does, then writes no files and creates no directories. It reports each file
-  it would write as a notice. On standard output, it prints the base module
-  name followed by the headers that contain a declaration with a binding, for
-  example `M: b.h, a.h`. See the [invocation][manual-invocation] manual page.
+* `hs-bindgen-cli preprocess --dry-run` checks the output files as a real
+  `hs-bindgen` run does, then writes no files and creates no directories. On
+  standard output, it prints one line per base module with the headers that
+  contain a declaration with a binding, for example `M: b.h, a.h`, and then
+  the path of every file it would write. In library mode, each header with
+  modules gets a line of its own. See the [invocation][manual-invocation]
+  manual page.
 
 [manual-invocation]: https://github.com/well-typed/hs-bindgen/blob/main/manual/low-level/usage/invocation.md#module-generation
 

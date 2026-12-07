@@ -14,10 +14,9 @@ module HsBindgen.Cli.Preprocess (
   , exec
   ) where
 
-import Data.List qualified as List
 import GHC.Exception (Exception (..))
 import Options.Applicative hiding (info)
-import System.Directory (doesDirectoryExist, doesFileExist)
+import System.Directory (canonicalizePath, doesDirectoryExist, doesFileExist)
 
 import HsBindgen
 import HsBindgen.App
@@ -25,11 +24,11 @@ import HsBindgen.App.Output (OutputMode (..), OutputOptions (..),
                              buildCategoryChoice, parseOutputOptions)
 import HsBindgen.ArtefactM
 import HsBindgen.Config
+import HsBindgen.Config.ClangArgs (ClangArgsConfig (..))
 import HsBindgen.Config.Internal
 import HsBindgen.Errors
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
-import HsBindgen.Library (OutputFile, outputFilePath)
 import HsBindgen.Macro
 
 {-------------------------------------------------------------------------------
@@ -133,8 +132,10 @@ exec global opts
           RealRun ->
             run RealRun artefact
           DryRun -> do
-            mModuleHeaders <- run DryRun $ artefact *> getModuleHeaders
-            forM_ mModuleHeaders $ putStrLn . renderModuleLine
+            includeDirs <-
+              mapM canonicalizePath bindgenConfig.boot.clangArgs.extraIncludeDirs
+            listing <- run DryRun $ artefact *> getDryRunListing includeDirs
+            mapM_ putStrLn $ renderDryRunListing listing
       where
         run :: ExecutionMode -> Artefact CExpr a -> IO a
         run mode =
@@ -186,22 +187,15 @@ exec global opts
               if isFile then LibraryDirIsFile dir
                         else LibraryDirNotFound dir
 
-        files <- run opts.configCLI.executionMode
+        listing <- run opts.configCLI.executionMode
 
         case opts.configCLI.executionMode of
-          -- One line per file the real run would write, whatever the
-          -- verbosity.
-          DryRun ->
-            mapM_ putStrLn $ List.sort [
-                outputFilePath
-                  opts.configCLI.hsOutputDir
-                  opts.configCLI.bindingSpecDir
-                  file
-              | file <- files
-              ]
+          -- The listing of single-header mode, with one line per unit,
+          -- whatever the verbosity
+          DryRun  -> mapM_ putStrLn $ renderDryRunListing listing
           RealRun -> pure ()
       where
-        run :: ExecutionMode -> IO [OutputFile]
+        run :: ExecutionMode -> IO DryRunListing
         run mode =
           hsBindgenLibrary
             global.unsafe
@@ -243,19 +237,3 @@ instance Exception PreprocessException where
       "--gen-binding-spec is not available with --library; use --gen-binding-spec-dir"
     displayException GenBindingSpecDirWithoutLibrary =
       "--gen-binding-spec-dir is only available with --library; use --gen-binding-spec"
-
-{-------------------------------------------------------------------------------
-  Dry run
--------------------------------------------------------------------------------}
-
--- | The line a dry run prints for a base module, such as @M: a.h, b.h@
---
--- A base module with no headers prints as @M:@.
-renderModuleLine :: ModuleHeaders -> String
-renderModuleLine m =
-    baseModuleNameToString m.baseModule ++ ":" ++ headers
-  where
-    headers :: String
-    headers = case m.headers of
-      [] -> ""
-      hs -> ' ' : List.intercalate ", " (map (.path) hs)

@@ -172,6 +172,7 @@ library internal
     HsBindgen.Config.MangleCandidate.ReservedNames
     HsBindgen.Config.Prelims
     HsBindgen.Doxygen
+    HsBindgen.DryRun
     HsBindgen.Eff
     HsBindgen.Errors
     HsBindgen.Frontend

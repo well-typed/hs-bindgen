@@ -27,7 +27,7 @@ import Test.Tasty.HUnit (assertBool, assertFailure, testCase)
 
 import HsBindgen
 import HsBindgen.Imports
-import HsBindgen.Library (OutputFile (..), PlanError)
+import HsBindgen.Library (PlanError)
 
 import Test.Common.Util.AnsiDiff (ansidiff)
 import Test.Common.Util.Tasty.Golden
@@ -130,9 +130,9 @@ checkRejected getTestResources libraryTest' isExpected =
           Left err ->
             assertFailure $ "Expected another plan error, but received: "
               ++ show err
-          Right planned ->
-            assertFailure $ "Expected a plan error, but the run planned: "
-              ++ show (map (.path) planned)
+          Right listing ->
+            assertFailure $ "Expected a plan error, but the hs-bindgen run wrote: "
+              ++ show listing.files
         wroteSomething <- doesDirectoryExist outputDir
         assertBool "The rejected run created its output directory" $
           not wroteSomething

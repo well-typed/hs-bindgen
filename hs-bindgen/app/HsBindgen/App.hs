@@ -55,7 +55,6 @@ import HsBindgen.Frontend.Pass.Parse.IsPass (EmptyMacros (..))
 import HsBindgen.Frontend.Pass.Select.IsPass
 import HsBindgen.Frontend.Predicate
 import HsBindgen.IR.C qualified as C
-import HsBindgen.Library (OutputFile)
 import HsBindgen.Macro (CExpr)
 import HsBindgen.Macro qualified as Macro
 import HsBindgen.TraceMsg
@@ -75,7 +74,8 @@ hsBindgen = hsBindgenMacroLang (pure . Macro.cExpr)
 -- | Convenience entry point for library mode using the default C macro
 -- language. Parallel to 'hsBindgen'.
 --
--- Returns the files the plan predicts (see 'hsBindgenLibraryMacroLang').
+-- Returns what the @hs-bindgen@ run writes, as a dry run lists it (see
+-- 'hsBindgenLibraryMacroLang').
 hsBindgenLibrary ::
      TracerConfig Level     TraceMsg
   -> TracerConfig SafeLevel SafeTraceMsg
@@ -88,7 +88,7 @@ hsBindgenLibrary ::
   -> DirPolicy
   -> FilePath
   -> Maybe FilePath
-  -> IO [OutputFile]
+  -> IO DryRunListing
 hsBindgenLibrary =
   hsBindgenLibraryMacroLang (pure . Macro.cExpr)
 

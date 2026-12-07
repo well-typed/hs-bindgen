@@ -55,6 +55,7 @@ import HsBindgen.Config.Internal (BackendConfig (..), BindgenConfig (..),
                                   BootConfig (..), FrontendConfig (..))
 import HsBindgen.Config.Prelims (BaseModuleName, ModuleRenderConfig,
                                  baseModuleNameToString, fromBaseModuleName)
+import HsBindgen.DryRun (ModuleHeaders, headerIncludeArgs, moduleHeaders)
 import HsBindgen.Frontend (FrontendArtefact (..), FrontendMsg (..),
                            ParseInfo (..))
 import HsBindgen.Frontend.Analysis.IncludeGraph qualified as IncludeGraph
@@ -104,8 +105,8 @@ data LibraryMsg =
     -- | The files the @hs-bindgen@ run writes differ from the files the plan
     -- predicted.
     -- Carries the planned paths and the written paths. This is a bug in
-    -- @hs-bindgen@: the plan decides output path collisions and the dry-run
-    -- listing.
+    -- @hs-bindgen@: the plan decides output path collisions, so it must predict
+    -- the files that are written.
   | LibraryOutputMismatch [FilePath] [FilePath]
   deriving stock (Show)
 
@@ -166,6 +167,9 @@ instance IsTrace Level LibraryMsg where
 data LibraryResult = LibraryResult {
       -- | The generated files of each unit
       units          :: [LibraryUnitOutput]
+      -- | Each unit of the plan with the headers its bindings come from, in
+      -- plan order
+    , modules        :: [ModuleHeaders]
       -- | The global callback module, paired with its planned output file
     , globalCallback :: Maybe GeneratedFile
     }
@@ -411,7 +415,7 @@ runLibrary
 
             specHeaders :: GetMainHeaders -> GetMainHeaders
             specHeaders getMainHeaders header =
-              case Library.headerIncludeArgs includeDirs header of
+              case headerIncludeArgs includeDirs header of
                 name : names -> Right (name NonEmpty.:| names)
                 []           -> getMainHeaders header
 
@@ -457,12 +461,17 @@ runLibrary
 
             result = LibraryResult {
                 units          = unitOutputs
+              , modules        = [
+                    moduleHeaders includeDirs tuFinal.db
+                      unitPlan.baseModule unitPlan.decls
+                  | unitPlan <- plan.units
+                  ]
               , globalCallback = globalCallbackFile
               }
 
-        -- The plan decides output path collisions and the dry-run listing,
-        -- so it must predict exactly the files the @hs-bindgen@ run
-        -- generates. Compare the generated file paths with the planned ones.
+        -- The plan decides output path collisions, so it must predict exactly
+        -- the files the @hs-bindgen@ run generates. Compare the generated file
+        -- paths with the planned ones.
         let plannedPaths = List.sort
               [ file.path | file <- Library.planOutputs plan ]
             generatedPaths = List.sort

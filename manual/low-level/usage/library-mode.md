@@ -182,10 +182,17 @@ selected][manual:selecting-and-program-slicing-typedefs].
 
 ## Checking first with `--dry-run`
 
-In library mode, `--dry-run` prints the path of every file the `hs-bindgen` run
-would write, one per line. For the first command, the list starts with:
+`--dry-run` prints the same listing as in single-header mode (see
+[Invocation][manual:invocation]). Each header that gets modules has a line of
+its own, and so has the vendor module. The line of a header also lists the
+headers of the `typedef`s that `hs-bindgen` squashes into its types. For the
+first command, the listing starts with:
 
 ```
+Geometry.Io.Svg_export: geometry/io/svg-export.h
+Geometry.Point: geometry/point.h
+Geometry.Shape: geometry/shape.h
+
 bindingspecs/Geometry.Point.bindingspec.yaml
 bindingspecs/Geometry.Shape.bindingspec.yaml
 generated/Geometry/Callback.hs
@@ -249,6 +256,7 @@ fixtures][source:fixtures/library] show the full output for many more cases.
 [ghc:guide:mutually-recursive-modules]: https://downloads.haskell.org/ghc/latest/docs/users_guide/separate_compilation.html#how-to-compile-mutually-recursive-modules
 [manual:binding-specifications-multiple-modules]: binding-specifications.md#generating-multiple-modules
 [manual:functions-wrapper-dynamic]: ../translation/functions.md#wrapper-and-dynamic-imports
+[manual:invocation]: invocation.md#module-generation
 [manual:selecting-and-program-slicing]: selecting-and-program-slicing.md
 [manual:selecting-and-program-slicing-typedefs]: selecting-and-program-slicing.md#typedefs-in-headers-that-are-not-selected
 [source:fixtures/library]: ../../../hs-bindgen/test-artefacts/fixtures/library

@@ -64,9 +64,7 @@ module HsBindgen.Library (
   , OutputFile(..)
   , OutputRoot(..)
   , OutputOrigin(..)
-  , outputFilePath
   , bindingSpecFileName
-  , headerIncludeArgs
     -- * Errors
   , PlanError(..)
     -- * Base module derivation
@@ -85,9 +83,7 @@ import Data.Set (Set)
 import Data.Set qualified as Set
 import Data.Text qualified as Text
 import Optics.Core (view)
-import System.FilePath (dropExtension, isRelative, makeRelative,
-                        splitDirectories, (</>))
-import System.FilePath.Posix qualified as Posix
+import System.FilePath (dropExtension, makeRelative, splitDirectories)
 import Text.SimplePrettyPrint qualified as PP
 
 import Clang.HighLevel.Types (singleLocPath)
@@ -702,8 +698,9 @@ checkModuleNames units =
 
 -- | Every file the @hs-bindgen@ run writes
 --
--- The collision check, the dry-run listing and the comparison with the files
--- actually written all use this list.
+-- The collision check and the comparison with the files actually written use
+-- this list. A dry run lists the files written, which that comparison keeps
+-- equal to this list.
 planOutputs :: Plan l -> [OutputFile]
 planOutputs plan =
     concatMap (NonEmpty.toList . (.outputs)) plan.units
@@ -749,20 +746,6 @@ data OutputFile = OutputFile {
     }
   deriving stock (Show)
 
--- | Where the @hs-bindgen@ run writes a file, given the Haskell output
--- directory and the binding specification directory
---
--- Panics on a binding specification file without a binding specification
--- directory: the plan has none then.
-outputFilePath :: FilePath -> Maybe FilePath -> OutputFile -> FilePath
-outputFilePath hsOutputDir mBindingSpecDir file =
-    case file.root of
-      HsOutputDir    -> hsOutputDir </> file.path
-      BindingSpecDir -> case mBindingSpecDir of
-        Just dir -> dir </> file.path
-        Nothing  -> panicPure $
-          "binding specification file without a directory: " ++ file.path
-
 -- | The name of the binding specification file of a module, such as
 -- @Lib.Geo.Point.bindingspec.yaml@
 bindingSpecFileName :: BindingSpec.Format -> Hs.ModuleName -> FilePath
@@ -770,21 +753,6 @@ bindingSpecFileName format modName =
     Hs.moduleNameToString modName ++ case format of
       BindingSpec.FormatJSON -> ".bindingspec.json"
       BindingSpec.FormatYAML -> ".bindingspec.yaml"
-
--- | The names of a header relative to each include directory that contains
--- it, such as @rpm\/argv.h@ for the header @\/usr\/include\/rpm\/argv.h@ and
--- the include directory @\/usr\/include@
---
--- A binding specification gives the header of each entry this way, so that an
--- @hs-bindgen@ run with the same include directories can read the
--- specification back.
-headerIncludeArgs :: [FilePath] -> RealPath -> [C.HashIncludeArg]
-headerIncludeArgs includeDirs header = [
-      C.HashIncludeArg (Posix.joinPath (splitDirectories relPath))
-    | dir <- includeDirs
-    , let relPath = makeRelative dir (getRealPath header)
-    , isRelative relPath
-    ]
 
 -- | Reject two output files with the same path
 --

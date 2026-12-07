@@ -2,6 +2,9 @@ module HsBindgen (
     hsBindgenMacroLang
   , hsBindgenLibraryMacroLang
   , ExecutionMode(..)
+  , DryRunListing(..)
+  , ModuleHeaders(..)
+  , renderDryRunListing
 
     -- * Artefacts
   , Artefact(..)
@@ -17,9 +20,7 @@ module HsBindgen (
   , writeBindingsMultiple
   , writeBindingSpec
   , writeTests
-  , ModuleHeaders(..)
-  , moduleHeaders
-  , getModuleHeaders
+  , getDryRunListing
 
     -- ** Low-level artefacts
   , getConfig
@@ -47,14 +48,12 @@ module HsBindgen (
 import Control.Exception (Exception (..), catch)
 import Control.Monad.Except (MonadError (..), withExceptT)
 import Control.Monad.Trans.Except (runExceptT)
-import Data.Containers.ListUtils (nubOrdOn)
 import Data.Map qualified as Map
 import Data.Set qualified as Set
 import System.Exit (ExitCode (..), exitWith)
 import Text.SimplePrettyPrint qualified as PP
 
 import Clang.CStandard
-import Clang.HighLevel.Types (singleLocPath)
 import Clang.Paths
 
 import HsBindgen.Artefact
@@ -71,6 +70,7 @@ import HsBindgen.BindingSpec.Gen
 import HsBindgen.Boot
 import HsBindgen.Clang
 import HsBindgen.Config.Internal
+import HsBindgen.DryRun
 import HsBindgen.Errors (panicPure, throwPure_TODO)
 import HsBindgen.Frontend
 import HsBindgen.Frontend.Analysis.DeclUseGraph (DeclUseGraph, UseDeclGraph)
@@ -89,7 +89,8 @@ import HsBindgen.IR.Translation
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Library (OutputFile (..), OutputOrigin (..), OutputRoot (..),
                           PlanError)
-import HsBindgen.Library.Runner (GeneratedFile (..), resultFiles, runLibrary)
+import HsBindgen.Library.Runner (GeneratedFile (..), LibraryResult (..),
+                                 resultFiles, runLibrary)
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
 import HsBindgen.TraceMsg
@@ -193,7 +194,8 @@ hsBindgenEMacroLang
 -- | Entry point for library mode, parallel to 'hsBindgenMacroLang'.
 --
 -- Runs boot and the frontend once, plans the units, and runs the backend once
--- per unit (see "HsBindgen.Library").
+-- per unit (see "HsBindgen.Library"). Returns what the @hs-bindgen@ run writes,
+-- as a dry run lists it.
 --
 hsBindgenLibraryMacroLang ::
      Macro.HasTypes l
@@ -209,7 +211,7 @@ hsBindgenLibraryMacroLang ::
   -> DirPolicy
   -> FilePath
   -> Maybe FilePath
-  -> IO [OutputFile]
+  -> IO DryRunListing
 hsBindgenLibraryMacroLang
   mkMacroLang tu ts b m i dirs mrc fp dp out mBsDir = do
     eRes <- hsBindgenLibraryEMacroLang mkMacroLang tu ts b m i dirs mrc fp dp out mBsDir
@@ -239,7 +241,7 @@ hsBindgenLibraryEMacroLang ::
   -> DirPolicy
   -> FilePath
   -> Maybe FilePath
-  -> IO (Either BindgenError [OutputFile])
+  -> IO (Either BindgenError DryRunListing)
 hsBindgenLibraryEMacroLang
   mkMacroLang
   tracerConfigUnsafe
@@ -299,7 +301,7 @@ hsBindgenLibraryEMacroLang
                 | gf <- allFiles
                 ]
 
-          pure (Right (map (.file) allFiles), actions)
+          pure (Right result.modules, actions)
 
     let tracerConfigDelayedIO :: TracerConfig SafeLevel DelayedIOMsg
         tracerConfigDelayedIO = contramap SafeDelayedIOMsg tracerConfigSafe
@@ -307,11 +309,14 @@ hsBindgenLibraryEMacroLang
       case eRes of
         Left er                    -> throwError $ BindgenErrorReported er
         Right (Left bindgenErr, _) -> throwError bindgenErr
-        Right ( Right outputFiles
+        Right ( Right unitHeaders
               , delayedActions )   -> do
           withExceptT BindgenDelayedIOError $ mapM_ checkPolicy delayedActions
           liftIO $ executeDelayedIOActions tracerSafe executionMode delayedActions
-          pure outputFiles
+          pure DryRunListing{
+              modules = unitHeaders
+            , files   = delayedFiles delayedActions
+            }
 
 -- | The description string for a 'DelayedIO' action, based on the origin of
 -- the generated file
@@ -515,55 +520,29 @@ writeTests _testDir = do
     --     testDir
     throwPure_TODO 22 "Test generation integrated into the artefact API"
 
--- | A base module and the headers its bindings come from
+-- | What this @hs-bindgen@ run writes, as a dry run lists it
 --
--- The base module is the name of the family of modules that hold the
--- bindings, one per binding category
--- (see 'HsBindgen.Config.Prelims.fromBaseModuleName').
-data ModuleHeaders = ModuleHeaders {
-      baseModule :: BaseModuleName
-      -- | Each header as it was @#include@d, ordered by its first binding
-    , headers    :: [C.HashIncludeArg]
-    }
-  deriving stock (Show, Eq)
-
--- | The headers of a base module, from the declarations it has bindings for
---
--- The caller decides which declarations make up the base module, and passes
--- them in the order of their bindings. Each header that contains one of them
--- is listed once, spelled as it was @#include@d, where its first binding is.
--- Macros defined by root directives or @-D@ options are in no header, so the
--- list can be empty.
-moduleHeaders :: BaseModuleName -> [C.Decl l Final] -> ModuleHeaders
-moduleHeaders name decls = ModuleHeaders{
-      baseModule = name
-    , headers    = map snd $ nubOrdOn fst headerArgs
-    }
-  where
-    -- All declarations in a header have the same include argument, so it does
-    -- not matter which one 'nubOrdOn' keeps.
-    headerArgs :: [(RealPath, C.HashIncludeArg)]
-    headerArgs = [
-        (path, info.includeArg)
-      | decl <- decls
-      , C.InHeader path   <- [singleLocPath decl.info.loc]
-      , C.FromHeader info <- [decl.info.origin]
-      ]
-
--- | The base module of this @hs-bindgen@ run and its headers
---
--- Passes every reified declaration to 'moduleHeaders', since each one has a
--- binding in one of the modules: the CLI always generates at least one
--- category of binding for every kind of declaration. 'Nothing' if there is
--- nothing to bind.
-getModuleHeaders :: Artefact l (Maybe ModuleHeaders)
-getModuleHeaders = do
-    name  <- ModuleBaseName
-    decls <- getReifiedC
-    pure $
-      if null decls
-        then Nothing
-        else Just $ moduleHeaders name decls
+-- The base module of the @hs-bindgen@ run comes with the headers of every
+-- reified declaration (see 'moduleHeaders'), since each one has a binding in
+-- one of the modules: the CLI always generates at least one category of
+-- binding for every kind of declaration. There is no base module if there is
+-- nothing to bind. The files are those that earlier artefacts have delayed, so
+-- this artefact comes last.
+getDryRunListing ::
+     [FilePath] -- ^ The @-I@ directories, canonicalized
+  -> Artefact l DryRunListing
+getDryRunListing includeDirs = do
+    name   <- ModuleBaseName
+    declDB <- getDeclDB
+    decls  <- getReifiedC
+    files  <- Lift $ delayedFiles <$> delayedSoFar
+    pure DryRunListing{
+        modules = [
+            moduleHeaders includeDirs declDB name decls
+          | not (null decls)
+          ]
+      , files   = files
+      }
 
 {-------------------------------------------------------------------------------
   Low-level artefacts
