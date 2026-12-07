@@ -313,6 +313,11 @@ data DelayedParseMsg =
     -- | We do not support SIMD vector types (yet)
   | ParseUnsupportedVector
 
+    -- | We do not support global variables that are of a @void@ type
+    --
+    -- <https://github.com/well-typed/hs-bindgen/issues/2359>
+  | ParseUnsupportedVoidGlobal
+
     -- | The declaration uses an unnamed declaration that we cannot name
     --
     -- When such a declaration appears in some outer declaration (say a
@@ -492,6 +497,8 @@ instance PrettyForTrace DelayedParseMsg where
         "Unsupported variadic (varargs) function"
       ParseUnsupportedVector ->
         "Unsupported SIMD vector type"
+      ParseUnsupportedVoidGlobal ->
+        "Unsupported global variable of a void type"
       ParseUnnameableDecl unnamedId -> PP.hsep [
           "Uses an unnamed declaration we cannot name:"
         , prettyForTrace unnamedId
@@ -555,6 +562,7 @@ instance IsTrace Level DelayedParseMsg where
       ParseUnsupportedTLS{}                -> Warning
       ParseUnsupportedVariadicFunction     -> Warning
       ParseUnsupportedVector               -> Warning
+      ParseUnsupportedVoidGlobal           -> Warning
       ParseUnnameableDecl{}                -> Warning
       ParseExpectedFunctionType{}          -> Bug
       ParseMacroDefinitionNoMacroName{}    -> Bug
