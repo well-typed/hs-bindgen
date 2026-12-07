@@ -250,6 +250,15 @@
 
 [is-2403]: https://github.com/well-typed/hs-bindgen/issues/2403
 
+- Recognize `typedef`s of `void` even if they include elaborate type sugar
+  and/or qualifiers. Such `typedef`s would previously induce a panic. See [issue
+  #2359][is-2359].
+
+- Drop global variables of a `void` type with a warning message. Such variables
+  would previously induce a panic. See [issue #2359][is-2359].
+
+[is-2359]: https://github.com/well-typed/hs-bindgen/issues/2359
+
 ### Binding specification format
 
 * Upgrade the version of generated binding specifications to `2.0`. Binding

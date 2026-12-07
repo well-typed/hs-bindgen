@@ -804,13 +804,26 @@ macroDecsTypedef decl macroType spec = do
 -- However, if the type of the global constant has a 'Foreign.Storable.Storable' instance, we
 -- also generate an additional \"getter\" function in Haskell land that returns
 -- precisely the value of the constant rather than a /pointer/ to the value.
+--
+-- === Void types
+--
+-- Global variables of a @void@ type are not supported, because we can not take
+-- the address of such a global variable. These declarations should already be
+-- thrown out by the "HsBindgen.Frontend.Pass.Parse" pass (see issue #2359).
+--
+-- <https://github.com/well-typed/hs-bindgen/issues/2359>
+--
 global ::
      forall l.
      C.Decl l Final
   -> C.Global Final
   -> PrescriptiveDeclSpec
   -> HsM [Hs.Decl l]
-global decl g _spec = do
+global decl g _spec
+  | C.isCanonicalTypeVoid g.typ.c
+  = throwPure_TODO 2359 "Global variables of void type are not supported"
+  | otherwise
+  = do
     insts <- getInsts
     -- Generate getter if the type is @const@-qualified. We inspect the /erased/
     -- type because we want to see through newtypes as well.

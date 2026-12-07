@@ -474,15 +474,16 @@ typedefDecl enclosing ctx declId info = \curr -> do
       fromCXType ctx =<< clang_getTypedefDeclUnderlyingType curr
 
     declKind <-
-      case typedefType of
-        C.TypeVoid ->
-          -- We regard
-          --
-          -- > typedef void foo
-          --
-          -- as the declaration of an opaque type.
-          return (C.DeclOpaque Nothing)
-        _otherwise -> do
+      -- We regard
+      --
+      -- > typedef void foo;
+      -- > typedef const void bar;
+      -- > typedef const bar baz;
+      --
+      -- and other variations with typedef sugar as opaque types
+      if C.isCanonicalTypeVoid' typedefType
+      then return (C.DeclOpaque Nothing)
+      else do
           typedefAnn <- getReparseInfo curr
           return $ C.DeclTypedef C.Typedef{
               typ = C.classifyTypedef typedefType
@@ -865,6 +866,9 @@ varDecl macroLang enclosing ctx declId info = do
                   VarGlobal IsExtern
                     | not (null unnamedDecls) -> do
                       parseFail ctx declId info ParseUnsupportedUnnamedInExtern
+                  VarGlobal _
+                    | C.isCanonicalTypeVoid' typ -> do
+                      parseFail ctx declId info ParseUnsupportedVoidGlobal
                   VarGlobal _ -> do
                     globalAnn <- getReparseInfo curr
                     pure $ (map parseSucceed (unnamedDecls ++ otherDecls) ++) $

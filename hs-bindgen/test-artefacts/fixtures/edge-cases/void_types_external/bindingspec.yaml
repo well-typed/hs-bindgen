@@ -1,0 +1,11 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+hsmodule: Example
+ctypes:
+- headers: edge-cases/void_types_external.h
+  cname: B
+  hsname: B
+hstypes:
+- hsname: B
+  representation: emptydata
