@@ -1,6 +1,8 @@
 -- | Golden tests: edge cases
 module Test.HsBindgen.Golden.EdgeCases (testCases) where
 
+import System.FilePath ((<.>), (</>))
+
 import HsBindgen.Config.ClangArgs
 import HsBindgen.Config.Internal
 import HsBindgen.Frontend.DeclDB (Unusable (..))
@@ -35,7 +37,6 @@ testCases = [
     , defaultTest "edge-cases/prelude_names"
     , defaultTest "edge-cases/spec_examples"
     , defaultTest "edge-cases/typedef_bitfield"
-    , defaultTest "edge-cases/typedef_void"
     , defaultTest "edge-cases/unnamed_type_multiple_fields"
     , defaultTest "edge-cases/unnamed_type_multiple_typedefs"
     , defaultTest "edge-cases/uses_utf8"
@@ -52,6 +53,8 @@ testCases = [
     , test_select_no_match
     , test_thread_local
     , test_unsupported_builtin
+    , test_void_types
+    , test_void_types_external
     ]
 
 {-------------------------------------------------------------------------------
@@ -181,3 +184,14 @@ test_unsupported_builtin =
   where
     declsWithMsgs :: [C.DeclName]
     declsWithMsgs = ["va_list"]
+
+test_void_types :: TestCase
+test_void_types =
+  defaultTest "edge-cases/void_types"
+
+test_void_types_external :: TestCase
+test_void_types_external =
+  defaultTest "edge-cases/void_types_external"
+    & #specExternal .~
+        [ foldr (</>) ("void_types_external" <.> "yaml")
+                      ["test-artefacts", "headers", "golden", "edge-cases"] ]
