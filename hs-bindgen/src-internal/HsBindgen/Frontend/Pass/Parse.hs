@@ -76,7 +76,8 @@ analyseMacros = do
     definitions <- map parseDefinition <$> ParseDecl.getMacroDefinitions
     forM_ (NE.nonEmpty $ mapMaybe isFailure definitions) $
       ParseDecl.traceImmediateGlobal . ParseMacroDefinitionAnalysisFailed
-    pure $ analyseMacroDefinitions definitions
+    undefinitions <- ParseDecl.getMacroUndefinitions
+    pure $ analyseMacroDefinitions definitions undefinitions
 
 -- | Stable merge sort using a monadic strict-less-than predicate.
 --

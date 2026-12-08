@@ -200,6 +200,7 @@ data UnusableReason =
     ParseFailed  DelayedParseMsg
     -- | At construction
   | NotAttempted NotAttemptedReason
+  | UndefedMacro
     -- | By a later pass
   | PassFailed   PassFailure
   deriving stock (Show, Generic)
@@ -210,6 +211,8 @@ instance PrettyForTrace UnusableReason where
       "Parse failed"
     NotAttempted reason ->
       prettyForTrace reason
+    UndefedMacro ->
+      "This macro is #undef'ed somewhere"
     PassFailed failure ->
       prettyForTrace failure
 
@@ -452,6 +455,8 @@ buildDB macroAnalysis isMainHeader =
             -- inline in a variable or function declaration twice.
             Just old | entryToLoc old == C.DeclLoc (parseResultInfo new).loc ->
               db
+            _        | isUndefedMacro macroAnalysis new ->
+              setEntry declId (Unusable (UnusableDecl (parseResultInfo new) UndefedMacro)) (parseResultMsgs new) db
             _otherwise -> case mConflict of
               Nothing ->
                 setEntry declId (parseResultToEntry new) (parseResultMsgs new) db
@@ -459,6 +464,17 @@ buildDB macroAnalysis isMainHeader =
                 mergeRedefinition declId entry (parseResultMsgs new) db
               Just (SingleConflict ids conflict) ->
                 Foldable.foldl' (conflictMember conflict) db ids
+
+isUndefedMacro ::
+     UniqueExpansion.Analysis
+  -> ParseResult l Out
+  -> Bool
+isUndefedMacro analysis new = and [
+      newId.name.kind == C.NameKindMacro
+    , UniqueExpansion.undefed analysis (UniqueExpansion.Name newId.name.text)
+    ]
+  where
+    newId = parseResultId new
 
 parseFailedMsg :: Entry l p -> [DelayedParseMsg]
 parseFailedMsg = \case

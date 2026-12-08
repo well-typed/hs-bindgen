@@ -518,7 +518,17 @@ test_parse_macro_typedef_scope_multiple =
           )
 
 test_undef :: TestCase
-test_undef = defaultTest "macros/undef"
+test_undef =
+    defaultTest "macros/undef"
+      & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
+            MatchUnusable name UndefedMacro ->
+              Just $ Expected name
+            _otherwise ->
+              Nothing
+          )
+  where
+    declsWithMsgs :: [C.DeclName]
+    declsWithMsgs = ["macro T"]
 
 test_wrong_source_location :: TestCase
 test_wrong_source_location =

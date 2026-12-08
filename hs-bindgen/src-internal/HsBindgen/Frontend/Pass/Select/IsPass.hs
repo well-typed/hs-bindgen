@@ -222,6 +222,8 @@ instance PrettyForTrace SelectMsg where
           couldNotSelect $ PP.hang "Parse not attempted: " 2 $ prettyForTrace x
         ParseFailed x ->
           couldNotSelect $ prettyForTrace x
+        UndefedMacro ->
+          couldNotSelect $ "This macro is #undef'ed somewhere"
         PassFailed (MangleNamesFailed x) ->
           couldNotSelect $ prettyForTrace x
         PassFailed (MacroFailed x) ->
@@ -277,6 +279,7 @@ instance IsTrace Level SelectMsg where
     SelectUnusable r -> case r of
       NotAttempted{} -> Warning
       ParseFailed x  -> getDefaultLogLevel x
+      UndefedMacro   -> Warning
       PassFailed x   -> getDefaultLogLevel x
     SelectConflict{}                         -> Warning
     SelectMangleNamesSquashed{}              -> Notice
@@ -293,6 +296,7 @@ instance IsTrace Level SelectMsg where
     SelectUnusable r -> case r of
       NotAttempted{} -> "select-parse"
       ParseFailed x  -> "select-" <> getTraceId x
+      UndefedMacro   -> "select"
       PassFailed x   -> "select-" <> getTraceId x
     SelectConflict{}                         -> "select"
     SelectMangleNamesSquashed{}              -> "select-mangle-names-squashed"

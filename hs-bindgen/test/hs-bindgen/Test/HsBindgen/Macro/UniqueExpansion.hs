@@ -54,11 +54,13 @@ tests = testGroup "Test.HsBindgen.Macro.UniqueExpansion" [
                 mkDefinition "A" [] `withBody` ["1"]
               , mkDefinition "A" [] `withBody` ["1"]
               ]
+              []
         , testCase "different" $
             NotBenign @=? redefinitionOf "A" [
                 mkDefinition "A" [] `withBody` ["1"]
               , mkDefinition "A" [] `withBody` ["2"]
               ]
+              []
           -- The definitions of @B@ are identical, but @B@ inherits the
           -- ambiguity of @A@.
         , testCase "identical, depending on an ambiguous macro" $
@@ -68,11 +70,13 @@ tests = testGroup "Test.HsBindgen.Macro.UniqueExpansion" [
               , mkDefinition "A" [] `withBody` ["2"]
               , mkDefinition "B" ["A"]
               ]
+              []
         , testCase "name mismatch" $
             NotBenign @=? redefinitionOfResults "A" [
                 liftDefinition $ mkDefinition "A" []
               , nameMismatch "A"
               ]
+              []
         ]
     , testGroup "parseDefinition" [
           testCase "#define F(x) x + G" $
@@ -264,27 +268,28 @@ toRealPathRange = fmap (fmap (RealPath . getSourcePathText))
   Properties
 -------------------------------------------------------------------------------}
 
-propIsExpansionUnique :: Bool -> [Definition] -> Invocation -> Property
-propIsExpansionUnique expected defs =
-    propIsExpansionUniqueResults expected (fmap liftDefinition defs)
+propIsExpansionUnique :: Bool -> [Definition] -> [Undefinition] -> Invocation -> Property
+propIsExpansionUnique expected defs undefs =
+    propIsExpansionUniqueResults expected (fmap liftDefinition defs) undefs
 
 propIsExpansionUniqueResults ::
      Bool
   -> [ParseResult Definition]
+  -> [Undefinition]
   -> Invocation
   -> Property
-propIsExpansionUniqueResults expected defs inv =
+propIsExpansionUniqueResults expected defs undefs inv =
         expected
     === isExpansionUnique
-          (ambiguity (analyseMacroDefinitions defs))
+          (ambiguity (analyseMacroDefinitions defs (Set.fromList undefs)))
           (liftInvocation inv)
 
-redefinitionOf :: Name -> [Definition] -> Redefinition
-redefinitionOf name defs = redefinitionOfResults name (fmap liftDefinition defs)
+redefinitionOf :: Name -> [Definition] -> [Undefinition] -> Redefinition
+redefinitionOf name defs undefs = redefinitionOfResults name (fmap liftDefinition defs) undefs
 
-redefinitionOfResults :: Name -> [ParseResult Definition] -> Redefinition
-redefinitionOfResults name defs =
-    redefinition (analyseMacroDefinitions defs) name
+redefinitionOfResults :: Name -> [ParseResult Definition] -> [Undefinition] -> Redefinition
+redefinitionOfResults name defs undefs =
+    redefinition (analyseMacroDefinitions defs (Set.fromList undefs)) name
 
 -- | A definition whose name disagrees with the name @libclang@ reported for the
 -- cursor
@@ -300,38 +305,41 @@ nameMismatch name = ParseResult name (Left (NameMismatch name.unwrap "X"))
 
 -- | Invoked object-like macro has no dependencies. Expansion is unique.
 example1 :: Property
-example1 = once $ propIsExpansionUnique True defs inv
+example1 = once $ propIsExpansionUnique True defs undefs inv
   where
     inv = Invocation "A" []
     defs = [
         mkDefinition "A" []
       ]
+    undefs = []
 
 -- | Invoked object-like macro has dependencies. Expansion is unique.
 example2 :: Property
-example2 = once $ propIsExpansionUnique True defs inv
+example2 = once $ propIsExpansionUnique True defs undefs inv
   where
     inv = Invocation "B" []
     defs = [
         mkDefinition "A" []
       , mkDefinition "B" ["A"]
       ]
+    undefs = []
 
 -- | Invoked object-like macro has no dependencies. Invoked macro has two
 -- different definitions. Expansion is not unique.
 example3 :: Property
-example3 = once $ propIsExpansionUnique False defs inv
+example3 = once $ propIsExpansionUnique False defs undefs inv
   where
     inv = Invocation "A" []
     defs = [
         mkDefinition "A" [] `withBody` ["1"]
       , mkDefinition "A" [] `withBody` ["2"]
       ]
+    undefs = []
 
 -- | Invoked macro has dependencies. Dependencies do not have unique expansions.
 -- Expansion is not unique.
 example4 :: Property
-example4 = once $ propIsExpansionUnique False defs inv
+example4 = once $ propIsExpansionUnique False defs undefs inv
   where
     inv = Invocation "B" []
     defs = [
@@ -339,11 +347,12 @@ example4 = once $ propIsExpansionUnique False defs inv
       , mkDefinition "A" [] `withBody` ["2"]
       , mkDefinition "B" ["A"]
       ]
+    undefs = []
 
 -- | Invoked function-like macro has no dependencies. Invoked with a argument
 -- that has a unique expansion. Expansion is unique.
 example5 :: Property
-example5 = once $ propIsExpansionUnique True defs inv
+example5 = once $ propIsExpansionUnique True defs undefs inv
   where
     inv = Invocation "F" ["B"]
     defs = [
@@ -352,11 +361,12 @@ example5 = once $ propIsExpansionUnique True defs inv
       , mkDefinition "B" []
       , mkDefinition "F" []
       ]
+    undefs = []
 
 -- | Invoked function-like macro has no dependencies. Invoked with an argument
 -- that has no unique expansion. Expansion is not unique.
 example6 :: Property
-example6 = once $ propIsExpansionUnique False defs inv
+example6 = once $ propIsExpansionUnique False defs undefs inv
   where
     inv = Invocation "F" ["A"]
     defs = [
@@ -365,6 +375,7 @@ example6 = once $ propIsExpansionUnique False defs inv
       , mkDefinition "B" []
       , mkDefinition "F" []
       ]
+    undefs = []
 
 --
 -- Undefined macros
@@ -372,49 +383,54 @@ example6 = once $ propIsExpansionUnique False defs inv
 
 -- | Invoked object-like macro is undefined. Expansion is unique.
 example7 :: Property
-example7 = once $ propIsExpansionUnique True defs inv
+example7 = once $ propIsExpansionUnique True defs undefs inv
   where
     inv = Invocation "A" []
     defs = [
       ]
+    undefs = []
 
 -- | Invoked object-like macro has undefined dependencies. Expansion is unique.
 example8 :: Property
-example8 = once $ propIsExpansionUnique True defs inv
+example8 = once $ propIsExpansionUnique True defs undefs inv
   where
     inv = Invocation "B" []
     defs = [
         mkDefinition "B" ["A"]
       ]
+    undefs = []
 
 -- | Invoked function-like macro is undefined. Expansion is unique.
 example9 :: Property
-example9 = once $ propIsExpansionUnique True defs inv
+example9 = once $ propIsExpansionUnique True defs undefs inv
   where
     inv = Invocation "F" ["A"]
     defs = [
         mkDefinition "A" []
       ]
+    undefs = []
 
 -- | Invoked function-like macro has undefined dependencies. Expansion is
 -- unique.
 example10 :: Property
-example10 = once $ propIsExpansionUnique True defs inv
+example10 = once $ propIsExpansionUnique True defs undefs inv
   where
     inv = Invocation "F" ["C"]
     defs = [
         mkDefinition "C" []
       , mkDefinition "F" ["B"]
       ]
+    undefs = []
 
 -- | Invoked function-like macro with an undefined argument. Expansion is unique.
 example11 :: Property
-example11 = once $ propIsExpansionUnique True defs inv
+example11 = once $ propIsExpansionUnique True defs undefs inv
   where
     inv = Invocation "F" ["B"]
     defs = [
         mkDefinition "F" []
       ]
+    undefs = []
 
 --
 -- Variadic macros
@@ -423,7 +439,7 @@ example11 = once $ propIsExpansionUnique True defs inv
 -- | Invoked function-like macro is variadic. All trailing arguments are
 -- checked. Expansion is unique.
 example12 :: Property
-example12 = once $ propIsExpansionUnique True defs inv
+example12 = once $ propIsExpansionUnique True defs undefs inv
   where
     inv = Invocation "F" ["A", "B"]
     defs = [
@@ -431,6 +447,7 @@ example12 = once $ propIsExpansionUnique True defs inv
       , mkDefinition "B" []
       , mkDefinition "F" []
       ]
+    undefs = []
 
 --
 -- Redefinitions
@@ -438,18 +455,19 @@ example12 = once $ propIsExpansionUnique True defs inv
 
 -- | Invoked macro has two identical definitions. Expansion is unique.
 example13 :: Property
-example13 = once $ propIsExpansionUnique True defs inv
+example13 = once $ propIsExpansionUnique True defs undefs inv
   where
     inv = Invocation "A" []
     defs = [
         mkDefinition "A" [] `withBody` ["1"]
       , mkDefinition "A" [] `withBody` ["1"]
       ]
+    undefs = []
 
 -- | Invoked macro has two identical definitions, but depends on a macro with
 -- two different definitions. Expansion is not unique.
 example14 :: Property
-example14 = once $ propIsExpansionUnique False defs inv
+example14 = once $ propIsExpansionUnique False defs undefs inv
   where
     inv = Invocation "B" []
     defs = [
@@ -458,14 +476,16 @@ example14 = once $ propIsExpansionUnique False defs inv
       , mkDefinition "A" [] `withBody` ["Bar"]
       , mkDefinition "B" ["A"]
       ]
+    undefs = []
 
 -- | Invoked macro depends on a macro whose definition could not be analysed,
 -- because its name disagrees with the cursor. Expansion is not unique.
 example15 :: Property
-example15 = once $ propIsExpansionUniqueResults False defs inv
+example15 = once $ propIsExpansionUniqueResults False defs undefs inv
   where
     inv = Invocation "B" []
     defs = [
         nameMismatch "A"
       , liftDefinition $ mkDefinition "B" ["A"]
       ]
+    undefs = []

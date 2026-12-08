@@ -71,6 +71,7 @@ import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Pass
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Macro.Type qualified as Macro
+import HsBindgen.Macro.Undefs (getUndefs)
 import HsBindgen.Macro.UniqueExpansion qualified as UniqueExpansion
 import HsBindgen.Util.Tracer
 
@@ -305,11 +306,13 @@ runFrontend tracer config libraryDirs boot = do
               , isInMainHeaderDir = isInMainHeaderDir
               , isLibraryHeader   = isLibraryHeader
               }
+        undefMacros <- Set.unions <$> forM (fmap getRealPath (IncludeGraph.toSortedList includeGraph)) getUndefs
         let parseEnv :: ParseDecl.Env
             parseEnv = ParseDecl.Env{
                 unit                     = unit
               , getMainHeadersAndInclude = getMainHeadersAndInclude
               , emptyMacros              = config.emptyMacros
+              , undefMacros              = undefMacros
               , tracer                   = contramap FrontendParse tracer
               }
         (parseResults, macroAnalysis) <- parseDecls macroLang parseEnv

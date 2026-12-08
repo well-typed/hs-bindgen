@@ -3,6 +3,7 @@
 -- Intended for unqualified import.
 module HsBindgen.Macro.UniqueExpansion.Types (
     Definition (..)
+  , Undefinition (..)
   , Invocation (..)
   , Name (..)
   , Redefinition (..)
@@ -31,6 +32,11 @@ data Definition = Definition {
     , spelled :: Runtime.Macro.Raw Text
     }
   deriving stock (Show, Eq)
+
+data Undefinition = Undefinition {
+    name :: Name
+  }
+  deriving stock (Show, Eq, Ord)
 
 data Invocation = Invocation {
       name   :: Name

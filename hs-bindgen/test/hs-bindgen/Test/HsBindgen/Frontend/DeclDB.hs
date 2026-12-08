@@ -141,6 +141,7 @@ checkInvariants db = concat [
       UnusableConflict{}            -> True
       UnusableDecl _ ParseFailed{}  -> True
       UnusableDecl _ NotAttempted{} -> True
+      UnusableDecl _ UndefedMacro{} -> True
       UnusableDecl _ PassFailed{}   -> False
 
 -- | Every active declaration's identifier is its key

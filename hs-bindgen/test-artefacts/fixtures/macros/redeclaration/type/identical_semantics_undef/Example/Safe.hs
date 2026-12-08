@@ -11,19 +11,18 @@ module Example.Safe
 
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
-import Example
 import Prelude (IO)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <macros/redeclaration/type/identical_semantics_undef.h>"
   , "void hs_bindgen_17c8d5a76723653e ("
-  , "  T arg1"
+  , "  signed int arg1"
   , ")"
   , "{"
   , "  (foo)(arg1);"
   , "}"
   , "void hs_bindgen_17351829622ead8c ("
-  , "  T arg1"
+  , "  signed int arg1"
   , ")"
   , "{"
   , "  (bar)(arg1);"
@@ -37,7 +36,7 @@ foreign import ccall safe "hs_bindgen_17c8d5a76723653e" hs_bindgen_17c8d5a767236
 
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_Safe_foo@
 hs_bindgen_17c8d5a76723653e ::
-     T
+     BG.CInt
   -> IO ()
 hs_bindgen_17c8d5a76723653e =
   \x0 ->
@@ -50,7 +49,7 @@ hs_bindgen_17c8d5a76723653e =
     __exported by:__ @macros\/redeclaration\/type\/identical_semantics_undef.h@
 -}
 foo ::
-     T
+     BG.CInt
      -- ^ __C declaration:__ @x@
   -> IO ()
 foo = hs_bindgen_17c8d5a76723653e
@@ -62,7 +61,7 @@ foreign import ccall safe "hs_bindgen_17351829622ead8c" hs_bindgen_17351829622ea
 
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_Safe_bar@
 hs_bindgen_17351829622ead8c ::
-     T
+     BG.CInt
   -> IO ()
 hs_bindgen_17351829622ead8c =
   \x0 ->
@@ -75,7 +74,7 @@ hs_bindgen_17351829622ead8c =
     __exported by:__ @macros\/redeclaration\/type\/identical_semantics_undef.h@
 -}
 bar ::
-     T
+     BG.CInt
      -- ^ __C declaration:__ @x@
   -> IO ()
 bar = hs_bindgen_17351829622ead8c

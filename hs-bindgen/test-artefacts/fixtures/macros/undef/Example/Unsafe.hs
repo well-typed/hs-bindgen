@@ -10,13 +10,12 @@ module Example.Unsafe
 
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
-import Example
 import Prelude (IO)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <macros/undef.h>"
   , "void hs_bindgen_d73ff9e79242e63c ("
-  , "  T arg1"
+  , "  signed int arg1"
   , ")"
   , "{"
   , "  (foo)(arg1);"
@@ -30,7 +29,7 @@ foreign import ccall unsafe "hs_bindgen_d73ff9e79242e63c" hs_bindgen_d73ff9e7924
 
 -- __unique:__ @test_macrosundef_Example_Unsafe_foo@
 hs_bindgen_d73ff9e79242e63c ::
-     T
+     BG.CInt
   -> IO ()
 hs_bindgen_d73ff9e79242e63c =
   \x0 ->
@@ -43,7 +42,7 @@ hs_bindgen_d73ff9e79242e63c =
     __exported by:__ @macros\/undef.h@
 -}
 foo ::
-     T
+     BG.CInt
      -- ^ __C declaration:__ @x@
   -> IO ()
 foo = hs_bindgen_d73ff9e79242e63c

@@ -1,25 +1,25 @@
 -- addDependentFile test-artefacts/headers/golden/macros/redeclaration/type/identical_semantics_undef.h
 -- #include <macros/redeclaration/type/identical_semantics_undef.h>
 -- void hs_bindgen_17c8d5a76723653e (
---   T arg1
+--   signed int arg1
 -- )
 -- {
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_17351829622ead8c (
---   T arg1
+--   signed int arg1
 -- )
 -- {
 --   (bar)(arg1);
 -- }
 -- void hs_bindgen_8d198a075620a90c (
---   T arg1
+--   signed int arg1
 -- )
 -- {
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_2632531a6cf7b27b (
---   T arg1
+--   signed int arg1
 -- )
 -- {
 --   (bar)(arg1);
@@ -27,7 +27,7 @@
 -- /* test_macrosredeclarationtypeiden_Example_get_foo */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_fc7124f8eebd4f71 (void)) (
---   T arg1
+--   signed int arg1
 -- )
 -- {
 --   return &foo;
@@ -35,49 +35,17 @@
 -- /* test_macrosredeclarationtypeiden_Example_get_bar */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_db2438acd02d3aa3 (void)) (
---   T arg1
+--   signed int arg1
 -- )
 -- {
 --   return &bar;
 -- }
-{-| __C declaration:__ @macro T@
-
-    __defined at:__ @macros\/redeclaration\/type\/identical_semantics_undef.h 3:9@
-
-    __exported by:__ @macros\/redeclaration\/type\/identical_semantics_undef.h@
--}
-newtype T
-    = T {unwrapT :: CInt}
-    deriving stock (Eq, Generic, Ord, Read, Show)
-    deriving newtype (Bitfield,
-                      Bits,
-                      Bounded,
-                      Enum,
-                      FiniteBits,
-                      HasFFIType,
-                      Integral,
-                      Ix,
-                      Num,
-                      Prim,
-                      ReadRaw,
-                      Real,
-                      StaticSize,
-                      Storable,
-                      WriteRaw)
-instance (~) ty CInt => HasField "unwrapT" T ty
-    where hasField = \x_0 -> (\y_1 -> T{unwrapT = y_1},
-                              getField @"unwrapT" x_0)
-instance (~) ty CInt => HasField "unwrapT" (Ptr T) (Ptr ty)
-    where getField = fromPtr (Proxy @"unwrapT")
-instance HasCField T "unwrapT"
-    where type CFieldType T "unwrapT" = CInt
-          offset# = \_ -> \_ -> 0
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_Safe_foo@
 foreign import ccall safe "hs_bindgen_17c8d5a76723653e" hs_bindgen_17c8d5a76723653e_base ::
     CInt
  -> IO ()
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_Safe_foo@
-hs_bindgen_17c8d5a76723653e :: T -> IO ()
+hs_bindgen_17c8d5a76723653e :: CInt -> IO ()
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_Safe_foo@
 hs_bindgen_17c8d5a76723653e = \x_0 -> hs_bindgen_17c8d5a76723653e_base (toFFIType x_0)
 {-| __C declaration:__ @foo@
@@ -86,7 +54,7 @@ hs_bindgen_17c8d5a76723653e = \x_0 -> hs_bindgen_17c8d5a76723653e_base (toFFITyp
 
     __exported by:__ @macros\/redeclaration\/type\/identical_semantics_undef.h@
 -}
-foo_safe :: T -> IO ()
+foo_safe :: CInt -> IO ()
 {-| __C declaration:__ @foo@
 
     __defined at:__ @macros\/redeclaration\/type\/identical_semantics_undef.h 4:6@
@@ -99,7 +67,7 @@ foreign import ccall safe "hs_bindgen_17351829622ead8c" hs_bindgen_17351829622ea
     CInt
  -> IO ()
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_Safe_bar@
-hs_bindgen_17351829622ead8c :: T -> IO ()
+hs_bindgen_17351829622ead8c :: CInt -> IO ()
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_Safe_bar@
 hs_bindgen_17351829622ead8c = \x_0 -> hs_bindgen_17351829622ead8c_base (toFFIType x_0)
 {-| __C declaration:__ @bar@
@@ -108,7 +76,7 @@ hs_bindgen_17351829622ead8c = \x_0 -> hs_bindgen_17351829622ead8c_base (toFFITyp
 
     __exported by:__ @macros\/redeclaration\/type\/identical_semantics_undef.h@
 -}
-bar_safe :: T -> IO ()
+bar_safe :: CInt -> IO ()
 {-| __C declaration:__ @bar@
 
     __defined at:__ @macros\/redeclaration\/type\/identical_semantics_undef.h 7:6@
@@ -121,7 +89,7 @@ foreign import ccall unsafe "hs_bindgen_8d198a075620a90c" hs_bindgen_8d198a07562
     CInt
  -> IO ()
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_Unsafe_foo@
-hs_bindgen_8d198a075620a90c :: T -> IO ()
+hs_bindgen_8d198a075620a90c :: CInt -> IO ()
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_Unsafe_foo@
 hs_bindgen_8d198a075620a90c = \x_0 -> hs_bindgen_8d198a075620a90c_base (toFFIType x_0)
 {-| __C declaration:__ @foo@
@@ -130,7 +98,7 @@ hs_bindgen_8d198a075620a90c = \x_0 -> hs_bindgen_8d198a075620a90c_base (toFFITyp
 
     __exported by:__ @macros\/redeclaration\/type\/identical_semantics_undef.h@
 -}
-foo_unsafe :: T -> IO ()
+foo_unsafe :: CInt -> IO ()
 {-| __C declaration:__ @foo@
 
     __defined at:__ @macros\/redeclaration\/type\/identical_semantics_undef.h 4:6@
@@ -143,7 +111,7 @@ foreign import ccall unsafe "hs_bindgen_2632531a6cf7b27b" hs_bindgen_2632531a6cf
     CInt
  -> IO ()
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_Unsafe_bar@
-hs_bindgen_2632531a6cf7b27b :: T -> IO ()
+hs_bindgen_2632531a6cf7b27b :: CInt -> IO ()
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_Unsafe_bar@
 hs_bindgen_2632531a6cf7b27b = \x_0 -> hs_bindgen_2632531a6cf7b27b_base (toFFIType x_0)
 {-| __C declaration:__ @bar@
@@ -152,7 +120,7 @@ hs_bindgen_2632531a6cf7b27b = \x_0 -> hs_bindgen_2632531a6cf7b27b_base (toFFITyp
 
     __exported by:__ @macros\/redeclaration\/type\/identical_semantics_undef.h@
 -}
-bar_unsafe :: T -> IO ()
+bar_unsafe :: CInt -> IO ()
 {-| __C declaration:__ @bar@
 
     __defined at:__ @macros\/redeclaration\/type\/identical_semantics_undef.h 7:6@
@@ -164,7 +132,7 @@ bar_unsafe = hs_bindgen_2632531a6cf7b27b
 foreign import ccall unsafe "hs_bindgen_fc7124f8eebd4f71" hs_bindgen_fc7124f8eebd4f71_base ::
     IO (FunPtr Void)
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_foo@
-hs_bindgen_fc7124f8eebd4f71 :: IO (FunPtr (T -> IO ()))
+hs_bindgen_fc7124f8eebd4f71 :: IO (FunPtr (CInt -> IO ()))
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_foo@
 hs_bindgen_fc7124f8eebd4f71 = fmap fromFFIType hs_bindgen_fc7124f8eebd4f71_base
 {-# NOINLINE foo_funptr #-}
@@ -174,7 +142,7 @@ hs_bindgen_fc7124f8eebd4f71 = fmap fromFFIType hs_bindgen_fc7124f8eebd4f71_base
 
     __exported by:__ @macros\/redeclaration\/type\/identical_semantics_undef.h@
 -}
-foo_funptr :: FunPtr (T -> IO ())
+foo_funptr :: FunPtr (CInt -> IO ())
 {-| __C declaration:__ @foo@
 
     __defined at:__ @macros\/redeclaration\/type\/identical_semantics_undef.h 4:6@
@@ -186,7 +154,7 @@ foo_funptr = unsafePerformIO hs_bindgen_fc7124f8eebd4f71
 foreign import ccall unsafe "hs_bindgen_db2438acd02d3aa3" hs_bindgen_db2438acd02d3aa3_base ::
     IO (FunPtr Void)
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_bar@
-hs_bindgen_db2438acd02d3aa3 :: IO (FunPtr (T -> IO ()))
+hs_bindgen_db2438acd02d3aa3 :: IO (FunPtr (CInt -> IO ()))
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_bar@
 hs_bindgen_db2438acd02d3aa3 = fmap fromFFIType hs_bindgen_db2438acd02d3aa3_base
 {-# NOINLINE bar_funptr #-}
@@ -196,7 +164,7 @@ hs_bindgen_db2438acd02d3aa3 = fmap fromFFIType hs_bindgen_db2438acd02d3aa3_base
 
     __exported by:__ @macros\/redeclaration\/type\/identical_semantics_undef.h@
 -}
-bar_funptr :: FunPtr (T -> IO ())
+bar_funptr :: FunPtr (CInt -> IO ())
 {-| __C declaration:__ @bar@
 
     __defined at:__ @macros\/redeclaration\/type\/identical_semantics_undef.h 7:6@

@@ -11,7 +11,6 @@ module Example.FunPtr
 
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
-import Example
 import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
@@ -19,7 +18,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "/* test_macrosredeclarationtypeiden_Example_get_foo */"
   , "__attribute__ ((const))"
   , "void (*hs_bindgen_fc7124f8eebd4f71 (void)) ("
-  , "  T arg1"
+  , "  signed int arg1"
   , ")"
   , "{"
   , "  return &foo;"
@@ -27,7 +26,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "/* test_macrosredeclarationtypeiden_Example_get_bar */"
   , "__attribute__ ((const))"
   , "void (*hs_bindgen_db2438acd02d3aa3 (void)) ("
-  , "  T arg1"
+  , "  signed int arg1"
   , ")"
   , "{"
   , "  return &bar;"
@@ -39,7 +38,7 @@ foreign import ccall unsafe "hs_bindgen_fc7124f8eebd4f71" hs_bindgen_fc7124f8eeb
      IO (BG.FunPtr BG.Void)
 
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_foo@
-hs_bindgen_fc7124f8eebd4f71 :: IO (BG.FunPtr (T -> IO ()))
+hs_bindgen_fc7124f8eebd4f71 :: IO (BG.FunPtr (BG.CInt -> IO ()))
 hs_bindgen_fc7124f8eebd4f71 =
   fmap BG.fromFFIType hs_bindgen_fc7124f8eebd4f71_base
 
@@ -50,7 +49,7 @@ hs_bindgen_fc7124f8eebd4f71 =
 
     __exported by:__ @macros\/redeclaration\/type\/identical_semantics_undef.h@
 -}
-foo :: BG.FunPtr (T -> IO ())
+foo :: BG.FunPtr (BG.CInt -> IO ())
 foo = BG.unsafePerformIO hs_bindgen_fc7124f8eebd4f71
 
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_bar@
@@ -58,7 +57,7 @@ foreign import ccall unsafe "hs_bindgen_db2438acd02d3aa3" hs_bindgen_db2438acd02
      IO (BG.FunPtr BG.Void)
 
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_bar@
-hs_bindgen_db2438acd02d3aa3 :: IO (BG.FunPtr (T -> IO ()))
+hs_bindgen_db2438acd02d3aa3 :: IO (BG.FunPtr (BG.CInt -> IO ()))
 hs_bindgen_db2438acd02d3aa3 =
   fmap BG.fromFFIType hs_bindgen_db2438acd02d3aa3_base
 
@@ -69,5 +68,5 @@ hs_bindgen_db2438acd02d3aa3 =
 
     __exported by:__ @macros\/redeclaration\/type\/identical_semantics_undef.h@
 -}
-bar :: BG.FunPtr (T -> IO ())
+bar :: BG.FunPtr (BG.CInt -> IO ())
 bar = BG.unsafePerformIO hs_bindgen_db2438acd02d3aa3

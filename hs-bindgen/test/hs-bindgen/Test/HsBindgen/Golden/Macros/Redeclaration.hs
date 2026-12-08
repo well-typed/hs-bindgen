@@ -4,7 +4,8 @@ module Test.HsBindgen.Golden.Macros.Redeclaration (testCases) where
 import Control.Applicative
 
 import HsBindgen.Config.Internal
-import HsBindgen.Frontend.DeclDB (PassFailure (..))
+import HsBindgen.Frontend.DeclDB (PassFailure (..),
+                                  UnusableReason (UndefedMacro))
 import HsBindgen.Frontend.Pass.PrepareReparse.IsPass.Msg (DelayedPrepareReparseMsg (PrepareReparseExpansionNotUnique))
 import HsBindgen.Frontend.Pass.ReparseMacroExpansions.IsPass.Msg
 import HsBindgen.Frontend.Pass.Select.IsPass
@@ -59,7 +60,7 @@ test_type_different_undef =
 
     trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
     trace = \case
-      MatchSelect name@"macro T" SelectConflict{} ->
+      MatchUnusable name@"macro T" UndefedMacro ->
         Just $ Expected name
       MatchDelayedPrepareReparse name@"foo" PrepareReparseExpansionNotUnique{} ->
         Just $ Expected name
@@ -108,6 +109,29 @@ test_type_different =
 test_type_identical_semantics_undef :: TestCase
 test_type_identical_semantics_undef =
     defaultTest_custom "macros/redeclaration/type/identical_semantics_undef"
+      & #tracePredicate .~ multiTracePredicate_custom expected trace
+  where
+    expected :: [C.DeclName]
+    expected = ["macro T", "foo", "foo", "foo", "bar", "bar", "bar"]
+
+    trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
+    trace = \case
+      MatchUnusable name@"macro T" UndefedMacro{} ->
+        Just $ Expected name
+      MatchDelayedPrepareReparse name@"foo" PrepareReparseExpansionNotUnique{} ->
+        Just $ Expected name
+      MatchDelayedReparseMacroExpansions name@"foo" (ReparseMacroExpansionUnknownType "T") ->
+        Just $ Expected name
+      MatchDelayedReparseMacroExpansions name@"foo" ReparseMacroExpansionsLanC{} ->
+        Just $ Expected name
+      MatchDelayedPrepareReparse name@"bar" PrepareReparseExpansionNotUnique{} ->
+        Just $ Expected name
+      MatchDelayedReparseMacroExpansions name@"bar" (ReparseMacroExpansionUnknownType "T") ->
+        Just $ Expected name
+      MatchDelayedReparseMacroExpansions name@"bar" ReparseMacroExpansionsLanC{} ->
+        Just $ Expected name
+      _otherwise ->
+        Nothing
 
 test_type_identical_semantics :: TestCase
 test_type_identical_semantics =
@@ -125,7 +149,7 @@ test_type_identical_syntax_undef =
     trace = \case
       -- The definitions of @T@ are identical, but @T@ inherits the ambiguity
       -- of @A@, so it conflicts too.
-      MatchSelect name@"macro A" SelectConflict{} ->
+      MatchUnusable name@"macro A" UndefedMacro{} ->
         Just $ Expected name
       MatchSelect name@"macro T" SelectConflict{} ->
         Just $ Expected name
@@ -190,7 +214,7 @@ test_value_different_undef =
 
     trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
     trace = \case
-      MatchSelect name@"macro A" SelectConflict{} ->
+      MatchUnusable name@"macro A" UndefedMacro{} ->
         Just $ Expected name
       MatchNoDeclarations ->
         Just $ Tolerated
@@ -219,6 +243,19 @@ test_value_different =
 test_value_identical_undef :: TestCase
 test_value_identical_undef =
     defaultTest_custom "macros/redeclaration/value/identical_undef"
+      & #tracePredicate .~ multiTracePredicate_custom expected trace
+  where
+    expected :: [C.DeclName]
+    expected = ["macro A"]
+
+    trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
+    trace = \case
+      MatchUnusable name@"macro A" UndefedMacro{} ->
+        Just $ Expected name
+      MatchNoDeclarations ->
+        Just $ Tolerated
+      _otherwise ->
+        Nothing
 
 test_value_identical :: TestCase
 test_value_identical =
@@ -262,7 +299,7 @@ test_same_line_tag_field =
 
     trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
     trace = \case
-      MatchSelect name@"macro A" SelectConflict{} ->
+      MatchUnusable name@"macro A" UndefedMacro{} ->
         Just $ Expected name
       _otherwise ->
         Nothing
@@ -282,7 +319,7 @@ test_variadic =
 
     trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
     trace = \case
-      MatchSelect name@"macro A" SelectConflict{} ->
+      MatchUnusable name@"macro A" UndefedMacro{} ->
         Just $ Expected name
       MatchPassFailed name@"macro ID" (MacroFailed FailedParse{}) ->
         Just $ Expected name
