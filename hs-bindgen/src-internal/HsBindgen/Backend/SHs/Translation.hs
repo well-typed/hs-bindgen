@@ -375,7 +375,6 @@ translateCompletePragma = DCompletePragma
 
 translateHsPrimType :: Hs.PrimType -> SType ctx
 translateHsPrimType = \case
-    Hs.PrimVoid    -> tBindgenGlobal Void_type
     Hs.PrimUnit    -> TUnit
     Hs.PrimInt     -> tBindgenGlobal Int_type
     Hs.PrimCChar   -> tBindgenGlobal CChar_type

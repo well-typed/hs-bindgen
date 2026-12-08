@@ -49,7 +49,7 @@ import Prelude (Bounded, Enum, Eq, Floating, Fractional, Integral, Num, Ord, Rea
 
 {-| __C declaration:__ @prim_HsPrimCPtrdiff@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 13:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 12:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -100,7 +100,7 @@ instance HasCField.HasCField Prim_HsPrimCPtrdiff "unwrapPrim_HsPrimCPtrdiff" whe
 
 {-| __C declaration:__ @prim_HsPrimInt8@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 19:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 18:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -150,7 +150,7 @@ instance HasCField.HasCField Prim_HsPrimInt8 "unwrapPrim_HsPrimInt8" where
 
 {-| __C declaration:__ @prim_HsPrimInt16@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 20:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 19:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -201,7 +201,7 @@ instance HasCField.HasCField Prim_HsPrimInt16 "unwrapPrim_HsPrimInt16" where
 
 {-| __C declaration:__ @prim_HsPrimInt32@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 21:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 20:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -252,7 +252,7 @@ instance HasCField.HasCField Prim_HsPrimInt32 "unwrapPrim_HsPrimInt32" where
 
 {-| __C declaration:__ @prim_HsPrimInt64@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 22:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 21:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -303,7 +303,7 @@ instance HasCField.HasCField Prim_HsPrimInt64 "unwrapPrim_HsPrimInt64" where
 
 {-| __C declaration:__ @prim_HsPrimWord8@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 24:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 23:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -354,7 +354,7 @@ instance HasCField.HasCField Prim_HsPrimWord8 "unwrapPrim_HsPrimWord8" where
 
 {-| __C declaration:__ @prim_HsPrimWord16@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 25:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 24:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -405,7 +405,7 @@ instance HasCField.HasCField Prim_HsPrimWord16 "unwrapPrim_HsPrimWord16" where
 
 {-| __C declaration:__ @prim_HsPrimWord32@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 26:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 25:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -456,7 +456,7 @@ instance HasCField.HasCField Prim_HsPrimWord32 "unwrapPrim_HsPrimWord32" where
 
 {-| __C declaration:__ @prim_HsPrimWord64@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 27:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 26:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -507,7 +507,7 @@ instance HasCField.HasCField Prim_HsPrimWord64 "unwrapPrim_HsPrimWord64" where
 
 {-| __C declaration:__ @prim_HsPrimCChar@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 28:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 27:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -558,7 +558,7 @@ instance HasCField.HasCField Prim_HsPrimCChar "unwrapPrim_HsPrimCChar" where
 
 {-| __C declaration:__ @prim_HsPrimCSChar@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 29:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 28:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -609,7 +609,7 @@ instance HasCField.HasCField Prim_HsPrimCSChar "unwrapPrim_HsPrimCSChar" where
 
 {-| __C declaration:__ @prim_HsPrimCUChar@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 30:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 29:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -660,7 +660,7 @@ instance HasCField.HasCField Prim_HsPrimCUChar "unwrapPrim_HsPrimCUChar" where
 
 {-| __C declaration:__ @prim_HsPrimCShort@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 31:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 30:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -711,7 +711,7 @@ instance HasCField.HasCField Prim_HsPrimCShort "unwrapPrim_HsPrimCShort" where
 
 {-| __C declaration:__ @prim_HsPrimCUShort@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 32:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 31:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -762,7 +762,7 @@ instance HasCField.HasCField Prim_HsPrimCUShort "unwrapPrim_HsPrimCUShort" where
 
 {-| __C declaration:__ @prim_HsPrimCInt@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 33:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 32:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -812,7 +812,7 @@ instance HasCField.HasCField Prim_HsPrimCInt "unwrapPrim_HsPrimCInt" where
 
 {-| __C declaration:__ @prim_HsPrimCUInt@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 34:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 33:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -863,7 +863,7 @@ instance HasCField.HasCField Prim_HsPrimCUInt "unwrapPrim_HsPrimCUInt" where
 
 {-| __C declaration:__ @prim_HsPrimCLong@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 35:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 34:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -914,7 +914,7 @@ instance HasCField.HasCField Prim_HsPrimCLong "unwrapPrim_HsPrimCLong" where
 
 {-| __C declaration:__ @prim_HsPrimCULong@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 36:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 35:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -965,7 +965,7 @@ instance HasCField.HasCField Prim_HsPrimCULong "unwrapPrim_HsPrimCULong" where
 
 {-| __C declaration:__ @prim_HsPrimCLLong@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 37:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 36:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -1016,7 +1016,7 @@ instance HasCField.HasCField Prim_HsPrimCLLong "unwrapPrim_HsPrimCLLong" where
 
 {-| __C declaration:__ @prim_HsPrimCULLong@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 38:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 37:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -1067,7 +1067,7 @@ instance HasCField.HasCField Prim_HsPrimCULLong "unwrapPrim_HsPrimCULLong" where
 
 {-| __C declaration:__ @prim_HsPrimCBool@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 39:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 38:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -1118,7 +1118,7 @@ instance HasCField.HasCField Prim_HsPrimCBool "unwrapPrim_HsPrimCBool" where
 
 {-| __C declaration:__ @prim_HsPrimCFloat@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 40:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 39:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -1167,7 +1167,7 @@ instance HasCField.HasCField Prim_HsPrimCFloat "unwrapPrim_HsPrimCFloat" where
 
 {-| __C declaration:__ @prim_HsPrimCDouble@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 41:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 40:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}

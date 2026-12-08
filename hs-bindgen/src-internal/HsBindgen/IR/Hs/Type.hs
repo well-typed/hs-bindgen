@@ -29,8 +29,7 @@ import HsBindgen.Language.Haskell qualified as Hs
 
 data PrimType =
       -- * Others
-      PrimVoid
-    | PrimUnit
+      PrimUnit
 
       -- * Data.Int
     | PrimInt

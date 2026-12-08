@@ -67,7 +67,6 @@ toFFITypeWithMsgs = go
 
     goPrim :: Hs.PrimType -> M (Maybe Hs.FFIType)
     goPrim = \case
-        Hs.PrimVoid    -> no
         -- Unit is only allowed in function result positions in foreign imports.
         -- It has an FFI type regardless so that @void@ types can be supported
         -- in general. See issue #2361.

@@ -6,7 +6,7 @@
 -- addDependentFile test-artefacts/headers/golden/types/primitives/primitive_insts.h
 {-| __C declaration:__ @prim_HsPrimCPtrdiff@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 13:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 12:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -43,7 +43,7 @@ instance HasCField Prim_HsPrimCPtrdiff "unwrapPrim_HsPrimCPtrdiff"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimInt8@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 19:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 18:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -78,7 +78,7 @@ instance HasCField Prim_HsPrimInt8 "unwrapPrim_HsPrimInt8"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimInt16@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 20:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 19:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -113,7 +113,7 @@ instance HasCField Prim_HsPrimInt16 "unwrapPrim_HsPrimInt16"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimInt32@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 21:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 20:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -148,7 +148,7 @@ instance HasCField Prim_HsPrimInt32 "unwrapPrim_HsPrimInt32"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimInt64@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 22:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 21:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -183,7 +183,7 @@ instance HasCField Prim_HsPrimInt64 "unwrapPrim_HsPrimInt64"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimWord8@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 24:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 23:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -218,7 +218,7 @@ instance HasCField Prim_HsPrimWord8 "unwrapPrim_HsPrimWord8"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimWord16@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 25:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 24:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -253,7 +253,7 @@ instance HasCField Prim_HsPrimWord16 "unwrapPrim_HsPrimWord16"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimWord32@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 26:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 25:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -288,7 +288,7 @@ instance HasCField Prim_HsPrimWord32 "unwrapPrim_HsPrimWord32"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimWord64@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 27:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 26:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -323,7 +323,7 @@ instance HasCField Prim_HsPrimWord64 "unwrapPrim_HsPrimWord64"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimCChar@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 28:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 27:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -358,7 +358,7 @@ instance HasCField Prim_HsPrimCChar "unwrapPrim_HsPrimCChar"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimCSChar@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 29:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 28:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -393,7 +393,7 @@ instance HasCField Prim_HsPrimCSChar "unwrapPrim_HsPrimCSChar"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimCUChar@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 30:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 29:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -428,7 +428,7 @@ instance HasCField Prim_HsPrimCUChar "unwrapPrim_HsPrimCUChar"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimCShort@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 31:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 30:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -463,7 +463,7 @@ instance HasCField Prim_HsPrimCShort "unwrapPrim_HsPrimCShort"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimCUShort@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 32:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 31:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -500,7 +500,7 @@ instance HasCField Prim_HsPrimCUShort "unwrapPrim_HsPrimCUShort"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimCInt@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 33:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 32:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -535,7 +535,7 @@ instance HasCField Prim_HsPrimCInt "unwrapPrim_HsPrimCInt"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimCUInt@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 34:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 33:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -570,7 +570,7 @@ instance HasCField Prim_HsPrimCUInt "unwrapPrim_HsPrimCUInt"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimCLong@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 35:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 34:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -605,7 +605,7 @@ instance HasCField Prim_HsPrimCLong "unwrapPrim_HsPrimCLong"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimCULong@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 36:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 35:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -640,7 +640,7 @@ instance HasCField Prim_HsPrimCULong "unwrapPrim_HsPrimCULong"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimCLLong@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 37:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 36:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -675,7 +675,7 @@ instance HasCField Prim_HsPrimCLLong "unwrapPrim_HsPrimCLLong"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimCULLong@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 38:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 37:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -712,7 +712,7 @@ instance HasCField Prim_HsPrimCULLong "unwrapPrim_HsPrimCULLong"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimCBool@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 39:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 38:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -747,7 +747,7 @@ instance HasCField Prim_HsPrimCBool "unwrapPrim_HsPrimCBool"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimCFloat@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 40:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 39:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
@@ -780,7 +780,7 @@ instance HasCField Prim_HsPrimCFloat "unwrapPrim_HsPrimCFloat"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @prim_HsPrimCDouble@
 
-    __defined at:__ @types\/primitives\/primitive_insts.h 41:28@
+    __defined at:__ @types\/primitives\/primitive_insts.h 40:28@
 
     __exported by:__ @types\/primitives\/primitive_insts.h@
 -}
