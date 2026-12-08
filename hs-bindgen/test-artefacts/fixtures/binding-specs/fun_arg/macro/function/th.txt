@@ -7,31 +7,31 @@
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_e13a57fd1d27f6e6 (
---   A arg1
+--   MyFunction arg1
 -- )
 -- {
 --   (fooA)(arg1);
 -- }
 -- void hs_bindgen_fd490df5087893ae (
---   B arg1
+--   MyFunction arg1
 -- )
 -- {
 --   (fooB)(arg1);
 -- }
 -- void hs_bindgen_c552a862db9ba6eb (
---   C arg1
+--   _X arg1
 -- )
 -- {
 --   (fooC)(arg1);
 -- }
 -- void hs_bindgen_b08ba864cf83a382 (
---   D arg1
+--   _X arg1
 -- )
 -- {
 --   (fooD)(arg1);
 -- }
 -- void hs_bindgen_ca717b3afd1e43f5 (
---   E arg1
+--   _X arg1
 -- )
 -- {
 --   (fooE)(arg1);
@@ -45,31 +45,31 @@
 --   (bar)(arg1);
 -- }
 -- void hs_bindgen_2991dd76f4337b78 (
---   A *arg1
+--   MyFunction *arg1
 -- )
 -- {
 --   (barA)(arg1);
 -- }
 -- void hs_bindgen_104de3f97206bd1d (
---   B *arg1
+--   MyFunction *arg1
 -- )
 -- {
 --   (barB)(arg1);
 -- }
 -- void hs_bindgen_963bcd9e5467fd8f (
---   C *arg1
+--   _X *arg1
 -- )
 -- {
 --   (barC)(arg1);
 -- }
 -- void hs_bindgen_57f4aab65f2a1232 (
---   D *arg1
+--   _X *arg1
 -- )
 -- {
 --   (barD)(arg1);
 -- }
 -- void hs_bindgen_6479d953f4c6848f (
---   E *arg1
+--   _X *arg1
 -- )
 -- {
 --   (barE)(arg1);
@@ -81,31 +81,31 @@
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_cf67e2fc00fd28d8 (
---   A arg1
+--   MyFunction arg1
 -- )
 -- {
 --   (fooA)(arg1);
 -- }
 -- void hs_bindgen_269a46f9680e33ed (
---   B arg1
+--   MyFunction arg1
 -- )
 -- {
 --   (fooB)(arg1);
 -- }
 -- void hs_bindgen_f9bc9d37a12171dd (
---   C arg1
+--   _X arg1
 -- )
 -- {
 --   (fooC)(arg1);
 -- }
 -- void hs_bindgen_ca21c7e4aaa33a81 (
---   D arg1
+--   _X arg1
 -- )
 -- {
 --   (fooD)(arg1);
 -- }
 -- void hs_bindgen_e71a09bea0aef335 (
---   E arg1
+--   _X arg1
 -- )
 -- {
 --   (fooE)(arg1);
@@ -119,31 +119,31 @@
 --   (bar)(arg1);
 -- }
 -- void hs_bindgen_bd59a5d308c55504 (
---   A *arg1
+--   MyFunction *arg1
 -- )
 -- {
 --   (barA)(arg1);
 -- }
 -- void hs_bindgen_b016bfc7a4cc0734 (
---   B *arg1
+--   MyFunction *arg1
 -- )
 -- {
 --   (barB)(arg1);
 -- }
 -- void hs_bindgen_5e40e29a3ba3186e (
---   C *arg1
+--   _X *arg1
 -- )
 -- {
 --   (barC)(arg1);
 -- }
 -- void hs_bindgen_cb058763607fee19 (
---   D *arg1
+--   _X *arg1
 -- )
 -- {
 --   (barD)(arg1);
 -- }
 -- void hs_bindgen_2f3d5b8e2b6dd66f (
---   E *arg1
+--   _X *arg1
 -- )
 -- {
 --   (barE)(arg1);
@@ -159,7 +159,7 @@
 -- /* test_bindingspecsfun_argmacrofu_Example_get_fooA */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_5e83648377d8afc6 (void)) (
---   A arg1
+--   MyFunction arg1
 -- )
 -- {
 --   return &fooA;
@@ -167,7 +167,7 @@
 -- /* test_bindingspecsfun_argmacrofu_Example_get_fooB */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_d6d79c737e65f7e7 (void)) (
---   B arg1
+--   MyFunction arg1
 -- )
 -- {
 --   return &fooB;
@@ -175,7 +175,7 @@
 -- /* test_bindingspecsfun_argmacrofu_Example_get_fooC */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_566c44a793d222a9 (void)) (
---   C arg1
+--   _X arg1
 -- )
 -- {
 --   return &fooC;
@@ -183,7 +183,7 @@
 -- /* test_bindingspecsfun_argmacrofu_Example_get_fooD */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_9214c66c2650a721 (void)) (
---   D arg1
+--   _X arg1
 -- )
 -- {
 --   return &fooD;
@@ -191,7 +191,7 @@
 -- /* test_bindingspecsfun_argmacrofu_Example_get_fooE */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_08a6ea4ce7e2c244 (void)) (
---   E arg1
+--   _X arg1
 -- )
 -- {
 --   return &fooE;
@@ -209,7 +209,7 @@
 -- /* test_bindingspecsfun_argmacrofu_Example_get_barA */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_1e518c0403f5c339 (void)) (
---   A *arg1
+--   MyFunction *arg1
 -- )
 -- {
 --   return &barA;
@@ -217,7 +217,7 @@
 -- /* test_bindingspecsfun_argmacrofu_Example_get_barB */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_6a1e56bd4a228268 (void)) (
---   B *arg1
+--   MyFunction *arg1
 -- )
 -- {
 --   return &barB;
@@ -225,7 +225,7 @@
 -- /* test_bindingspecsfun_argmacrofu_Example_get_barC */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_4edd36805e7f06a0 (void)) (
---   C *arg1
+--   _X *arg1
 -- )
 -- {
 --   return &barC;
@@ -233,7 +233,7 @@
 -- /* test_bindingspecsfun_argmacrofu_Example_get_barD */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_1f340970ba2d8ec0 (void)) (
---   D *arg1
+--   _X *arg1
 -- )
 -- {
 --   return &barD;
@@ -241,7 +241,7 @@
 -- /* test_bindingspecsfun_argmacrofu_Example_get_barE */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_e1dd905a06024a69 (void)) (
---   E *arg1
+--   _X *arg1
 -- )
 -- {
 --   return &barE;

@@ -41,8 +41,12 @@ module HsBindgen.IR.C.Type (
   , anonRefType
 
     -- * Normal forms
+  , ValidTypeTag(..)
+  , NoMacroType
+  , TypeTag(..)
   , Normalize(..)
   , getCanonicalType
+  , getNoMacroType
 
     -- * Queries
   , getOutermostFunType
@@ -346,9 +350,12 @@ data TypeTag =
     -- | All sugar (typedefs and qualifiers like @const@) removed
   | Canonical
 
+  | NoMacro
+
 type FullType      = TypeF Full
 type ErasedType    = TypeF Erased
 type CanonicalType = TypeF Canonical
+type NoMacroType   = TypeF NoMacro
 
 -- | Normal forms of types
 class ( PassAnn        p
@@ -377,6 +384,11 @@ class ( PassAnn        p
   type family TypedefRefF        tag p :: Star
   type family TypeQualifierF     tag p :: Star
 
+  enumRef :: Proxy '(tag, p) -> TypeEnumRefF tag p -> EnumRef p
+  macroRef :: Proxy '(tag, p) -> TypeMacroRefF tag p -> MacroRef p
+  typedefRef :: Proxy '(tag, p) -> TypedefRefF tag p -> TypedefRef p
+  qualifier :: Proxy '(tag, p) -> TypeQualifierF tag p -> TypeQual
+
 instance (
       PassAnn        p
     , PassExtBinding p
@@ -387,6 +399,11 @@ instance (
   type instance TypeMacroRefF      Full p = MacroRef p
   type instance TypedefRefF        Full p = TypedefRef p
   type instance TypeQualifierF     Full p = TypeQual
+
+  enumRef _ = id
+  macroRef _ = id
+  typedefRef _ = id
+  qualifier _ = id
 
 instance (
       PassAnn        p
@@ -399,6 +416,11 @@ instance (
   type instance TypedefRefF        Erased p = Void
   type instance TypeQualifierF     Erased p = TypeQual
 
+  enumRef _ = absurd
+  macroRef _ = absurd
+  typedefRef _ = absurd
+  qualifier _ = id
+
 instance (
       PassAnn        p
     , PassExtBinding p
@@ -409,6 +431,27 @@ instance (
   type instance TypeMacroRefF      Canonical p = Void
   type instance TypedefRefF        Canonical p = Void
   type instance TypeQualifierF     Canonical p = Void
+
+  enumRef _ = absurd
+  macroRef _ = absurd
+  typedefRef _ = absurd
+  qualifier _ = absurd
+
+instance (
+      PassAnn        p
+    , PassExtBinding p
+    , PassId         p
+    , PassMacro      p
+    ) => ValidTypeTag NoMacro p where
+  type instance TypeEnumRefF   NoMacro p = EnumRef p
+  type instance TypeMacroRefF  NoMacro p = Void
+  type instance TypedefRefF    NoMacro p = TypedefRef p
+  type instance TypeQualifierF NoMacro p = TypeQual
+
+  enumRef _ = id
+  macroRef _ = absurd
+  typedefRef _ = id
+  qualifier _ = id
 
 {-------------------------------------------------------------------------------
   Pattern synonyms for safe pointer handling
@@ -549,6 +592,25 @@ instance Normalize Erased Canonical where
 instance Normalize Full Canonical where
   normalize = getCanonicalType . getErasedType
 
+instance Normalize Full NoMacro where
+  normalize :: forall p.
+       MacroUnderlying p ~ Type p
+    => TypeF Full p
+    -> TypeF NoMacro p
+  normalize = mapTypeF fTypedefRef fQual fMacroRef fEnumRef
+    where
+      fTypedefRef :: TypedefRef p -> TypeF NoMacro p
+      fTypedefRef ref = TypeTypedef ref
+
+      fQual :: TypeQual -> TypeF Full p -> TypeF NoMacro p
+      fQual qual typ = TypeQual qual $ normalize typ
+
+      fMacroRef :: MacroRef p -> TypeF NoMacro p
+      fMacroRef ref = normalize ref.underlying
+
+      fEnumRef :: EnumRef p -> TypeF NoMacro p
+      fEnumRef ref = TypeEnum ref
+
 getCanonicalType ::
      (Normalize tag Canonical, MacroUnderlying p ~ Type p)
   => TypeF tag p
@@ -560,6 +622,12 @@ getErasedType ::
   => TypeF tag p
   -> ErasedType p
 getErasedType = normalize
+
+getNoMacroType ::
+     (Normalize tag NoMacro, MacroUnderlying p ~ Type p)
+  => TypeF tag p
+  -> NoMacroType p
+getNoMacroType = normalize
 
 {-------------------------------------------------------------------------------
   Queries

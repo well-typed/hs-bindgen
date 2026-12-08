@@ -33,12 +33,12 @@ import HsBindgen.Language.C qualified as C
 -- | Formats functions with attributes on their own line, parameters on separate
 -- lines with additional indentation.
 --
-showsFunctionType :: forall p.
-     (IsPass p, HasCallStack)
-  => ShowS               -- ^ function name
-  -> C.FunctionPurity    -- ^ function purity
-  -> [(ShowS, C.Type p)] -- ^ arguments, names and types
-  -> C.Type p            -- ^ return type
+showsFunctionType :: forall p tag.
+     (IsPass p, C.ValidTypeTag tag p, HasCallStack)
+  => ShowS                    -- ^ function name
+  -> C.FunctionPurity         -- ^ function purity
+  -> [(ShowS, C.TypeF tag p)] -- ^ arguments, names and types
+  -> C.TypeF tag p            -- ^ return type
   -> ShowS
 showsFunctionType n pur args res  =
       showsFunctionPurity pur
@@ -61,15 +61,15 @@ showsFunctionType n pur args res  =
       where
         sep a b = a . showString ",\n" . b
 
-        showT :: (ShowS, C.Type p) -> ShowS
+        showT :: (ShowS, C.TypeF tag p) -> ShowS
         showT (i, p) =
               showString "  "  -- extra 2 spaces for parameters
             . showsVariableType i p
 
 showsVariableType ::
-     (IsPass p, HasCallStack)
+     (IsPass p, C.ValidTypeTag tag p, HasCallStack)
   => ShowS -- ^ variable name
-  -> C.Type p
+  -> C.TypeF tag p
   -> ShowS
 showsVariableType n ty = showsType variableDeclarator ty
   where
@@ -148,16 +148,16 @@ showsVariableType n ty = showsType variableDeclarator ty
 --    ""
 -- :}
 -- "signed int (*bar (signed int arg1))[2][3]"
-showsType :: forall p.
-     (IsPass p, HasCallStack)
+showsType :: forall p tag.
+     (IsPass p, C.ValidTypeTag tag p, HasCallStack)
   => (CTypePrecedence -> ShowS)  -- ^ variable name, or function name + arguments
-  -> C.Type p
+  -> C.TypeF tag p
   -> ShowS
 showsType x (C.TypePrim p)            = C.showsPrimType p . showChar ' ' . x 0
 showsType x (C.TypeRef ref)           = showsRef (Proxy @p) ref . showChar ' ' . x 0
-showsType x (C.TypeEnum ref)          = showsRef (Proxy @p) ref.name . showChar ' ' . x 0
-showsType x (C.TypeMacro ref)         = showsRef (Proxy @p) (macroIdId (Proxy @p) <$> ref.name) . showChar ' ' . x 0
-showsType x (C.TypeTypedef ref)       = showsRef (Proxy @p) ref.name . showChar ' ' . x 0
+showsType x (C.TypeEnum ref)          = showsRef (Proxy @p) (C.enumRef (Proxy @'(tag, p)) ref).name . showChar ' ' . x 0
+showsType x (C.TypeMacro ref)         = showsRef (Proxy @p) (macroIdId (Proxy @p) <$> (C.macroRef (Proxy @'(tag, p)) ref).name) . showChar ' ' . x 0
+showsType x (C.TypeTypedef ref)       = showsRef (Proxy @p) (C.typedefRef (Proxy @'(tag, p)) ref).name . showChar ' ' . x 0
 showsType x (C.TypePointers n t)      = showsType (\d -> showParen (d > arrayPrec)
                                       $ foldr (.) id (replicate n (showString "*"))
                                       . x (pointerPrec + 1)) t
@@ -170,7 +170,7 @@ showsType x (C.TypeFun sig)           =
     -- declarations.
     showsFunctionType (showParen True (x 0)) C.ImpureFunction (zipWith named [1..] sig.args) sig.res
   where
-    named :: Int -> C.TypeFunArg p -> (ShowS, C.Type p)
+    named :: Int -> C.TypeFunArgF tag p -> (ShowS, C.TypeF tag p)
     named i arg = (showString "arg" . shows i, arg.typ)
 showsType x C.TypeVoid                 = showString "void " . x 0
 showsType x (C.TypeBlock t)            = showsType (\_d -> showString "^" . x 0) t
@@ -207,7 +207,7 @@ showsType x (C.TypeBlock t)            = showsType (\_d -> showString "^" . x 0)
 -- constant int" as follows:
 --
 -- > int const * const f();
-showsType x (C.TypeQual C.QualConst t) = showsType (\d -> showString "const " . x  d) t
+showsType x (C.TypeQual (C.qualifier (Proxy @'(tag, p)) -> C.QualConst) t) = showsType (\d -> showString "const " . x  d) t
 showsType x (C.TypeComplex p) = C.showsPrimType p . showChar ' ' . showString "_Complex " . x 0
 
 -- | The precedence of various constructs in C declarations.

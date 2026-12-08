@@ -1,15 +1,15 @@
 -- addDependentFile test-artefacts/headers/golden/macros/macro_in_fundecl.h
 -- #include <macros/macro_in_fundecl.h>
 -- char hs_bindgen_d345c332b6547629 (
---   F arg1,
+--   float arg1,
 --   char arg2
 -- )
 -- {
 --   return (quux)(arg1, arg2);
 -- }
--- C *hs_bindgen_195036c94aad554b (
+-- char *hs_bindgen_195036c94aad554b (
 --   float arg1,
---   C *arg2
+--   char *arg2
 -- )
 -- {
 --   return (wam)(arg1, arg2);
@@ -24,7 +24,7 @@
 --   return (foo1)(arg1, arg2);
 -- }
 -- char *hs_bindgen_83392129a2035c99 (
---   F arg1,
+--   float arg1,
 --   signed int (*arg2) (
 --   signed int arg1
 -- )
@@ -32,7 +32,7 @@
 -- {
 --   return (foo2)(arg1, arg2);
 -- }
--- C *hs_bindgen_0c7f4bce7905d355 (
+-- char *hs_bindgen_0c7f4bce7905d355 (
 --   float arg1,
 --   signed int (*arg2) (
 --   signed int arg1
@@ -50,7 +50,7 @@
 --   return (bar1)(arg1);
 -- }
 -- signed int (*hs_bindgen_d5a4af88f772ff72 (
---   L arg1
+--   signed long arg1
 -- )) (
 --   signed short arg1
 -- )
@@ -60,12 +60,12 @@
 -- signed int (*hs_bindgen_b289d62136acab77 (
 --   signed long arg1
 -- )) (
---   S arg1
+--   signed short arg1
 -- )
 -- {
 --   return (bar3)(arg1);
 -- }
--- I (*hs_bindgen_2b5b36cf49f0e40e (
+-- signed int (*hs_bindgen_2b5b36cf49f0e40e (
 --   signed long arg1
 -- )) (
 --   signed short arg1
@@ -80,31 +80,31 @@
 --   return (baz1)(arg1);
 -- }
 -- signed int (*hs_bindgen_0b9b2e4d1699b6f3 (
---   I const arg1
+--   signed int const arg1
 -- ))[2][3]
 -- {
 --   return (baz2)(arg1);
 -- }
--- I (*hs_bindgen_459eabcbd019687c (
+-- signed int (*hs_bindgen_459eabcbd019687c (
 --   signed int const arg1
 -- ))[2][3]
 -- {
 --   return (baz3)(arg1);
 -- }
--- I hs_bindgen_7ae4ab0ad4fb8cad (void)
+-- signed int hs_bindgen_7ae4ab0ad4fb8cad (void)
 -- {
 --   return (no_args_no_void)();
 -- }
 -- char hs_bindgen_ab9081efcd629826 (
---   F arg1,
+--   float arg1,
 --   char arg2
 -- )
 -- {
 --   return (quux)(arg1, arg2);
 -- }
--- C *hs_bindgen_7db4d5f10d9904d8 (
+-- char *hs_bindgen_7db4d5f10d9904d8 (
 --   float arg1,
---   C *arg2
+--   char *arg2
 -- )
 -- {
 --   return (wam)(arg1, arg2);
@@ -119,7 +119,7 @@
 --   return (foo1)(arg1, arg2);
 -- }
 -- char *hs_bindgen_1e16ebe63a290ff6 (
---   F arg1,
+--   float arg1,
 --   signed int (*arg2) (
 --   signed int arg1
 -- )
@@ -127,7 +127,7 @@
 -- {
 --   return (foo2)(arg1, arg2);
 -- }
--- C *hs_bindgen_091043692da958ac (
+-- char *hs_bindgen_091043692da958ac (
 --   float arg1,
 --   signed int (*arg2) (
 --   signed int arg1
@@ -145,7 +145,7 @@
 --   return (bar1)(arg1);
 -- }
 -- signed int (*hs_bindgen_9092ebfb46f7f31b (
---   L arg1
+--   signed long arg1
 -- )) (
 --   signed short arg1
 -- )
@@ -155,12 +155,12 @@
 -- signed int (*hs_bindgen_a5e6607b472003eb (
 --   signed long arg1
 -- )) (
---   S arg1
+--   signed short arg1
 -- )
 -- {
 --   return (bar3)(arg1);
 -- }
--- I (*hs_bindgen_050bd8903c7b13dd (
+-- signed int (*hs_bindgen_050bd8903c7b13dd (
 --   signed long arg1
 -- )) (
 --   signed short arg1
@@ -175,25 +175,25 @@
 --   return (baz1)(arg1);
 -- }
 -- signed int (*hs_bindgen_27cf571d08ac8c04 (
---   I const arg1
+--   signed int const arg1
 -- ))[2][3]
 -- {
 --   return (baz2)(arg1);
 -- }
--- I (*hs_bindgen_c4035ef23b908e27 (
+-- signed int (*hs_bindgen_c4035ef23b908e27 (
 --   signed int const arg1
 -- ))[2][3]
 -- {
 --   return (baz3)(arg1);
 -- }
--- I hs_bindgen_77a9149f03b2767f (void)
+-- signed int hs_bindgen_77a9149f03b2767f (void)
 -- {
 --   return (no_args_no_void)();
 -- }
 -- /* test_macrosmacro_in_fundecl_Example_get_quux */
 -- __attribute__ ((const))
 -- char (*hs_bindgen_930b4f8122942dae (void)) (
---   F arg1,
+--   float arg1,
 --   char arg2
 -- )
 -- {
@@ -201,9 +201,9 @@
 -- }
 -- /* test_macrosmacro_in_fundecl_Example_get_wam */
 -- __attribute__ ((const))
--- C *(*hs_bindgen_31f433dd4aceda85 (void)) (
+-- char *(*hs_bindgen_31f433dd4aceda85 (void)) (
 --   float arg1,
---   C *arg2
+--   char *arg2
 -- )
 -- {
 --   return &wam;
@@ -222,7 +222,7 @@
 -- /* test_macrosmacro_in_fundecl_Example_get_foo2 */
 -- __attribute__ ((const))
 -- char *(*hs_bindgen_c9dcd020e5be4af9 (void)) (
---   F arg1,
+--   float arg1,
 --   signed int (*arg2) (
 --   signed int arg1
 -- )
@@ -232,7 +232,7 @@
 -- }
 -- /* test_macrosmacro_in_fundecl_Example_get_foo3 */
 -- __attribute__ ((const))
--- C *(*hs_bindgen_c2295c3f61edf4e7 (void)) (
+-- char *(*hs_bindgen_c2295c3f61edf4e7 (void)) (
 --   float arg1,
 --   signed int (*arg2) (
 --   signed int arg1
@@ -254,7 +254,7 @@
 -- /* test_macrosmacro_in_fundecl_Example_get_bar2 */
 -- __attribute__ ((const))
 -- signed int (*(*hs_bindgen_111db9707ae2a631 (void)) (
---   L arg1
+--   signed long arg1
 -- )) (
 --   signed short arg1
 -- )
@@ -266,14 +266,14 @@
 -- signed int (*(*hs_bindgen_00996e2c7c9e793b (void)) (
 --   signed long arg1
 -- )) (
---   S arg1
+--   signed short arg1
 -- )
 -- {
 --   return &bar3;
 -- }
 -- /* test_macrosmacro_in_fundecl_Example_get_bar4 */
 -- __attribute__ ((const))
--- I (*(*hs_bindgen_aa46ba685e4693da (void)) (
+-- signed int (*(*hs_bindgen_aa46ba685e4693da (void)) (
 --   signed long arg1
 -- )) (
 --   signed short arg1
@@ -292,14 +292,14 @@
 -- /* test_macrosmacro_in_fundecl_Example_get_baz2 */
 -- __attribute__ ((const))
 -- signed int (*(*hs_bindgen_a7194966e4f375df (void)) (
---   I const arg1
+--   signed int const arg1
 -- ))[2][3]
 -- {
 --   return &baz2;
 -- }
 -- /* test_macrosmacro_in_fundecl_Example_get_baz3 */
 -- __attribute__ ((const))
--- I (*(*hs_bindgen_cd69bb91c3e6d7ea (void)) (
+-- signed int (*(*hs_bindgen_cd69bb91c3e6d7ea (void)) (
 --   signed int const arg1
 -- ))[2][3]
 -- {
@@ -307,7 +307,7 @@
 -- }
 -- /* test_macrosmacro_in_fundecl_Example_get_no_args_no_void */
 -- __attribute__ ((const))
--- I (*hs_bindgen_d5b5e70d96cc6b8d (void)) (void)
+-- signed int (*hs_bindgen_d5b5e70d96cc6b8d (void)) (void)
 -- {
 --   return &no_args_no_void;
 -- }

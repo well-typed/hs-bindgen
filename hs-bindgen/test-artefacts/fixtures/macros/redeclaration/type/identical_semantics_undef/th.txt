@@ -1,25 +1,25 @@
 -- addDependentFile test-artefacts/headers/golden/macros/redeclaration/type/identical_semantics_undef.h
 -- #include <macros/redeclaration/type/identical_semantics_undef.h>
 -- void hs_bindgen_17c8d5a76723653e (
---   T arg1
+--   signed int arg1
 -- )
 -- {
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_17351829622ead8c (
---   T arg1
+--   signed int arg1
 -- )
 -- {
 --   (bar)(arg1);
 -- }
 -- void hs_bindgen_8d198a075620a90c (
---   T arg1
+--   signed int arg1
 -- )
 -- {
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_2632531a6cf7b27b (
---   T arg1
+--   signed int arg1
 -- )
 -- {
 --   (bar)(arg1);
@@ -27,7 +27,7 @@
 -- /* test_macrosredeclarationtypeiden_Example_get_foo */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_fc7124f8eebd4f71 (void)) (
---   T arg1
+--   signed int arg1
 -- )
 -- {
 --   return &foo;
@@ -35,7 +35,7 @@
 -- /* test_macrosredeclarationtypeiden_Example_get_bar */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_db2438acd02d3aa3 (void)) (
---   T arg1
+--   signed int arg1
 -- )
 -- {
 --   return &bar;

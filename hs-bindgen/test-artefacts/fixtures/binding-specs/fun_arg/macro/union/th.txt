@@ -7,31 +7,31 @@
 --   (foo)(*arg1);
 -- }
 -- void hs_bindgen_f70ba8b74da026b3 (
---   A *arg1
+--   union MyUnion *arg1
 -- )
 -- {
 --   (fooA)(*arg1);
 -- }
 -- void hs_bindgen_89e946b10b5189a6 (
---   B *arg1
+--   union MyUnion *arg1
 -- )
 -- {
 --   (fooB)(*arg1);
 -- }
 -- void hs_bindgen_c82bf4a34bf547de (
---   C *arg1
+--   union _X *arg1
 -- )
 -- {
 --   (fooC)(*arg1);
 -- }
 -- void hs_bindgen_25033ba8f1b4731d (
---   D *arg1
+--   union _X *arg1
 -- )
 -- {
 --   (fooD)(*arg1);
 -- }
 -- void hs_bindgen_0cf5debdefedd88c (
---   E *arg1
+--   union _X *arg1
 -- )
 -- {
 --   (fooE)(*arg1);
@@ -43,31 +43,31 @@
 --   (foo)(*arg1);
 -- }
 -- void hs_bindgen_317131bf91a541b2 (
---   A *arg1
+--   union MyUnion *arg1
 -- )
 -- {
 --   (fooA)(*arg1);
 -- }
 -- void hs_bindgen_d2ce062db2e5b039 (
---   B *arg1
+--   union MyUnion *arg1
 -- )
 -- {
 --   (fooB)(*arg1);
 -- }
 -- void hs_bindgen_6984f6c3dda0005c (
---   C *arg1
+--   union _X *arg1
 -- )
 -- {
 --   (fooC)(*arg1);
 -- }
 -- void hs_bindgen_5431738e4ccf9ce9 (
---   D *arg1
+--   union _X *arg1
 -- )
 -- {
 --   (fooD)(*arg1);
 -- }
 -- void hs_bindgen_1032f2cabeb8faaa (
---   E *arg1
+--   union _X *arg1
 -- )
 -- {
 --   (fooE)(*arg1);
@@ -83,7 +83,7 @@
 -- /* test_bindingspecsfun_argmacroun_Example_get_fooA */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_d2d25b201a07a90e (void)) (
---   A arg1
+--   union MyUnion arg1
 -- )
 -- {
 --   return &fooA;
@@ -91,7 +91,7 @@
 -- /* test_bindingspecsfun_argmacroun_Example_get_fooB */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_4f49b9aa9b0c125d (void)) (
---   B arg1
+--   union MyUnion arg1
 -- )
 -- {
 --   return &fooB;
@@ -99,7 +99,7 @@
 -- /* test_bindingspecsfun_argmacroun_Example_get_fooC */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_669f2d7e801db0d0 (void)) (
---   C arg1
+--   union _X arg1
 -- )
 -- {
 --   return &fooC;
@@ -107,7 +107,7 @@
 -- /* test_bindingspecsfun_argmacroun_Example_get_fooD */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_6504f8cec55c35ff (void)) (
---   D arg1
+--   union _X arg1
 -- )
 -- {
 --   return &fooD;
@@ -115,7 +115,7 @@
 -- /* test_bindingspecsfun_argmacroun_Example_get_fooE */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_ae8e5c504bcf0849 (void)) (
---   E arg1
+--   union _X arg1
 -- )
 -- {
 --   return &fooE;

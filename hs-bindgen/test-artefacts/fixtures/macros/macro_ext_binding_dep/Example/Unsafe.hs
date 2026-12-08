@@ -17,7 +17,7 @@ import Prelude (IO)
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <macros/macro_ext_binding_dep.h>"
   , "void hs_bindgen_432a5c7b5df51cfa ("
-  , "  B arg1"
+  , "  A arg1"
   , ")"
   , "{"
   , "  (use_b)(arg1);"

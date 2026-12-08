@@ -17,7 +17,7 @@ import Prelude (IO)
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <binding-specs/trans_dep/macro_trans_dep_missing.h>"
   , "void hs_bindgen_361ca1eaf8f4495c ("
-  , "  B arg1"
+  , "  A arg1"
   , ")"
   , "{"
   , "  (foo)(arg1);"

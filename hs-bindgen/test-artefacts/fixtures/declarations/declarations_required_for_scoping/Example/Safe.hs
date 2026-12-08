@@ -17,7 +17,7 @@ import Prelude (IO)
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <declarations/declarations_required_for_scoping.h>"
   , "void hs_bindgen_0d1c75136a36e326 ("
-  , "  A arg1"
+  , "  size_t arg1"
   , ")"
   , "{"
   , "  (f)(arg1);"

@@ -37,7 +37,7 @@ hs_bindgen_9537cfc61fc6a78a =
 
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 4:6@
+    __defined at:__ @macros\/undef.h 3:6@
 
     __exported by:__ @macros\/undef.h@
 -}

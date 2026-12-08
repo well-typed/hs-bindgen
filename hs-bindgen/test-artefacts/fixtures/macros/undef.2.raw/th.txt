@@ -22,14 +22,14 @@
 -- }
 {-| __C declaration:__ @macro T@
 
-    __defined at:__ @macros\/undef.h 3:9@
+    __defined at:__ @macros\/undef.h 2:9@
 
     __exported by:__ @macros\/undef.h@
 -}
 t :: Raw String
 {-| __C declaration:__ @macro T@
 
-    __defined at:__ @macros\/undef.h 3:9@
+    __defined at:__ @macros\/undef.h 2:9@
 
     __exported by:__ @macros\/undef.h@
 -}
@@ -44,14 +44,14 @@ hs_bindgen_21a957e75025b18b :: CInt -> IO ()
 hs_bindgen_21a957e75025b18b = \x_0 -> hs_bindgen_21a957e75025b18b_base (toFFIType x_0)
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 4:6@
+    __defined at:__ @macros\/undef.h 3:6@
 
     __exported by:__ @macros\/undef.h@
 -}
 foo_safe :: CInt -> IO ()
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 4:6@
+    __defined at:__ @macros\/undef.h 3:6@
 
     __exported by:__ @macros\/undef.h@
 -}
@@ -66,14 +66,14 @@ hs_bindgen_03f5b7598cff52b9 :: CInt -> IO ()
 hs_bindgen_03f5b7598cff52b9 = \x_0 -> hs_bindgen_03f5b7598cff52b9_base (toFFIType x_0)
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 4:6@
+    __defined at:__ @macros\/undef.h 3:6@
 
     __exported by:__ @macros\/undef.h@
 -}
 foo_unsafe :: CInt -> IO ()
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 4:6@
+    __defined at:__ @macros\/undef.h 3:6@
 
     __exported by:__ @macros\/undef.h@
 -}
@@ -88,14 +88,14 @@ hs_bindgen_df59e9a307a33580 = fmap fromFFIType hs_bindgen_df59e9a307a33580_base
 {-# NOINLINE foo_funptr #-}
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 4:6@
+    __defined at:__ @macros\/undef.h 3:6@
 
     __exported by:__ @macros\/undef.h@
 -}
 foo_funptr :: FunPtr (CInt -> IO ())
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 4:6@
+    __defined at:__ @macros\/undef.h 3:6@
 
     __exported by:__ @macros\/undef.h@
 -}

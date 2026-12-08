@@ -27,7 +27,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "/* test_programanalysisprogramslici_Example_get_bar */"
   , "__attribute__ ((const))"
   , "void (*hs_bindgen_e57577b970e09cca (void)) ("
-  , "  U arg1"
+  , "  signed int arg1"
   , ")"
   , "{"
   , "  return &bar;"

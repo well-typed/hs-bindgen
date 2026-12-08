@@ -1,14 +1,14 @@
 -- addDependentFile test-artefacts/headers/golden/types/primitives/bool_typedef_override.h
 -- #include <types/primitives/bool_typedef_override.h>
 -- void hs_bindgen_ea0e9b7fd1e9560c (
---   A arg1,
+--   signed int arg1,
 --   bool arg2
 -- )
 -- {
 --   (f)(arg1, arg2);
 -- }
 -- void hs_bindgen_1ab53e827ec0c8e2 (
---   A arg1,
+--   signed int arg1,
 --   bool arg2
 -- )
 -- {
@@ -17,7 +17,7 @@
 -- /* test_typesprimitivesbool_typedef__Example_get_f */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_54e8e1ffb47ff670 (void)) (
---   A arg1,
+--   signed int arg1,
 --   bool arg2
 -- )
 -- {

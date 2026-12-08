@@ -18,7 +18,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "/* test_macrosundef_Example_get_foo */"
   , "__attribute__ ((const))"
   , "void (*hs_bindgen_71864e8181a7e9dd (void)) ("
-  , "  T arg1"
+  , "  signed int arg1"
   , ")"
   , "{"
   , "  return &foo;"
@@ -37,7 +37,7 @@ hs_bindgen_71864e8181a7e9dd =
 {-# NOINLINE foo #-}
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 4:6@
+    __defined at:__ @macros\/undef.h 3:6@
 
     __exported by:__ @macros\/undef.h@
 -}

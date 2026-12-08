@@ -73,19 +73,6 @@ struct foo {
 };
 ```
 
-## Generated bindings for undef-ed macros fail to compile
-
-> https://github.com/well-typed/hs-bindgen/issues/1956
-
-Bindings for a declaration that uses a macro that is later undefined still
-use the macro and therefore fail to compile. Example:
-
-```c
-#define T int
-void foo (T x);
-#undef T
-```
-
 ## Enums with a macro-defined underlying type are not reparsed
 
 > https://github.com/well-typed/hs-bindgen/issues/2119

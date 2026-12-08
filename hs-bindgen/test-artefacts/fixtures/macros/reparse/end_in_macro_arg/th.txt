@@ -1,33 +1,33 @@
 -- addDependentFile test-artefacts/headers/golden/macros/reparse/end_in_macro_arg.h
 -- #include <macros/reparse/end_in_macro_arg.h>
--- T hs_bindgen_32975406bf2752f4 (
---   T arg1
+-- signed int hs_bindgen_32975406bf2752f4 (
+--   signed int arg1
 -- )
 -- {
 --   return (f)(arg1);
 -- }
 -- signed int hs_bindgen_7b14389d4be48230 (
---   U arg1
+--   signed int arg1
 -- )
 -- {
 --   return (g)(arg1);
 -- }
--- T hs_bindgen_5f3d395b37b2aea3 (
---   T arg1
+-- signed int hs_bindgen_5f3d395b37b2aea3 (
+--   signed int arg1
 -- )
 -- {
 --   return (f)(arg1);
 -- }
 -- signed int hs_bindgen_4bdcd42db8457bfb (
---   U arg1
+--   signed int arg1
 -- )
 -- {
 --   return (g)(arg1);
 -- }
 -- /* test_macrosreparseend_in_macro_ar_Example_get_f */
 -- __attribute__ ((const))
--- T (*hs_bindgen_96f030fb3ea3d43d (void)) (
---   T arg1
+-- signed int (*hs_bindgen_96f030fb3ea3d43d (void)) (
+--   signed int arg1
 -- )
 -- {
 --   return &f;
@@ -35,14 +35,14 @@
 -- /* test_macrosreparseend_in_macro_ar_Example_get_g */
 -- __attribute__ ((const))
 -- signed int (*hs_bindgen_cd7b12aa8c3ceb75 (void)) (
---   U arg1
+--   signed int arg1
 -- )
 -- {
 --   return &g;
 -- }
 -- /* test_macrosreparseend_in_macro_ar_Example_get_arr */
 -- __attribute__ ((const))
--- T (*hs_bindgen_fa8758c7fbcb4eb0 (void))[3]
+-- signed int (*hs_bindgen_fa8758c7fbcb4eb0 (void))[3]
 -- {
 --   return &arr;
 -- }

@@ -26,7 +26,7 @@ import Prelude (Bounded, Enum, Eq, Integral, Num, Ord, Read, Real, Show, type (~
 
 {-| __C declaration:__ @macro T@
 
-    __defined at:__ @macros\/undef.h 3:9@
+    __defined at:__ @macros\/undef.h 2:9@
 
     __exported by:__ @macros\/undef.h@
 -}

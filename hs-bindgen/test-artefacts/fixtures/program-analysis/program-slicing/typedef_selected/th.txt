@@ -8,7 +8,7 @@
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_ef8f97cf27661c20 (
---   U arg1
+--   signed int arg1
 -- )
 -- {
 --   (bar)(arg1);
@@ -20,7 +20,7 @@
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_401f15168ffec8ae (
---   U arg1
+--   signed int arg1
 -- )
 -- {
 --   (bar)(arg1);
@@ -36,7 +36,7 @@
 -- /* test_programanalysisprogramslici_Example_get_bar */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_e57577b970e09cca (void)) (
---   U arg1
+--   signed int arg1
 -- )
 -- {
 --   return &bar;
