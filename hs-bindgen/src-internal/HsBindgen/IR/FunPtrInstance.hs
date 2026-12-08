@@ -11,7 +11,6 @@ module HsBindgen.IR.FunPtrInstance (
 import HsBindgen.Frontend.Pass.MangleNames.IsPass (NewtypeNames)
 import HsBindgen.IR.FunSig
 import HsBindgen.IR.Hs qualified as Hs
-import HsBindgen.Language.Haskell qualified as Hs
 
 -- | A pair of @ToFunPtr@ and @FromFunPtr@ instances to generate, with their
 -- @"wrapper"@ and @"dynamic"@ imports
@@ -31,7 +30,7 @@ data FunPtrHead =
     -- | The newtype of a typedef of a function type (@typedef void F(T)@), or
     -- the @_Aux@ newtype of a typedef of a pointer to one
     -- (@typedef void (*F)(T)@): @instance ToFunPtr F@
-  | HeadNewtype (Hs.Name Hs.NsTypeConstr) NewtypeNames
+  | HeadNewtype Hs.Identifier NewtypeNames
   deriving stock (Show, Eq, Ord)
 
 -- | An argument of the function type

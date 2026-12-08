@@ -157,14 +157,15 @@ processImplicitField field =
 processTypedef :: C.Decl l Select -> C.Typedef Select -> M l ()
 processTypedef decl typedef = case typedef.typ of
     C.TypedefFun sig _hs ->
+      processOwn (HeadNewtype decl.id.hsIdent typedef.ann) sig
+    C.TypedefFunIndirect _indirections sig (auxNames, _auxTypes) ->
+      -- The auxiliary newtype is defined next to the typedef
       processOwn
         (HeadNewtype
-          (Hs.assertNs (Proxy @Hs.NsTypeConstr) decl.id.hsName)
-          typedef.ann)
-        sig
-    C.TypedefFunIndirect _indirections sig (auxNames, _auxTypes) ->
-      processOwn
-        (HeadNewtype auxNames.typeConstr auxNames.newtypeNames)
+          (Hs.Identifier
+            decl.id.hsIdent.baseModule
+            (Hs.demoteNs auxNames.typeConstr))
+          auxNames.newtypeNames)
         sig
     -- Function types occur only behind references
     C.TypedefOther{} ->

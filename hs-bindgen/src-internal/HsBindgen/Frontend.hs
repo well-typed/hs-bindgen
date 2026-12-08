@@ -11,8 +11,11 @@ import Prelude hiding (zip)
 import Control.Exception (catch)
 import Data.List.NonEmpty qualified as NE
 import Data.Map.Lazy qualified as Map
+import Data.Set qualified as Set
+import System.Directory (canonicalizePath)
 
 import Clang.Enum.Bitfield
+import Clang.HighLevel.Types (SingleLoc (..))
 import Clang.LowLevel.Core
 import Clang.Paths
 
@@ -264,13 +267,25 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 --   instances only if one of their types is selected, and messages concern
 --   selected declarations only. Nothing depends on the instances, so no
 --   declaration needs to fail here.
+--
+-- = Doxygen
+--
+-- Right after parsing, Doxygen reads the headers that hold a declaration that
+-- the selection predicate selects ('matchSelect'). With the default predicate,
+-- these are the main headers that declare anything. Program slicing adds no
+-- header to this list, so Doxygen never sees the comments of a header whose
+-- declarations only slicing selects. Doxygen links only the names it has read,
+-- so a reference to a name that only such a header declares stays plain text.
 runFrontend ::
      forall l. (Macro.HasTypes l, HasCallStack)
   => Tracer FrontendMsg
   -> FrontendConfig
+  -> [FilePath]
+     -- ^ Library directories, as given with @--library@. Empty in
+     -- single-header mode.
   -> BootArtefact l
   -> IO (FrontendArtefact l)
-runFrontend tracer config boot = do
+runFrontend tracer config libraryDirs boot = do
     rootHeaderC <- cache "rootHeader" $ do
       (msgs, rootHeader) <- RootHeader.fromRootDirectives <$> boot.rootDirectives
       liftIO $ mapM_ (traceWith tracerRootHeader . withCallStack) msgs
@@ -280,13 +295,54 @@ runFrontend tracer config boot = do
       setup     <- getSetup =<< rootHeaderC
       macroLang <- boot.macroLang
       liftIO $ withClang (contramap FrontendClang tracer) setup $ \unit -> do
-        (includeGraph, isMainHeader, isInMainHeaderDir, getMainHeadersAndInclude, mainHeaderPaths) <-
+        (includeGraph, isMainHeader, isInMainHeaderDir, getMainHeadersAndInclude) <-
           processIncludes unit
-        -- Run doxygen on the resolved main header paths to extract
-        -- structured comments.  The paths come from clang's own include
-        -- resolution (via processIncludes), so no separate path search
-        -- is needed.
-        let resolvedPaths = map getRealPath mainHeaderPaths
+        canonicalLibraryDirs <- mapM canonicalizePath libraryDirs
+        let isLibraryHeader path =
+              isJust (findLibraryDir canonicalLibraryDirs path)
+            headerPredicates = HeaderPredicates {
+                isMainHeader      = isMainHeader
+              , isInMainHeaderDir = isInMainHeaderDir
+              , isLibraryHeader   = isLibraryHeader
+              }
+        let parseEnv :: ParseDecl.Env
+            parseEnv = ParseDecl.Env{
+                unit                     = unit
+              , getMainHeadersAndInclude = getMainHeadersAndInclude
+              , emptyMacros              = config.emptyMacros
+              , tracer                   = contramap FrontendParse tracer
+              }
+        (parseResults, macroAnalysis) <- parseDecls macroLang parseEnv
+
+        let decls :: [C.Decl l Parse]
+            decls = mapMaybe getParseResultMaybeDecl parseResults
+            usageAnalysis = UnnamedIdUsageAnalysis.fromDecls decls
+
+        -- Run doxygen on the headers that hold a declaration that the
+        -- selection predicate selects, to extract structured comments. The
+        -- Select pass matches an unnamed declaration through its use site,
+        -- which is in the same header, so the named declarations are enough.
+        -- The paths come from clang's own include resolution (via
+        -- processIncludes), so no separate path search is needed.
+        let selectedHeaders :: Set RealPath
+            selectedHeaders = Set.fromList [
+                realPath
+              | decl                <- decls
+              , let declPath        =  singleLocPath decl.info.loc
+              , Just declName       <- [C.prelimDeclIdSourceName decl.id]
+              , matchSelect
+                  headerPredicates
+                  declPath
+                  declName
+                  decl.info.deprecation
+                  config.selectionPredicate
+              , C.InHeader realPath <- [declPath]
+              ]
+            resolvedPaths = [
+                getRealPath path
+              | path <- IncludeGraph.toSortedList includeGraph
+              , path `Set.member` selectedHeaders
+              ]
             emptyResult   = Result {
                 doxygen = emptyDoxygen, warnings = [], doxygenVersion = "unknown"
               }
@@ -301,25 +357,11 @@ runFrontend tracer config boot = do
         forM_ doxyResult.warnings $ \w ->
           traceWith tracer $ withCallStack $ FrontendDoxygen $ DoxygenUnsupported w
 
-        let parseEnv :: ParseDecl.Env
-            parseEnv = ParseDecl.Env{
-                unit                     = unit
-              , getMainHeadersAndInclude = getMainHeadersAndInclude
-              , emptyMacros              = config.emptyMacros
-              , tracer                   = contramap FrontendParse tracer
-              }
-        (parseResults, macroAnalysis) <- parseDecls macroLang parseEnv
-
-        let decls :: [C.Decl l Parse]
-            decls = mapMaybe getParseResultMaybeDecl parseResults
-            usageAnalysis = UnnamedIdUsageAnalysis.fromDecls decls
-
         pure $ ParsePassResult {
             results           = parseResults
           , doxygen           = doxyResult.doxygen
           , includeGraph      = includeGraph
-          , isMainHeader      = isMainHeader
-          , isInMainHeaderDir = isInMainHeaderDir
+          , headerPredicates  = headerPredicates
           , getMainHeaders    = toGetMainHeaders getMainHeadersAndInclude
           , usageAnalysis     = usageAnalysis
           , macroAnalysis     = macroAnalysis
@@ -374,7 +416,7 @@ runFrontend tracer config boot = do
             constructTranslationUnit
               macroLang
               afterParse.macroAnalysis
-              afterParse.isMainHeader
+              afterParse.headerPredicates.isMainHeader
               afterEnrichComments
               afterParse.includeGraph
       pure afterConstructTranslationUnit
@@ -389,8 +431,7 @@ runFrontend tracer config boot = do
       (afterTypecheckMacros, _, _) <- typecheckMacrosPass
       pure $
         applyMacroFallback
-          afterParse.isMainHeader
-          afterParse.isInMainHeaderDir
+          afterParse.headerPredicates
           config.macroFallback
           afterTypecheckMacros
 
@@ -429,7 +470,10 @@ runFrontend tracer config boot = do
     mangleNamesPass <- cache "mangleNames" $ do
       afterResolveBindingSpecs <- resolveBindingSpecsPass
       let (afterMangleNames, msgsMangleNames) =
-            mangleNames config.fieldNamingStrategy afterResolveBindingSpecs
+            mangleNames
+              (const (Just boot.baseModule))
+              config.fieldNamingStrategy
+              afterResolveBindingSpecs
       traceSorted (contramap FrontendMangleNames tracer) msgsMangleNames
       pure afterMangleNames
 
@@ -443,8 +487,7 @@ runFrontend tracer config boot = do
       afterTranslateTypesPass <- fst <$> translateTypesPass
       let (afterSelect, msgsSelect) =
             selectDecls
-              afterParse.isMainHeader
-              afterParse.isInMainHeaderDir
+              afterParse.headerPredicates
               selectConfig
               afterTranslateTypesPass
       traceSorted (contramap FrontendSelect tracer) msgsSelect
@@ -464,6 +507,7 @@ runFrontend tracer config boot = do
 
     pure FrontendArtefact{
         parseMeta                = parseMeta
+      , headerPredicates         = (.headerPredicates) <$> parsePass
       , parse                    = (.results) <$> parsePass
       , doxygen                  = (.doxygen) <$> parsePass
       , simplifyAST              = simplifyASTPass
@@ -516,6 +560,7 @@ runFrontend tracer config boot = do
 
 data FrontendArtefact l = FrontendArtefact {
       parseMeta                :: Cached ParseInfo
+    , headerPredicates         :: Cached HeaderPredicates
     , parse                    :: Cached [ParseResult       l Parse]
     , doxygen                  :: Cached Doxygen
     , simplifyAST              :: Cached [ParseResult       l SimplifyAST]
@@ -579,8 +624,7 @@ data ParsePassResult l = ParsePassResult {
       results           :: [ParseResult l Parse]
     , doxygen           :: Doxygen
     , includeGraph      :: IncludeGraph
-    , isMainHeader      :: IsMainHeader
-    , isInMainHeaderDir :: IsInMainHeaderDir
+    , headerPredicates  :: HeaderPredicates
     , getMainHeaders    :: GetMainHeaders
     , usageAnalysis     :: UnnamedIdUsageAnalysis
     , macroAnalysis     :: UniqueExpansion.Analysis

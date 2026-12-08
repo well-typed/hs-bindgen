@@ -159,7 +159,7 @@ bindingSpec = BindingSpec.BindingSpec{
         mkTypeN "sig_atomic_t" "CSigAtomic" (intI $ mkExtRefLibC "CSigAtomic") ["signal.h"]
       ]
 
-    intI, nEqI, timeI :: Hs.ExtRef -> Insts
+    intI, nEqI, timeI :: Hs.ExtRef Hs.NsTypeConstr -> Insts
     tmI :: Insts
     intI ffiType = hasFFITypeI ffiType <> defI [
         Inst.Bitfield
@@ -322,13 +322,13 @@ mkTypeN t hsId insts headers =
   External references
 -------------------------------------------------------------------------------}
 
-mkExtRef :: Hs.ModuleName -> Text -> Hs.ExtRef
+mkExtRef :: Hs.ModuleName -> Text -> Hs.ExtRef Hs.NsTypeConstr
 mkExtRef moduleName typeName = Hs.ExtRef {
     moduleName = moduleName
   , name       = Hs.UnsafeName typeName
   }
 
-mkExtRefLibC :: Text -> Hs.ExtRef
+mkExtRefLibC :: Text -> Hs.ExtRef Hs.NsTypeConstr
 mkExtRefLibC = mkExtRef "HsBindgen.Runtime.LibC"
 
 {-------------------------------------------------------------------------------
@@ -350,7 +350,7 @@ defI clss = Map.fromList [
     ]
 
 -- | A single 'Inst.HasFFIType' instance
-hasFFITypeI :: Hs.ExtRef -> Insts
+hasFFITypeI :: Hs.ExtRef Hs.NsTypeConstr -> Insts
 hasFFITypeI ffiType = Map.singleton Inst.HasFFIType $
     -- TODO <https://github.com/well-typed/hs-bindgen/issues/2412>: the FFIType
     -- associated type is added to the HasFFIType instance spec in an ad-hoc

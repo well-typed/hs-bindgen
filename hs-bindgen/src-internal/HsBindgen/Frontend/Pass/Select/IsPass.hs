@@ -90,7 +90,7 @@ instance PassMacro Select where
 instance PassExtBinding Select where
   type ExtBinding Select = BindingSpec.ResolvedExtBinding
 
-  extBindingId _ extBinding = extDeclIdPair extBinding
+  extBindingDeclId _ = (.cName)
 
 instance PassCommentDecl Select where
   type CommentDecl Select = Maybe (C.Comment Select)

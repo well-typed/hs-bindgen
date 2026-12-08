@@ -4,6 +4,8 @@ module HsBindgen.Backend
   , BackendMsg(..)
   ) where
 
+import Data.Set qualified as Set
+
 import HsBindgen.Backend.Category
 import HsBindgen.Backend.Category.ApplyChoice
 import HsBindgen.Backend.Hs.AST qualified as Hs
@@ -57,12 +59,15 @@ runBackend tracer config boot frontend = do
           cDecls :: [C.Decl l Final]
           cDecls =
             DeclDB.active (DeclDB.outputOrder final.includeGraph) declDB
-      pure $ Hs.generateDeclarations
-        config.backend.uniqueId
-        boot.baseModule
-        sugars
-        insts
-        cDecls
+      let (decls, _instanceMap) = Hs.generateDeclarations
+            config.backend.uniqueId
+            boot.baseModule
+            sugars
+            Set.empty
+            mempty
+            insts
+            cDecls
+      pure decls
 
     -- 2. Apply binding category choice.
     backendHsDecls <- cache "hsDecls" $ do
@@ -72,7 +77,7 @@ runBackend tracer config boot frontend = do
     -- 3. @Hs@ declarations to simple @Hs@ declarations.
     sHsDecls <- cache "sHsDecls" $ do
       macroLang <- boot.macroLang
-      SHs.translateDecls macroLang <$> backendHsDecls
+      SHs.translateDecls macroLang boot.baseModule <$> backendHsDecls
 
     -- 4. Simplify.
     backendFinalDecls <- cache "finalDecls" $ SHs.simplifySHs <$> sHsDecls

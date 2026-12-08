@@ -289,7 +289,7 @@ genBindingSpec' hsModuleName getMainHeaders omitTypes squashedTypes =
 -- TODO <https://github.com/well-typed/hs-bindgen/issues/648>
 -- It should be possible to generate instances with constraints.
 mkInstSpecs ::
-     Maybe Hs.ExtRef
+     Maybe (Hs.ExtRef Hs.NsTypeConstr)
   -> Map Inst.TypeClass (Omittable BindingSpec.InstanceSpec)
   -> Set Inst.TypeClass
   -> Map Inst.TypeClass (Omittable BindingSpec.InstanceSpec)

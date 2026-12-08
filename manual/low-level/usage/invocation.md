@@ -40,6 +40,47 @@ Options controlling module generation:
 - `--module NAME` - Base module name (e.g., `Generated.MyLib`)
 - `--unique-id ID` - Unique identifier for C wrapper functions (e.g., `org.example.mylib`)
 - `--create-output-dirs` - Create output directories if they do not exist
+- `--dry-run` - Check the output files and report them, but write nothing
+- `--library DIR` - Generate modules for each header under `DIR` (see [Library
+  mode][manual:library-mode])
+
+`--dry-run` shows what an `hs-bindgen` run would generate, without writing
+any files or creating any directories. It checks the output files the same way
+a real `hs-bindgen` run does, so it fails in the same cases, with the same
+message and exit code 4 (see [Exit codes](#exit-codes)): when an output file
+exists and `--overwrite-files` is not given, or when an output directory is
+missing and `--create-output-dirs` is not given. It then prints a listing on
+standard output. First comes one line per base module: the base module name, a
+colon, and the headers that contain a declaration with a binding, in the order
+in which their bindings first appear. After an empty line come the paths of
+the files that the `hs-bindgen` run would write, sorted. For example, if `a.h`
+includes `b.h` and both declare a function,
+
+```bash
+hs-bindgen-cli preprocess --dry-run --create-output-dirs --hs-output-dir out -I . --module M a.h b.h
+```
+
+prints
+
+```
+M: b.h, a.h
+
+out/M/FunPtr.hs
+out/M/Safe.hs
+out/M/Unsafe.hs
+```
+
+A `typedef` that `hs-bindgen` squashes into a type counts as a declaration
+with a binding. A header appears as it was included when that spelling finds
+it from an `-I` directory. A header that another header includes by a relative
+path, such as `../shape.h`, appears relative to the first `-I` directory that
+contains it. Macros defined by `--hash-define` or by a `-D` Clang option are in
+no header, so if they are the only bindings, the line is `M:`. If there is
+nothing to bind, there is no line for the module, and a notice says why: `No
+module for "M": there are no declarations to bind`. With `-v 3`, the dry run
+also reports each file it would write (`Would write ... to file ...`). In
+library mode, each header that gets modules has a line of its own, and so has
+the vendor module (see [Library mode][manual:library-mode]).
 
 #### Input
 
@@ -218,7 +259,7 @@ arguments:
 This list contains the same arguments you would pass to `hs-bindgen-cli
 preprocess`, in standard Haskell list syntax.
 
-The `.lhs` file can contain arbitrary content—it is simply passed to the
+The `.lhs` file can contain arbitrary content: it is simply passed to the
 preprocessor.  The preprocessor is responsible for parsing the file and
 generating Haskell code.
 
@@ -526,5 +567,6 @@ In file included from /tmp/ghc2319546_0/ghc_1.c:1:0: error:
 [manual:clang-options]: clang-options.md
 [manual:installation]: ../../installation.md
 [manual:installation-clang-vs-gcc]: ../../installation.md#clang-vs-gcc
+[manual:library-mode]: library-mode.md
 [manual:macros]: ../translation/macros.md
 [manual:selecting-and-program-slicing]: selecting-and-program-slicing.md

@@ -150,7 +150,7 @@ fromDecl ty = do
 
 typeRef :: MonadIO m => CXCursor -> C.TagKind -> m (C.Type Parse)
 typeRef decl kind =
-    C.TypeRef <$> C.prelimDeclIdAtCursor decl (C.NameKindTagged kind)
+    C.TypeRef . RefLocal <$> C.prelimDeclIdAtCursor decl (C.NameKindTagged kind)
 
 -- | Check that a struct/union declaration is visible outside a function
 -- prototype.
@@ -189,7 +189,7 @@ typeEnum decl = do
       underlying <- handle (addUnderlyingTypeContextHandler declId)
                       (cxtype =<< clang_getEnumDeclIntegerType decl)
       pure $ C.TypeEnum $ C.Ref {
-            name = declId
+            name = RefLocal declId
           , underlying = underlying
           }
 
@@ -203,7 +203,7 @@ typeTypedef curr = do
         underlying <- handle (addUnderlyingTypeContextHandler declId) $
                         getUnderlyingType curr
         pure $ C.TypeTypedef $ C.Ref {
-            name = declId
+            name = RefLocal declId
           , underlying = underlying
           }
   where

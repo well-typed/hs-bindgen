@@ -129,23 +129,29 @@ conclude declId conclusion = TypedefAnalysis $ Map.singleton declId conclusion
   Analysis proper
 -------------------------------------------------------------------------------}
 
-fromDecls :: DeclUseGraph -> [C.Decl l ResolveBindingSpecs] -> TypedefAnalysis
-fromDecls declUseGraph = mconcat . map aux
+fromDecls ::
+     (C.DeclId -> C.DeclId -> Bool)
+     -- ^ Whether two declarations share a base module.
+  -> DeclUseGraph
+  -> [C.Decl l ResolveBindingSpecs]
+  -> TypedefAnalysis
+fromDecls placedTogether declUseGraph = mconcat . map aux
   where
      aux :: C.Decl l ResolveBindingSpecs -> TypedefAnalysis
      aux decl =
          case decl.kind of
            C.DeclTypedef typedef ->
-             analyseTypedef declUseGraph decl typedef
+             analyseTypedef placedTogether declUseGraph decl typedef
            _otherwise ->
              mempty
 
 analyseTypedef ::
-      DeclUseGraph
+     (C.DeclId -> C.DeclId -> Bool)
+  -> DeclUseGraph
   -> C.Decl l ResolveBindingSpecs
   -> C.Typedef ResolveBindingSpecs
   -> TypedefAnalysis
-analyseTypedef declUseGraph typedefDecl typedef =
+analyseTypedef placedTogether declUseGraph typedefDecl typedef =
     case directPayload of
       -- The typedef is a direct alias of a tagged type: a candidate for
       -- squashing.
@@ -199,6 +205,7 @@ analyseTypedef declUseGraph typedefDecl typedef =
         | p <- payloads
         , not p.isDirect
         , p.id.name.text == typedefName
+        , placedTogether typedefDecl.id p.id
         ]
 
     shouldSquash :: TaggedPayload -> Bool
@@ -267,8 +274,10 @@ taggedPayloads = go True
   where
     go :: Bool -> C.Type ResolveBindingSpecs -> [TaggedPayload]
     go direct = \case
-        C.TypeRef declId         -> typeRef direct declId
-        C.TypeEnum ref           -> typeRef direct ref.name
+        -- A tagged type that an external binding replaces gets no name in this
+        -- @hs-bindgen@ run, so it cannot clash with the typedef ('RefExt').
+        C.TypeRef ref            -> foldMap (typeRef direct) ref
+        C.TypeEnum ref           -> foldMap (typeRef direct) ref.name
 
         -- A qualifier (e.g. @const@) is transparent: it changes neither the
         -- Haskell representation nor the mangled name, so the tagged type
@@ -294,7 +303,6 @@ taggedPayloads = go True
         -- so resolving such a clash is out of scope for this local analysis.
         C.TypeMacro{}            -> []
         C.TypeTypedef{}          -> []
-        C.TypeExtBinding{}       -> []
 
     typeRef :: Bool -> C.DeclId -> [TaggedPayload]
     typeRef isDirect declId =

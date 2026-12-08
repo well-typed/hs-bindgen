@@ -6,6 +6,7 @@
 module HsBindgen.Backend.SHs.Translation (
     translateDecls,
     translateType,
+    translateTypeLocal,
 ) where
 
 import Data.ByteString qualified as BS
@@ -25,6 +26,7 @@ import HsBindgen.Backend.SHs.AST
 import HsBindgen.Backend.SHs.AST.Expr (FBind (FBind))
 import HsBindgen.Backend.SHs.Translation.Common
 import HsBindgen.Backend.SHs.Translation.RawMacro
+import HsBindgen.Config.Prelims (BaseModuleName)
 import HsBindgen.Errors
 import HsBindgen.Frontend.Pass.Final
 import HsBindgen.Frontend.Pass.TypecheckMacros.IsPass
@@ -44,15 +46,21 @@ import HsBindgen.NameHint
   Declarations
 -------------------------------------------------------------------------------}
 
+-- | Translate the declarations of one base module
+--
+-- The base module decides which references print qualified (see
+-- 'translateType').
 translateDecls ::
      forall l. Macro.HasTypes l
   => Macro.Lang l
+  -> BaseModuleName
+     -- ^ The base module whose modules hold the declarations
   -> ByCategory_ [Hs.Decl l]
   -> ByCategory_ ([CWrapper], [SDecl])
-translateDecls macroLang = fmap go
+translateDecls macroLang currentBase = fmap go
   where
     go :: [Hs.Decl l] -> ([CWrapper], [SDecl])
-    go decls = (wrappers, map (translateDecl macroLang) decls)
+    go decls = (wrappers, map (translateDecl currentBase macroLang) decls)
       where
         wrappers = getCWrappers decls
 
@@ -68,56 +76,61 @@ getCWrappers decls = mapMaybe getCWrapper decls
           _otherCallConv         -> Nothing
       _otherDecl -> Nothing
 
-translateDecl :: Macro.HasTypes l => Macro.Lang l -> Hs.Decl l -> SDecl
-translateDecl macroLang = \case
-  Hs.DeclTypSyn               x -> translateDeclTypSyn            x
-  Hs.DeclData                 x -> translateDeclData              x
-  Hs.DeclEmpty                x -> translateDeclEmpty             x
-  Hs.DeclNewtype              x -> translateNewtype               x
-  Hs.DeclDefineInstance       x -> translateDefineInstanceDecl    x
-  Hs.DeclDeriveInstance       x -> translateDeriveInstance        x
-  Hs.DeclMacroValue           x -> translateMacroValue' macroLang x
-  Hs.DeclForeignImport        x -> translateForeignImportDecl     x
-  Hs.DeclForeignImportWrapper x -> translateForeignImportWrapper  x
-  Hs.DeclForeignImportDynamic x -> translateForeignImportDynamic  x
-  Hs.DeclFunction             x -> translateFunctionDecl          x
-  Hs.DeclPatSyn               x -> translatePatSyn                x
-  Hs.DeclCompletePragma       x -> translateCompletePragma        x
-  Hs.DeclVar                  x -> translateDeclVar               x
+translateDecl ::
+     Macro.HasTypes l
+  => BaseModuleName
+  -> Macro.Lang l
+  -> Hs.Decl l
+  -> SDecl
+translateDecl currentBase macroLang = \case
+  Hs.DeclTypSyn               x -> translateDeclTypSyn            currentBase x
+  Hs.DeclData                 x -> translateDeclData              currentBase x
+  Hs.DeclEmpty                x -> translateDeclEmpty                         x
+  Hs.DeclNewtype              x -> translateNewtype               currentBase x
+  Hs.DeclDefineInstance       x -> translateDefineInstanceDecl    currentBase x
+  Hs.DeclDeriveInstance       x -> translateDeriveInstance        currentBase x
+  Hs.DeclMacroValue           x -> translateMacroValue' currentBase macroLang x
+  Hs.DeclForeignImport        x -> translateForeignImportDecl                 x
+  Hs.DeclForeignImportWrapper x -> translateForeignImportWrapper              x
+  Hs.DeclForeignImportDynamic x -> translateForeignImportDynamic              x
+  Hs.DeclFunction             x -> translateFunctionDecl          currentBase x
+  Hs.DeclPatSyn               x -> translatePatSyn                currentBase x
+  Hs.DeclCompletePragma       x -> translateCompletePragma                    x
+  Hs.DeclVar                  x -> translateDeclVar                           x
 
-translateDeclTypSyn :: Hs.TypSyn -> SDecl
-translateDeclTypSyn d = DTypSyn $ TypeSynonym {
+translateDeclTypSyn :: BaseModuleName -> Hs.TypSyn -> SDecl
+translateDeclTypSyn currentBase d = DTypSyn $ TypeSynonym {
       name    = d.name
-    , typ     = translateType d.typ
+    , typ     = translateType currentBase d.typ
     , origin  = d.origin
     , comment = d.comment
     }
 
-translateDefineInstanceDecl :: Hs.DefineInstance -> SDecl
-translateDefineInstanceDecl defInst =
+translateDefineInstanceDecl :: BaseModuleName -> Hs.DefineInstance -> SDecl
+translateDefineInstanceDecl currentBase defInst =
     case defInst.instanceDecl of
       Hs.InstanceStaticSize name i ->
         DInst $ translateStaticSizeInstance name i defInst.comment
       Hs.InstanceReadRaw struct i ->
-        DInst $ translateReadRawInstance struct i defInst.comment
+        DInst $ translateReadRawInstance currentBase struct i defInst.comment
       Hs.InstanceWriteRaw struct i ->
-        DInst $ translateWriteRawInstance struct i defInst.comment
+        DInst $ translateWriteRawInstance currentBase struct i defInst.comment
       Hs.InstanceStorable struct i ->
-        DInst $ translateStorableInstance struct i defInst.comment
+        DInst $ translateStorableInstance currentBase struct i defInst.comment
       Hs.InstanceHasCField i ->
-        DInst $ translateHasCFieldInstance i defInst.comment
+        DInst $ translateHasCFieldInstance currentBase i defInst.comment
       Hs.InstanceHasCBitfield i ->
-        DInst $ translateHasCBitfieldInstance i defInst.comment
+        DInst $ translateHasCBitfieldInstance currentBase i defInst.comment
       Hs.InstanceHasField i ->
-        DInst $ translateHasFieldInstance i defInst.comment
+        DInst $ translateHasFieldInstance currentBase i defInst.comment
       Hs.InstanceHasFieldCompat i ->
-        DInst $ translateHasFieldCompatInstance i defInst.comment
+        DInst $ translateHasFieldCompatInstance currentBase i defInst.comment
       Hs.InstanceHasFieldPtr i ->
-        DInst $ translateHasFieldPtrInstance i defInst.comment
+        DInst $ translateHasFieldPtrInstance currentBase i defInst.comment
       Hs.InstanceHasFlam struct i ->
         DInst Instance{
             clss    = Inst.Flam_Offset
-          , args    = [ translateType i.typ, TCon struct.name ]
+          , args    = [ translateType currentBase i.typ, TCon struct.name ]
           , super   = []
           , types   = []
           , comment = defInst.comment
@@ -128,7 +141,7 @@ translateDefineInstanceDecl defInst =
           }
       Hs.InstanceCEnum struct i ->
         DInst $
-          translateCEnumInstance
+          translateCEnumInstance currentBase
             struct
             i.fieldType
             i.valueNames
@@ -144,7 +157,7 @@ translateDefineInstanceDecl defInst =
       Hs.InstanceToFunPtr inst ->
         DInst Instance{
             clss    = Inst.ToFunPtr
-          , args    = [translateType inst.typ]
+          , args    = [translateType currentBase inst.typ]
           , super   = []
           , types   = []
           , comment = defInst.comment
@@ -156,7 +169,7 @@ translateDefineInstanceDecl defInst =
       Hs.InstanceFromFunPtr inst ->
         DInst Instance{
             clss    = Inst.FromFunPtr
-          , args    = [translateType inst.typ]
+          , args    = [translateType currentBase inst.typ]
           , super   = []
           , types   = []
           , comment = defInst.comment
@@ -166,8 +179,8 @@ translateDefineInstanceDecl defInst =
                       ]
           }
 
-translateDeclData :: Hs.Struct -> SDecl
-translateDeclData struct = DRecord Record{
+translateDeclData :: BaseModuleName -> Hs.Struct -> SDecl
+translateDeclData currentBase struct = DRecord Record{
       typ     = struct.name
     , con     = struct.constr
     , deriv   = []
@@ -178,7 +191,7 @@ translateDeclData struct = DRecord Record{
     , fields  = [
           Field{
               name    = f.name
-            , typ     = translateType f.typ
+            , typ     = translateType currentBase f.typ
             , origin  = f.origin
             , comment = f.comment
             }
@@ -193,8 +206,8 @@ translateDeclEmpty d = DEmptyData EmptyData{
     , comment = d.comment
     }
 
-translateNewtype :: Hs.Newtype -> SDecl
-translateNewtype n = DNewtype Newtype{
+translateNewtype :: BaseModuleName -> Hs.Newtype -> SDecl
+translateNewtype currentBase n = DNewtype Newtype{
       name    = n.name
     , con     = n.constr
     , origin  = n.origin
@@ -202,37 +215,53 @@ translateNewtype n = DNewtype Newtype{
     , comment = n.comment
     , field   = Field {
           name    = n.field.name
-        , typ     = translateType n.field.typ
+        , typ     = translateType currentBase n.field.typ
         , origin  = n.field.origin
         , comment = n.field.comment
         }
     }
 
-translateDeriveInstance :: Hs.DeriveInstance -> SDecl
-translateDeriveInstance deriv = DDerivingInstance DerivingInstance {
-      strategy = fmap translateType deriv.strategy
+translateDeriveInstance :: BaseModuleName -> Hs.DeriveInstance -> SDecl
+translateDeriveInstance currentBase deriv = DDerivingInstance DerivingInstance {
+      strategy = fmap (translateType currentBase) deriv.strategy
     , typ      = TApp (TClass deriv.clss) (TCon deriv.name)
     , comment  = deriv.comment
     }
 
 translateMacroValue' ::
      Macro.HasTypes l
-  => Macro.Lang l
+  => BaseModuleName
+  -> Macro.Lang l
   -> Hs.MacroBinding l
   -> SDecl
-translateMacroValue' macroLang macro = DBinding $ case macro.value of
+translateMacroValue' currentBase macroLang macro =
+  DBinding $ case macro.value of
     Hs.MacroValueTranslated value ->
       withCLiteralComment $
       macroLang.translateValue
         macro.name
-        (fmap macroIdToHsName value.body)
+        (fmap macroIdToExpr value.body)
         macro.comment
     Hs.MacroValueRaw raw ->
       rawMacroBinding macro.name raw macro.comment
   where
-    macroIdToHsName :: Id Final -> Hs.TermName
-    macroIdToHsName namePair =
-        Hs.ExportedName $ Hs.assertNs (Proxy @Hs.NsVar) namePair.hsName
+    -- | The expression that refers to another macro
+    --
+    -- The rule is the one of 'translateType'. A macro of the base module being
+    -- generated is in scope unqualified ('EFree'). A macro of another base
+    -- module prints qualified ('ERef' with 'RefLocal').
+    --
+    -- Issue #423 would add @'ERef' ('RefExt' extRef)@, for a variable that an
+    -- external binding replaces.
+    macroIdToExpr :: Id Final -> ClosedExpr
+    macroIdToExpr declIdPair
+        | ident.baseModule /= currentBase
+        = ERef (RefLocal ident)
+        | otherwise
+        = EFree $ Hs.ExportedName $ Hs.assertNs (Proxy @Hs.NsVar) ident.name
+      where
+        ident :: Hs.Identifier
+        ident = declIdPair.hsIdent
 
 -- | Augment a macro binding's Haddock comment with the C literal representation
 -- when the binding body is a character or string literal.
@@ -307,10 +336,10 @@ translateForeignImportDynamic importDyn = DForeignImport ForeignImport{
     , safety     = Safe
     }
 
-translateFunctionDecl :: Hs.FunctionDecl -> SDecl
-translateFunctionDecl functionDecl = DBinding Binding{
-      parameters = map translateFunctionParam functionDecl.parameters
-    , result     = Result (translateType functionDecl.result) Nothing
+translateFunctionDecl :: BaseModuleName -> Hs.FunctionDecl -> SDecl
+translateFunctionDecl currentBase functionDecl = DBinding Binding{
+      parameters = map (translateFunctionParam currentBase) functionDecl.parameters
+    , result     = Result (translateType currentBase functionDecl.result) Nothing
       -- The other fields are copied as-is
     , name       = functionDecl.name
     , body       = functionDecl.body
@@ -318,15 +347,15 @@ translateFunctionDecl functionDecl = DBinding Binding{
     , comment    = functionDecl.comment
     }
 
-translateFunctionParam :: Hs.FunctionParameter Hs.Type -> Parameter
-translateFunctionParam param = Parameter {
-      typ     = translateType param.typ
+translateFunctionParam :: BaseModuleName -> Hs.FunctionParameter Hs.Type -> Parameter
+translateFunctionParam currentBase param = Parameter {
+      typ     = translateType currentBase param.typ
     , comment = param.comment
     }
 
-translatePatSyn :: Hs.PatSyn -> SDecl
-translatePatSyn patSyn = DPatternSynonym PatternSynonym{
-      typ     = translateType patSyn.typ
+translatePatSyn :: BaseModuleName -> Hs.PatSyn -> SDecl
+translatePatSyn currentBase patSyn = DPatternSynonym PatternSynonym{
+      typ     = translateType currentBase patSyn.typ
     , rhs     =
       case patSyn.constr of
         Just c -> PEApps c [PELit patSyn.value]
@@ -364,29 +393,55 @@ translateHsPrimType = \case
     Hs.PrimCFloat  -> tBindgenGlobal CFloat_type
     Hs.PrimCDouble -> tBindgenGlobal CDouble_type
 
-translateType :: Hs.Type -> ClosedType
-translateType = \case
-    Hs.PrimType t           -> translateHsPrimType t
-    Hs.TypRef r             -> TCon r
-    Hs.ConstArray n t       -> tBindgenGlobal ConstantArray_type `TApp` TLit n `TApp` (translateType t)
-    Hs.IncompleteArray t    -> tBindgenGlobal IncompleteArray_type `TApp` (translateType t)
-    Hs.PtrArrayElem t       -> tBindgenGlobal Foreign_Ptr_type `TApp` (tBindgenGlobal IsArray_Elem `TApp` translateType t)
-    Hs.PtrConstArrayElem t  -> tBindgenGlobal PtrConst_type `TApp` (tBindgenGlobal IsArray_Elem `TApp` translateType t)
-    Hs.Ptr t                -> TApp (tBindgenGlobal Foreign_Ptr_type) (translateType t)
-    Hs.FunPtr t             -> TApp (tBindgenGlobal Foreign_FunPtr_type) (translateType t)
-    Hs.PtrConst t           -> TApp (tBindgenGlobal PtrConst_type) (translateType t)
-    Hs.IO t                 -> TApp (tBindgenGlobal IO_type) (translateType t)
-    Hs.Fun a b              -> TFun (translateType a) (translateType b)
-    Hs.ExtBinding r _c _hs  -> TExt r
-    Hs.ByteArray            -> tBindgenGlobal ByteArray_type
-    Hs.SizedByteArray n m   -> tBindgenGlobal SizedByteArray_type `TApp` TLit n `TApp` TLit m
-    Hs.Block t              -> tBindgenGlobal Block_type `TApp` translateType t
-    Hs.ComplexType t        -> TApp (tBindgenGlobal Complex_type) (translateType (Hs.PrimType t))
-    Hs.StrLit s             -> TStrLit s
-    Hs.WithFlam x y         ->
-      TApp (TApp (tBindgenGlobal Flam_WithFlam_type) (translateType x)) (translateType y)
-    Hs.EquivStorable t      -> TApp (tBindgenGlobal EquivStorable_type) (translateType t)
-    Hs.IsStructViaReadRaw t -> TApp (tBindgenGlobal IsStructViaReadRaw_type) (translateType t)
+-- | Translate a type for a module of the given base module
+--
+-- Every module of a base module sees the types of that base module without
+-- qualification: the types module defines them, and the other modules import
+-- the types module whole. So a type of the same base module becomes a bare
+-- 'TCon'. A type of another base module becomes a 'TRef' that holds its
+-- identifier ('RefLocal'). It prints qualified with that base module's types
+-- module ('refModule'), and the module that uses it imports that module.
+translateType :: BaseModuleName -> Hs.Type -> ClosedType
+translateType currentBase = translateType' (Just currentBase)
+
+-- | Like 'translateType', but renders every type reference as a bare name,
+-- whatever module defines it
+--
+-- Use it for text that is never compiled, such as a type signature in a
+-- Haddock comment.
+translateTypeLocal :: Hs.Type -> ClosedType
+translateTypeLocal = translateType' Nothing
+
+translateType' :: Maybe BaseModuleName -> Hs.Type -> ClosedType
+translateType' mCurrentBase = go
+  where
+    go :: Hs.Type -> ClosedType
+    go = \case
+      Hs.PrimType t           -> translateHsPrimType t
+      Hs.TypRef ident
+        | Just currentBase <- mCurrentBase
+        , ident.baseModule /= currentBase -> TRef (RefLocal ident)
+        | otherwise ->
+            TCon (Hs.assertNs (Proxy @Hs.NsTypeConstr) ident.name)
+      Hs.ConstArray n t        -> tBindgenGlobal ConstantArray_type `TApp` TLit n `TApp` go t
+      Hs.IncompleteArray t     -> tBindgenGlobal IncompleteArray_type `TApp` go t
+      Hs.PtrArrayElem t        -> tBindgenGlobal Foreign_Ptr_type `TApp` (tBindgenGlobal IsArray_Elem `TApp` go t)
+      Hs.PtrConstArrayElem t   -> tBindgenGlobal PtrConst_type `TApp` (tBindgenGlobal IsArray_Elem `TApp` go t)
+      Hs.Ptr t                 -> TApp (tBindgenGlobal Foreign_Ptr_type) (go t)
+      Hs.FunPtr t              -> TApp (tBindgenGlobal Foreign_FunPtr_type) (go t)
+      Hs.PtrConst t            -> TApp (tBindgenGlobal PtrConst_type) (go t)
+      Hs.IO t                  -> TApp (tBindgenGlobal IO_type) (go t)
+      Hs.Fun a b               -> TFun (go a) (go b)
+      Hs.ExtBinding r _c _hs   -> TRef (RefExt r)
+      Hs.ByteArray             -> tBindgenGlobal ByteArray_type
+      Hs.SizedByteArray n m    -> tBindgenGlobal SizedByteArray_type `TApp` TLit n `TApp` TLit m
+      Hs.Block t               -> tBindgenGlobal Block_type `TApp` go t
+      Hs.ComplexType t         -> TApp (tBindgenGlobal Complex_type) (go (Hs.PrimType t))
+      Hs.StrLit s              -> TStrLit s
+      Hs.WithFlam x y          ->
+        TApp (TApp (tBindgenGlobal Flam_WithFlam_type) (go x)) (go y)
+      Hs.EquivStorable t       -> TApp (tBindgenGlobal EquivStorable_type) (go t)
+      Hs.IsStructViaReadRaw t  -> TApp (tBindgenGlobal IsStructViaReadRaw_type) (go t)
 
 {-------------------------------------------------------------------------------
   FFI types
@@ -405,7 +460,7 @@ translateFFIResType = \case
 
 translateFFIType :: Hs.FFIType -> ClosedType
 translateFFIType = \case
-    Hs.FFIExternal r -> TExt r
+    Hs.FFIExternal r -> TRef (RefExt r)
     Hs.FFIPtrVoid -> TApp (tBindgenGlobal Foreign_Ptr_type) (tBindgenGlobal Void_type)
     Hs.FFIFunPtrVoid -> TApp (tBindgenGlobal Foreign_FunPtr_type) (tBindgenGlobal Void_type)
     Hs.FFIPrimCChar -> tBindgenGlobal CChar_type
@@ -445,11 +500,12 @@ translateStaticSizeInstance name inst mbComment = Instance{
     }
 
 translateReadRawInstance ::
-     Hs.Struct
+     BaseModuleName
+  -> Hs.Struct
   -> Hs.ReadRawInstance
   -> Maybe HsDoc.Comment
   -> Instance
-translateReadRawInstance struct inst mbComment = Instance{
+translateReadRawInstance currentBase struct inst mbComment = Instance{
       clss    = Inst.ReadRaw
     , args    = [TCon struct.name]
     , super   = []
@@ -458,14 +514,15 @@ translateReadRawInstance struct inst mbComment = Instance{
     , decs    = [(bindgenGlobalTerm ReadRaw_readRaw, readRaw)]
     }
   where
-    readRaw = lambda (idiom structCon translateReadRawCField) inst.readRaw
+    readRaw = lambda (idiom structCon (translateReadRawCField currentBase)) inst.readRaw
 
 translateWriteRawInstance ::
-     Hs.Struct
+     BaseModuleName
+  -> Hs.Struct
   -> Hs.WriteRawInstance
   -> Maybe HsDoc.Comment
   -> Instance
-translateWriteRawInstance struct inst mbComment = Instance{
+translateWriteRawInstance currentBase struct inst mbComment = Instance{
       clss    = Inst.WriteRaw
     , args    = [TCon struct.name]
     , super   = []
@@ -476,35 +533,35 @@ translateWriteRawInstance struct inst mbComment = Instance{
   where
     writeRaw =
       lambda
-        (lambda (translateElimStruct (doAll translateWriteRawCField)))
+        (lambda (translateElimStruct (doAll (translateWriteRawCField currentBase))))
         inst.writeRaw
 
-translateReadRawCField :: Hs.ReadRawCField ctx -> SExpr ctx
-translateReadRawCField = \case
+translateReadRawCField :: BaseModuleName -> Hs.ReadRawCField ctx -> SExpr ctx
+translateReadRawCField currentBase = \case
     Hs.ReadRawCField field ptr ->
       appMany HasCField_readRaw [
-          eBindgenGlobal Proxy_constructor `ETypeApp` translateType field
+          eBindgenGlobal Proxy_constructor `ETypeApp` translateType currentBase field
         , EBound ptr
         ]
     Hs.ReadRawCBitfield field ptr ->
       appMany HasCBitfield_peek [
-          eBindgenGlobal Proxy_constructor `ETypeApp` translateType field
+          eBindgenGlobal Proxy_constructor `ETypeApp` translateType currentBase field
         , EBound ptr
         ]
     Hs.ReadRawByteOff ptr i ->
       appMany ReadRaw_readRawByteOff [EBound ptr, eInt i]
 
-translateWriteRawCField :: Hs.WriteRawCField ctx -> SExpr ctx
-translateWriteRawCField = \case
+translateWriteRawCField :: BaseModuleName -> Hs.WriteRawCField ctx -> SExpr ctx
+translateWriteRawCField currentBase = \case
     Hs.WriteRawCField field ptr x ->
       appMany HasCField_writeRaw [
-          eBindgenGlobal Proxy_constructor `ETypeApp` translateType field
+          eBindgenGlobal Proxy_constructor `ETypeApp` translateType currentBase field
         , EBound ptr
         , EBound x
         ]
     Hs.WriteRawCBitfield field ptr x ->
       appMany HasCBitfield_poke [
-          eBindgenGlobal Proxy_constructor `ETypeApp` translateType field
+          eBindgenGlobal Proxy_constructor `ETypeApp` translateType currentBase field
         , EBound ptr
         , EBound x
         ]
@@ -516,11 +573,12 @@ translateWriteRawCField = \case
 -------------------------------------------------------------------------------}
 
 translateStorableInstance ::
-     Hs.Struct
+     BaseModuleName
+  -> Hs.Struct
   -> Hs.StorableInstance
   -> Maybe HsDoc.Comment
   -> Instance
-translateStorableInstance struct inst mbComment = Instance{
+translateStorableInstance currentBase struct inst mbComment = Instance{
       clss    = Inst.Storable
     , args    = [TCon struct.name]
     , super   = []
@@ -534,23 +592,37 @@ translateStorableInstance struct inst mbComment = Instance{
         ]
     }
   where
-    peek = lambda (idiom structCon translatePeekCField) inst.peek
-    poke = lambda (lambda (translateElimStruct (doAll translatePokeCField))) inst.poke
+    peek = lambda (idiom structCon (translatePeekCField currentBase)) inst.peek
+    poke = lambda (lambda (translateElimStruct (doAll (translatePokeCField currentBase)))) inst.poke
 
-translatePeekCField :: Hs.PeekCField ctx -> SExpr ctx
-translatePeekCField (Hs.PeekCField field ptr) =
-    appMany HasCField_peek [eBindgenGlobal Proxy_constructor `ETypeApp` translateType field, EBound ptr]
-translatePeekCField (Hs.PeekCBitfield field ptr) =
-    appMany HasCBitfield_peek [eBindgenGlobal Proxy_constructor `ETypeApp` translateType field, EBound ptr]
-translatePeekCField (Hs.PeekByteOff ptr i) =
+translatePeekCField :: BaseModuleName -> Hs.PeekCField ctx -> SExpr ctx
+translatePeekCField currentBase (Hs.PeekCField field ptr) =
+    appMany HasCField_peek [
+        eBindgenGlobal Proxy_constructor `ETypeApp` translateType currentBase field
+      , EBound ptr
+      ]
+translatePeekCField currentBase (Hs.PeekCBitfield field ptr) =
+    appMany HasCBitfield_peek [
+        eBindgenGlobal Proxy_constructor `ETypeApp` translateType currentBase field
+      , EBound ptr
+      ]
+translatePeekCField _currentBase (Hs.PeekByteOff ptr i) =
     appMany Storable_peekByteOff [EBound ptr, eInt i]
 
-translatePokeCField :: Hs.PokeCField ctx -> SExpr ctx
-translatePokeCField (Hs.PokeCField field ptr x) =
-    appMany HasCField_poke [eBindgenGlobal Proxy_constructor `ETypeApp` translateType field, EBound ptr, EBound x]
-translatePokeCField (Hs.PokeCBitfield field ptr x) =
-    appMany HasCBitfield_poke [eBindgenGlobal Proxy_constructor `ETypeApp` translateType field, EBound ptr, EBound x]
-translatePokeCField (Hs.PokeByteOff ptr i x) =
+translatePokeCField :: BaseModuleName -> Hs.PokeCField ctx -> SExpr ctx
+translatePokeCField currentBase (Hs.PokeCField field ptr x) =
+    appMany HasCField_poke [
+        eBindgenGlobal Proxy_constructor `ETypeApp` translateType currentBase field
+      , EBound ptr
+      , EBound x
+      ]
+translatePokeCField currentBase (Hs.PokeCBitfield field ptr x) =
+    appMany HasCBitfield_poke [
+        eBindgenGlobal Proxy_constructor `ETypeApp` translateType currentBase field
+      , EBound ptr
+      , EBound x
+      ]
+translatePokeCField _currentBase (Hs.PokeByteOff ptr i x) =
     appMany Storable_pokeByteOff [EBound ptr, eInt i, EBound x]
 
 {-------------------------------------------------------------------------------
@@ -558,10 +630,11 @@ translatePokeCField (Hs.PokeByteOff ptr i x) =
 -------------------------------------------------------------------------------}
 
 translateHasCFieldInstance ::
-     Hs.HasCFieldInstance
+     BaseModuleName
+  -> Hs.HasCFieldInstance
   -> Maybe HsDoc.Comment
   -> Instance
-translateHasCFieldInstance inst mbComment = Instance {
+translateHasCFieldInstance currentBase inst mbComment = Instance {
       clss    = Inst.HasCField
     , args    = [parent, fieldLit]
     , super   = []
@@ -575,9 +648,9 @@ translateHasCFieldInstance inst mbComment = Instance {
                 ]
     }
   where
-    parent    = translateType inst.parentType
-    fieldLit  = translateType $ Hs.StrLit $ Hs.nameToStr inst.fieldName
-    fieldType = translateType inst.cFieldType
+    parent    = translateType currentBase inst.parentType
+    fieldLit  = translateType currentBase $ Hs.StrLit $ Hs.nameToStr inst.fieldName
+    fieldType = translateType currentBase inst.cFieldType
     o         = fromIntegral inst.fieldOffset
 
 {-------------------------------------------------------------------------------
@@ -585,10 +658,11 @@ translateHasCFieldInstance inst mbComment = Instance {
 -------------------------------------------------------------------------------}
 
 translateHasCBitfieldInstance ::
-     Hs.HasCBitfieldInstance
+     BaseModuleName
+  -> Hs.HasCBitfieldInstance
   -> Maybe HsDoc.Comment
   -> Instance
-translateHasCBitfieldInstance inst mbComment = Instance{
+translateHasCBitfieldInstance currentBase inst mbComment = Instance{
       clss    = Inst.HasCBitfield
     , args    = [parent, fieldLit]
     , super   = []
@@ -606,9 +680,9 @@ translateHasCBitfieldInstance inst mbComment = Instance{
                 ]
     }
   where
-    parent    = translateType inst.parentType
-    fieldLit  = translateType $ Hs.StrLit $ Hs.nameToStr inst.fieldName
-    fieldType = translateType inst.cBitfieldType
+    parent    = translateType currentBase inst.parentType
+    fieldLit  = translateType currentBase $ Hs.StrLit $ Hs.nameToStr inst.fieldName
+    fieldType = translateType currentBase inst.cBitfieldType
     o         = fromIntegral inst.bitOffset
     w         = fromIntegral inst.bitWidth
 
@@ -617,10 +691,11 @@ translateHasCBitfieldInstance inst mbComment = Instance{
 -------------------------------------------------------------------------------}
 
 translateHasFieldInstance ::
-     Hs.HasFieldInstance
+     BaseModuleName
+  -> Hs.HasFieldInstance
   -> Maybe HsDoc.Comment
   -> Instance
-translateHasFieldInstance inst mbComment = Instance{
+translateHasFieldInstance currentBase inst mbComment = Instance{
       clss   = Inst.HasField
     , args    = [fieldLit, parent, tyTypeVar]
     , types   = []
@@ -632,9 +707,9 @@ translateHasFieldInstance inst mbComment = Instance{
                 ]
     }
   where
-    parent    = translateType inst.parentType
-    field     = translateType inst.fieldType
-    fieldLit  = translateType $ Hs.StrLit $ Hs.nameToStr inst.fieldName
+    parent    = translateType currentBase inst.parentType
+    field     = translateType currentBase inst.fieldType
+    fieldLit  = translateType currentBase $ Hs.StrLit $ Hs.nameToStr inst.fieldName
 
     -- This is not actually a free type variable.
     tyTypeVar = TFree $ Hs.UnsafeName "ty"
@@ -647,8 +722,8 @@ translateHasFieldInstance inst mbComment = Instance{
           `EApp` EIntegral (fromIntegral bitOffset) Nothing
           `EApp` EIntegral (fromIntegral bitWidth) Nothing
       Hs.HasFieldImplIndirect {nameTopToAnon, nameAnonToTarget} ->
-        let strLitTopToAnon    = translateType (Hs.StrLit (Hs.nameToStr nameTopToAnon))
-            strLitAnonToTarget = translateType (Hs.StrLit (Hs.nameToStr nameAnonToTarget)) in
+        let strLitTopToAnon    = translateType currentBase (Hs.StrLit (Hs.nameToStr nameTopToAnon))
+            strLitAnonToTarget = translateType currentBase (Hs.StrLit (Hs.nameToStr nameAnonToTarget)) in
         ELam (NameHint "x") $
           EApp (eBindgenGlobal HasField_getField `ETypeApp` strLitAnonToTarget)
                (eBindgenGlobal HasField_getField `ETypeApp` strLitTopToAnon `EApp` EBound IZ)
@@ -658,10 +733,11 @@ translateHasFieldInstance inst mbComment = Instance{
 -------------------------------------------------------------------------------}
 
 translateHasFieldCompatInstance ::
-     Hs.HasFieldCompatInstance
+     BaseModuleName
+  -> Hs.HasFieldCompatInstance
   -> Maybe HsDoc.Comment
   -> Instance
-translateHasFieldCompatInstance inst mbComment = Instance{
+translateHasFieldCompatInstance currentBase inst mbComment = Instance{
       clss   = Inst.HasFieldCompat
     , args    = [fieldLit, parent, tyTypeVar]
     , types   = []
@@ -676,9 +752,9 @@ translateHasFieldCompatInstance inst mbComment = Instance{
                 ]
     }
   where
-    parent    = translateType inst.parentType
-    field     = translateType inst.fieldType
-    fieldLit  = translateType $ Hs.StrLit $ Hs.nameToStr inst.fieldName
+    parent    = translateType currentBase inst.parentType
+    field     = translateType currentBase inst.fieldType
+    fieldLit  = translateType currentBase $ Hs.StrLit $ Hs.nameToStr inst.fieldName
 
     -- TODO <https://github.com/well-typed/hs-bindgen/issues/1287>
     -- This is not actually a free type variable.
@@ -719,8 +795,8 @@ translateHasFieldCompatInstance inst mbComment = Instance{
               `EApp` (EBound (IS IZ))
               )
           Hs.HasFieldCompatImplIndirect {nameTopToAnon, nameAnonToTarget} ->
-            let strLitTopToAnon = translateType (Hs.StrLit (Hs.nameToStr nameTopToAnon))
-                strLitAnonToTarget = translateType (Hs.StrLit (Hs.nameToStr nameAnonToTarget)) in
+            let strLitTopToAnon = translateType currentBase (Hs.StrLit (Hs.nameToStr nameTopToAnon))
+                strLitAnonToTarget = translateType currentBase (Hs.StrLit (Hs.nameToStr nameAnonToTarget)) in
             ELam (NameHint "y")
               (
                      (          eBindgenGlobal HasFieldCompat_modifyField
@@ -741,7 +817,7 @@ translateHasFieldCompatInstance inst mbComment = Instance{
         mkFBindIdentity :: Hs.Name Hs.NsVar -> FBind (S (S n))
         mkFBindIdentity fieldName = FBind (Hs.nameToStr fieldName) $
                       eBindgenGlobal HasField_getField
-            `ETypeApp` (translateType (Hs.StrLit (Hs.nameToStr fieldName)))
+            `ETypeApp` (translateType currentBase (Hs.StrLit (Hs.nameToStr fieldName)))
             `EApp`      EBound (IS IZ)
 
 {-------------------------------------------------------------------------------
@@ -749,10 +825,11 @@ translateHasFieldCompatInstance inst mbComment = Instance{
 -------------------------------------------------------------------------------}
 
 translateHasFieldPtrInstance ::
-     Hs.HasFieldPtrInstance
+     BaseModuleName
+  -> Hs.HasFieldPtrInstance
   -> Maybe HsDoc.Comment
   -> Instance
-translateHasFieldPtrInstance inst mbComment = Instance{
+translateHasFieldPtrInstance currentBase inst mbComment = Instance{
       clss   = Inst.HasField
     , args    = [fieldLit, parentPtr, tyPtr]
     , types   = []
@@ -776,10 +853,10 @@ translateHasFieldPtrInstance inst mbComment = Instance{
           , tBindgenGlobal HasCBitfield_BitfieldPtr_type `TApp` tyTypeVar
           )
 
-    parent    = translateType inst.parentType
+    parent    = translateType currentBase inst.parentType
     parentPtr = tBindgenGlobal Foreign_Ptr_type `TApp` parent
-    field     = translateType inst.fieldType
-    fieldLit  = translateType $ Hs.StrLit $ Hs.nameToStr inst.fieldName
+    field     = translateType currentBase inst.fieldType
+    fieldLit  = translateType currentBase $ Hs.StrLit $ Hs.nameToStr inst.fieldName
 
     -- TODO <https://github.com/well-typed/hs-bindgen/issues/1287>
     -- This is not actually a free type variable.
@@ -804,17 +881,18 @@ translateDeclVar var = DBinding Binding{
 -------------------------------------------------------------------------------}
 
 translateCEnumInstance ::
-     Hs.Struct
+     BaseModuleName
+  -> Hs.Struct
   -> Hs.Type
   -> Map Integer (NonEmpty String)
   -> Bool
   -> Maybe HsDoc.Comment
   -> Instance
-translateCEnumInstance struct fTyp vMap isSequential mbComment = Instance {
+translateCEnumInstance currentBase struct fTyp vMap isSequential mbComment = Instance {
       clss    = Inst.CEnum
     , args    = [tcon]
     , super   = []
-    , types   = [(bindgenGlobalType CEnumZ_type, [tcon], translateType fTyp)]
+    , types   = [(bindgenGlobalType CEnumZ_type, [tcon], translateType currentBase fTyp)]
     , comment = mbComment
     , decs    = map (first bindgenGlobalTerm) [
           (CEnum_toCEnum            , ECon struct.constr)
@@ -840,7 +918,7 @@ translateCEnumInstance struct fTyp vMap isSequential mbComment = Instance {
     fnameStr = Hs.nameToStr fname
 
     fromCEnumE :: ClosedExpr
-    fromCEnumE = eBindgenGlobal HasField_getField `ETypeApp` translateType (Hs.StrLit fnameStr)
+    fromCEnumE = eBindgenGlobal HasField_getField `ETypeApp` translateType currentBase (Hs.StrLit fnameStr)
 
     declaredValuesE :: SExpr ctx
     declaredValuesE = EApp (eBindgenGlobal CEnum_declaredValuesFromList) $ EList [

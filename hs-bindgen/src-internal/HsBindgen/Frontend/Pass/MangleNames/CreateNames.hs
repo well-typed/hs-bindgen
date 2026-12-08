@@ -97,7 +97,7 @@ instance PassMacro CreateNames where
 instance PassExtBinding CreateNames where
   type ExtBinding CreateNames = BindingSpec.ResolvedExtBinding
 
-  extBindingId _ = (.cName)
+  extBindingDeclId _ = (.cName)
 
 instance PassCommentDecl CreateNames where
   type CommentDecl CreateNames = Maybe (C.Comment CreateNames)
@@ -213,7 +213,7 @@ createNames ::
      , [(C.DeclId, DelayedMangleNamesMsg)]
      )
 createNames td mc strategy decls = (
-      map (snd . snd) successes
+      [ decl | (_cName, _hsName, (_scopedNamePairs, decl)) <- successes ]
     , squashes
     , nameMap
     , nameMapDups
@@ -244,7 +244,7 @@ createNames td mc strategy decls = (
     perDecl decl = (,map (decl.id,) msgs) $ case nameResult of
         CnFailure err      -> CnFailure err
         CnSquashed nC nH s -> CnSquashed nC nH s
-        CnMangled name ()  -> createNamesWithin env name decl
+        CnMangled _ nH ()  -> createNamesWithin env nH decl
       where
         nameResult :: CreateNamesResult ()
         msgs       :: [DelayedMangleNamesMsg]
@@ -252,7 +252,7 @@ createNames td mc strategy decls = (
 
     failures  :: [MangleNamesFailure]
     squashes  :: [(C.DeclId, Hs.Name Hs.NsTypeConstr, TypedefAnalysis.Squash)]
-    successes :: [(DeclIdPair, ([ScopedNamePair], C.Decl l CreateNames))]
+    successes :: [(C.DeclId, Hs.SomeName, ([ScopedNamePair], C.Decl l CreateNames))]
     (failures, squashes, successes) = partitionCreateNamesResults results
 
     nameMap :: NameMap
@@ -261,11 +261,8 @@ createNames td mc strategy decls = (
          map fromSuccess successes
       ++ map fromSquash squashes
       where
-        fromSuccess (declIdPair, (scopedNamePairs, _)) = (declIdPair, scopedNamePairs)
-        fromSquash (cN, hN, _)                         = (declIdPair, scopedNamePairs)
-          where
-            declIdPair = DeclIdPair cN (Hs.demoteNs hN)
-            scopedNamePairs = []
+        fromSuccess (cN, hN, (scopedNamePairs, _)) = (cN, hN, scopedNamePairs)
+        fromSquash (cN, hN, _)                     = (cN, Hs.demoteNs hN, [])
 
 nameForDecl ::
      TypedefAnalysis
@@ -347,11 +344,8 @@ nameForDecl td mc specifiedNames decl =
     failWith :: MangleNamesCreationError -> (CreateNamesResult a, [DelayedMangleNamesMsg])
     failWith err = (CnFailure $ toFailure decl (MangleNamesCreationError err), [])
 
-    getPair :: Hs.SingNamespace ns => Hs.Name ns -> DeclIdPair
-    getPair = DeclIdPair declId . Hs.demoteNs
-
     succeedWith :: Hs.SingNamespace ns => Hs.Name ns -> CreateNamesResult ()
-    succeedWith n = CnMangled (getPair n) ()
+    succeedWith n = CnMangled declId (Hs.demoteNs n) ()
 
     mangleType :: Text -> Either MangleNamesCreationError (Hs.Name Hs.NsTypeConstr)
     mangleType d =
@@ -396,34 +390,34 @@ mkName ns candidate = do
 data CreateNamesResult a =
       CnFailure   MangleNamesFailure
     | CnSquashed  C.DeclId (Hs.Name Hs.NsTypeConstr) TypedefAnalysis.Squash
-    | CnMangled   DeclIdPair a
+    | CnMangled   C.DeclId Hs.SomeName a
 
 partitionCreateNamesResults ::
      [CreateNamesResult a]
   -> ( [MangleNamesFailure]
      , [(C.DeclId, Hs.Name Hs.NsTypeConstr, TypedefAnalysis.Squash)]
-     , [(DeclIdPair, a)] )
+     , [(C.DeclId, Hs.SomeName, a)] )
 partitionCreateNamesResults = rev . Foldable.foldl' aux ([], [], [])
   where
     aux (fs, ss, ds) = \case
-      CnFailure  f       -> (f:fs, ss,           ds      )
-      CnSquashed cN hN s -> (fs,   (cN,hN,s):ss, ds      )
-      CnMangled  n d     -> (fs,   ss,           (n,d):ds)
+      CnFailure  f       -> (f:fs, ss,           ds         )
+      CnSquashed cN hN s -> (fs,   (cN,hN,s):ss, ds         )
+      CnMangled  cN hN d -> (fs,   ss,           (cN,hN,d):ds)
 
     rev (fs, ss, ds) = (reverse fs, reverse ss, reverse ds)
 
--- | Create the within-declaration names of a declaration whose top-level name
--- ('hsName') has already been chosen in step 1a.
+-- | Create the within-declaration names of a declaration whose top-level
+-- Haskell name, the second argument, has already been chosen in step 1a.
 createNamesWithin ::
      Macro.HasTypes l
   => CreateEnv
-  -> DeclIdPair
+  -> Hs.SomeName
   -> C.Decl l ResolveBindingSpecs
   -> CreateNamesResult ([ScopedNamePair], C.Decl l CreateNames)
-createNamesWithin env declIdPair decl =
-    case runCreate env emptyCreateSt (createDeclKind declIdPair.hsName.text decl.kind) of
+createNamesWithin env hsName decl =
+    case runCreate env emptyCreateSt (createDeclKind hsName.text decl.kind) of
       (Left err, _)   -> CnFailure $ toFailure decl (MangleNamesCreationError err)
-      (Right kind, st) -> CnMangled declIdPair (
+      (Right kind, st) -> CnMangled decl.id hsName (
           st.scopedNames
         , C.coercePassDeclWith kind decl.ann decl
         )
@@ -599,7 +593,6 @@ createImplicitField ::
   -> CreateE (C.ImplicitField CreateNames)
 createImplicitField hsName field = do
     name'     <- createFieldName hsName field.info.name
-    typRef'   <- createAnonRef field.typRef
     indirect' <- mapM (createIndirectField hsName) field.indirect
     pure C.ImplicitField{
         info = C.FieldInfo{
@@ -607,18 +600,11 @@ createImplicitField hsName field = do
                  , name    = name'.cName
                  , comment = fmap coercePass field.info.comment
                  }
-      , typRef = typRef'
+      , typRef = coercePass field.typRef
       , offset = field.offset
       , indirect = indirect'
       , ann  = NoAnn
       }
-
-createAnonRef ::
-     C.AnonRef ResolveBindingSpecs
-  -> CreateE (C.AnonRef CreateNames)
-createAnonRef = \case
-    C.AnonRef ref -> pure $ C.AnonRef ref
-    C.AnonExtBinding ext -> pure $ C.AnonExtBinding $ C.coercePassExtBindingRef ext
 
 createIndirectField ::
      Text
@@ -626,7 +612,6 @@ createIndirectField ::
   -> CreateE (C.IndirectField CreateNames)
 createIndirectField hsName field = do
     name' <- createFieldName hsName field.info.name
-    path' <- mapM createAnonRef field.path
     pure C.IndirectField{
         info = C.FieldInfo{
                    loc     = field.info.loc
@@ -636,7 +621,7 @@ createIndirectField hsName field = do
       , typ  = coercePass field.typ
       , offset = field.offset
       , width = field.width
-      , path = path'
+      , path = map coercePass field.path
       , ann  = NoAnn
       }
 
@@ -752,7 +737,7 @@ createMacroType hsName macroType = do
     strategy <- asks (.fieldNamingStrategy)
     names    <- createNewtypeNames strategy hsName
     pure TypecheckedMacroType{
-        body = fmap coercePass macroType.body
+        body = macroType.body
       , deps = macroType.deps
       , ann  = names
       }

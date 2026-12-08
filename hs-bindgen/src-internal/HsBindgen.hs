@@ -1,5 +1,10 @@
 module HsBindgen (
     hsBindgenMacroLang
+  , hsBindgenLibraryMacroLang
+  , ExecutionMode(..)
+  , DryRunListing(..)
+  , ModuleHeaders(..)
+  , renderDryRunListing
 
     -- * Artefacts
   , Artefact(..)
@@ -15,6 +20,7 @@ module HsBindgen (
   , writeBindingsMultiple
   , writeBindingSpec
   , writeTests
+  , getDryRunListing
 
     -- ** Low-level artefacts
   , getConfig
@@ -36,6 +42,7 @@ module HsBindgen (
 
     -- * Test infrastructure
   , hsBindgenEMacroLang
+  , hsBindgenLibraryEMacroLang
   ) where
 
 import Control.Exception (Exception (..), catch)
@@ -63,7 +70,8 @@ import HsBindgen.BindingSpec.Gen
 import HsBindgen.Boot
 import HsBindgen.Clang
 import HsBindgen.Config.Internal
-import HsBindgen.Errors (throwPure_TODO)
+import HsBindgen.DryRun
+import HsBindgen.Errors (panicPure, throwPure_TODO)
 import HsBindgen.Frontend
 import HsBindgen.Frontend.Analysis.DeclUseGraph (DeclUseGraph, UseDeclGraph)
 import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
@@ -79,6 +87,10 @@ import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Translation
 import HsBindgen.Language.Haskell qualified as Hs
+import HsBindgen.Library (OutputFile (..), OutputOrigin (..), OutputRoot (..),
+                          PlanError)
+import HsBindgen.Library.Runner (GeneratedFile (..), LibraryResult (..),
+                                 resultFiles, runLibrary)
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
 import HsBindgen.TraceMsg
@@ -94,11 +106,12 @@ hsBindgenMacroLang ::
   -> TracerConfig Level     TraceMsg
   -> TracerConfig SafeLevel SafeTraceMsg
   -> BindgenConfig
+  -> ExecutionMode
   -> [C.UncheckedRootDirective]
   -> Artefact l a
   -> IO a
-hsBindgenMacroLang mkMacroLang tu ts b i a = do
-    eRes <- hsBindgenEMacroLang mkMacroLang tu ts b i a `catch` \e ->
+hsBindgenMacroLang mkMacroLang tu ts b m i a = do
+    eRes <- hsBindgenEMacroLang mkMacroLang tu ts b m i a `catch` \e ->
       case fromException e of
         Just (LibclangException msg) -> do
           print $ PP.string msg
@@ -121,6 +134,7 @@ hsBindgenEMacroLang ::
   -> TracerConfig Level     TraceMsg
   -> TracerConfig SafeLevel SafeTraceMsg
   -> BindgenConfig
+  -> ExecutionMode
   -> [C.UncheckedRootDirective]
   -> Artefact l a
   -> IO (Either BindgenError a)
@@ -129,6 +143,7 @@ hsBindgenEMacroLang
   tracerConfigUnsafe
   tracerConfigSafe
   config
+  executionMode
   uncheckedRootDirectives
   artefacts = do
     eRes <- withTracer tracerConfigUnsafe $ \tracerUnsafe -> do
@@ -137,11 +152,11 @@ hsBindgenEMacroLang
           tracerBoot = contramap TraceBoot tracerUnsafe
       bootArtefact <-
         runBoot tracerBoot mkMacroLang config uncheckedRootDirectives
-      -- 2. Frontend.
+      -- 2. Frontend. Single-header mode has no library directories.
       let tracerFrontend :: Tracer FrontendMsg
           tracerFrontend = contramap TraceFrontend tracerUnsafe
       frontendArtefact <-
-        runFrontend tracerFrontend config.frontend bootArtefact
+        runFrontend tracerFrontend config.frontend [] bootArtefact
       -- 3. Backend.
       let tracerConfigBackend :: TracerConfig SafeLevel BackendMsg
           tracerConfigBackend = contramap SafeBackendMsg tracerConfigSafe
@@ -169,8 +184,148 @@ hsBindgenEMacroLang
           -- Before creating directories or writing output files, we verify
           -- adherence to the provided policies.
           withExceptT BindgenDelayedIOError $ mapM_ checkPolicy as
-          liftIO $ executeDelayedIOActions tracerSafe as
+          liftIO $ executeDelayedIOActions tracerSafe executionMode as
           pure r
+
+{-------------------------------------------------------------------------------
+  Library mode
+-------------------------------------------------------------------------------}
+
+-- | Entry point for library mode, parallel to 'hsBindgenMacroLang'.
+--
+-- Runs boot and the frontend once, plans the units, and runs the backend once
+-- per unit (see "HsBindgen.Library"). Returns what the @hs-bindgen@ run writes,
+-- as a dry run lists it.
+--
+hsBindgenLibraryMacroLang ::
+     Macro.HasTypes l
+  => (ClangCStandard -> IO (Macro.Lang l))
+  -> TracerConfig Level     TraceMsg
+  -> TracerConfig SafeLevel SafeTraceMsg
+  -> BindgenConfig
+  -> ExecutionMode
+  -> [C.UncheckedRootDirective]
+  -> [FilePath]
+  -> ModuleRenderConfig
+  -> FilePolicy
+  -> DirPolicy
+  -> FilePath
+  -> Maybe FilePath
+  -> IO DryRunListing
+hsBindgenLibraryMacroLang
+  mkMacroLang tu ts b m i dirs mrc fp dp out mBsDir = do
+    eRes <- hsBindgenLibraryEMacroLang mkMacroLang tu ts b m i dirs mrc fp dp out mBsDir
+      `catch` \e ->
+        case fromException e of
+          Just (LibclangException msg) -> do
+            print $ PP.string msg
+            exitWith (ExitFailure 3)
+          _ -> throwIO e
+    case eRes of
+      Left err -> do
+        print $ prettyForTrace err
+        exitWith (ExitFailure 4)
+      Right r -> pure r
+
+hsBindgenLibraryEMacroLang ::
+     forall l. Macro.HasTypes l
+  => (ClangCStandard -> IO (Macro.Lang l))
+  -> TracerConfig Level     TraceMsg
+  -> TracerConfig SafeLevel SafeTraceMsg
+  -> BindgenConfig
+  -> ExecutionMode
+  -> [C.UncheckedRootDirective]
+  -> [FilePath]
+  -> ModuleRenderConfig
+  -> FilePolicy
+  -> DirPolicy
+  -> FilePath
+  -> Maybe FilePath
+  -> IO (Either BindgenError DryRunListing)
+hsBindgenLibraryEMacroLang
+  mkMacroLang
+  tracerConfigUnsafe
+  tracerConfigSafe
+  config
+  executionMode
+  uncheckedRootDirectives
+  libraryDirs
+  mrc
+  filePolicy
+  dirPolicy
+  outputDir
+  mBindingSpecDir = do
+    eRes <- withTracer tracerConfigUnsafe $ \tracerUnsafe -> do
+      -- Boot.
+      let tracerBoot :: Tracer BootMsg
+          tracerBoot = contramap TraceBoot tracerUnsafe
+      bootArtefact <-
+        runBoot tracerBoot mkMacroLang config uncheckedRootDirectives
+      -- Frontend. FromLibraryHeaders matches the headers under the library
+      -- directories.
+      let tracerFrontend :: Tracer FrontendMsg
+          tracerFrontend = contramap TraceFrontend tracerUnsafe
+      frontendArtefact <-
+        runFrontend tracerFrontend config.frontend libraryDirs bootArtefact
+      -- Library.
+      let tracerLibrary :: Tracer LibraryMsg
+          tracerLibrary = contramap TraceLibrary tracerUnsafe
+      eOutputs <-
+        runLibrary tracerLibrary tracerFrontend config bootArtefact
+                   frontendArtefact mrc libraryDirs
+                   (BindingSpec.getFormat <$> mBindingSpecDir)
+      case eOutputs of
+        Left planErr ->
+          pure (Left (BindgenPlanError planErr), [])
+        Right result -> do
+          let allFiles = resultFiles result
+
+              outputRootDir :: OutputRoot -> FilePath
+              outputRootDir HsOutputDir    = outputDir
+              outputRootDir BindingSpecDir = case mBindingSpecDir of
+                Just dir -> dir
+                Nothing  -> panicPure
+                  "binding specification file without a directory"
+
+              actions =
+                [ WriteToFile FileDescription {
+                      description = descriptionOf gf.file.origin
+                    , location    = RelativeFileLocation RelativeToOutputDir {
+                          outputDir = outputRootDir gf.file.root
+                        , localPath = gf.file.path
+                        }
+                    , filePolicy  = filePolicy
+                    , dirPolicy   = dirPolicy
+                    , content     = gf.content
+                    }
+                | gf <- allFiles
+                ]
+
+          pure (Right result.modules, actions)
+
+    let tracerConfigDelayedIO :: TracerConfig SafeLevel DelayedIOMsg
+        tracerConfigDelayedIO = contramap SafeDelayedIOMsg tracerConfigSafe
+    runExceptT $ withTracerSafe tracerConfigDelayedIO $ \tracerSafe ->
+      case eRes of
+        Left er                    -> throwError $ BindgenErrorReported er
+        Right (Left bindgenErr, _) -> throwError bindgenErr
+        Right ( Right unitHeaders
+              , delayedActions )   -> do
+          withExceptT BindgenDelayedIOError $ mapM_ checkPolicy delayedActions
+          liftIO $ executeDelayedIOActions tracerSafe executionMode delayedActions
+          pure DryRunListing{
+              modules = unitHeaders
+            , files   = delayedFiles delayedActions
+            }
+
+-- | The description string for a 'DelayedIO' action, based on the origin of
+-- the generated file
+descriptionOf :: OutputOrigin -> String
+descriptionOf = \case
+    UnitModule _ _       -> "Bindings"
+    UnitBootFile _       -> "Boot file"
+    GlobalCallbackModule -> "Global callback module"
+    BindingSpecFile _    -> "Binding specification"
 
 {-------------------------------------------------------------------------------
   High-level artefacts
@@ -286,7 +441,14 @@ getBindingsMultiple mrc = do
     config <- getConfig
     let fns = config.frontend.fieldNamingStrategy
     pure $ fmap render <$>
-      translateModuleMultiple fns mrc dirs name (resolveExports tags) decls
+      translateModuleMultiple
+        fns
+        mrc
+        dirs
+        name
+        Set.empty
+        (resolveExports tags)
+        decls
 
 -- | Write bindings to files in provided output directory.
 --
@@ -357,6 +519,30 @@ writeTests _testDir = do
     --     moduleBaseName
     --     testDir
     throwPure_TODO 22 "Test generation integrated into the artefact API"
+
+-- | What this @hs-bindgen@ run writes, as a dry run lists it
+--
+-- The base module of the @hs-bindgen@ run comes with the headers of every
+-- reified declaration (see 'moduleHeaders'), since each one has a binding in
+-- one of the modules: the CLI always generates at least one category of
+-- binding for every kind of declaration. There is no base module if there is
+-- nothing to bind. The files are those that earlier artefacts have delayed, so
+-- this artefact comes last.
+getDryRunListing ::
+     [FilePath] -- ^ The @-I@ directories, canonicalized
+  -> Artefact l DryRunListing
+getDryRunListing includeDirs = do
+    name   <- ModuleBaseName
+    declDB <- getDeclDB
+    decls  <- getReifiedC
+    files  <- Lift $ delayedFiles <$> delayedSoFar
+    pure DryRunListing{
+        modules = [
+            moduleHeaders includeDirs declDB name decls
+          | not (null decls)
+          ]
+      , files   = files
+      }
 
 {-------------------------------------------------------------------------------
   Low-level artefacts
@@ -465,12 +651,14 @@ getExportTags = do
 data BindgenError =
       BindgenErrorReported  AnErrorHappened
     | BindgenDelayedIOError DelayedIOError
+    | BindgenPlanError      PlanError
     deriving stock (Show)
 
 instance PrettyForTrace BindgenError where
   prettyForTrace = \case
     BindgenErrorReported  e -> prettyForTrace e
     BindgenDelayedIOError e -> prettyForTrace e
+    BindgenPlanError      e -> prettyForTrace e
 
 {-------------------------------------------------------------------------------
   Traces

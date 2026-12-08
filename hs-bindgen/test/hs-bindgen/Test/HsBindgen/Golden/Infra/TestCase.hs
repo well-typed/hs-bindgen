@@ -36,6 +36,7 @@ module Test.HsBindgen.Golden.Infra.TestCase (
   , getTestBackendConfig
   , runTestHsBindgen
   , runTestHsBindgenSuccess
+  , runTestHsBindgenLibrary
   ) where
 
 import Data.Set qualified as Set
@@ -47,6 +48,7 @@ import Clang.CStandard (ClangCStandard)
 import Clang.HighLevel.Types qualified as Clang
 
 import HsBindgen
+import HsBindgen.ArtefactM (DirPolicy (..), FilePolicy (..))
 import HsBindgen.BindingSpec
 import HsBindgen.Config.Internal
 import HsBindgen.Frontend
@@ -384,6 +386,7 @@ runTestHsBindgen report getTestResources test artefacts = do
             traceConfigUnsafe
             quietTracerConfig
             bindgenConfig
+            RealRun
             (testInputDirectives test)
             ((,) <$> artefacts <*> DeclDB.checkFrontend)
     case eRes of
@@ -407,3 +410,47 @@ runTestHsBindgenSuccess report getTestResources test artefacts = do
   where
     msgWith :: BindgenError -> String
     msgWith e = "Expected 'hs-bindgen' to succeed, but received an error: " <> show e
+
+-- | Run 'hsBindgen' in library mode
+--
+-- The @hs-bindgen@ run creates the output directories it needs and overwrites
+-- existing files. It returns what it writes, as a dry run lists it. As in
+-- 'runTestHsBindgen', the trace messages must satisfy the predicate of the
+-- test.
+runTestHsBindgenLibrary ::
+     (String -> IO ())
+  -> IO TestResources
+  -> TestCase
+  -> [FilePath]     -- ^ Library directories, relative to the package root
+  -> FilePath       -- ^ Haskell output directory
+  -> Maybe FilePath -- ^ Binding specification directory
+  -> IO (Either BindgenError DryRunListing)
+runTestHsBindgenLibrary
+  report
+  getTestResources
+  test
+  libraryDirs
+  hsOutputDir
+  mBindingSpecDir = do
+    testResources <- getTestResources
+    let bootConfig     = getTestBootConfig test testResources
+        frontendConfig = getTestFrontendConfig test
+        backendConfig  = getTestBackendConfig test
+        bindgenConfig  = BindgenConfig bootConfig frontendConfig backendConfig
+        mrc            = ModuleRenderConfig{qualifiedStyle = test.qualifiedStyle}
+    withTestTraceConfig report test $ \traceConfigUnsafe ->
+      case test.macroLang of
+        SomeMacroLang mkMacroLang ->
+          hsBindgenLibraryEMacroLang
+            (pure . mkMacroLang)
+            traceConfigUnsafe
+            quietTracerConfig
+            bindgenConfig
+            RealRun
+            (testInputDirectives test)
+            (map (testResources.packageRoot </>) libraryDirs)
+            mrc
+            AllowFileOverwrite
+            CreateOutputDirs
+            hsOutputDir
+            mBindingSpecDir

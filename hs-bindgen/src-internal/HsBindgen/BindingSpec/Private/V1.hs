@@ -193,7 +193,7 @@ data HsNewtypeRep = HsNewtypeRep {
     , ffiType :: Maybe HsFFIType
     }
 
-data HsFFIType = HsFFIType { unwrap :: Hs.ExtRef }
+data HsFFIType = HsFFIType { unwrap :: Hs.ExtRef Hs.NsTypeConstr }
 
 instance Default HsNewtypeRep where
   def = HsNewtypeRep{

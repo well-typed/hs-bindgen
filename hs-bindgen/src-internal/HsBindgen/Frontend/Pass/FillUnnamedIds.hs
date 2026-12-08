@@ -256,7 +256,7 @@ instance UpdateUseSites C.ImplicitField where
 
 instance UpdateUseSites C.AnonRef where
   updateUseSites = \case
-      C.AnonRef ref -> C.AnonRef <$> updateDeclId ref
+      C.AnonRef ref -> C.AnonRef <$> traverse updateDeclId ref
 
 instance UpdateUseSites C.IndirectField where
   updateUseSites field =
@@ -365,14 +365,14 @@ instance UpdateUseSites C.Type where
       go :: C.Type SimplifyAST -> M (C.Type FillUnnamedIds)
       go = \case
           -- Actual modifications
-          C.TypeRef     ref     -> C.TypeRef     <$> updateDeclId ref
+          C.TypeRef     ref     -> C.TypeRef     <$> traverse updateDeclId ref
           C.TypeEnum    ref     ->
             fmap C.TypeEnum $ C.Ref
-                <$> updateDeclId ref.name
+                <$> traverse updateDeclId ref.name
                 <*> updateUseSites ref.underlying
           C.TypeTypedef ref ->
             fmap C.TypeTypedef $ C.Ref
-                <$> updateDeclId ref.name
+                <$> traverse updateDeclId ref.name
                 <*> updateUseSites ref.underlying
 
           -- Recursive cases

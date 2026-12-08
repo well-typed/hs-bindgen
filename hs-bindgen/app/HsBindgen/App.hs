@@ -3,6 +3,7 @@
 -- | @hs-bindgen@ application common types and functions
 module HsBindgen.App (
     hsBindgen
+  , hsBindgenLibrary
 
     -- * Global options
   , GlobalOpts(..)
@@ -23,7 +24,9 @@ module HsBindgen.App (
   , parseHsOutputDir
   , parseDirPolicy
   , parseFilePolicy
+  , parseExecutionMode
   , parseGenBindingSpec
+  , parseGenBindingSpecDir
   , parseGenTestsOutput
     -- ** Input arguments
   , parseInputs
@@ -62,10 +65,32 @@ hsBindgen ::
      TracerConfig Level     TraceMsg
   -> TracerConfig SafeLevel SafeTraceMsg
   -> BindgenConfig
+  -> ExecutionMode
   -> [C.UncheckedRootDirective]
   -> Artefact CExpr a
   -> IO a
 hsBindgen = hsBindgenMacroLang (pure . Macro.cExpr)
+
+-- | Convenience entry point for library mode using the default C macro
+-- language. Parallel to 'hsBindgen'.
+--
+-- Returns what the @hs-bindgen@ run writes, as a dry run lists it (see
+-- 'hsBindgenLibraryMacroLang').
+hsBindgenLibrary ::
+     TracerConfig Level     TraceMsg
+  -> TracerConfig SafeLevel SafeTraceMsg
+  -> BindgenConfig
+  -> ExecutionMode
+  -> [C.UncheckedRootDirective]
+  -> [FilePath]
+  -> ModuleRenderConfig
+  -> FilePolicy
+  -> DirPolicy
+  -> FilePath
+  -> Maybe FilePath
+  -> IO DryRunListing
+hsBindgenLibrary =
+  hsBindgenLibraryMacroLang (pure . Macro.cExpr)
 
 {-------------------------------------------------------------------------------
   Global options
@@ -413,6 +438,8 @@ parsePredicate flags = fmap aux . many . asum $ [
         flags.positive (flags.subject ++ " in main headers")
     , positiveFlag (BIf (SelectHeader FromMainHeaderDirs)) "from-main-header-dirs" $
         flags.positive (flags.subject ++ " in main header directories")
+    , positiveFlag (BIf (SelectHeader FromLibraryHeaders)) "from-library-headers" $
+        flags.positive (flags.subject ++ " in --library headers")
     , positiveFlag (BIf (SelectHeader FromAllHeaders)) "from-all-headers" $ concat [
           flags.positive (flags.subject ++ " in any header")
         , " (unlike --" ++ flags.prefix ++ "-all,"
@@ -580,11 +607,24 @@ parseFilePolicy = flag DoNotOverwriteFiles AllowFileOverwrite $ mconcat [
     , help "Allow overwriting existing output files"
     ]
 
+parseExecutionMode :: Parser ExecutionMode
+parseExecutionMode = flag RealRun DryRun $ mconcat [
+      long "dry-run"
+    , help "Check the output files and report them, but write nothing"
+    ]
+
 parseGenBindingSpec :: Parser FilePath
 parseGenBindingSpec = strOption $ mconcat [
       long "gen-binding-spec"
-    , metavar "PATH"
-    , help "Binding specification to generate"
+    , metavar "FILE"
+    , help "Binding specification file to generate (single-header mode)"
+    ]
+
+parseGenBindingSpecDir :: Parser FilePath
+parseGenBindingSpecDir = strOption $ mconcat [
+      long "gen-binding-spec-dir"
+    , metavar "DIR"
+    , help "Directory for per-module binding specifications (library mode)"
     ]
 
 parseGenTestsOutput :: Parser FilePath

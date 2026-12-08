@@ -21,6 +21,7 @@ import HsBindgen.Frontend.Pass.ReparseMacroExpansions.LanC (LanC)
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.FunSig
+import HsBindgen.IR.Pass (DeclRef (..))
 import HsBindgen.Language.C qualified as C
 
 {-------------------------------------------------------------------------------
@@ -216,7 +217,8 @@ instance Apply (LanC.CTypeSpecifier a) PartialType where
           Just typ -> notFun typ partial
     where
       typeRef :: C.DeclName -> C.Type LanC
-      typeRef name = C.TypeRef $ C.DeclId{name = name, isUnnamed = False}
+      typeRef name =
+          C.TypeRef $ RefLocal C.DeclId{name = name, isUnnamed = False}
 
       checkTagged :: Maybe LanC.Ident -> C.TagKind -> FromLanC C.DeclName
       checkTagged mName cTagKind =

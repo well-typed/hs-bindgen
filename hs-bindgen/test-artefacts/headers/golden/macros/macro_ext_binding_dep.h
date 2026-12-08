@@ -2,7 +2,7 @@
 typedef int A;
 
 // A type-macro whose body references A. Its var slot should resolve to
-// Left ext after ResolveBindingSpecs runs.
+// RefExt ext after the ResolveBindingSpecs pass.
 #define B A
 
 void use_b(B x);

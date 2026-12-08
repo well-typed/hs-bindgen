@@ -8,7 +8,9 @@
 --
 -- > import HsBindgen.IR.Hs qualified as Hs
 module HsBindgen.IR.Hs (
-    module HsBindgen.IR.Hs.Type
+    module HsBindgen.IR.Hs.Naming
+  , module HsBindgen.IR.Hs.Type
   ) where
 
+import HsBindgen.IR.Hs.Naming
 import HsBindgen.IR.Hs.Type

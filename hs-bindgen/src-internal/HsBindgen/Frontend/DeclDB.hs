@@ -781,7 +781,7 @@ withEntries db entries = DeclDB{
 --
 -- Deletes the edges from the externalised declarations to their users in the
 -- 'declUseGraph': the binding is defined elsewhere, and its users refer to it
--- by 'C.TypeExtBinding'. Keeps the dependency edges of the externalised
+-- by 'HsBindgen.IR.Pass.RefExt'. Keeps the dependency edges of the externalised
 -- declarations, so that externalising a declaration does not change how its
 -- dependencies are used (e.g., whether a typedef of a dependency is squashed).
 --

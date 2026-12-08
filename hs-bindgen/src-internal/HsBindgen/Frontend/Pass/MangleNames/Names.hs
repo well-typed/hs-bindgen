@@ -52,6 +52,7 @@ import Clang.HighLevel.Types (SingleLoc)
 
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
+import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.IR.Translation
 import HsBindgen.Language.Haskell qualified as Hs
 
@@ -88,37 +89,46 @@ data DupAssign =
   | DupScopedName C.DeclId C.ScopedName Hs.SomeName Hs.SomeName
   deriving stock (Show)
 
-fromNames :: [(DeclIdPair, [ScopedNamePair])] -> (NameMap, Maybe (NonEmpty DupAssign))
+fromNames ::
+     [(C.DeclId, Hs.SomeName, [ScopedNamePair])]
+  -> (NameMap, Maybe (NonEmpty DupAssign))
 fromNames names =
-    let action = Foldable.foldlM (uncurry . addNames) emptyNameMap names
+    let action = Foldable.foldlM addNames emptyNameMap names
     in  NE.nonEmpty <$> runState action []
   where
-    addNames :: NameMap -> DeclIdPair -> [ScopedNamePair] -> State [DupAssign] NameMap
-    addNames nameMap pair scopedPairs = do
-      nameMap' <- addDeclIdPair nameMap pair
-      Foldable.foldlM (addScopedNamePair pair) nameMap' scopedPairs
+    addNames ::
+         NameMap
+      -> (C.DeclId, Hs.SomeName, [ScopedNamePair])
+      -> State [DupAssign] NameMap
+    addNames nameMap (declId, hsName, scopedPairs) = do
+      nameMap' <- addDeclName nameMap declId hsName
+      Foldable.foldlM (addScopedNamePair declId) nameMap' scopedPairs
 
-    addDeclIdPair :: NameMap -> DeclIdPair -> State [DupAssign] NameMap
-    addDeclIdPair nameMap pair = case pair.hsName.ns of
+    addDeclName ::
+         NameMap
+      -> C.DeclId
+      -> Hs.SomeName
+      -> State [DupAssign] NameMap
+    addDeclName nameMap declId hsName = case hsName.ns of
         Hs.NsTypeConstr -> do
-          let hsName' = Hs.assertNs (Proxy @Hs.NsTypeConstr)     pair.hsName
-              upd = insertChecked (DupTypeConstr pair.cName) hsName'
-          typeConstrs' <- Map.alterF upd pair.cName nameMap.typeConstrs
+          let hsName' = Hs.assertNs (Proxy @Hs.NsTypeConstr) hsName
+              upd = insertChecked (DupTypeConstr declId) hsName'
+          typeConstrs' <- Map.alterF upd declId nameMap.typeConstrs
           pure $ nameMap & #typeConstrs .~ typeConstrs'
         Hs.NsConstr -> do
-          let hsName' = Hs.assertNs (Proxy @Hs.NsConstr)     pair.hsName
-              upd = insertChecked (DupDataConstr pair.cName) hsName'
-          dataConstrs' <- Map.alterF upd pair.cName nameMap.dataConstrs
+          let hsName' = Hs.assertNs (Proxy @Hs.NsConstr) hsName
+              upd = insertChecked (DupDataConstr declId) hsName'
+          dataConstrs' <- Map.alterF upd declId nameMap.dataConstrs
           pure $ nameMap & #dataConstrs .~ dataConstrs'
         Hs.NsVar -> do
-          let hsName' = Hs.assertNs (Proxy @Hs.NsVar)     pair.hsName
-              upd = insertChecked (DupVar pair.cName) hsName'
-          vars' <- Map.alterF upd pair.cName nameMap.vars
+          let hsName' = Hs.assertNs (Proxy @Hs.NsVar) hsName
+              upd = insertChecked (DupVar declId) hsName'
+          vars' <- Map.alterF upd declId nameMap.vars
           pure $ nameMap & #vars .~ vars'
 
-    addScopedNamePair :: DeclIdPair -> NameMap -> ScopedNamePair -> State [DupAssign] NameMap
-    addScopedNamePair pair nameMap scopedPair = do
-        scopedNames' <- Map.alterF upd1 pair.cName nameMap.scopedNames
+    addScopedNamePair :: C.DeclId -> NameMap -> ScopedNamePair -> State [DupAssign] NameMap
+    addScopedNamePair declId nameMap scopedPair = do
+        scopedNames' <- Map.alterF upd1 declId nameMap.scopedNames
         pure nameMap { scopedNames = scopedNames' }
       where
         upd1 :: Maybe ScopedNameMap -> State [DupAssign] (Maybe ScopedNameMap)
@@ -128,7 +138,7 @@ fromNames names =
           pure $ Just scopedNameMap'
 
         upd2 :: Maybe Hs.SomeName -> State [DupAssign] (Maybe Hs.SomeName)
-        upd2 = insertChecked (DupScopedName pair.cName scopedPair.cName) scopedPair.hsName
+        upd2 = insertChecked (DupScopedName declId scopedPair.cName) scopedPair.hsName
 
     -- | Insert a created name unless there is already a created name present
     insertChecked ::
@@ -193,14 +203,19 @@ data NameRole =
 
 -- | The scope in which a created Haskell name must be unique
 --
--- Most Haskell names we generate are top-level and must be globally unique
--- ('GlobalScope'). Record field selectors created under
+-- Most Haskell names we generate are top-level and must be unique within
+-- their base module ('BaseModuleScope'). The scope is the base module, not one
+-- of its modules: single-header mode can put all of them in one module, and the
+-- other modules import the types module whole. Names of different base modules
+-- may coincide, so in library mode two headers can use the same name.
+--
+-- Record field selectors created under
 -- 'HsBindgen.Config.Prelims.OmitFieldPrefixes' are an exception: the generated
 -- code enables @DuplicateRecordFields@, so the same selector name may appear in
 -- different records, but it must still be unique /within/ a single record. Such
 -- names are scoped to the enclosing declaration ('DeclScope').
 data Scope =
-    GlobalScope
+    BaseModuleScope Hs.BaseModuleName
   | DeclScope C.DeclId
   deriving stock (Show, Eq, Ord, Generic)
 
@@ -286,15 +301,10 @@ data Collision = Collision {
 -- | All collisions in the registry, across all three namespaces
 --
 -- A name collides when it was created at least twice in the same namespace
--- /and/ the same 'Scope'. Names created in different scopes (e.g. two record
--- field selectors in different records under @DuplicateRecordFields@) do not
--- collide.
---
--- Field selectors created in a 'DeclScope' (under 'OmitFieldPrefixes') need only
--- be unique within their record: @DuplicateRecordFields@ permits the same field
--- name in different records, and @NoFieldSelectors@ (also enabled under
--- 'OmitFieldPrefixes') means no top-level selector is generated, so such a name
--- cannot clash with a non-field declaration either.
+-- /and/ the same 'Scope'. Names created in different scopes do not collide:
+-- 'BaseModuleScope' separates declarations of different base modules, and
+-- 'DeclScope' separates record field selectors in different records under
+-- @DuplicateRecordFields@.
 collisions :: NameRegistry -> [Collision]
 collisions reg = concat [
       collisionsFor reg.typeConstrs

@@ -31,6 +31,7 @@ module HsBindgen.Frontend.Analysis.DeclUseGraph (
   , UseDeclGraph -- opaque
   , fromDeclUseGraph
     -- ** Query
+  , getDirectDeps
   , getTransitiveDeps
   , getStrictTransitiveDeps
     -- ** Visualization
@@ -215,6 +216,14 @@ fromDeclUseGraph declUseGraph = UseDeclGraph{
 {-------------------------------------------------------------------------------
   Use-decl graph: query
 -------------------------------------------------------------------------------}
+
+getDirectDeps :: UseDeclGraph -> Set C.DeclId -> Set C.DeclId
+getDirectDeps useDeclGraph decls =
+    Set.fromList
+      [ dep
+      | d <- Set.toList decls
+      , dep <- Map.keys (Digraph.neighbors d useDeclGraph.graph)
+      ]
 
 getTransitiveDeps :: UseDeclGraph -> Set C.DeclId -> Set C.DeclId
 getTransitiveDeps useDeclGraph declIds =

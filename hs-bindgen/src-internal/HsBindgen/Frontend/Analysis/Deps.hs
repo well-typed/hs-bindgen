@@ -159,20 +159,11 @@ depsOfType = \case
     C.TypeVoid      -> []
 
     -- Interesting cases
-    C.TypeRef ref        -> [(ref                           , NeedsShape)]
-    C.TypeEnum ref       -> [(ref.name                      , NeedsShape)]
-    C.TypeMacro ref      -> [(macroIdId (Proxy @p) ref.name , NeedsShape)]
-    C.TypeTypedef ref    -> [(ref.name                      , NeedsShape)]
-    C.TypePointers _ t   -> nameOnly (depsOfType t)
-
-    -- TODO <https://github.com/well-typed/hs-bindgen/issues/1467>
-    -- We could in /principle/ use extBindingId here to implement this case
-    -- properly. However, one of the use cases of 'depsOfType' is in a check
-    -- whether a type is defined in the current module; 'extBindingId' currently
-    -- omits the module, so this could result in potentially incorrect
-    -- conclusions (if there happens to be a /another/ type of the same name).
-    -- TypeExtBinding extBinding -> [(NeedsShape, extBindingId (Proxy @p) extBinding)]
-    C.TypeExtBinding _extBinding -> []
+    C.TypeRef ref      -> needsShape ref
+    C.TypeEnum ref     -> needsShape ref.name
+    C.TypeMacro ref    -> needsShape (macroIdId (Proxy @p) <$> ref.name)
+    C.TypeTypedef ref  -> needsShape ref.name
+    C.TypePointers _ t -> nameOnly (depsOfType t)
 
     -- A block is a pointer, and a function type has no layout (see
     -- 'Dependency')
@@ -184,6 +175,9 @@ depsOfType = \case
     C.TypeIncompleteArray t -> depsOfType t
     C.TypeQual _          t -> depsOfType t
   where
+    needsShape :: RefId p -> [(Id p, Dependency)]
+    needsShape ref = [(declId, NeedsShape) | declId <- toList ref]
+
     nameOnly :: [(Id p, Dependency)] -> [(Id p, Dependency)]
     nameOnly = map (second (const NeedsNameOnly))
 

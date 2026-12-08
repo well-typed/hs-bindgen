@@ -22,6 +22,7 @@ module HsBindgen.Backend.SHs.AST (
   , ClosedType
   , SType(..)
   , tBindgenGlobal
+  , refModule
   , Binding(..)
   , Instance(..)
   , Field(..)
@@ -36,6 +37,7 @@ module HsBindgen.Backend.SHs.AST (
   , PatternSynonym(..)
   ) where
 
+import HsBindgen.Backend.Category (Category (CType))
 import HsBindgen.Backend.Global
 import HsBindgen.Backend.Hs.AST.CompletePragma qualified as Hs
 import HsBindgen.Backend.Hs.AST.Strategy qualified as Hs
@@ -46,9 +48,12 @@ import HsBindgen.Backend.Hs.Origin qualified as Origin
 import HsBindgen.Backend.Level
 import HsBindgen.Backend.SHs.AST.Expr
 import HsBindgen.Backend.SHs.AST.Type
+import HsBindgen.Config.Prelims (fromBaseModuleName)
 import HsBindgen.Imports
 import HsBindgen.Instances qualified as Inst
 import HsBindgen.IR.C qualified as C
+import HsBindgen.IR.Hs qualified as Hs
+import HsBindgen.IR.Pass (DeclRef (..))
 import HsBindgen.Language.Haskell qualified as Hs
 
 {-------------------------------------------------------------------------------
@@ -59,6 +64,25 @@ import HsBindgen.Language.Haskell qualified as Hs
 -- Pragma are re-exported from SHs.AST.Expr (imported above).
 -- SType, ClosedType, Plus2, applyPlus2, tBindgenGlobal are re-exported from
 -- SHs.AST.Type (imported above).
+
+{-------------------------------------------------------------------------------
+  References that print qualified
+-------------------------------------------------------------------------------}
+
+-- | The module that defines the name of a reference that prints qualified
+--
+-- A 'RefExt' reference comes from outside this @hs-bindgen@ run and gives its
+-- module. A 'RefLocal' reference gives only the base module of its name (see
+-- 'Hs.Identifier'). The module of that base module that holds the name depends
+-- on the binding category of its declaration. References from other base
+-- modules only target types ('Hs.TypRef') and macro values, and both live in
+-- the types module ('CType'). 'HsBindgen.Backend.Hs.Translation.declCategories'
+-- gives the categories of each kind of declaration. The types do not check
+-- that this function agrees with it.
+refModule :: DeclRef (Hs.ExtRef ns) Hs.Identifier -> Hs.ModuleName
+refModule = \case
+    RefExt   extRef -> extRef.moduleName
+    RefLocal ident  -> fromBaseModuleName ident.baseModule (Just CType)
 
 {-------------------------------------------------------------------------------
   Backend representation

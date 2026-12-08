@@ -8,6 +8,7 @@ module HsBindgen.Backend.Hs.Translation.ToFromFunPtr (
   ) where
 
 import Data.Bifunctor (bimap)
+import Data.Text qualified as Text
 import Text.SimplePrettyPrint qualified as PP
 
 import HsBindgen.Backend.Hs.AST qualified as Hs
@@ -17,6 +18,7 @@ import HsBindgen.Backend.Hs.Translation.ForeignImport qualified as HsFI
 import HsBindgen.Backend.HsModule.Pretty ()
 import HsBindgen.Backend.SHs.Translation qualified as SHs
 import HsBindgen.Backend.UniqueSymbol
+import HsBindgen.Config.Prelims (BaseModuleName)
 import HsBindgen.Frontend.Pass.TranslateTypes.Translation qualified as Translation
 import HsBindgen.IR.FunPtrInstance
 import HsBindgen.IR.FunSig
@@ -32,8 +34,12 @@ import HsBindgen.Language.Haskell qualified as Hs
 
 -- | Generate a pair of @ToFunPtr@ and @FromFunPtr@ instances, with their
 -- @"wrapper"@ and @"dynamic"@ imports
-forInstance :: FunPtrInstance -> [Hs.Decl l]
-forInstance inst = concat [
+forInstance ::
+     BaseModuleName
+     -- ^ The base module of the module that holds the instances
+  -> FunPtrInstance
+  -> [Hs.Decl l]
+forInstance currentBase inst = concat [
       -- import for @ToFunPtr@ instance
       HsFI.foreignImportWrapperDec
         (HsFI.FunName nameTo)
@@ -78,7 +84,7 @@ forInstance inst = concat [
     instHead :: Hs.Type
     instHead = case inst.head of
       HeadFunType        -> funType
-      HeadNewtype name _ -> Hs.TypRef name
+      HeadNewtype ident _ -> Hs.TypRef ident
 
     importFor :: ImportFor
     importFor = case inst.head of
@@ -97,14 +103,19 @@ forInstance inst = concat [
           funTypeName "ToFunPtr"
         , funTypeName "FromFunPtr"
         )
-      HeadNewtype name _ -> (
-          locallyUnique $ "to"   <> Hs.nameToStr name
-        , locallyUnique $ "from" <> Hs.nameToStr name
+      HeadNewtype ident _ -> (
+          locallyUnique $ "to"   <> Text.unpack ident.name.text
+        , locallyUnique $ "from" <> Text.unpack ident.name.text
         )
 
     funTypeName :: String -> UniqueSymbol
     funTypeName s =
       locallyUnique $ "instance " <> s <> " (" <> prettyHsType funType <> ")"
 
-prettyHsType :: Hs.Type -> String
-prettyHsType = show . PP.pretty . SHs.translateType
+    -- The function type as the module of the instances prints it, with every
+    -- type of another base module qualified. In library mode, two base modules
+    -- can each define a type with the same name, and the instances for both
+    -- go to the one callback module of the @hs-bindgen@ run. With bare names,
+    -- their helper functions would get the same name.
+    prettyHsType :: Hs.Type -> String
+    prettyHsType = show . PP.pretty . SHs.translateType currentBase

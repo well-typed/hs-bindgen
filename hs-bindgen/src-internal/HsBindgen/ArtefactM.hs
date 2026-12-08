@@ -17,7 +17,10 @@ module HsBindgen.ArtefactM (
   , emitTrace
     -- ** Actions
   , delay
+  , delayedSoFar
   , DelayedIO(..)
+  , delayedFiles
+  , ExecutionMode(..)
   , executeDelayedIOActions
     -- * Errors
   , DelayedIOError(..)
@@ -27,7 +30,7 @@ module HsBindgen.ArtefactM (
 
 import Control.Monad.Except (ExceptT, MonadError (..))
 import Control.Monad.Reader (MonadReader (..), ReaderT (..))
-import Control.Monad.State (StateT (..), modify)
+import Control.Monad.State (StateT (..), gets, modify)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as BSS
 import System.Directory qualified as Dir
@@ -150,25 +153,56 @@ runCached = unsafeIO . getCached
 delay :: DelayedIO -> ArtefactM ()
 delay a = WrapArtefactM $ modify (a :)
 
+-- | The actions delayed so far, in the order of their delays
+delayedSoFar :: ArtefactM [DelayedIO]
+delayedSoFar = WrapArtefactM $ gets reverse
+
 -- | Delayed IO action
 data DelayedIO =
       WriteToStdOut  FileContent
     | WriteToFile    FileDescription
 
-executeDelayedIOActions :: Tracer DelayedIOMsg -> [DelayedIO] -> IO ()
-executeDelayedIOActions tracer as =
+-- | The path of every file that the actions write, in their order
+delayedFiles :: [DelayedIO] -> [FilePath]
+delayedFiles actions = [
+      fileLocationToPath fd.location
+    | WriteToFile fd <- actions
+    ]
+
+-- | Whether an @hs-bindgen@ run writes its output files
+--
+-- Before anything is written, every output is checked against the policies
+-- (see 'checkPolicy').
+--
+data ExecutionMode =
+    RealRun
+  | DryRun
+  deriving stock (Show, Eq)
+
+executeDelayedIOActions ::
+     Tracer DelayedIOMsg
+  -> ExecutionMode
+  -> [DelayedIO]
+  -> IO ()
+executeDelayedIOActions tracer mode as =
   forM_ as $ \case
     WriteToStdOut x -> case x of
       StringContent     s  -> putStrLn s
       ByteStringContent bs -> BSS.putStr bs
     WriteToFile  fd -> do
       let path = fileLocationToPath fd.location
-      traceWith tracer $ withCallStack $ DelayedIOWriteToFile path fd.description
-      -- Creating the directory is justified by checking the policy first.
-      Dir.createDirectoryIfMissing True (takeDirectory path)
-      case fd.content of
-        StringContent     s  -> writeFile path s
-        ByteStringContent bs -> BSS.writeFile path bs
+      case mode of
+        DryRun ->
+          traceWith tracer $ withCallStack $
+            DelayedIOWouldWriteToFile path fd.description
+        RealRun -> do
+          traceWith tracer $ withCallStack $
+            DelayedIOWriteToFile path fd.description
+          -- Creating the directory is justified by checking the policy first.
+          Dir.createDirectoryIfMissing True (takeDirectory path)
+          case fd.content of
+            StringContent     s  -> writeFile path s
+            ByteStringContent bs -> BSS.writeFile path bs
 
 {-------------------------------------------------------------------------------
   Errors
@@ -195,17 +229,24 @@ instance PrettyForTrace DelayedIOError where
 -------------------------------------------------------------------------------}
 
 data DelayedIOMsg =
-      DelayedIOWriteToFile FilePath String
+      DelayedIOWriteToFile      FilePath String
+      -- | Reported by a dry run in place of the write
+    | DelayedIOWouldWriteToFile FilePath String
   deriving stock (Show, Generic)
 
 instance PrettyForTrace DelayedIOMsg where
   prettyForTrace = \case
     DelayedIOWriteToFile path what ->
       "Writing" <+> PP.show what <+> "to file" <+> PP.show path
+    DelayedIOWouldWriteToFile path what ->
+      "Would write" <+> PP.show what <+> "to file" <+> PP.show path
 
 instance IsTrace SafeLevel DelayedIOMsg where
   getDefaultLogLevel = \case
-    DelayedIOWriteToFile{} -> SafeInfo
+    DelayedIOWriteToFile{}      -> SafeInfo
+    -- A dry run lists these files on standard output (see "HsBindgen.DryRun").
+    DelayedIOWouldWriteToFile{} -> SafeInfo
   getSource = const HsBindgen
   getTraceId = \case
-    DelayedIOWriteToFile{} -> "delayedio-write-file"
+    DelayedIOWriteToFile{}      -> "delayedio-write-file"
+    DelayedIOWouldWriteToFile{} -> "delayedio-would-write-file"

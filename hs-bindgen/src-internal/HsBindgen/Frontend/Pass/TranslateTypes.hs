@@ -8,7 +8,6 @@ import Control.Monad.State (MonadState, State, gets, modify, runState)
 import Control.Monad.Writer.Strict (runWriter)
 import Data.Functor ((<&>))
 
-import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.DelayedMsg
@@ -159,24 +158,29 @@ processIndirectField field = pure C.IndirectField{
 
 processTypedef :: C.Typedef MangleNames -> DM l (C.Typedef TranslateTypes)
 processTypedef typedef = do
+    -- The auxiliary newtype is defined next to the typedef
+    baseModule <- asks (.declIdPair.hsIdent.baseModule)
+    let (typ', hs) = translate baseModule
     registerSugarInfoM $ Sugar hs
     pure C.Typedef{
         typ = typ'
       , ann = typedef.ann
       }
   where
-    typ' :: C.TypedefType TranslateTypes
-    -- | The type the newtype wraps
-    hs   :: Hs.Type
-    (typ', hs) = case typedef.typ of
+    -- | The type of the typedef, and the type the newtype wraps
+    translate ::
+         Hs.BaseModuleName
+      -> (C.TypedefType TranslateTypes, Hs.Type)
+    translate baseModule = case typedef.typ of
       C.TypedefFun sig NoAnn ->
         let hsFun = Translation.topLevel (C.TypeFun sig)
         in  (C.TypedefFun (C.coerceTypeFunSig sig) hsFun, hsFun)
       C.TypedefFunIndirect indirections sig auxNames ->
-        let auxHs  = Translation.topLevel (C.TypeFun sig)
-            mainHs = Translation.indirectionsType indirections $
-              Hs.TypRef auxNames.typeConstr
-            types  = AuxTypes{
+        let auxHs    = Translation.topLevel (C.TypeFun sig)
+            auxIdent = Hs.Identifier baseModule (Hs.demoteNs auxNames.typeConstr)
+            mainHs   = Translation.indirectionsType indirections $
+              Hs.TypRef auxIdent
+            types    = AuxTypes{
                 funType  = auxHs
               , mainType = mainHs
               }
@@ -220,7 +224,7 @@ processMacroType ::
   -> DM l (TranslatedMacroType TranslateTypes)
 processMacroType macroType = do
     macroLang <- asks (.macroLang)
-    let typ = macroLang.translateType (fmap macroVarToHsType macroType.body)
+    let typ = macroLang.translateType (fmap Translation.refType macroType.body)
     registerSugarInfoM $ Sugar typ
     ffiType <- runFFITypeM TranslateTypesMacroFFIType (FFIType.toFFITypeWithMsgs typ)
     pure TranslatedMacroType {
@@ -228,13 +232,6 @@ processMacroType macroType = do
       , ffiType = ffiType
       , ann     = macroType.ann
       }
-  where
-    macroVarToHsType :: MacroTypeBodyVar MangleNames -> Hs.Type
-    macroVarToHsType = \case
-      MacroTypeExtBinding ext ->
-        Hs.ExtBinding ext.hsName ext.cSpec ext.hsSpec
-      MacroTypeBodyVar pair ->
-        Hs.TypRef (Hs.assertNs (Proxy @Hs.NsTypeConstr) pair.hsName)
 
 processFunction ::
      C.Function MangleNames

@@ -26,7 +26,6 @@ import Clang.HighLevel.Types
 import HsBindgen.Runtime.Macro qualified as Runtime.Macro
 
 import HsBindgen.Backend.Hs.Haddock.Documentation qualified as HsDoc
-import HsBindgen.Backend.Hs.Name qualified as Hs
 import HsBindgen.Backend.SHs.AST.Expr
 import HsBindgen.Frontend.Analysis.DeclUseGraph (Dependency (..))
 import HsBindgen.Imports
@@ -75,10 +74,15 @@ data Lang (l :: Star) = Lang {
       -> Hs.Type
 
     -- | Translate a checked value-macro to a 'Binding'.
+    --
+    -- The caller translates each variable of the body to the expression that
+    -- refers to its macro, as it translates each variable of a type macro to
+    -- an 'Hs.Type' for 'translateType'. The expression is closed, so the macro
+    -- language shifts it under the lambdas of the macro's parameters.
   , translateValue ::
          Hs.Name Hs.NsVar
          -- ^ Exported binding name
-      -> TypecheckedValue l Hs.TermName
+      -> TypecheckedValue l ClosedExpr
       -> Maybe HsDoc.Comment
       -> Binding
   }

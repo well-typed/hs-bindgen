@@ -6,7 +6,6 @@
 module HsBindgen.IR.Translation (
     -- * DeclIdPair
     DeclIdPair(..)
-  , extDeclIdPair
     -- * ScopedNamePair
   , ScopedNamePair(..)
     -- * Types
@@ -18,7 +17,6 @@ module HsBindgen.IR.Translation (
   , translateCPrimType
   ) where
 
-import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Hs qualified as Hs
@@ -30,19 +28,17 @@ import HsBindgen.Language.Haskell qualified as Hs
   DeclIdPair
 -------------------------------------------------------------------------------}
 
--- | A t'C.DeclId' paired with a Haskell name
+-- | A t'C.DeclId' paired with its Haskell identifier: its Haskell name, and the
+-- base module that defines it
+--
+-- Only a declaration without an external binding has one. A declaration that
+-- an external binding replaces gets no Haskell name in this @hs-bindgen@ run:
+-- a reference to it holds the binding instead ('RefExt').
 data DeclIdPair = DeclIdPair {
-      cName  :: C.DeclId
-    , hsName :: Hs.SomeName
+      cName   :: C.DeclId
+    , hsIdent :: Hs.Identifier
     }
   deriving stock (Eq, Ord, Show)
-
--- | Get the 'DeclIdPair' for a 'ResolvedExtBinding'
-extDeclIdPair :: BindingSpec.ResolvedExtBinding -> DeclIdPair
-extDeclIdPair ext = DeclIdPair{
-      cName  = ext.cName
-    , hsName = Hs.demoteNs ext.hsName.name
-    }
 
 {-------------------------------------------------------------------------------
   ScopedNamePair
