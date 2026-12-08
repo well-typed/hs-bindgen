@@ -293,3 +293,8 @@ about units applies to it too.
   is the `--module` value, not the module of a header.
 - **The dry run does not catch every filesystem error.** For example, a
   read-only output directory passes the dry run and then fails the real run.
+- **Two headers that define the same declaration.** An `hs-bindgen` run parses all
+  input headers as one translation unit, so it cannot bind two headers that
+  define the same struct or function. Clang reports the redefinition and the
+  run stops. The manual page on library mode describes the workaround: one
+  `hs-bindgen` run per implementation.
