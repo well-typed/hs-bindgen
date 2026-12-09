@@ -10,8 +10,8 @@ description: Install GHC and cabal with haskell-actions/setup, caching the GHC i
 # The cache key needs the exact GHC version, so `ghc-version` must be a full
 # version (`9.4.8`, not `9.4`).
 #
-# Only runs on `main` save the cache: a cache saved on a pull request or merge
-# queue ref is visible to that ref only.
+# Only runs on `main` save the cache, and only with `save`: a cache saved on a
+# pull request or merge queue ref is visible to that ref only.
 
 inputs:
   ghc-version:
@@ -20,6 +20,10 @@ inputs:
   cabal-version:
     description: 'cabal-install version'
     required: true
+  save:
+    description: 'Save the cache (on `main` only)'
+    required: false
+    default: 'true'
 
 outputs:
   ghc-version:
@@ -85,7 +89,7 @@ runs:
 
   - name: Check GHC installation
     id: check
-    if: steps.locate.outputs.cache == 'true' && steps.restore.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+    if: steps.locate.outputs.cache == 'true' && steps.restore.outputs.cache-hit != 'true' && inputs.save == 'true' && github.ref == 'refs/heads/main'
     shell: bash
     env:
       GHC_DIR: ${{ steps.locate.outputs.ghcup-dir }}/ghc/${{ inputs.ghc-version }}

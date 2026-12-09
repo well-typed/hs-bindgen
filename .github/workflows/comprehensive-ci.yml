@@ -1,6 +1,10 @@
 name: Comprehensive CI
 
 # Manual trigger only - for pre-release validation and comprehensive testing
+#
+# The toolchain setup actions only restore their caches here (`save: false`):
+# a dispatch on `main` would otherwise save caches for every GHC and LLVM
+# version, evicting the caches the default CI uses.
 on:
   workflow_dispatch:
 
@@ -25,7 +29,7 @@ jobs:
         # TODO <https://github.com/well-typed/hs-bindgen/issues/2373>: use
         # ubuntu-latest (i.e., ubuntu-26.04).
         runner: [ubuntu-24.04, macos-latest]
-        ghc: ['9.4', '9.6', '9.8', '9.10', '9.12', '9.14']
+        ghc: ['9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4', '9.14.1']
         llvm: ['14', '16', '18', '20', '21', '22', '23']
         exclude:
           # LLVM 21 not available on macOS ARM64
@@ -51,16 +55,19 @@ jobs:
       uses: actions/checkout@v7
 
     - name: 🛠️ Setup Haskell
-      uses: haskell-actions/setup@v2
+      uses: ./.github/actions/setup-haskell
+      timeout-minutes: 10
       with:
         ghc-version: ${{ matrix.ghc }}
         cabal-version: 3.16
+        save: false
 
     - name: 🛠️ Install LLVM/Clang
       uses: ./.github/actions/setup-llvm
       timeout-minutes: 10
       with:
         version: ${{ matrix.llvm }}
+        save: false
 
     - name: 🛠️ Install doxygen
       uses: ./.github/actions/setup-doxygen
@@ -106,7 +113,7 @@ jobs:
       fail-fast: false
       matrix:
         # On Windows, LLVM is bundled with GHC, no separate LLVM matrix.
-        ghc: ['9.4', '9.6', '9.8', '9.10', '9.12', '9.14']
+        ghc: ['9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4', '9.14.1']
 
     defaults:
       run:
@@ -123,10 +130,12 @@ jobs:
 
     - name: 🛠️ Setup Haskell
       id: setup-haskell
-      uses: haskell-actions/setup@v2
+      uses: ./.github/actions/setup-haskell
+      timeout-minutes: 10
       with:
         ghc-version: ${{ matrix.ghc }}
         cabal-version: 3.16
+        save: false
 
     - name: 🛠️ Setup LLVM/Clang (Windows)
       uses: ./.github/actions/setup-llvm-windows
@@ -213,10 +222,12 @@ jobs:
         uses: actions/checkout@v7
 
       - name: 🛠️ Setup Haskell
-        uses: haskell-actions/setup@v2
+        uses: ./.github/actions/setup-haskell
+        timeout-minutes: 10
         with:
-          ghc-version: '9.4'
+          ghc-version: '9.4.8'
           cabal-version: '3.16'
+          save: false
 
       - name: 🧪 Run cabal check
         run: |
@@ -238,7 +249,7 @@ jobs:
         # TODO <https://github.com/well-typed/hs-bindgen/issues/2373>: use
         # ubuntu-latest (i.e., ubuntu-26.04).
         runner: [ubuntu-24.04, macos-latest]
-        ghc: ['9.4', '9.6', '9.8', '9.10', '9.12', '9.14']
+        ghc: ['9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4', '9.14.1']
         llvm: ['14', '16', '18', '20', '21', '22', '23']
         exclude:
           # LLVM 21 not available on macOS ARM64
@@ -264,16 +275,19 @@ jobs:
         uses: actions/checkout@v7
 
       - name: 🛠️ Setup Haskell
-        uses: haskell-actions/setup@v2
+        uses: ./.github/actions/setup-haskell
+        timeout-minutes: 10
         with:
           ghc-version: ${{ matrix.ghc }}
           cabal-version: '3.16'
+          save: false
 
       - name: 🛠️ Setup LLVM/Clang
         uses: ./.github/actions/setup-llvm
         timeout-minutes: 10
         with:
           version: ${{ matrix.llvm }}
+          save: false
 
       - name: 🛠️ cabal.project
         run: cp cabal.project.ci cabal.project
@@ -318,7 +332,7 @@ jobs:
       fail-fast: false
       matrix:
         # On Windows, LLVM is bundled with GHC, no separate LLVM matrix.
-        ghc: ['9.4', '9.6', '9.8', '9.10', '9.12', '9.14']
+        ghc: ['9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4', '9.14.1']
 
     defaults:
       run:
@@ -335,10 +349,12 @@ jobs:
 
       - name: 🛠️ Setup Haskell
         id: setup-haskell
-        uses: haskell-actions/setup@v2
+        uses: ./.github/actions/setup-haskell
+        timeout-minutes: 10
         with:
           ghc-version: ${{ matrix.ghc }}
           cabal-version: '3.16'
+          save: false
 
       - name: 🛠️ Setup LLVM/Clang (Windows)
         uses: ./.github/actions/setup-llvm-windows
@@ -390,7 +406,7 @@ jobs:
         # TODO <https://github.com/well-typed/hs-bindgen/issues/2373>: use
         # ubuntu-latest (i.e., ubuntu-26.04).
         runner: [ubuntu-24.04, macos-latest]
-        ghc: ['9.4', '9.6', '9.8', '9.10', '9.12', '9.14']
+        ghc: ['9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4', '9.14.1']
         llvm: ['14', '16', '18', '20', '21', '22', '23']
         exclude:
           # LLVM 21 not available on macOS ARM64
@@ -416,16 +432,19 @@ jobs:
         uses: actions/checkout@v7
 
       - name: 🛠️ Setup Haskell
-        uses: haskell-actions/setup@v2
+        uses: ./.github/actions/setup-haskell
+        timeout-minutes: 10
         with:
           ghc-version: ${{ matrix.ghc }}
           cabal-version: '3.16'
+          save: false
 
       - name: 🛠️ Setup LLVM/Clang
         uses: ./.github/actions/setup-llvm
         timeout-minutes: 10
         with:
           version: ${{ matrix.llvm }}
+          save: false
 
       - name: 🛠️ cabal.project
         run: cp cabal.project.ci cabal.project
@@ -446,7 +465,7 @@ jobs:
       fail-fast: true
       matrix:
         # On Windows, LLVM is bundled with GHC, no separate LLVM matrix.
-        ghc: ['9.4', '9.6', '9.8', '9.10', '9.12', '9.14']
+        ghc: ['9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4', '9.14.1']
 
     defaults:
       run:
@@ -463,10 +482,12 @@ jobs:
 
       - name: 🛠️ Setup Haskell
         id: setup-haskell
-        uses: haskell-actions/setup@v2
+        uses: ./.github/actions/setup-haskell
+        timeout-minutes: 10
         with:
           ghc-version: ${{ matrix.ghc }}
           cabal-version: '3.16'
+          save: false
 
       - name: 🛠️ Setup LLVM/Clang (Windows)
         uses: ./.github/actions/setup-llvm-windows
@@ -493,7 +514,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ghc: ['9.4']
+        ghc: ['9.4.8']
         llvm: ['15']
 
     defaults:
@@ -506,16 +527,19 @@ jobs:
 
       - name: 🛠️ Setup Haskell
         id: setup-haskell
-        uses: haskell-actions/setup@v2
+        uses: ./.github/actions/setup-haskell
+        timeout-minutes: 10
         with:
           ghc-version: ${{ matrix.ghc }}
           cabal-version: '3.16'
+          save: false
 
       - name: 🛠️ Setup LLVM/Clang
         uses: ./.github/actions/setup-llvm
         timeout-minutes: 10
         with:
           version: ${{ matrix.llvm }}
+          save: false
 
       - name: 🛠️ Install doxygen
         uses: ./.github/actions/setup-doxygen
