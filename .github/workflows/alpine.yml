@@ -82,11 +82,13 @@ jobs:
 
       # Build the libpcap example as a fully static binary against Alpine's
       # system libpcap-dev (which ships /usr/lib/libpcap.a).
-      # `pcap_findalldevs` requires CAP_NET_RAW; Docker grants this by
-      # default, so the binary runs successfully inside the container.
+      # Docker grants CAP_NET_RAW by default, with which the binary starts a
+      # live packet capture that only stops on Ctrl-C. Drop the capability:
+      # the binary then lists the network devices and exits.
       - name: 📦 Build, run, and verify static libpcap example
         run: |
           docker run --rm \
+            --cap-drop=NET_RAW \
             -v "$PWD:/repo" -w /repo \
             -v "$PWD/.cabal-store:/root/.cabal" \
             -e PCAP_INCLUDE_DIR=/usr/include \
