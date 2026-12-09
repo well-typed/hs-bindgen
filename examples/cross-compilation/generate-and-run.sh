@@ -123,9 +123,10 @@ generate_bindings() {
         fi
     fi
 
+    # `-pkg-config`: see "System pkg-config" in the README.
     BINDGEN_EXTRA_CLANG_ARGS="" \
     BINDGEN_BUILTIN_INCLUDE_DIR="" \
-    cabal run hs-bindgen-cli -- \
+    cabal run --constraint='zlib -pkg-config' hs-bindgen-cli -- \
         preprocess \
         "${clang_opts[@]}" \
         -I "$C_SRC_DIR" \
@@ -389,13 +390,14 @@ package *
   ${AARCH64_GMP_LIB:+extra-lib-dirs: $AARCH64_GMP_LIB}
   ${LIBCLANG_DIR_AARCH64:+extra-lib-dirs: $LIBCLANG_DIR_AARCH64}
   ${ZLIB_DIR_AARCH64:+extra-lib-dirs: $ZLIB_DIR_AARCH64}
-  -- zlib's hsc files \`#include <zlib.h>\`. With the default
-  -- \`+pkg-config\` flag, cabal asks pkg-config for the include path,
-  -- but pkg-config is not target-aware in our cross setup, so the
-  -- preprocessing fails with \`zlib.h: No such file or directory\`.
-  -- Adding the target zlib's include dir here lets the cross-CC find
-  -- it without overriding cabal flags.
+  -- zlib's hsc files \`#include <zlib.h>\`. pkg-config is not
+  -- target-aware in our cross setup, so zlib is built without it (see
+  -- the constraint below), and the cross-CC finds the target zlib's
+  -- header through this include dir.
   ${AARCH64_ZLIB_INCLUDE:+extra-include-dirs: $AARCH64_ZLIB_INCLUDE}
+
+-- See "System pkg-config" in the README.
+constraints: zlib -pkg-config
 
 package cross-compilation-th
   extra-include-dirs: $C_SRC_DIR

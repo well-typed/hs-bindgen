@@ -549,10 +549,12 @@ the include path, but pkg-config in a typical cross setup is not
 target-aware -- it either fails or returns host paths -- so the preprocessing
 fails with `zlib.h: No such file or directory`.
 
-The simplest fix is to make the target zlib's headers visible to all
-packages:
+The simplest fix is to build `zlib` without pkg-config and make the target
+zlib's headers visible to all packages:
 
 ```cabal
+constraints: zlib -pkg-config
+
 package *
   extra-include-dirs: /path/to/target/zlib/include
   extra-lib-dirs:     /path/to/target/zlib/lib
