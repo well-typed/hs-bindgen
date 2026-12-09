@@ -15,6 +15,9 @@ env:
   # ubuntu-latest (i.e., ubuntu-26.04).
   ubuntu_version: "ubuntu-24.04"
 
+permissions:
+  contents: read
+
 jobs:
   setup-matrix:
     name: Setup matrix
