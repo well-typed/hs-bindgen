@@ -96,6 +96,10 @@ jobs:
               cd examples/libpcap
               ./generate.sh
               cd hs-project
+              # `cabal.project` imports this file, which `generate-and-run.sh`
+              # fills with the paths of the bundled libpcap; the system
+              # libpcap needs none.
+              : > cabal.project.paths
               cabal build -fstatic libpcap-bin
               BIN="$(cabal list-bin -v0 -fstatic libpcap-bin)"
               # Gate 1 — file: ELF header heuristic (no PT_INTERP).
