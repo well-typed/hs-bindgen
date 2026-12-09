@@ -24,6 +24,7 @@ import HsBindgen.Runtime.PtrConst qualified as PtrConst
 import HsBindgen.Runtime.Union qualified as Union
 
 import Test.Common.Util.Tasty
+
 import Test.TH.StaticCounterA qualified as CounterA
 import Test.TH.StaticCounterB qualified as CounterB
 import Test.TH.Test01 qualified as Test01

@@ -41,7 +41,6 @@
 - ignore: {name: "Use const"}
 - ignore: {name: "Avoid lambda using `infix`"}
 - ignore: {name: "Redundant <$>"}
-- ignore: {name: "Avoid restricted alias"}
 - ignore: {name: "Use :"}
 - ignore: {name: "Functor law"}
 - ignore: {name: "Redundant pure"}
@@ -65,7 +64,6 @@
 #   - {name: -w, within: []} # -w is allowed nowhere
 #
 - modules:
-  - {name: [HsBindgen.C.Tc.Macro], as: Macro} # if you import HsBindgen.C.Tc.Macro qualified, it must be as 'M' (**not** C)
   - {name: [C.Type], as: C.Type}
   - {name: [C.Char], as: C.Char}
 #   - {name: Control.Arrow, within: []} # Certain modules are banned entirely
@@ -87,14 +85,12 @@
 - error: {lhs: "fail", rhs: "panicIO"}
 
 - ignore: {name: "Use panicIO",   within: "C.**" }
-- ignore: {name: "Use panicIO",   within: "CallClang" }
 - ignore: {name: "Use panicIO",   within: "HsBindgen.Errors" }
 - ignore: {name: "Use panicIO",   within: "HsBindgen.Runtime.**" }
 - ignore: {name: "Use panicIO",   within: "HsBindgen.TestRuntime.**" }
 - ignore: {name: "Use panicIO",   within: "Main" }
 - ignore: {name: "Use panicIO",   within: "Test.**" }
 - ignore: {name: "Use panicPure", within: "C.**" }
-- ignore: {name: "Use panicPure", within: "CallClang" }
 - ignore: {name: "Use panicPure", within: "HsBindgen.Errors" }
 - ignore: {name: "Use panicPure", within: "HsBindgen.Runtime.**" }
 - ignore: {name: "Use panicPure", within: "HsBindgen.TestRuntime.**" }
@@ -109,7 +105,6 @@
 
 - arguments:
   - --ignore-glob=alternatives/**
-  - --ignore-glob=c-expr-runtime/**/HostPlatform.hs
   - --ignore-glob=examples/**
   - --ignore-glob=hs-bindgen/test-artefacts/**
   - --ignore-glob=manual/hs/**

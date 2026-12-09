@@ -306,7 +306,7 @@ steps:
         - match: "^Clang\\>"
         - match: "^HsBindgen\\.Runtime\\>"
         - match: "^HsBindgen\\>"
-        - match: "^(Test\\.Common\\.|Test\\.HsBindgen\\.)>"
+        - match: "^(Test\\.Common|Test\\.HsBindgen)\\>"
 
 # A common setting is the number of columns (parts of) code will be wrapped
 # to. Different steps take this into account.
