@@ -10,8 +10,10 @@ on:
   workflow_dispatch:
   workflow_call:
 
+# A called workflow sees the caller's `github.workflow`: the suffix keeps this
+# group distinct from the caller's own, which would otherwise deadlock.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-alpine-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
