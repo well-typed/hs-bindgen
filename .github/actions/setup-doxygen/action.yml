@@ -46,7 +46,10 @@ runs:
     run: |
       curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 --speed-limit 10000 --speed-time 30 -o /tmp/doxygen.zip "https://github.com/doxygen/doxygen/releases/download/Release_${DOXYGEN_VERSION//./_}/doxygen-${DOXYGEN_VERSION}.windows.x64.bin.zip"
       echo "${DOXYGEN_SHA256}  /tmp/doxygen.zip" | sha256sum --check
-      unzip -q /tmp/doxygen.zip -d /tmp/doxygen
+      # Not `unzip`: some Windows runner images lack it. `Expand-Archive`
+      # comes with Windows.
+      powershell -NoProfile -NonInteractive -Command \
+        "Expand-Archive -Path '$(cygpath -w /tmp/doxygen.zip)' -DestinationPath '$(cygpath -w /tmp/doxygen)'"
       cp /tmp/doxygen/doxygen.exe /usr/local/bin/ || cp /tmp/doxygen/doxygen.exe /usr/bin/
 
   - name: Verify doxygen
