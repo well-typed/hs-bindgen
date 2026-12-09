@@ -86,6 +86,17 @@ $ which clang
 $ llvm-config --version
 ```
 
+`libclang-bindings` uses `llvm-config` to find the `libclang` headers and
+library, and its configure step fails if the version `llvm-config` reports
+differs from that of the `libclang` library.
+
+Alternatively, set the `LLVM_PATH` environment variable to the LLVM/Clang
+installation prefix. `libclang-bindings` then takes the `libclang` headers from
+`$LLVM_PATH/include` and the library from `$LLVM_PATH/lib`, and does not use
+`llvm-config` (even if it is in your `PATH`). `hs-bindgen` also looks for `clang`
+in `$LLVM_PATH/bin` first, as described in the
+[`hs-bindgen` section of the includes documentation][manual:includes-hs-bindgen].
+
 Special configuration in a `cabal.project.local` file may be required to work
 around some Cabal linking issues, however, if you want to test against multiple
 versions of LLVM/Clang or even upgrade the version of LLVM/Clang that you use.

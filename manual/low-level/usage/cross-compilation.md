@@ -576,21 +576,39 @@ package zlib
 #### `libclang-bindings`: `Cannot find libclang headers`
 
 `libclang-bindings` is `build-type: Configure` and ships an autoconf
-`configure.ac` that locates LLVM via the standard
-[`llvm-config`][clang:docs:cli-llvm-config] utility:
+`configure.ac` that locates LLVM in one of two ways:
 
+1. If the `LLVM_PATH` environment variable is set, it takes the headers from
+   `$LLVM_PATH/include` and the library from `$LLVM_PATH/lib`.
+2. Otherwise, it asks the standard
+   [`llvm-config`][clang:docs:cli-llvm-config] utility it finds on `PATH`.
+
+If `LLVM_PATH` is unset and only the host `llvm-config` is on `PATH`, the
+subsequent `AC_CHECK_HEADER([clang-c/Index.h])` checks against host include
+paths and the configure step fails with a "Cannot find libclang headers" error.
+
+The simplest fix is to set `LLVM_PATH` to the target LLVM installation for the
+build. It needs `include` and `lib` under one prefix; if the target headers and
+library live in separate directories, link them into one:
+
+```bash
+mkdir -p llvm-target
+ln -sfn /path/to/target/libclang/include llvm-target/include
+ln -sfn /path/to/target/libclang/lib llvm-target/lib
+
+LLVM_PATH=$(pwd)/llvm-target cabal build ...
 ```
-AC_PATH_PROG([LLVM_CONFIG],[llvm-config],[])
-```
 
-If only the host `llvm-config` is on `PATH`, the subsequent
-`AC_CHECK_HEADER([clang-c/Index.h])` checks against host include paths and the
-configure step fails with a "Cannot find libclang headers" error.
+On Nix, the target paths come from
+`pkgsCross.<target>.llvmPackages.libclang.{lib,dev}`. The `.dev` output
+provides the headers that go in `include`; the `.lib` output provides the `.so`
+files that go in `lib`.
 
-The fix is to provide a target-aware `llvm-config` for the build. Write a
-small stub that returns the target paths, name it exactly `llvm-config`,
-place it in a dedicated directory, and prepend that directory to `PATH` so
-`AC_PATH_PROG`'s normal search picks it up before the host's:
+Alternatively, provide a target-aware `llvm-config` for the build, as the
+[cross-compilation example][example:cross-compilation] does. Write a small stub
+that returns the target paths, name it exactly `llvm-config`, place it in a
+dedicated directory, and prepend that directory to `PATH` so the configure
+script finds it before the host's:
 
 ```bash
 mkdir -p llvm-stub-bin
@@ -610,8 +628,9 @@ PATH=$(pwd)/llvm-stub-bin:$PATH cabal build ...
 
 The four flags above are the subset that our consumers actually call:
 
-- `--version` -- libclang-bindings's configure.ac sanity check (output
-  unused beyond a non-empty check; any string works)
+- `--version` -- `libclang-bindings` configure.ac: must print the version of
+  the target `libclang` (`19.1.7` above); the configure step fails if the two
+  differ
 - `--libdir` -- `libclang-bindings` configure.ac: `LDFLAGS=-L<libdir>`
 - `--includedir` -- `libclang-bindings` configure.ac:
   `CPPFLAGS=-I<includedir>`
@@ -619,10 +638,8 @@ The four flags above are the subset that our consumers actually call:
   (see next subsection); only exercised when
   `BINDGEN_BUILTIN_INCLUDE_DIR != "disable"`
 
-On Nix, the target paths come from
-`pkgsCross.<target>.llvmPackages.libclang.{lib,dev}`. The `.dev` output
-provides the headers that go in `--includedir`; the `.lib` output
-provides the `.so` files that go in `--libdir`.
+On Nix, `--includedir` prints the include directory of the `.dev` output and
+`--libdir` the lib directory of the `.lib` output.
 
 #### Skipping clang's builtin-headers discovery
 
