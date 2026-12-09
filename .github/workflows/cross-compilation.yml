@@ -1,0 +1,48 @@
+name: Cross-compilation
+
+# Cross-compile the example in `examples/cross-compilation` to aarch64.
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+# A called workflow sees the caller's `github.workflow`: the suffix keeps this
+# group distinct from the caller's own, which would otherwise deadlock.
+concurrency:
+  group: ${{ github.workflow }}-cross-compilation-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  cross-compile-test:
+    name: Cross-compile to aarch64
+    # TODO <https://github.com/well-typed/hs-bindgen/issues/2373>: use
+    # ubuntu-latest (i.e., ubuntu-26.04).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+    - name: 📥 Checkout repository
+      uses: actions/checkout@v7
+
+    - name: 🛠️ Install Nix
+      uses: DeterminateSystems/nix-installer-action@main
+
+    - name: 💾 Cache Nix store
+      uses: DeterminateSystems/magic-nix-cache-action@main
+
+    - name: 🏗️ Build dev shell
+      working-directory: examples/cross-compilation
+      run: |
+        nix build .#devShells.x86_64-linux.cross-aarch64 --print-build-logs
+
+    - name: 📦 Update Hackage index
+      run: |
+        nix develop ./examples/cross-compilation#cross-aarch64 --command cabal update
+
+    - name: 🧪 Run cross-compilation workflow
+      working-directory: examples/cross-compilation
+      run: |
+        nix develop .#cross-aarch64 --command ./generate-and-run.sh
