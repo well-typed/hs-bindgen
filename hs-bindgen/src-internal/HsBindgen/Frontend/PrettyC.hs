@@ -32,11 +32,11 @@ import HsBindgen.IR.C qualified as C
 type Name = String
 
 data FunDefn where
-    FunDefn :: Name -> C.NoMacroType Final -> C.FunctionPurity -> Args ctx -> CompoundStatement ctx -> FunDefn
+    FunDefn :: Name -> C.Type Final -> C.FunctionPurity -> Args ctx -> CompoundStatement ctx -> FunDefn
 
 deriving instance Show FunDefn
 
-type Args ctx = Env ctx (C.NoMacroType Final)
+type Args ctx = Env ctx (C.Type Final)
 
 -- Env, and thus Args, are SnocList.
 -- when converting from ordinary list, we need to reverse first.
@@ -87,9 +87,9 @@ deriving stock instance Show (CSList ctx)
 -- <https://en.cppreference.com/w/c/language/declarations.html>
 data Declaration ctx ctx' where
     -- | A declaration: no initializer
-    Declaration :: C.NoMacroType Final -> Declarator ctx ctx' -> Declaration ctx ctx'
+    Declaration :: C.Type Final -> Declarator ctx ctx' -> Declaration ctx ctx'
     -- | A definition: a declaration with an initializer
-    Definition :: C.NoMacroType Final -> Declarator ctx ctx' -> Initializer ctx -> Declaration ctx ctx'
+    Definition :: C.Type Final -> Declarator ctx ctx' -> Initializer ctx -> Declaration ctx ctx'
 
 deriving stock instance Show (Declaration ctx ctx')
 
@@ -151,7 +151,7 @@ prettyFunDefn (FunDefn n ty attrs args stmts) = prettyFunDefn' n ty attrs args s
 prettyFunDefn' ::
      forall ctx.
      Name
-  -> C.NoMacroType Final
+  -> C.Type Final
   -> C.FunctionPurity
   -> Args ctx
   -> CompoundStatement ctx
@@ -161,7 +161,7 @@ prettyFunDefn' fun res pur args stmts =
     . showString "\n"
     . unlines (prettyCompoundStatement stmts env)
   where
-    args0 :: State Int (Env ctx ((ShowS, C.NoMacroType Final), ShowS))
+    args0 :: State Int (Env ctx ((ShowS, C.Type Final), ShowS))
     args0 = forM args $ \ty -> do
         i <- get
         put $! i + 1
@@ -193,7 +193,7 @@ prettyCSList (CSDeclaration decl stmts) env =
     let (s, env') = prettyDeclaration decl env
     in  s : prettyCSList stmts env'
 
-prettyDeclaration :: Declaration ctx ctx' ->  Env ctx ShowS -> (Line, Env ctx' ShowS)
+prettyDeclaration ::Declaration ctx ctx' ->  Env ctx ShowS -> (Line, Env ctx' ShowS)
 prettyDeclaration (Declaration t d) env =
     let (name, env') = prettyDeclarator d env
     in  ( Line $ C.showsVariableType name t . showChar ';'

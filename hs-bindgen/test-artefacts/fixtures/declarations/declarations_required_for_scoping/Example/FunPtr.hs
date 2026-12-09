@@ -18,7 +18,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "/* test_declarationsdeclarations_requ_Example_get_f */"
   , "__attribute__ ((const))"
   , "void (*hs_bindgen_0d4da37880af2263 (void)) ("
-  , "  size_t arg1"
+  , "  A arg1"
   , ")"
   , "{"
   , "  return &f;"

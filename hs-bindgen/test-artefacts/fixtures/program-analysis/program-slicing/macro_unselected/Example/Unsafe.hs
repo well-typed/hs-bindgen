@@ -16,7 +16,7 @@ import Prelude (IO)
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <program-analysis/program-slicing/macro_unselected.h>"
   , "void hs_bindgen_401f15168ffec8ae ("
-  , "  signed int arg1"
+  , "  U arg1"
   , ")"
   , "{"
   , "  (bar)(arg1);"

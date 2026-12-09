@@ -16,7 +16,7 @@ import Prelude (IO)
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <macros/undef.h>"
   , "void hs_bindgen_d73ff9e79242e63c ("
-  , "  signed int arg1"
+  , "  T arg1"
   , ")"
   , "{"
   , "  (foo)(arg1);"
@@ -38,7 +38,7 @@ hs_bindgen_d73ff9e79242e63c =
 
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 3:6@
+    __defined at:__ @macros\/undef.h 4:6@
 
     __exported by:__ @macros\/undef.h@
 -}

@@ -1,37 +1,37 @@
 -- addDependentFile test-artefacts/headers/golden/macros/reparse/cref_attributes.h
 -- #include <macros/reparse/cref_attributes.h>
 -- void hs_bindgen_9f4b1c3748016429 (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_183028e559c4eff2 (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (bar)(arg1);
 -- }
 -- void hs_bindgen_e02b651508844cbb (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (quux)(arg1);
 -- }
 -- void hs_bindgen_bc0a3a9b7f66fcad (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_3e07344f1445a945 (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (bar)(arg1);
 -- }
 -- void hs_bindgen_d67e55f386a01958 (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (quux)(arg1);
@@ -39,7 +39,7 @@
 -- /* test_macrosreparsecref_attributes_Example_get_foo */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_dfdc3c5362469496 (void)) (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   return &foo;
@@ -47,7 +47,7 @@
 -- /* test_macrosreparsecref_attributes_Example_get_bar */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_b44be06e46c9f5f3 (void)) (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   return &bar;
@@ -55,7 +55,7 @@
 -- /* test_macrosreparsecref_attributes_Example_get_quux */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_f923b761933d67da (void)) (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   return &quux;

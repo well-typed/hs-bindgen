@@ -2,25 +2,25 @@
 -- addDependentFile test-artefacts/headers/golden/program-analysis/program-slicing/macro_selected.h
 -- #include <program-analysis/program-slicing/macro_selected.h>
 -- void hs_bindgen_27fdf7030b0bb40d (
---   signed int arg1
+--   T arg1
 -- )
 -- {
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_ef8f97cf27661c20 (
---   signed int arg1
+--   U arg1
 -- )
 -- {
 --   (bar)(arg1);
 -- }
 -- void hs_bindgen_72197c1a408e40ac (
---   signed int arg1
+--   T arg1
 -- )
 -- {
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_401f15168ffec8ae (
---   signed int arg1
+--   U arg1
 -- )
 -- {
 --   (bar)(arg1);
@@ -28,7 +28,7 @@
 -- /* test_programanalysisprogramslici_Example_get_foo */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_7fa7d51da57eb497 (void)) (
---   signed int arg1
+--   T arg1
 -- )
 -- {
 --   return &foo;
@@ -36,7 +36,7 @@
 -- /* test_programanalysisprogramslici_Example_get_bar */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_e57577b970e09cca (void)) (
---   signed int arg1
+--   U arg1
 -- )
 -- {
 --   return &bar;

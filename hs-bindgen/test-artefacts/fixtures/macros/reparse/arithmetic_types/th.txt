@@ -1,336 +1,336 @@
 -- addDependentFile test-artefacts/headers/golden/macros/reparse/arithmetic_types.h
 -- #include <macros/reparse/arithmetic_types.h>
--- signed int hs_bindgen_7e7e01d691b1fb2a (
+-- A hs_bindgen_7e7e01d691b1fb2a (
 --   char arg1
 -- )
 -- {
 --   return (f1)(arg1);
 -- }
--- signed int hs_bindgen_91658d4948bcfe06 (
+-- A hs_bindgen_91658d4948bcfe06 (
 --   signed char arg1
 -- )
 -- {
 --   return (f2)(arg1);
 -- }
--- signed int hs_bindgen_40fb57deec0c99d6 (
+-- A hs_bindgen_40fb57deec0c99d6 (
 --   unsigned char arg1
 -- )
 -- {
 --   return (f3)(arg1);
 -- }
--- signed int hs_bindgen_d454dc277e0cb86b (
+-- A hs_bindgen_d454dc277e0cb86b (
 --   signed short arg1
 -- )
 -- {
 --   return (f4)(arg1);
 -- }
--- signed int hs_bindgen_446e834618998df2 (
+-- A hs_bindgen_446e834618998df2 (
 --   signed short arg1
 -- )
 -- {
 --   return (f5)(arg1);
 -- }
--- signed int hs_bindgen_267cc7905b42c66c (
+-- A hs_bindgen_267cc7905b42c66c (
 --   signed short arg1
 -- )
 -- {
 --   return (f6)(arg1);
 -- }
--- signed int hs_bindgen_e9eef0af846987d5 (
+-- A hs_bindgen_e9eef0af846987d5 (
 --   signed short arg1
 -- )
 -- {
 --   return (f7)(arg1);
 -- }
--- signed int hs_bindgen_926fbc7f9888d375 (
+-- A hs_bindgen_926fbc7f9888d375 (
 --   unsigned short arg1
 -- )
 -- {
 --   return (f8)(arg1);
 -- }
--- signed int hs_bindgen_ec8aef57bd8d53bc (
+-- A hs_bindgen_ec8aef57bd8d53bc (
 --   unsigned short arg1
 -- )
 -- {
 --   return (f9)(arg1);
 -- }
--- signed int hs_bindgen_d0045e58c2a6f1c4 (
+-- A hs_bindgen_d0045e58c2a6f1c4 (
 --   signed int arg1
 -- )
 -- {
 --   return (f10)(arg1);
 -- }
--- signed int hs_bindgen_928bc5a3801d9fba (
+-- A hs_bindgen_928bc5a3801d9fba (
 --   signed int arg1
 -- )
 -- {
 --   return (f11)(arg1);
 -- }
--- signed int hs_bindgen_0efc218270b00ee6 (
+-- A hs_bindgen_0efc218270b00ee6 (
 --   signed int arg1
 -- )
 -- {
 --   return (f12)(arg1);
 -- }
--- signed int hs_bindgen_403a8a02a230ce24 (
+-- A hs_bindgen_403a8a02a230ce24 (
 --   unsigned int arg1
 -- )
 -- {
 --   return (f13)(arg1);
 -- }
--- signed int hs_bindgen_9371cd597ae3022d (
+-- A hs_bindgen_9371cd597ae3022d (
 --   unsigned int arg1
 -- )
 -- {
 --   return (f14)(arg1);
 -- }
--- signed int hs_bindgen_f07c6429182c10c0 (
+-- A hs_bindgen_f07c6429182c10c0 (
 --   signed long arg1
 -- )
 -- {
 --   return (f15)(arg1);
 -- }
--- signed int hs_bindgen_6af229e466926ec5 (
+-- A hs_bindgen_6af229e466926ec5 (
 --   signed long arg1
 -- )
 -- {
 --   return (f16)(arg1);
 -- }
--- signed int hs_bindgen_0bc846cbecfd41ba (
+-- A hs_bindgen_0bc846cbecfd41ba (
 --   signed long arg1
 -- )
 -- {
 --   return (f17)(arg1);
 -- }
--- signed int hs_bindgen_0985403200f5a9de (
+-- A hs_bindgen_0985403200f5a9de (
 --   signed long arg1
 -- )
 -- {
 --   return (f18)(arg1);
 -- }
--- signed int hs_bindgen_91ef2c8f3da40e3c (
+-- A hs_bindgen_91ef2c8f3da40e3c (
 --   unsigned long arg1
 -- )
 -- {
 --   return (f19)(arg1);
 -- }
--- signed int hs_bindgen_39b524909ca528b5 (
+-- A hs_bindgen_39b524909ca528b5 (
 --   unsigned long arg1
 -- )
 -- {
 --   return (f20)(arg1);
 -- }
--- signed int hs_bindgen_efa4b421b2928f1e (
+-- A hs_bindgen_efa4b421b2928f1e (
 --   signed long long arg1
 -- )
 -- {
 --   return (f21)(arg1);
 -- }
--- signed int hs_bindgen_881c4734d1b436b5 (
+-- A hs_bindgen_881c4734d1b436b5 (
 --   signed long long arg1
 -- )
 -- {
 --   return (f22)(arg1);
 -- }
--- signed int hs_bindgen_0ed2a5cf6068b35a (
+-- A hs_bindgen_0ed2a5cf6068b35a (
 --   signed long long arg1
 -- )
 -- {
 --   return (f23)(arg1);
 -- }
--- signed int hs_bindgen_157ff76d8f7857e2 (
+-- A hs_bindgen_157ff76d8f7857e2 (
 --   signed long long arg1
 -- )
 -- {
 --   return (f24)(arg1);
 -- }
--- signed int hs_bindgen_6046e1b60a2bdbda (
+-- A hs_bindgen_6046e1b60a2bdbda (
 --   unsigned long long arg1
 -- )
 -- {
 --   return (f25)(arg1);
 -- }
--- signed int hs_bindgen_3f072797069fc217 (
+-- A hs_bindgen_3f072797069fc217 (
 --   unsigned long long arg1
 -- )
 -- {
 --   return (f26)(arg1);
 -- }
--- signed int hs_bindgen_4da0472b80930fbf (
+-- A hs_bindgen_4da0472b80930fbf (
 --   float arg1
 -- )
 -- {
 --   return (f27)(arg1);
 -- }
--- signed int hs_bindgen_98b4d9dc27aecea0 (
+-- A hs_bindgen_98b4d9dc27aecea0 (
 --   double arg1
 -- )
 -- {
 --   return (f28)(arg1);
 -- }
--- signed int hs_bindgen_d6e3d8093d108780 (
+-- A hs_bindgen_d6e3d8093d108780 (
 --   char arg1
 -- )
 -- {
 --   return (f1)(arg1);
 -- }
--- signed int hs_bindgen_dc34e6197f6f39df (
+-- A hs_bindgen_dc34e6197f6f39df (
 --   signed char arg1
 -- )
 -- {
 --   return (f2)(arg1);
 -- }
--- signed int hs_bindgen_b642c5b44d663af5 (
+-- A hs_bindgen_b642c5b44d663af5 (
 --   unsigned char arg1
 -- )
 -- {
 --   return (f3)(arg1);
 -- }
--- signed int hs_bindgen_27f5c806bf4593e7 (
+-- A hs_bindgen_27f5c806bf4593e7 (
 --   signed short arg1
 -- )
 -- {
 --   return (f4)(arg1);
 -- }
--- signed int hs_bindgen_e8c0eab09a235501 (
+-- A hs_bindgen_e8c0eab09a235501 (
 --   signed short arg1
 -- )
 -- {
 --   return (f5)(arg1);
 -- }
--- signed int hs_bindgen_7925bdb53e040792 (
+-- A hs_bindgen_7925bdb53e040792 (
 --   signed short arg1
 -- )
 -- {
 --   return (f6)(arg1);
 -- }
--- signed int hs_bindgen_e6eb4efed37c1708 (
+-- A hs_bindgen_e6eb4efed37c1708 (
 --   signed short arg1
 -- )
 -- {
 --   return (f7)(arg1);
 -- }
--- signed int hs_bindgen_21cc8ace7d7441bd (
+-- A hs_bindgen_21cc8ace7d7441bd (
 --   unsigned short arg1
 -- )
 -- {
 --   return (f8)(arg1);
 -- }
--- signed int hs_bindgen_ddca0323ddaaee35 (
+-- A hs_bindgen_ddca0323ddaaee35 (
 --   unsigned short arg1
 -- )
 -- {
 --   return (f9)(arg1);
 -- }
--- signed int hs_bindgen_d42a7635d5a1a314 (
+-- A hs_bindgen_d42a7635d5a1a314 (
 --   signed int arg1
 -- )
 -- {
 --   return (f10)(arg1);
 -- }
--- signed int hs_bindgen_111c67845229b054 (
+-- A hs_bindgen_111c67845229b054 (
 --   signed int arg1
 -- )
 -- {
 --   return (f11)(arg1);
 -- }
--- signed int hs_bindgen_6c05305fb77f1073 (
+-- A hs_bindgen_6c05305fb77f1073 (
 --   signed int arg1
 -- )
 -- {
 --   return (f12)(arg1);
 -- }
--- signed int hs_bindgen_661a8e9409698789 (
+-- A hs_bindgen_661a8e9409698789 (
 --   unsigned int arg1
 -- )
 -- {
 --   return (f13)(arg1);
 -- }
--- signed int hs_bindgen_3bdf905c84cb8fb9 (
+-- A hs_bindgen_3bdf905c84cb8fb9 (
 --   unsigned int arg1
 -- )
 -- {
 --   return (f14)(arg1);
 -- }
--- signed int hs_bindgen_212883c913884d27 (
+-- A hs_bindgen_212883c913884d27 (
 --   signed long arg1
 -- )
 -- {
 --   return (f15)(arg1);
 -- }
--- signed int hs_bindgen_f72cafc33ec81360 (
+-- A hs_bindgen_f72cafc33ec81360 (
 --   signed long arg1
 -- )
 -- {
 --   return (f16)(arg1);
 -- }
--- signed int hs_bindgen_ea5f62444673cf16 (
+-- A hs_bindgen_ea5f62444673cf16 (
 --   signed long arg1
 -- )
 -- {
 --   return (f17)(arg1);
 -- }
--- signed int hs_bindgen_9f4e020f892b30cb (
+-- A hs_bindgen_9f4e020f892b30cb (
 --   signed long arg1
 -- )
 -- {
 --   return (f18)(arg1);
 -- }
--- signed int hs_bindgen_47f005495bf88291 (
+-- A hs_bindgen_47f005495bf88291 (
 --   unsigned long arg1
 -- )
 -- {
 --   return (f19)(arg1);
 -- }
--- signed int hs_bindgen_d02703a7ce8fade2 (
+-- A hs_bindgen_d02703a7ce8fade2 (
 --   unsigned long arg1
 -- )
 -- {
 --   return (f20)(arg1);
 -- }
--- signed int hs_bindgen_9f98e2aafc8c5a95 (
+-- A hs_bindgen_9f98e2aafc8c5a95 (
 --   signed long long arg1
 -- )
 -- {
 --   return (f21)(arg1);
 -- }
--- signed int hs_bindgen_430da5f47172739a (
+-- A hs_bindgen_430da5f47172739a (
 --   signed long long arg1
 -- )
 -- {
 --   return (f22)(arg1);
 -- }
--- signed int hs_bindgen_bd83aa03a61a8a06 (
+-- A hs_bindgen_bd83aa03a61a8a06 (
 --   signed long long arg1
 -- )
 -- {
 --   return (f23)(arg1);
 -- }
--- signed int hs_bindgen_affcee7ffeebbac9 (
+-- A hs_bindgen_affcee7ffeebbac9 (
 --   signed long long arg1
 -- )
 -- {
 --   return (f24)(arg1);
 -- }
--- signed int hs_bindgen_b8a7fb0f9add23ab (
+-- A hs_bindgen_b8a7fb0f9add23ab (
 --   unsigned long long arg1
 -- )
 -- {
 --   return (f25)(arg1);
 -- }
--- signed int hs_bindgen_377c3e6bd5b69285 (
+-- A hs_bindgen_377c3e6bd5b69285 (
 --   unsigned long long arg1
 -- )
 -- {
 --   return (f26)(arg1);
 -- }
--- signed int hs_bindgen_b82bda1eaf8b02ba (
+-- A hs_bindgen_b82bda1eaf8b02ba (
 --   float arg1
 -- )
 -- {
 --   return (f27)(arg1);
 -- }
--- signed int hs_bindgen_8d36f32587832dae (
+-- A hs_bindgen_8d36f32587832dae (
 --   double arg1
 -- )
 -- {
@@ -338,7 +338,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f1 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_1208d85624465c51 (void)) (
+-- A (*hs_bindgen_1208d85624465c51 (void)) (
 --   char arg1
 -- )
 -- {
@@ -346,7 +346,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f2 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_90bf738ed6e126cf (void)) (
+-- A (*hs_bindgen_90bf738ed6e126cf (void)) (
 --   signed char arg1
 -- )
 -- {
@@ -354,7 +354,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f3 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_541fb107a8c068d0 (void)) (
+-- A (*hs_bindgen_541fb107a8c068d0 (void)) (
 --   unsigned char arg1
 -- )
 -- {
@@ -362,7 +362,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f4 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_695a21f5c624ca64 (void)) (
+-- A (*hs_bindgen_695a21f5c624ca64 (void)) (
 --   signed short arg1
 -- )
 -- {
@@ -370,7 +370,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f5 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_43491bdffe43bbe1 (void)) (
+-- A (*hs_bindgen_43491bdffe43bbe1 (void)) (
 --   signed short arg1
 -- )
 -- {
@@ -378,7 +378,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f6 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_ffafdd943146661a (void)) (
+-- A (*hs_bindgen_ffafdd943146661a (void)) (
 --   signed short arg1
 -- )
 -- {
@@ -386,7 +386,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f7 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_7c6250122a3c59a3 (void)) (
+-- A (*hs_bindgen_7c6250122a3c59a3 (void)) (
 --   signed short arg1
 -- )
 -- {
@@ -394,7 +394,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f8 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_60cbc6e072d14643 (void)) (
+-- A (*hs_bindgen_60cbc6e072d14643 (void)) (
 --   unsigned short arg1
 -- )
 -- {
@@ -402,7 +402,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f9 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_fa356fa03c563829 (void)) (
+-- A (*hs_bindgen_fa356fa03c563829 (void)) (
 --   unsigned short arg1
 -- )
 -- {
@@ -410,7 +410,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f10 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_6971f14ec2033453 (void)) (
+-- A (*hs_bindgen_6971f14ec2033453 (void)) (
 --   signed int arg1
 -- )
 -- {
@@ -418,7 +418,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f11 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_18e46ae0dfd9dbe0 (void)) (
+-- A (*hs_bindgen_18e46ae0dfd9dbe0 (void)) (
 --   signed int arg1
 -- )
 -- {
@@ -426,7 +426,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f12 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_0c1c36784fe71810 (void)) (
+-- A (*hs_bindgen_0c1c36784fe71810 (void)) (
 --   signed int arg1
 -- )
 -- {
@@ -434,7 +434,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f13 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_8d9bec0d1944b558 (void)) (
+-- A (*hs_bindgen_8d9bec0d1944b558 (void)) (
 --   unsigned int arg1
 -- )
 -- {
@@ -442,7 +442,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f14 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_796f92f5831916a6 (void)) (
+-- A (*hs_bindgen_796f92f5831916a6 (void)) (
 --   unsigned int arg1
 -- )
 -- {
@@ -450,7 +450,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f15 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_2cb6292b4cc8f420 (void)) (
+-- A (*hs_bindgen_2cb6292b4cc8f420 (void)) (
 --   signed long arg1
 -- )
 -- {
@@ -458,7 +458,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f16 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_b7dd3e78d24cd30c (void)) (
+-- A (*hs_bindgen_b7dd3e78d24cd30c (void)) (
 --   signed long arg1
 -- )
 -- {
@@ -466,7 +466,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f17 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_894ff9aa74f040d9 (void)) (
+-- A (*hs_bindgen_894ff9aa74f040d9 (void)) (
 --   signed long arg1
 -- )
 -- {
@@ -474,7 +474,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f18 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_57359ef6c14eb820 (void)) (
+-- A (*hs_bindgen_57359ef6c14eb820 (void)) (
 --   signed long arg1
 -- )
 -- {
@@ -482,7 +482,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f19 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_2173cee7470d34a4 (void)) (
+-- A (*hs_bindgen_2173cee7470d34a4 (void)) (
 --   unsigned long arg1
 -- )
 -- {
@@ -490,7 +490,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f20 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_85dc99217461b608 (void)) (
+-- A (*hs_bindgen_85dc99217461b608 (void)) (
 --   unsigned long arg1
 -- )
 -- {
@@ -498,7 +498,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f21 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_350486e538e7ca90 (void)) (
+-- A (*hs_bindgen_350486e538e7ca90 (void)) (
 --   signed long long arg1
 -- )
 -- {
@@ -506,7 +506,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f22 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_ad2c8dc646b29be0 (void)) (
+-- A (*hs_bindgen_ad2c8dc646b29be0 (void)) (
 --   signed long long arg1
 -- )
 -- {
@@ -514,7 +514,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f23 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_01837bab50ebbe4c (void)) (
+-- A (*hs_bindgen_01837bab50ebbe4c (void)) (
 --   signed long long arg1
 -- )
 -- {
@@ -522,7 +522,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f24 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_051d17dfd1125c86 (void)) (
+-- A (*hs_bindgen_051d17dfd1125c86 (void)) (
 --   signed long long arg1
 -- )
 -- {
@@ -530,7 +530,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f25 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_ba5dd3a36d6f2756 (void)) (
+-- A (*hs_bindgen_ba5dd3a36d6f2756 (void)) (
 --   unsigned long long arg1
 -- )
 -- {
@@ -538,7 +538,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f26 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_22f3b97563fd757f (void)) (
+-- A (*hs_bindgen_22f3b97563fd757f (void)) (
 --   unsigned long long arg1
 -- )
 -- {
@@ -546,7 +546,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f27 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_fc81895dfae9b1e5 (void)) (
+-- A (*hs_bindgen_fc81895dfae9b1e5 (void)) (
 --   float arg1
 -- )
 -- {
@@ -554,7 +554,7 @@
 -- }
 -- /* test_macrosreparsearithmetic_type_Example_get_f28 */
 -- __attribute__ ((const))
--- signed int (*hs_bindgen_f95062f509265011 (void)) (
+-- A (*hs_bindgen_f95062f509265011 (void)) (
 --   double arg1
 -- )
 -- {

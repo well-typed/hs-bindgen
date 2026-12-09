@@ -1,13 +1,13 @@
 -- addDependentFile test-artefacts/headers/golden/macros/undef.h
 -- #include <macros/undef.h>
 -- void hs_bindgen_2a245181e5fb1e1c (
---   signed int arg1
+--   T arg1
 -- )
 -- {
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_d73ff9e79242e63c (
---   signed int arg1
+--   T arg1
 -- )
 -- {
 --   (foo)(arg1);
@@ -15,14 +15,14 @@
 -- /* test_macrosundef_Example_get_foo */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_71864e8181a7e9dd (void)) (
---   signed int arg1
+--   T arg1
 -- )
 -- {
 --   return &foo;
 -- }
 {-| __C declaration:__ @macro T@
 
-    __defined at:__ @macros\/undef.h 2:9@
+    __defined at:__ @macros\/undef.h 3:9@
 
     __exported by:__ @macros\/undef.h@
 -}
@@ -62,14 +62,14 @@ hs_bindgen_2a245181e5fb1e1c :: T -> IO ()
 hs_bindgen_2a245181e5fb1e1c = \x_0 -> hs_bindgen_2a245181e5fb1e1c_base (toFFIType x_0)
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 3:6@
+    __defined at:__ @macros\/undef.h 4:6@
 
     __exported by:__ @macros\/undef.h@
 -}
 foo_safe :: T -> IO ()
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 3:6@
+    __defined at:__ @macros\/undef.h 4:6@
 
     __exported by:__ @macros\/undef.h@
 -}
@@ -84,14 +84,14 @@ hs_bindgen_d73ff9e79242e63c :: T -> IO ()
 hs_bindgen_d73ff9e79242e63c = \x_0 -> hs_bindgen_d73ff9e79242e63c_base (toFFIType x_0)
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 3:6@
+    __defined at:__ @macros\/undef.h 4:6@
 
     __exported by:__ @macros\/undef.h@
 -}
 foo_unsafe :: T -> IO ()
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 3:6@
+    __defined at:__ @macros\/undef.h 4:6@
 
     __exported by:__ @macros\/undef.h@
 -}
@@ -106,14 +106,14 @@ hs_bindgen_71864e8181a7e9dd = fmap fromFFIType hs_bindgen_71864e8181a7e9dd_base
 {-# NOINLINE foo_funptr #-}
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 3:6@
+    __defined at:__ @macros\/undef.h 4:6@
 
     __exported by:__ @macros\/undef.h@
 -}
 foo_funptr :: FunPtr (T -> IO ())
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 3:6@
+    __defined at:__ @macros\/undef.h 4:6@
 
     __exported by:__ @macros\/undef.h@
 -}

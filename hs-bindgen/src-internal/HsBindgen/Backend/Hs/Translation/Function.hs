@@ -235,7 +235,7 @@ getWrapperCFunDefn wrapperName sig origName
 
     | PassResNonVoid (PassSerialized ptr _) <- sig.res.ann
     = PC.withArgs sig.args $ \args' ->
-        PC.FunDefn wrapperName C.TypeVoid C.ImpureFunction (fmap wrapperArgCType args' :> C.getNoMacroType ptr.c) $
+        PC.FunDefn wrapperName C.TypeVoid C.ImpureFunction (fmap wrapperArgCType args' :> ptr.c) $
         PC.CSList $
           PC.CSStatement
             (PC.ExpressionStatement $ PC.Assign (PC.LDeRef (PC.LVar IZ)) $
@@ -244,7 +244,7 @@ getWrapperCFunDefn wrapperName sig origName
 
     | otherwise
     = PC.withArgs sig.args $ \args' ->
-        PC.FunDefn wrapperName (C.getNoMacroType sig.res.typ.c) C.ImpureFunction (wrapperArgCType <$> args') $
+        PC.FunDefn wrapperName sig.res.typ.c C.ImpureFunction (wrapperArgCType <$> args') $
         PC.CSList $
           PC.CSStatement
             (PC.ExpressionStatement $ PC.Return $
@@ -255,8 +255,8 @@ getWrapperCFunDefn wrapperName sig origName
     callArgs tys ids = toList (zipWithEnv f tys ids)
       where f ty idx = if isJust (argSerialized ty) then PC.DeRef (PC.Var idx) else PC.Var idx
 
-    wrapperArgCType :: C.FunctionArg Final -> C.NoMacroType Final
-    wrapperArgCType arg = C.getNoMacroType (wrapperArgTypes arg).c
+    wrapperArgCType :: C.FunctionArg Final -> C.Type Final
+    wrapperArgCType arg = (wrapperArgTypes arg).c
 
 {-------------------------------------------------------------------------------
   @wrapperImport@

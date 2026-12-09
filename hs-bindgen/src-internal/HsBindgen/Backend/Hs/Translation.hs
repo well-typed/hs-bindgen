@@ -953,7 +953,7 @@ addressStubDecs decl ty stub runnerNameSpec _spec = do
         stubDecl :: PC.FunDefn
         stubDecl =
             PC.withArgs [] $ \args' ->
-              PC.FunDefn stubSymbol.unique (C.getNoMacroType cStubType) C.HaskellPureFunction args' $
+              PC.FunDefn stubSymbol.unique cStubType C.HaskellPureFunction args' $
                 PC.CSList $
                 PC.CSStatement
                   (PC.ExpressionStatement $ PC.Return $ PC.Address $ PC.NamedVar varName)

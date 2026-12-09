@@ -18,7 +18,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "/* test_bindingspecstrans_depmacro__Example_get_foo */"
   , "__attribute__ ((const))"
   , "void (*hs_bindgen_a003101b3eb21238 (void)) ("
-  , "  A arg1"
+  , "  B arg1"
   , ")"
   , "{"
   , "  return &foo;"

@@ -19,7 +19,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   [ "#include <macros/reparse/end_in_macro_arg.h>"
   , "/* test_macrosreparseend_in_macro_ar_Example_get_arr */"
   , "__attribute__ ((const))"
-  , "signed int (*hs_bindgen_fa8758c7fbcb4eb0 (void))[3]"
+  , "T (*hs_bindgen_fa8758c7fbcb4eb0 (void))[3]"
   , "{"
   , "  return &arr;"
   , "}"

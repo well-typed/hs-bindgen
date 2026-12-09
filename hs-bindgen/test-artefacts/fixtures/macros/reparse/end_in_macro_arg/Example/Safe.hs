@@ -16,14 +16,14 @@ import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <macros/reparse/end_in_macro_arg.h>"
-  , "signed int hs_bindgen_32975406bf2752f4 ("
-  , "  signed int arg1"
+  , "T hs_bindgen_32975406bf2752f4 ("
+  , "  T arg1"
   , ")"
   , "{"
   , "  return (f)(arg1);"
   , "}"
   , "signed int hs_bindgen_7b14389d4be48230 ("
-  , "  signed int arg1"
+  , "  U arg1"
   , ")"
   , "{"
   , "  return (g)(arg1);"

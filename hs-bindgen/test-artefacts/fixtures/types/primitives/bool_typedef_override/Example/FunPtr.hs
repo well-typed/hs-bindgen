@@ -18,7 +18,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "/* test_typesprimitivesbool_typedef__Example_get_f */"
   , "__attribute__ ((const))"
   , "void (*hs_bindgen_54e8e1ffb47ff670 (void)) ("
-  , "  signed int arg1,"
+  , "  A arg1,"
   , "  bool arg2"
   , ")"
   , "{"

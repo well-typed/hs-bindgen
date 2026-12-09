@@ -1,61 +1,61 @@
 -- addDependentFile test-artefacts/headers/golden/macros/reparse/gnu_attributes.h
 -- #include <macros/reparse/gnu_attributes.h>
 -- void hs_bindgen_702437d53bf7e32f (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_432c6480e8c1355b (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (bar)(arg1);
 -- }
 -- void hs_bindgen_b7cd534964204668 (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (dash)(arg1);
 -- }
 -- void hs_bindgen_24c242811e7f290b (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (quux)(arg1);
 -- }
 -- void hs_bindgen_9bea1bb33c269bc2 (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (heq)(arg1);
 -- }
 -- void hs_bindgen_6716bcb05c1aff64 (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_04dc8fc0c78d4f3a (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (bar)(arg1);
 -- }
 -- void hs_bindgen_8e06931d2ef7ccdb (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (dash)(arg1);
 -- }
 -- void hs_bindgen_ec7c3016706a46c2 (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (quux)(arg1);
 -- }
 -- void hs_bindgen_f6865acd1e6f7475 (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   (heq)(arg1);
@@ -63,7 +63,7 @@
 -- /* test_macrosreparsegnu_attributes_Example_get_foo */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_82e23f370cc161df (void)) (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   return &foo;
@@ -71,7 +71,7 @@
 -- /* test_macrosreparsegnu_attributes_Example_get_bar */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_30ffbacf53832dc4 (void)) (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   return &bar;
@@ -79,7 +79,7 @@
 -- /* test_macrosreparsegnu_attributes_Example_get_dash */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_3cc756628379222d (void)) (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   return &dash;
@@ -87,7 +87,7 @@
 -- /* test_macrosreparsegnu_attributes_Example_get_quux */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_c4a1e50d1013ab7d (void)) (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   return &quux;
@@ -95,7 +95,7 @@
 -- /* test_macrosreparsegnu_attributes_Example_get_heq */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_646f1f9d97aa3318 (void)) (
---   signed int arg1
+--   BOOL arg1
 -- )
 -- {
 --   return &heq;

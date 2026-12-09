@@ -18,7 +18,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "/* test_macrosmacro_ext_binding_dep_Example_get_use_b */"
   , "__attribute__ ((const))"
   , "void (*hs_bindgen_b341ec07f48c8cc1 (void)) ("
-  , "  A arg1"
+  , "  B arg1"
   , ")"
   , "{"
   , "  return &use_b;"

@@ -1,13 +1,13 @@
 -- addDependentFile test-artefacts/headers/golden/macros/macro_ext_binding_dep.h
 -- #include <macros/macro_ext_binding_dep.h>
 -- void hs_bindgen_f70130e6504e0e5e (
---   A arg1
+--   B arg1
 -- )
 -- {
 --   (use_b)(arg1);
 -- }
 -- void hs_bindgen_432a5c7b5df51cfa (
---   A arg1
+--   B arg1
 -- )
 -- {
 --   (use_b)(arg1);
@@ -15,7 +15,7 @@
 -- /* test_macrosmacro_ext_binding_dep_Example_get_use_b */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_b341ec07f48c8cc1 (void)) (
---   A arg1
+--   B arg1
 -- )
 -- {
 --   return &use_b;

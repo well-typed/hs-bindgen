@@ -16,7 +16,7 @@ import Prelude (IO)
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <types/primitives/bool_typedef_override.h>"
   , "void hs_bindgen_ea0e9b7fd1e9560c ("
-  , "  signed int arg1,"
+  , "  A arg1,"
   , "  bool arg2"
   , ")"
   , "{"

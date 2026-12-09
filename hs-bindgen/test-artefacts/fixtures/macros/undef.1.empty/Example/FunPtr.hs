@@ -36,7 +36,7 @@ hs_bindgen_517f6ccac933b5bc =
 {-# NOINLINE foo #-}
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 3:6@
+    __defined at:__ @macros\/undef.h 4:6@
 
     __exported by:__ @macros\/undef.h@
 -}

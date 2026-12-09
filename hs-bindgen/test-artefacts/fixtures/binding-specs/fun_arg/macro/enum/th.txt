@@ -7,31 +7,31 @@
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_32c6f6f9bb440690 (
---   enum MyEnum arg1
+--   A arg1
 -- )
 -- {
 --   (fooA)(arg1);
 -- }
 -- void hs_bindgen_16e7856908d06f71 (
---   enum MyEnum arg1
+--   B arg1
 -- )
 -- {
 --   (fooB)(arg1);
 -- }
 -- void hs_bindgen_2ebd95eb71d88a64 (
---   enum _X arg1
+--   C arg1
 -- )
 -- {
 --   (fooC)(arg1);
 -- }
 -- void hs_bindgen_deddaf3108b305bb (
---   enum _X arg1
+--   D arg1
 -- )
 -- {
 --   (fooD)(arg1);
 -- }
 -- void hs_bindgen_9ed085d5f2e5837e (
---   enum _X arg1
+--   E arg1
 -- )
 -- {
 --   (fooE)(arg1);
@@ -43,31 +43,31 @@
 --   (foo)(arg1);
 -- }
 -- void hs_bindgen_1c6de1b89014dc52 (
---   enum MyEnum arg1
+--   A arg1
 -- )
 -- {
 --   (fooA)(arg1);
 -- }
 -- void hs_bindgen_a8e579f3b5035c03 (
---   enum MyEnum arg1
+--   B arg1
 -- )
 -- {
 --   (fooB)(arg1);
 -- }
 -- void hs_bindgen_00ad8122da6609fc (
---   enum _X arg1
+--   C arg1
 -- )
 -- {
 --   (fooC)(arg1);
 -- }
 -- void hs_bindgen_2be41098f80a9019 (
---   enum _X arg1
+--   D arg1
 -- )
 -- {
 --   (fooD)(arg1);
 -- }
 -- void hs_bindgen_07241b4b6cbf2991 (
---   enum _X arg1
+--   E arg1
 -- )
 -- {
 --   (fooE)(arg1);
@@ -83,7 +83,7 @@
 -- /* test_bindingspecsfun_argmacroen_Example_get_fooA */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_86b685b9d27ce50e (void)) (
---   enum MyEnum arg1
+--   A arg1
 -- )
 -- {
 --   return &fooA;
@@ -91,7 +91,7 @@
 -- /* test_bindingspecsfun_argmacroen_Example_get_fooB */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_9383ae52414c2c19 (void)) (
---   enum MyEnum arg1
+--   B arg1
 -- )
 -- {
 --   return &fooB;
@@ -99,7 +99,7 @@
 -- /* test_bindingspecsfun_argmacroen_Example_get_fooC */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_e677debf9f8f8884 (void)) (
---   enum _X arg1
+--   C arg1
 -- )
 -- {
 --   return &fooC;
@@ -107,7 +107,7 @@
 -- /* test_bindingspecsfun_argmacroen_Example_get_fooD */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_7d8aecf79b372251 (void)) (
---   enum _X arg1
+--   D arg1
 -- )
 -- {
 --   return &fooD;
@@ -115,7 +115,7 @@
 -- /* test_bindingspecsfun_argmacroen_Example_get_fooE */
 -- __attribute__ ((const))
 -- void (*hs_bindgen_24fe84901d848b4c (void)) (
---   enum _X arg1
+--   E arg1
 -- )
 -- {
 --   return &fooE;
