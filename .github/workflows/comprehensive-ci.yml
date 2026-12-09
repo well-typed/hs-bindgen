@@ -92,13 +92,11 @@ jobs:
         fi
         cabal test all --test-show-details=direct
 
-    - name: 🧪 Build manual (macOS)
-      if: runner.os == 'macOS'
-      uses: ./.github/actions/build-manual-macos
-
-    - name: 🧪 Build manual (Ubuntu)
-      if: runner.os == 'Linux'
-      uses: ./.github/actions/build-manual-ubuntu
+    - name: 🧪 Generate bindings, build and run manual
+      working-directory: ./manual
+      run: |
+        cat hs/cabal.project.ci | tee hs/cabal.project
+        ./generate-and-run.sh
 
   # ============================================================================
   # Job 2: Test all GHC versions on Windows
@@ -164,37 +162,11 @@ jobs:
         export TASTY_PATTERN='!/th-fixtures/ && !/pp-fixtures/'
         cabal test -j1 all --test-show-details=direct
 
-    - name: 🧪 Configure manual
-      # Add manual library directory to PATH so that the DLLs are found.
-      # Do not set SUPPORTS_UNICODE because the Windows assembler has an
-      # issue with Unicode characters.
-      working-directory: ./manual/hs
-      run: |
-        echo "${{github.workspace}}\\manual\\c" | tee -a "${GITHUB_PATH}"
-        cat cabal.project.ci | tee cabal.project
-        tee cabal.project.local <<EOF
-        package manual
-          extra-include-dirs:
-            ${{ github.workspace }}\\manual\\c
-          extra-lib-dirs:
-            ${{ github.workspace }}\\manual\\c
-
-        package hs-game
-          extra-include-dirs:
-            ${{ github.workspace }}\\manual\\c
-          extra-lib-dirs:
-            ${{ github.workspace }}\\manual\\c
-
-        package hs-vector
-          extra-include-dirs:
-            ${{ github.workspace }}\\manual\\c
-          extra-lib-dirs:
-            ${{ github.workspace }}\\manual\\c
-        EOF
-
     - name: 🧪 Generate bindings, build and run manual
       working-directory: ./manual
-      run: ./generate-and-run.sh
+      run: |
+        cat hs/cabal.project.ci | tee hs/cabal.project
+        ./generate-and-run.sh
 
   # ============================================================================
   # Job 3: Run cabal check for each package
