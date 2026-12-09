@@ -5,8 +5,19 @@ name: Comprehensive CI
 # The toolchain setup actions only restore their caches here (`save: false`):
 # a dispatch on `main` would otherwise save caches for every GHC and LLVM
 # version, evicting the caches the default CI uses.
+#
+# Dispatch with `subset` to run every job on one combination per operating
+# system instead of on the full matrix, for example to test a change to this
+# workflow:
+#
+#   gh workflow run comprehensive-ci.yml --ref <branch> -f subset=true
 on:
   workflow_dispatch:
+    inputs:
+      subset:
+        description: "Run one GHC/LLVM combination per operating system"
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -15,26 +26,66 @@ concurrency:
 jobs:
 
   # ============================================================================
+  # Setup: GHC/LLVM version matrices
+  # ============================================================================
+
+  setup:
+    name: Setup matrices
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    outputs:
+      unix: ${{ steps.setup-matrices.outputs.unix }}
+      windows: ${{ steps.setup-matrices.outputs.windows }}
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+    - name: 🛠️ Setup matrices
+      id: setup-matrices
+      env:
+        SUBSET: ${{ inputs.subset }}
+      run: |
+        # TODO <https://github.com/well-typed/hs-bindgen/issues/2373>: use
+        # ubuntu-latest (i.e., ubuntu-26.04).
+        ubuntu='ubuntu-24.04'
+        if [ "$SUBSET" = true ]; then
+          # Combinations the default CI tests on pull requests, so that the
+          # restored toolchain caches hit.
+          unix=$(jq -nc --arg ubuntu "$ubuntu" \
+            '{include: [{runner: ($ubuntu, "macos-latest"), ghc: "9.4.8", llvm: "14"}]}')
+          windows='{"ghc": ["9.4.8"]}'
+        else
+          ghc='["9.4.8", "9.6.7", "9.8.4", "9.10.3", "9.12.4", "9.14.1"]'
+          llvm='["14", "16", "18", "20", "21", "22", "23"]'
+          # LLVM 21 is not available on macOS ARM64.
+          unix=$(jq -nc --arg ubuntu "$ubuntu" --argjson ghc "$ghc" --argjson llvm "$llvm" \
+            '{runner: [$ubuntu, "macos-latest"], ghc: $ghc, llvm: $llvm,
+              exclude: [{runner: "macos-latest", llvm: "21"}]}')
+          # On Windows, LLVM is bundled with GHC: no LLVM dimension.
+          windows=$(jq -nc --argjson ghc "$ghc" '{ghc: $ghc}')
+        fi
+        # Validate before writing: a malformed matrix fails here, not in
+        # every dependent job.
+        jq . <<< "$unix"
+        jq . <<< "$windows"
+        { echo "unix=$unix"; echo "windows=$windows"; } >> "$GITHUB_OUTPUT"
+
+  # ============================================================================
   # Job 1: Test all GHC and LLVM version combinations
   # ============================================================================
 
   test-all-llvm-and-ghc-versions:
     name: Test (${{ matrix.runner }}, GHC ${{ matrix.ghc }}, LLVM ${{ matrix.llvm }})
+    needs: setup
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
 
     strategy:
       fail-fast: false
-      matrix:
-        # TODO <https://github.com/well-typed/hs-bindgen/issues/2373>: use
-        # ubuntu-latest (i.e., ubuntu-26.04).
-        runner: [ubuntu-24.04, macos-latest]
-        ghc: ['9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4', '9.14.1']
-        llvm: ['14', '16', '18', '20', '21', '22', '23']
-        exclude:
-          # LLVM 21 not available on macOS ARM64
-          - runner: macos-latest
-            llvm: '21'
+      matrix: ${{ fromJSON(needs.setup.outputs.unix) }}
 
     defaults:
       run:
@@ -104,14 +155,13 @@ jobs:
 
   test-windows:
     name: Test (windows-latest, GHC ${{ matrix.ghc }})
+    needs: setup
     runs-on: windows-latest
     timeout-minutes: 60
 
     strategy:
       fail-fast: false
-      matrix:
-        # On Windows, LLVM is bundled with GHC, no separate LLVM matrix.
-        ghc: ['9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4', '9.14.1']
+      matrix: ${{ fromJSON(needs.setup.outputs.windows) }}
 
     defaults:
       run:
@@ -212,21 +262,13 @@ jobs:
 
   sdist-build:
     name: Build from sdist (${{ matrix.runner }}, GHC ${{ matrix.ghc }}, LLVM ${{ matrix.llvm }})
+    needs: setup
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
 
     strategy:
       fail-fast: false
-      matrix:
-        # TODO <https://github.com/well-typed/hs-bindgen/issues/2373>: use
-        # ubuntu-latest (i.e., ubuntu-26.04).
-        runner: [ubuntu-24.04, macos-latest]
-        ghc: ['9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4', '9.14.1']
-        llvm: ['14', '16', '18', '20', '21', '22', '23']
-        exclude:
-          # LLVM 21 not available on macOS ARM64
-          - runner: macos-latest
-            llvm: '21'
+      matrix: ${{ fromJSON(needs.setup.outputs.unix) }}
 
     defaults:
       run:
@@ -297,14 +339,13 @@ jobs:
 
   sdist-build-windows:
     name: Build from sdist (windows-latest, GHC ${{ matrix.ghc }})
+    needs: setup
     runs-on: windows-latest
     timeout-minutes: 45
 
     strategy:
       fail-fast: false
-      matrix:
-        # On Windows, LLVM is bundled with GHC, no separate LLVM matrix.
-        ghc: ['9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4', '9.14.1']
+      matrix: ${{ fromJSON(needs.setup.outputs.windows) }}
 
     defaults:
       run:
@@ -369,21 +410,13 @@ jobs:
 
   build-haddock:
     name: Build Haddock (${{ matrix.runner }}, GHC ${{ matrix.ghc }}, LLVM ${{ matrix.llvm }})
+    needs: setup
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
 
     strategy:
       fail-fast: true
-      matrix:
-        # TODO <https://github.com/well-typed/hs-bindgen/issues/2373>: use
-        # ubuntu-latest (i.e., ubuntu-26.04).
-        runner: [ubuntu-24.04, macos-latest]
-        ghc: ['9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4', '9.14.1']
-        llvm: ['14', '16', '18', '20', '21', '22', '23']
-        exclude:
-          # LLVM 21 not available on macOS ARM64
-          - runner: macos-latest
-            llvm: '21'
+      matrix: ${{ fromJSON(needs.setup.outputs.unix) }}
 
     defaults:
       run:
@@ -430,14 +463,13 @@ jobs:
 
   build-haddock-windows:
     name: Build Haddock (windows-latest, GHC ${{ matrix.ghc }})
+    needs: setup
     runs-on: windows-latest
     timeout-minutes: 30
 
     strategy:
       fail-fast: true
-      matrix:
-        # On Windows, LLVM is bundled with GHC, no separate LLVM matrix.
-        ghc: ['9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4', '9.14.1']
+      matrix: ${{ fromJSON(needs.setup.outputs.windows) }}
 
     defaults:
       run:
