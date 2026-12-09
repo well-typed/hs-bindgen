@@ -10,8 +10,10 @@ on:
   workflow_dispatch:
   workflow_call:
 
+# A called workflow sees the caller's `github.workflow`: the suffix keeps this
+# group distinct from the caller's own, which would otherwise deadlock.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-alpine-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -80,11 +82,13 @@ jobs:
 
       # Build the libpcap example as a fully static binary against Alpine's
       # system libpcap-dev (which ships /usr/lib/libpcap.a).
-      # `pcap_findalldevs` requires CAP_NET_RAW; Docker grants this by
-      # default, so the binary runs successfully inside the container.
+      # Docker grants CAP_NET_RAW by default, with which the binary starts a
+      # live packet capture that only stops on Ctrl-C. Drop the capability:
+      # the binary then lists the network devices and exits.
       - name: 📦 Build, run, and verify static libpcap example
         run: |
           docker run --rm \
+            --cap-drop=NET_RAW \
             -v "$PWD:/repo" -w /repo \
             -v "$PWD/.cabal-store:/root/.cabal" \
             -e PCAP_INCLUDE_DIR=/usr/include \
@@ -94,6 +98,10 @@ jobs:
               cd examples/libpcap
               ./generate.sh
               cd hs-project
+              # `cabal.project` imports this file, which `generate-and-run.sh`
+              # fills with the paths of the bundled libpcap; the system
+              # libpcap needs none.
+              : > cabal.project.paths
               cabal build -fstatic libpcap-bin
               BIN="$(cabal list-bin -v0 -fstatic libpcap-bin)"
               # Gate 1 — file: ELF header heuristic (no PT_INTERP).
