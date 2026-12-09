@@ -1,3 +1,5 @@
+-- CI copies this file over cabal.project, so it cannot import cabal.project;
+-- keep the stanzas below in sync with it.
 import: ./cabal.project.base.ci
 
 packages:

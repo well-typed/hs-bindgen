@@ -7,7 +7,7 @@ import Data.Type.Nat qualified as Nat
 import Data.Vec.Lazy qualified as Vec
 import DeBruijn (EmptyCtx, Idx (..), Size (..), rzeroAdd)
 
-import C.Type qualified as Runtime
+import C.Type qualified
 
 import C.Expr.Syntax qualified as CExpr
 import C.Expr.Typecheck
@@ -168,34 +168,34 @@ dslIntegral = \case
     CExpr.CIntegralType primIntTy -> runtimeIntegral primIntTy
     CExpr.HsIntType               -> Int_type
 
-runtimeIntegral :: Runtime.IntegralType -> BindgenGlobalType
+runtimeIntegral :: C.Type.IntegralType -> BindgenGlobalType
 runtimeIntegral = \case
-    Runtime.Bool       -> CBool_type
-    Runtime.CharLike c -> runtimeCharLike c
-    Runtime.IntLike i  -> runtimeIntLike i
+    C.Type.Bool       -> CBool_type
+    C.Type.CharLike c -> runtimeCharLike c
+    C.Type.IntLike i  -> runtimeIntLike i
 
-runtimeCharLike :: Runtime.CharLikeType -> BindgenGlobalType
+runtimeCharLike :: C.Type.CharLikeType -> BindgenGlobalType
 runtimeCharLike = \case
-    Runtime.Char  -> CChar_type
-    Runtime.SChar -> CSChar_type
-    Runtime.UChar -> CUChar_type
+    C.Type.Char  -> CChar_type
+    C.Type.SChar -> CSChar_type
+    C.Type.UChar -> CUChar_type
 
-runtimeIntLike :: Runtime.IntLikeType -> BindgenGlobalType
+runtimeIntLike :: C.Type.IntLikeType -> BindgenGlobalType
 runtimeIntLike = \case
-    Runtime.Short    Runtime.Signed   -> CShort_type
-    Runtime.Short    Runtime.Unsigned -> CUShort_type
-    Runtime.Int      Runtime.Signed   -> CInt_type
-    Runtime.Int      Runtime.Unsigned -> CUInt_type
-    Runtime.Long     Runtime.Signed   -> CLong_type
-    Runtime.Long     Runtime.Unsigned -> CULong_type
-    Runtime.LongLong Runtime.Signed   -> CLLong_type
-    Runtime.LongLong Runtime.Unsigned -> CULLong_type
-    Runtime.PtrDiff                   -> CPtrdiff_type
+    C.Type.Short    C.Type.Signed   -> CShort_type
+    C.Type.Short    C.Type.Unsigned -> CUShort_type
+    C.Type.Int      C.Type.Signed   -> CInt_type
+    C.Type.Int      C.Type.Unsigned -> CUInt_type
+    C.Type.Long     C.Type.Signed   -> CLong_type
+    C.Type.Long     C.Type.Unsigned -> CULong_type
+    C.Type.LongLong C.Type.Signed   -> CLLong_type
+    C.Type.LongLong C.Type.Unsigned -> CULLong_type
+    C.Type.PtrDiff                  -> CPtrdiff_type
 
-runtimeFloating :: Runtime.FloatingType -> BindgenGlobalType
+runtimeFloating :: C.Type.FloatingType -> BindgenGlobalType
 runtimeFloating = \case
-    Runtime.FloatType  -> CFloat_type
-    Runtime.DoubleType -> CDouble_type
+    C.Type.FloatType  -> CFloat_type
+    C.Type.DoubleType -> CDouble_type
 
 {-------------------------------------------------------------------------------
   Translate macro value: body
@@ -272,7 +272,7 @@ integerLiteral :: CExpr.IntegerLiteral -> SExpr ctx
 integerLiteral lit =
     EIntegral (CExpr.integerLiteralValue lit) $
       Just $ tBindgenGlobal $
-        runtimeIntegral $ Runtime.IntLike (CExpr.integerLiteralType lit)
+        runtimeIntegral $ C.Type.IntLike (CExpr.integerLiteralType lit)
 
 charLiteral :: CExpr.CharLiteral -> SExpr ctx
 charLiteral lit = ECChar (CExpr.charLiteralValue lit)
@@ -283,11 +283,11 @@ stringLiteral lit = ECString (CExpr.stringLiteralValue lit)
 floatingLiteral :: CExpr.FloatingLiteral -> SExpr ctx
 floatingLiteral lit =
     case CExpr.floatingLiteralType lit of
-      Runtime.FloatType  ->
+      C.Type.FloatType  ->
         EFloat
           (CExpr.floatingLiteralFloatValue  lit)
           (tBindgenGlobal CFloat_type)
-      Runtime.DoubleType ->
+      C.Type.DoubleType ->
         EDouble
           (CExpr.floatingLiteralDoubleValue lit)
           (tBindgenGlobal CDouble_type)

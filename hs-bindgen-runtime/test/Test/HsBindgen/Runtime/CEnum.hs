@@ -18,6 +18,7 @@ import HsBindgen.Runtime.CEnum (AsCEnum (..), AsSequentialCEnum (..),
 import HsBindgen.Runtime.CEnum qualified as CEnum
 
 import Test.HsBindgen.Runtime.CEnumArbitrary ()
+
 import Test.Util.Tasty
 
 read_show_prop :: forall a. (Show a, Read a, Eq a) => a -> Property

@@ -19,6 +19,8 @@ please refer to the [main documentation](../manual).
 - [Building the Manual](building-manual.md): Detailed instructions for building
   and running the manual on all supported platforms (Linux, macOS, and
   Windows).
+- [Continuous Integration](ci.md): The tiered CI setup: which jobs run on pull
+  requests, in the merge queue, on `main` and nightly.
 - [Project-structure.md](project-structure.md): Overview of the project
   structure and codebase organization to help new developers understand
   the repository layout.
@@ -26,6 +28,10 @@ please refer to the [main documentation](../manual).
   follows, such as which modules it imports and how.
 - [Library Mode](library-mode.md): How `preprocess --library` gives each
   header of a C library its own modules, and why it works the way it does.
+- [Binding Specifications](binding-spec.md): Versioning of binding
+  specification files and the compatibility rules between versions.
+- [Nomenclature](nomenclature.md): Agreed terms for the outcomes of the parse
+  and select passes and for binding specification effects.
 - [Tests](testing.md): Guide to running tests, test structure, and
   testing best practices for the project.
 - [Macros](macros.md): How macros are handled internally, such as finding the

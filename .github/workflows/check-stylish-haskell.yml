@@ -16,10 +16,14 @@ env:
   # version of stylish-haskell.
   hackage-index-state: "2025-09-29T00:00:00Z"
 
+permissions:
+  contents: read
+
 jobs:
   stylish-haskell:
     name: Stylish Haskell
     runs-on: ubuntu-latest
+    timeout-minutes: 60
 
     steps:
     - name: Checkout repository
