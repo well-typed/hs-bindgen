@@ -152,6 +152,12 @@
 
 [is-2404]: https://github.com/well-typed/hs-bindgen/issues/2404
 
+* An `enum` whose fixed underlying type comes from an external binding
+  specification (C23, e.g., `enum E : T { A };`) derives `Eq`, `Ord`,
+  `Bitfield` and `HasFFIType` only if `T` has them. Previously it derived them
+  regardless, and the generated code did not compile if `T` lacked `Bitfield`
+  or `HasFFIType`.
+
 * A tagged `enum` now depends on the `typedef` that fixes its underlying type
   (C23, e.g., `enum E : T { A };`). Previously, if `T` was not selected,
   `hs-bindgen` panicked ("Type not found"); now `E` is deselected with a

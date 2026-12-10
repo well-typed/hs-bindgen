@@ -43,6 +43,7 @@ testCases = [
     , test_enum_closed
     , test_enum_open
     , test_enum_mismatch
+    , test_enum_external_underlying
       -- * Representation: emptydata
     , test_rep_emptydata_staticsize
       -- * Function arguments with typedefs
@@ -185,6 +186,15 @@ test_enum_open =
     defaultTest "binding-specs/enum/open"
       & #specPrescriptive .~
           Just "test-artefacts/headers/golden/binding-specs/enum/open_p.yaml"
+
+-- | The newtype of an enum derives 'Eq', 'Ord', 'Bitfield' and 'HasFFIType'
+-- only if its underlying type has them
+test_enum_external_underlying :: TestCase
+test_enum_external_underlying =
+    defaultTest "binding-specs/enum/external_underlying"
+      & #specExternal .~
+          [ "test-artefacts/headers/golden/binding-specs/enum/external_underlying.yaml"
+          ]
 
 test_enum_mismatch :: TestCase
 test_enum_mismatch =

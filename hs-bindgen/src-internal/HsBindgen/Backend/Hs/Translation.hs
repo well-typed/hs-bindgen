@@ -411,6 +411,7 @@ enumDecs decl enum spec =
                 , comment  = Nothing
                 }
           | (clss, supStrats) <- Map.assocs Inst.supportedInstances.enum
+          , clss `Set.member` nt.instances
           ]
 
         cEnumInstanceDecls :: [Hs.Decl l]

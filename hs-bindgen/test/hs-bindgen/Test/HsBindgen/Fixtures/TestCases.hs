@@ -84,11 +84,11 @@ commonFixtureStatus tc
     || "types/anonymous/edge-cases/drop_indirect_fields" `isPrefixOf` tc.name
     || tc.name == "binding-specs/compat/V1_V2"
       = Just $ FixtureSkip "External binding specs not yet supported (issue #1495)"
-  -- Trans-dep and relative-include fixtures deliberately reference a
-  -- missing module to exercise external binding spec resolution; they
-  -- are not meant to compile.
+  -- These fixtures deliberately reference a missing module to exercise
+  -- external binding spec resolution; they are not meant to compile.
   | "binding-specs/trans_dep/" `isPrefixOf` tc.name
     || "binding-specs/relative_include/" `isPrefixOf` tc.name
+    || tc.name == "binding-specs/enum/external_underlying"
       = Just $ FixtureSkip "Generated bindings reference intentionally-missing module"
   -- Apple block extension requires clang
   | tc.name == "edge-cases/iterator"
