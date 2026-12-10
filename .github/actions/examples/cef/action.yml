@@ -16,7 +16,7 @@ runs:
 
     - name: 💾 Cache CEF binary distribution
       id: cache-cef
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ./examples/cef/cef_binary_*
         key: cef-binary-145.0.28-chromium-145.0.7632.160
