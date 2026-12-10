@@ -36,7 +36,7 @@ hs_bindgen_1d606bf25af4d81e =
 {-# NOINLINE g #-}
 {-| __C declaration:__ @g@
 
-    __defined at:__ @edge-cases\/flam_global.h 5:23@
+    __defined at:__ @edge-cases\/flam_global.h 7:23@
 
     __exported by:__ @edge-cases\/flam_global.h@
 -}

@@ -31,7 +31,7 @@ import Prelude ((<*>), Eq, Int, Show, pure, type (~))
 
 {-| __C declaration:__ @struct S@
 
-    __defined at:__ @edge-cases\/flam_typedef.h 4:8@
+    __defined at:__ @edge-cases\/flam_typedef.h 6:8@
 
     __exported by:__ @edge-cases\/flam_typedef.h@
 -}
@@ -39,7 +39,7 @@ data S_Aux = S
   { s_n :: BG.CInt
     {- ^ __C declaration:__ @n@
 
-         __defined at:__ @edge-cases\/flam_typedef.h 4:16@
+         __defined at:__ @edge-cases\/flam_typedef.h 6:16@
 
          __exported by:__ @edge-cases\/flam_typedef.h@
     -}
@@ -74,7 +74,7 @@ deriving via Struct.IsStructViaReadRaw S_Aux instance Struct.IsStruct S_Aux
 
 {-| __C declaration:__ @n@
 
-    __defined at:__ @edge-cases\/flam_typedef.h 4:16@
+    __defined at:__ @edge-cases\/flam_typedef.h 6:16@
 
     __exported by:__ @edge-cases\/flam_typedef.h@
 -}
@@ -99,7 +99,7 @@ instance FLAM.Offset BG.CInt S_Aux where
 
 {-| __C declaration:__ @struct S@
 
-    __defined at:__ @edge-cases\/flam_typedef.h 4:8@
+    __defined at:__ @edge-cases\/flam_typedef.h 6:8@
 
     __exported by:__ @edge-cases\/flam_typedef.h@
 -}
@@ -107,7 +107,7 @@ type S = FLAM.WithFlam BG.CInt S_Aux
 
 {-| __C declaration:__ @T1@
 
-    __defined at:__ @edge-cases\/flam_typedef.h 5:18@
+    __defined at:__ @edge-cases\/flam_typedef.h 7:18@
 
     __exported by:__ @edge-cases\/flam_typedef.h@
 -}
@@ -135,7 +135,7 @@ instance HasCField.HasCField T1 "unwrapT1" where
 
 {-| __C declaration:__ @T2@
 
-    __defined at:__ @edge-cases\/flam_typedef.h 6:18@
+    __defined at:__ @edge-cases\/flam_typedef.h 8:18@
 
     __exported by:__ @edge-cases\/flam_typedef.h@
 -}

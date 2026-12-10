@@ -8,7 +8,7 @@
 -- }
 {-| __C declaration:__ @struct S@
 
-    __defined at:__ @edge-cases\/flam_global.h 4:8@
+    __defined at:__ @edge-cases\/flam_global.h 6:8@
 
     __exported by:__ @edge-cases\/flam_global.h@
 -}
@@ -16,7 +16,7 @@ data S_Aux
     = S {s_n :: CInt
          {- ^ __C declaration:__ @n@
 
-              __defined at:__ @edge-cases\/flam_global.h 4:16@
+              __defined at:__ @edge-cases\/flam_global.h 6:16@
 
               __exported by:__ @edge-cases\/flam_global.h@
          -}}
@@ -52,14 +52,14 @@ hs_bindgen_1d606bf25af4d81e = fmap fromFFIType hs_bindgen_1d606bf25af4d81e_base
 {-# NOINLINE g #-}
 {-| __C declaration:__ @g@
 
-    __defined at:__ @edge-cases\/flam_global.h 5:23@
+    __defined at:__ @edge-cases\/flam_global.h 7:23@
 
     __exported by:__ @edge-cases\/flam_global.h@
 -}
 g :: PtrConst S
 {-| __C declaration:__ @g@
 
-    __defined at:__ @edge-cases\/flam_global.h 5:23@
+    __defined at:__ @edge-cases\/flam_global.h 7:23@
 
     __exported by:__ @edge-cases\/flam_global.h@
 -}

@@ -339,13 +339,14 @@ processStruct refs declId struct = do
     knownInsts :: Set Inst.TypeClass -> Set Inst.TypeClass
     knownInsts insts = Set.fromList $ catMaybes [
         -- A struct with only non-bit-fields trivially satisfies
-        -- 'Inst.HasCBitfield', but we omit such trivial instances as not to
-        -- confuse the user.
+        -- 'Inst.HasCBitfield', but we do not generate such trivial instances,
+        -- so as not to confuse the user.
         if any (isJust . (.width)) struct.fields
           then Just Inst.HasCBitfield
           else Nothing
         -- A struct with only bit-fields trivially satisfies 'Inst.HasCField',
-        -- but we omit such trivial instances as not to confuse the user.
+        -- but we do not generate such trivial instances, so as not to confuse
+        -- the user.
       , if any (isNothing . (.width)) struct.fields
           then Just Inst.HasCField
           else Nothing
@@ -391,13 +392,14 @@ processUnion refs declId union = do
     knownInsts = Set.fromList $ catMaybes [
         Just Inst.Generic
         -- A union with only non-bit-fields trivially satisfies
-        -- 'Inst.HasCBitfield', but we omit such trivial instances as not to
-        -- confuse the user.
+        -- 'Inst.HasCBitfield', but we do not generate such trivial instances,
+        -- so as not to confuse the user.
       , if any (isJust . (.width)) union.fields
           then Just Inst.HasCBitfield
           else Nothing
         -- A union with only bit-fields trivially satisfies 'Inst.HasCField',
-        -- but we omit such trivial instances as not to confuse the user.
+        -- but we do not generate such trivial instances, so as not to confuse
+        -- the user.
       , if any (isNothing . (.width)) union.fields
           then Just Inst.HasCField
           else Nothing

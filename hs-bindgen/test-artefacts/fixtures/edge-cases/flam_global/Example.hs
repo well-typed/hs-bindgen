@@ -29,7 +29,7 @@ import Prelude ((<*>), Eq, Int, Show, pure, type (~))
 
 {-| __C declaration:__ @struct S@
 
-    __defined at:__ @edge-cases\/flam_global.h 4:8@
+    __defined at:__ @edge-cases\/flam_global.h 6:8@
 
     __exported by:__ @edge-cases\/flam_global.h@
 -}
@@ -37,7 +37,7 @@ data S_Aux = S
   { s_n :: BG.CInt
     {- ^ __C declaration:__ @n@
 
-         __defined at:__ @edge-cases\/flam_global.h 4:16@
+         __defined at:__ @edge-cases\/flam_global.h 6:16@
 
          __exported by:__ @edge-cases\/flam_global.h@
     -}
@@ -72,7 +72,7 @@ deriving via Struct.IsStructViaReadRaw S_Aux instance Struct.IsStruct S_Aux
 
 {-| __C declaration:__ @n@
 
-    __defined at:__ @edge-cases\/flam_global.h 4:16@
+    __defined at:__ @edge-cases\/flam_global.h 6:16@
 
     __exported by:__ @edge-cases\/flam_global.h@
 -}
@@ -97,7 +97,7 @@ instance FLAM.Offset BG.CInt S_Aux where
 
 {-| __C declaration:__ @struct S@
 
-    __defined at:__ @edge-cases\/flam_global.h 4:8@
+    __defined at:__ @edge-cases\/flam_global.h 6:8@
 
     __exported by:__ @edge-cases\/flam_global.h@
 -}

@@ -1,6 +1,6 @@
 -- | Instance annotations
 --
--- This module should only be used within the @HsBindgen.IR@ hierarchy.  From
+-- This module should only be used within the @HsBindgen.IR@ hierarchy. From
 -- outside the @HsBindgen.IR@ hierarchy, "HsBindgen.IR.Pass" should be used.
 --
 -- Intended for unqualified import.

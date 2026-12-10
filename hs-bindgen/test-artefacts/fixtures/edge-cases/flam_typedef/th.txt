@@ -1,7 +1,7 @@
 -- addDependentFile test-artefacts/headers/golden/edge-cases/flam_typedef.h
 {-| __C declaration:__ @struct S@
 
-    __defined at:__ @edge-cases\/flam_typedef.h 4:8@
+    __defined at:__ @edge-cases\/flam_typedef.h 6:8@
 
     __exported by:__ @edge-cases\/flam_typedef.h@
 -}
@@ -9,7 +9,7 @@ data S_Aux
     = S {s_n :: CInt
          {- ^ __C declaration:__ @n@
 
-              __defined at:__ @edge-cases\/flam_typedef.h 4:16@
+              __defined at:__ @edge-cases\/flam_typedef.h 6:16@
 
               __exported by:__ @edge-cases\/flam_typedef.h@
          -}}
@@ -37,7 +37,7 @@ instance Offset CInt S_Aux
 type S = WithFlam CInt S_Aux
 {-| __C declaration:__ @T1@
 
-    __defined at:__ @edge-cases\/flam_typedef.h 5:18@
+    __defined at:__ @edge-cases\/flam_typedef.h 7:18@
 
     __exported by:__ @edge-cases\/flam_typedef.h@
 -}
@@ -52,7 +52,7 @@ instance HasCField T1 "unwrapT1"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @T2@
 
-    __defined at:__ @edge-cases\/flam_typedef.h 6:18@
+    __defined at:__ @edge-cases\/flam_typedef.h 8:18@
 
     __exported by:__ @edge-cases\/flam_typedef.h@
 -}
