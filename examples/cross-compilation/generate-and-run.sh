@@ -35,6 +35,7 @@ QEMU_LD_PREFIX="${QEMU_AARCH64_LD_PREFIX:-}"
 LIB_DIR_AARCH64="$C_SRC_DIR/lib-aarch64"
 LIBCLANG_DIR_AARCH64="${AARCH64_LIBCLANG_LIB:-}"
 LIBCLANG_INC_AARCH64="${AARCH64_LIBCLANG_INCLUDE:-}"
+LIBCLANG_VERSION_AARCH64="${AARCH64_LIBCLANG_VERSION:-}"
 ZLIB_DIR_AARCH64="${AARCH64_ZLIB_LIB:-}"
 EXE_NAME="cross-compilation-aarch64"
 EXE_NAME_TH="cross-compilation-aarch64-th"
@@ -349,17 +350,15 @@ write_iserv_wrapper "$TH_ISERV_WRAPPER" "$th_iserv_ld_path"
 # The four flags below are the subset of llvm-config's interface our
 # consumers actually call:
 #
-#   --version    libclang-bindings configure.ac sanity check
-#                (output unused beyond `$? == 0` + non-empty check;
-#                see configure.ac:30-44 in the libclang-bindings tree)
+#   --version    libclang-bindings configure.ac: the version of the target
+#                libclang. Cross-compiling, configure cannot run a program
+#                linked against libclang to ask it, and <includedir> lacks
+#                llvm/Config/llvm-config.h, so this is the version it uses.
 #   --libdir     libclang-bindings configure.ac: LDFLAGS=-L<libdir>
 #   --includedir libclang-bindings configure.ac: CPPFLAGS=-I<includedir>
 #   --prefix     hs-bindgen Clang/BuiltinIncDir.hs (used to locate clang's
 #                builtin headers -- only exercised when
 #                BINDGEN_BUILTIN_INCLUDE_DIR != "disable")
-#
-# 19.1.7 happens to match LLVM in our nixos-25.05 pin, but any non-empty
-# string would do.
 
 LLVM_STUB_BIN_DIR="$HS_PROJECT_TH_DIR/llvm-stub-bin"
 LLVM_CONFIG_STUB="$LLVM_STUB_BIN_DIR/llvm-config"
@@ -368,7 +367,7 @@ mkdir -p "$LLVM_STUB_BIN_DIR"
 write_if_changed "$LLVM_CONFIG_STUB" << STUB_EOF
 #!/usr/bin/env bash
 case "\$1" in
-    --version)    echo "19.1.7" ;;  # value unused beyond non-empty check
+    --version)    echo "$LIBCLANG_VERSION_AARCH64" ;;
     --libdir)     echo "$LIBCLANG_DIR_AARCH64" ;;
     --includedir) echo "$LIBCLANG_INC_AARCH64" ;;
     --prefix)     echo "${LIBCLANG_DIR_AARCH64%/lib}" ;;

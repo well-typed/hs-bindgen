@@ -99,6 +99,7 @@
           export AARCH64_GMP_LIB="${aarch64Gmp}/lib"
           export AARCH64_LIBCLANG_LIB="${aarch64Libclang}/lib"
           export AARCH64_LIBCLANG_INCLUDE="${aarch64LibclangDev}/include"
+          export AARCH64_LIBCLANG_VERSION="${pkgsAarch64.llvmPackages.libclang.version}"
           export AARCH64_ZLIB_LIB="${aarch64Zlib.out}/lib"
           export AARCH64_ZLIB_INCLUDE="${aarch64Zlib.dev}/include"
           export QEMU_AARCH64_LD_PREFIX="${aarch64Sysroot}/.."
