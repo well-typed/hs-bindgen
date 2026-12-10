@@ -23,9 +23,9 @@ import HsBindgen.Backend.Hs.Haddock.Documentation qualified as HsDoc
 import HsBindgen.Backend.Hs.Haddock.Translation
 import HsBindgen.Backend.Hs.Name qualified as Hs
 import HsBindgen.Backend.Hs.Origin qualified as Origin
+import HsBindgen.Backend.Hs.Translation.Deriving qualified as Hs
 import HsBindgen.Backend.Hs.Translation.ForeignImport qualified as Hs.ForeignImport
 import HsBindgen.Backend.Hs.Translation.Function
-import HsBindgen.Backend.Hs.Translation.Instances qualified as Hs
 import HsBindgen.Backend.Hs.Translation.Monad (HsM)
 import HsBindgen.Backend.Hs.Translation.Monad qualified as HsM
 import HsBindgen.Backend.Hs.Translation.Newtype qualified as Hs
@@ -401,18 +401,7 @@ enumDecs decl enum spec =
             }
 
         optDecls :: [Hs.Decl l]
-        optDecls = catMaybes [
-            case Hs.getDeriveStrat supStrats of
-              Nothing    -> Nothing
-              Just strat -> Just $ Hs.DeclDeriveInstance Hs.DeriveInstance{
-                  name     = nt.name
-                , clss     = clss
-                , strategy = strat
-                , comment  = Nothing
-                }
-          | (clss, supStrats) <- Map.assocs Inst.supportedInstances.enum
-          , clss `Set.member` nt.instances
-          ]
+        optDecls = Hs.deriveDecls Inst.supportedInstances.enum nt.instances nt.name
 
         cEnumInstanceDecls :: [Hs.Decl l]
         cEnumInstanceDecls =
@@ -537,18 +526,7 @@ typedefDecs funPtrNewtypes origin comment names annotation hsType =
         ++ Hs.hasFieldPtrDecs newtypeIdent nt
       where
         optDecls :: [Hs.Decl l]
-        optDecls = catMaybes [
-            case Hs.getDeriveStrat supStrats of
-              Nothing    -> Nothing
-              Just strat -> Just $ Hs.DeclDeriveInstance Hs.DeriveInstance{
-                  name     = nt.name
-                , clss     = clss
-                , strategy = strat
-                , comment  = Nothing
-                }
-          | (clss, supStrats) <- Map.assocs Inst.supportedInstances.typedef
-          , clss `Set.member` nt.instances
-          ]
+        optDecls = Hs.deriveDecls Inst.supportedInstances.typedef nt.instances nt.name
 
 -- | Typedef around function type indirection
 --
@@ -674,18 +652,7 @@ macroDecsTypedef decl macroType spec =
         ++ Hs.hasFieldPtrDecs decl.id.hsIdent nt
       where
         optDecls :: [Hs.Decl l]
-        optDecls = catMaybes [
-            case Hs.getDeriveStrat supStrats of
-              Nothing    -> Nothing
-              Just strat -> Just $ Hs.DeclDeriveInstance Hs.DeriveInstance{
-                  name     = nt.name
-                , clss     = clss
-                , strategy = strat
-                , comment  = Nothing
-                }
-          | (clss, supStrats) <- Map.assocs Inst.supportedInstances.typedef
-          , clss `Set.member` nt.instances
-          ]
+        optDecls = Hs.deriveDecls Inst.supportedInstances.typedef nt.instances nt.name
 
 {-------------------------------------------------------------------------------
   Globals

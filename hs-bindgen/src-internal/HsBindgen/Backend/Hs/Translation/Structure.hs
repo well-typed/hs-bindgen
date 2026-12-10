@@ -4,7 +4,6 @@ module HsBindgen.Backend.Hs.Translation.Structure (
     structDecs
   ) where
 
-import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
 import Data.Text qualified as Text
 import Data.Vec.Lazy qualified as Vec
@@ -14,8 +13,8 @@ import HsBindgen.Backend.Hs.AST qualified as Hs
 import HsBindgen.Backend.Hs.Haddock.Documentation qualified as HsDoc
 import HsBindgen.Backend.Hs.Haddock.Translation
 import HsBindgen.Backend.Hs.Origin qualified as Origin
+import HsBindgen.Backend.Hs.Translation.Deriving qualified as Hs
 import HsBindgen.Backend.Hs.Translation.Field
-import HsBindgen.Backend.Hs.Translation.Instances qualified as Hs
 import HsBindgen.Frontend.Pass.Final
 import HsBindgen.Frontend.Pass.MangleNames.IsPass
 import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass
@@ -219,18 +218,7 @@ getDecls spec structName structIdent decl struct =
             ]
 
     optDecls :: [Hs.Decl l]
-    optDecls = catMaybes [
-        case Hs.getDeriveStrat supStrats of
-          Nothing    -> Nothing
-          Just strat -> Just $ Hs.DeclDeriveInstance Hs.DeriveInstance{
-              name     = structName
-            , clss     = clss
-            , strategy = strat
-            , comment  = Nothing
-            }
-      | (clss, supStrats) <- Map.assocs Inst.supportedInstances.struct
-      , clss `Set.member` insts
-      ]
+    optDecls = Hs.deriveDecls Inst.supportedInstances.struct insts structName
 
     fieldDecls :: [Hs.Decl l]
     fieldDecls = flip concatMap (flattenFields struct.fields) $ \field -> concat [
