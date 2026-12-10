@@ -3,6 +3,7 @@ module HsBindgen.Frontend.Pass.TranslateTypes.TranslatedMacro (
   , TranslatedMacroType (..)
   ) where
 
+import HsBindgen.Frontend.Analysis.DeclUseGraph (Dependency)
 import HsBindgen.Frontend.MacroFallback
 import HsBindgen.Frontend.Pass.TypecheckMacros.IsPass
 import HsBindgen.IR.Hs qualified as Hs
@@ -21,8 +22,8 @@ data TranslatedMacro p l =
 data TranslatedMacroType p = TranslatedMacroType {
       typ       :: Hs.Type
       -- | The declarations the body of the macro refers to, with the Haskell
-      -- names 'typ' refers to them by
-    , refs      :: [DeclIdPair]
+      -- names 'typ' refers to them by, and the labels of the edges to them
+    , refs      :: [(DeclIdPair, Dependency)]
     , ffiType   :: Maybe Hs.FFIType
     , instances :: Instances p
     , ann       :: Ann "TranslatedMacroType" p

@@ -7,6 +7,7 @@ import Control.Monad.Reader (MonadReader, ReaderT (..), asks, withReaderT)
 import Control.Monad.State (MonadState, State, gets, modify, runState)
 import Control.Monad.Writer.Strict (runWriter)
 import Data.Functor ((<&>))
+import Data.Map.Strict qualified as Map
 
 import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
@@ -239,11 +240,22 @@ processMacroType macroType = do
     ffiType <- runFFITypeM TranslateTypesMacroFFIType (FFIType.toFFITypeWithMsgs typ)
     pure TranslatedMacroType {
         typ       = typ
-      , refs      = [pair | RefLocal pair <- toList macroType.body]
+      , refs      = [
+            (pair, edge)
+          | (declId, edge) <- macroType.deps
+          , Just pair      <- [Map.lookup declId pairs]
+          ]
       , ffiType   = ffiType
       , instances = NoInstances
       , ann       = macroType.ann
       }
+  where
+    -- A reference to a declaration with an external binding has no pair
+    pairs :: Map C.DeclId DeclIdPair
+    pairs = Map.fromList [
+        (pair.cName, pair)
+      | RefLocal pair <- toList macroType.body
+      ]
 
 processFunction ::
      C.Function MangleNames

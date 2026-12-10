@@ -33,8 +33,7 @@ import Control.Monad.State.Strict (State, gets, modify', runState)
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
 
-import HsBindgen.Frontend.Analysis.DeclUseGraph (Dependency (..), UseDeclGraph)
-import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
+import HsBindgen.Frontend.Analysis.DeclUseGraph (Dependency (..))
 import HsBindgen.Frontend.Analysis.Deps (depsOfDeclWith)
 import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
@@ -86,9 +85,8 @@ resolveInstances sugars unit = unit{C.db = db'}
 
     env :: Env l
     env = Env{
-        sugars       = sugars
-      , db           = unit.db
-      , useDeclGraph = DeclUseGraph.fromDeclUseGraph unit.db.declUseGraph
+        sugars = sugars
+      , db     = unit.db
       }
 
 -- | Functions and globals sort last: nothing looks them up
@@ -103,9 +101,8 @@ isFunctionOrGlobal decl = case decl.kind of
 -------------------------------------------------------------------------------}
 
 data Env l = Env{
-      sugars       :: SugarInfos
-    , db           :: DeclDB l In
-    , useDeclGraph :: UseDeclGraph
+      sugars :: SugarInfos
+    , db     :: DeclDB l In
     }
 
 data St = St{
@@ -151,10 +148,13 @@ data Refs = Refs{
     , inactive :: Set C.DeclId
     }
 
--- | The references of a declaration, along the edges with the given labels
-getRefs :: forall l. Env l -> (Dependency -> Bool) -> C.Decl l In -> Refs
-getRefs env followEdge decl = Refs{
-      user     = user
+-- | The references of a declaration along its 'NeedsShape' edges
+--
+-- The Haskell types of a declaration contain these by value; the walk of
+-- "HsBindgen.Frontend.Pass.ResolveInstances.Resolve" looks up no others.
+getRefs :: forall l. Env l -> C.Decl l In -> Refs
+getRefs env decl = Refs{
+      user     = decl.id.cName
     , byName   = Map.fromListWith (<>) [
                      (name, Set.singleton declId)
                    | (name, declId) <- refs
@@ -162,45 +162,28 @@ getRefs env followEdge decl = Refs{
     , inactive = Set.fromList $ filter (isInactive env) $ map snd refs
     }
   where
-    user :: C.DeclId
-    user = decl.id.cName
-
     refs :: [(Hs.Identifier, C.DeclId)]
-    refs = catMaybes [
-        ref dep
-      | (dep, edge) <- DeclUseGraph.getDeps env.useDeclGraph user
-      , followEdge edge
+    refs = mapMaybe ref [
+        pair
+      | (pair, NeedsShape) <- depsOfDeclWith macroDeps decl.kind
       ]
 
-    ref :: C.DeclId -> Maybe (Hs.Identifier, C.DeclId)
-    ref dep = case DeclDB.lookupEntry dep env.db of
-      Just (DeclDB.Active decl') ->
-        Just (decl'.id.hsIdent, dep)
-      -- Users refer to a squashed typedef by the identifier of its target. The
-      -- squash target records the Haskell name but not the base module, so
-      -- we take the identifier from the references of the declaration.
+    ref :: DeclIdPair -> Maybe (Hs.Identifier, C.DeclId)
+    ref pair = case DeclDB.lookupEntry pair.cName env.db of
+      -- Users refer to a squashed typedef by the identifier of its target
       Just (DeclDB.Squashed _ target) ->
-        (, target.c) <$> Map.lookup dep names
+        Just (pair.hsIdent, target.c)
       -- Users refer to an external binding by 'Hs.ExtBinding'
       Just DeclDB.External{} ->
         Nothing
-      -- The entry of an inactive dependency records no Haskell name, but the
-      -- references of the declaration do.
-      _inactive ->
-        (, dep) <$> Map.lookup dep names
+      _otherwise ->
+        Just (pair.hsIdent, pair.cName)
 
-    -- The Haskell identifiers of the declarations the declaration refers to
-    names :: Map C.DeclId Hs.Identifier
-    names = Map.fromList [
-        (pair.cName, pair.hsIdent)
-      | pair <- refsOfDecl decl.kind
-      ]
-
--- | The declarations a declaration refers to, with their Haskell names
-refsOfDecl :: C.DeclKind l In -> [DeclIdPair]
-refsOfDecl = \case
-    C.DeclMacro (TMacroType macroType) -> macroType.refs
-    kind                               -> map fst $ depsOfDeclWith (const []) kind
+    -- Value macros have no instances
+    macroDeps :: TranslatedMacro In l -> [(DeclIdPair, Dependency)]
+    macroDeps = \case
+      TMacroType macroType -> macroType.refs
+      _otherwise           -> []
 
 -- | Is the entry of a declaration inactive?
 isInactive :: Env l -> C.DeclId -> Bool
@@ -249,9 +232,7 @@ processDecl env decl = do
     declId = decl.id.cName
 
     refs :: Refs
-    refs
-      | isFunctionOrGlobal decl = getRefs env (const True)    decl
-      | otherwise               = getRefs env (== NeedsShape) decl
+    refs = getRefs env decl
 
 processDeclKind ::
      Env l
