@@ -48,10 +48,9 @@ getCandidateInsts supInsts = Set.fromList $ catMaybes [
 -- Looks up a referenced type only while some candidate remains.
 getInstances :: forall m.
      Monad m
-  => (Hs.Identifier -> m (Set Inst.TypeClass))
-     -- ^ Instances of a referenced type
-  -> Set Inst.TypeClass -- ^ Candidate instances
-  -> [Hs.Type]          -- ^ Types contained by value
+  => (Hs.Identifier -> m (Set Inst.TypeClass)) -- ^ Instances of a referenced type
+  -> Set Inst.TypeClass                        -- ^ Candidate instances
+  -> [Hs.Type]                                 -- ^ Types contained by value
   -> m (Set Inst.TypeClass)
 getInstances lookupRef = aux
   where

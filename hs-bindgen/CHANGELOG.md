@@ -146,8 +146,7 @@
 
 * A `struct` with a flexible array member that is used by value, e.g., by a
   `typedef` or a `const` global, no longer panics ("Type not found"). Its
-  users see the type synonym for `WithFlam`, which has no instances. Instance
-  resolution is now a frontend pass, `resolve-instances`. See
+  users see the type synonym for `WithFlam`, which has no instances. See
   [issue #2404][is-2404].
 
 [is-2404]: https://github.com/well-typed/hs-bindgen/issues/2404

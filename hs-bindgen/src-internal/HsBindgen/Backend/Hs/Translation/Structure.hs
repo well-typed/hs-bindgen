@@ -240,7 +240,6 @@ getDecls spec structName structIdent decl struct =
         | Inst.IsStruct `elem` hsStruct.instances
         ]
 
-    -- Computed by @ResolveInstances@
     insts :: Set Inst.TypeClass
     insts = struct.instances
 

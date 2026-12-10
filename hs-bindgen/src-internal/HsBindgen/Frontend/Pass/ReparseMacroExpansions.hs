@@ -103,7 +103,7 @@ reparseDecl decl = case decl.kind of
     C.DeclUnion union                    -> processUnion                decl union
     C.DeclEnum enum                      -> processEnum                 decl enum
     C.DeclUntaggedEnumConstant enumConst -> processUntaggedEnumConstant decl enumConst
-    C.DeclOpaque opaque                  -> processOpaque               decl (C.DeclOpaque $ coercePass opaque)
+    C.DeclOpaque opaque                  -> processOpaque               decl opaque
     C.DeclFunction fun                   -> processFunction             decl fun
     C.DeclGlobal global                  -> processGlobal               decl global
 
@@ -248,10 +248,10 @@ processIndirectField declId field =
 
 processOpaque ::
      C.Decl l PrepareReparse
-  -> C.DeclKind l ReparseMacroExpansions
+  -> C.Opaque PrepareReparse
   -> M (C.Decl l ReparseMacroExpansions)
-processOpaque decl kind =
-    pure $ reparsedDecl decl kind
+processOpaque decl opaque =
+    pure $ reparsedDecl decl $ C.DeclOpaque (coercePass opaque)
 
 processEnum ::
      forall l.

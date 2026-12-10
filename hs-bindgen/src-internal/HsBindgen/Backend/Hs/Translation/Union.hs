@@ -146,7 +146,6 @@ hasFieldDecs newtypeIdent info union field =
           , instanceDecl = Hs.InstanceHasField decl
           }
     | Inst.HasField `elem` union.instances
-      -- @ResolveInstances@ records 'Inst.Storable' iff the field type has it
     , Inst.Storable `elem` getFieldInstances field
     ]
   where
@@ -213,7 +212,6 @@ hasFieldCompatDecs newtypeIdent info union field =
           , instanceDecl = Hs.InstanceHasFieldCompat decl
           }
     | Inst.HasFieldCompat `elem` union.instances
-      -- @ResolveInstances@ records 'Inst.Storable' iff the field type has it
     , Inst.Storable `elem` getFieldInstances field
     ]
   where

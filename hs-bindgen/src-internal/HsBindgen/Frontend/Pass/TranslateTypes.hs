@@ -89,7 +89,7 @@ processDeclKind = \case
     C.DeclTypedef              typedef  -> ok $ C.DeclTypedef              <$> processTypedef          typedef
     C.DeclEnum                 enum     -> ok $ C.DeclEnum                 <$> processEnum             enum
     C.DeclUntaggedEnumConstant cnst     -> ok $ C.DeclUntaggedEnumConstant <$> processUntaggedEnumConstant cnst
-    C.DeclOpaque               opaque   -> ok $ pure $ C.DeclOpaque $ coercePass opaque
+    C.DeclOpaque               opaque   -> ok $ C.DeclOpaque               <$> pure (coercePass opaque)
     C.DeclMacro                macro    -> ok $ C.DeclMacro                <$> processMacro            macro
     C.DeclFunction             function -> second C.DeclFunction           <$> processFunction         function
     C.DeclGlobal               global   -> ok $ C.DeclGlobal               <$> processGlobal           global

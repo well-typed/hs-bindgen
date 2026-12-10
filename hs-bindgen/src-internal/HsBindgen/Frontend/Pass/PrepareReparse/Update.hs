@@ -131,7 +131,7 @@ instance Update (C.DeclKind l) where
       C.DeclTypedef typedef        -> C.DeclTypedef              <$> recurse typedef
       C.DeclEnum enum              -> C.DeclEnum                 <$> recurse enum
       C.DeclUntaggedEnumConstant c -> C.DeclUntaggedEnumConstant <$> recurse c
-      C.DeclOpaque               x -> pure (C.DeclOpaque $ coercePass x)
+      C.DeclOpaque               x -> C.DeclOpaque               <$> pure (coercePass x)
       C.DeclMacro macro            -> C.DeclMacro                <$> (flipM recurse) macro
       C.DeclFunction function      -> C.DeclFunction             <$> recurse function
       C.DeclGlobal global          -> C.DeclGlobal               <$> recurse global

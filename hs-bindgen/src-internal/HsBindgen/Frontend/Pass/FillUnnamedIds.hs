@@ -173,8 +173,8 @@ instance UpdateUseSites (C.DeclKind l) where
       C.DeclUntaggedEnumConstant x -> C.DeclUntaggedEnumConstant <$> updateUseSites x
       C.DeclFunction             x -> C.DeclFunction             <$> updateUseSites x
       C.DeclGlobal               x -> C.DeclGlobal               <$> updateUseSites x
-      C.DeclMacro                x -> return $ C.DeclMacro x
-      C.DeclOpaque               x -> return $ C.DeclOpaque $ coercePass x
+      C.DeclMacro                x -> C.DeclMacro                <$> pure x
+      C.DeclOpaque               x -> C.DeclOpaque               <$> pure (coercePass x)
 
 instance UpdateUseSites C.Struct where
   updateUseSites struct =

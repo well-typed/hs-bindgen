@@ -149,7 +149,7 @@ resolveDeclKind ownerId = \case
     C.DeclFunction             x -> C.DeclFunction             <$> resolve ownerId x
     C.DeclMacro                x -> C.DeclMacro                <$> resolveMacro x
     C.DeclGlobal               x -> C.DeclGlobal               <$> resolve ownerId x
-    C.DeclOpaque               x -> pure (C.DeclOpaque $ coercePass x)
+    C.DeclOpaque               x -> C.DeclOpaque               <$> pure (coercePass x)
 
 {-------------------------------------------------------------------------------
   Traversal 3: name-map lookups

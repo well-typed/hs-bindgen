@@ -466,7 +466,7 @@ instance Resolve (C.DeclKind l) l where
       C.DeclTypedef typedef                -> C.DeclTypedef  <$> resolve ctx typedef
       C.DeclEnum enum                      -> C.DeclEnum     <$> resolve ctx enum
       C.DeclUntaggedEnumConstant enumConst -> C.DeclUntaggedEnumConstant <$> resolve ctx enumConst
-      C.DeclOpaque opaque                  -> return (C.DeclOpaque $ coercePass opaque)
+      C.DeclOpaque opaque                  -> C.DeclOpaque   <$> pure (coercePass opaque)
       C.DeclMacro macro                    -> C.DeclMacro    <$> resolveFlip ctx macro
       C.DeclFunction fun                   -> C.DeclFunction <$> resolve ctx fun
       C.DeclGlobal ty                      -> C.DeclGlobal   <$> resolve ctx ty

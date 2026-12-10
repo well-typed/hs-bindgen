@@ -438,7 +438,7 @@ createDeclKind hsName = \case
     C.DeclFunction             x -> C.DeclFunction             <$> createFunction x
     C.DeclMacro                x -> C.DeclMacro                <$> createMacro hsName x
     C.DeclGlobal               x -> C.DeclGlobal               <$> createGlobal x
-    C.DeclOpaque               x -> pure (C.DeclOpaque $ coercePass x)
+    C.DeclOpaque               x -> C.DeclOpaque               <$> pure (coercePass x)
 
 {-------------------------------------------------------------------------------
   Traversal 1b: name-bundle constructors

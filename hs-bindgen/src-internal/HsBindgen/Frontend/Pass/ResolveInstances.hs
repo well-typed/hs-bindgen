@@ -1,56 +1,30 @@
 -- | Resolve the instances of the generated Haskell types
 --
--- For every active declaration, this pass computes the instances of the
--- Haskell types generated for it, and records them in the @instances@ fields
--- of the declaration (@'Instances' 'ResolveInstances' = 'Set'
--- 'Inst.TypeClass'@):
+-- For each active declaration, we record the instances of the Haskell types we
+-- generate for it. We do not decide on @ToFunPtr@ and @FromFunPtr@ here (see
+-- "HsBindgen.Frontend.Pass.FunPtrInstances").
 --
--- * struct, union, enum, typedef, macro type, opaque type: the instances of
---   the generated type (for a struct with a flexible array member, of the
---   auxiliary type @S_Aux@);
--- * typedef of a function type behind indirections (@typedef int (*F)(char)@):
---   also the instances of the auxiliary newtype @F_Aux@;
--- * union field, including an indirect field (a field of an anonymous struct
---   or union nested in the union): @Storable@, if the field type has it (the
---   @HasField@ instances of the field need it); struct field: none;
--- * global: @Storable@, if its type has it (the getter of a @const@ global
---   needs it).
+-- For a struct, union, enum, typedef, macro type or opaque type, we record the
+-- instances of the generated type, and of its auxiliary types (e.g., @S_Aux@
+-- for a struct with a flexible array member). The backend does not generate
+-- instances for a union field or a global. However, the accessors of a union
+-- field and the getter of a @const@ global need @Storable@, and so, we record
+-- whether the type has it.
 --
--- The instances of a generated type are
+-- Some instances follow from the kind and shape of the declaration (e.g.,
+-- @HasField@ for a struct with fields). Other instances are "transitive": a
+-- type gets them only if the types it contains by value have them as well
+-- (e.g., @Eq@ or @Storable@). For these instances, we start with all classes
+-- that have a default strategy, and keep those instances that every contained
+-- type has. That is, we need the instances of the 'NeedsShape' dependencies
+-- first, and so, we visit the declarations in dependency order.
 --
--- * the candidate instances (the 'Inst.Dependent' classes with a default
---   strategy) that every type it contains by value has as well (see
---   "HsBindgen.Frontend.Pass.ResolveInstances.Resolve"),
--- * the instances known from the kind and shape of the declaration,
--- * without @HasFFIType@, if the wrapped type of a newtype has no FFI type.
---
--- The @ToFunPtr@ and @FromFunPtr@ instances are not resolved here: see
--- "HsBindgen.Frontend.Pass.FunPtrInstances".
---
--- = Order and knowledge
---
--- A type looks up the instances of the types it contains by value, i.e., of
--- its 'NeedsShape' dependencies; a global looks up its type, along a
--- dependency of either label. Nothing looks up a function or a global. The
--- pass therefore visits the declarations in dependency order over the
--- 'NeedsShape' edges, the functions and globals last, and records, per
--- 'C.DeclId', the instances users of the declaration see. For a struct with a
--- flexible array member, these differ from the instances of the generated
--- type: users see a synonym for @WithFlam@, which has no instances.
---
--- = References
---
--- A Haskell type refers to a type by its Haskell name only ('Hs.TypRef'). The
--- pass maps the Haskell names of the dependencies of a declaration to their
--- 'C.DeclId's, following a squashed typedef to its squash target, by whose
--- name users refer to it. The entry of an inactive dependency records no
--- Haskell name; the pass takes it from the references of the declaration
--- ('DeclIdPair'). A reference to an inactive dependency has no instances:
--- "HsBindgen.Frontend.Pass.Select" deselects the declaration. Any other
--- reference that the pass cannot resolve is a bug: a name that is not among
--- the dependencies, a name of several dependencies, or a dependency whose
--- instances are not known yet. The pass emits a 'Bug' message, and drops the
--- instances that depend on the reference.
+-- A Haskell type refers to another type by its Haskell name only, and so, we
+-- map the names back to the dependencies of the declaration. A dependency that
+-- is not selected or unusable has no instances. This does not matter, because
+-- "HsBindgen.Frontend.Pass.Select" deselects the declaration anyway. Any other
+-- reference that we cannot resolve is a bug. We emit a 'Bug' message and drop
+-- the instances that depend on the reference.
 module HsBindgen.Frontend.Pass.ResolveInstances (
     resolveInstances
   ) where
@@ -135,7 +109,7 @@ data Env l = Env{
     }
 
 data St = St{
-      -- | Per declaration, the instances its users see
+      -- | Per declaration, the instances available to users
       knowledge :: Map C.DeclId (Set Inst.TypeClass)
       -- | Delayed messages, in reverse order
     , messages  :: [(C.DeclId, DelayedResolveInstancesMsg)]
@@ -202,15 +176,16 @@ getRefs env followEdge decl = Refs{
     ref dep = case DeclDB.lookupEntry dep env.db of
       Just (DeclDB.Active decl') ->
         Just (decl'.id.hsIdent, dep)
-      -- Users refer to a squashed typedef by the name of its target; the
-      -- references of the declaration record the base module
+      -- Users refer to a squashed typedef by the identifier of its target. The
+      -- squash target records the Haskell name but not the base module, so
+      -- we take the identifier from the references of the declaration.
       Just (DeclDB.Squashed _ target) ->
         (, target.c) <$> Map.lookup dep names
       -- Users refer to an external binding by 'Hs.ExtBinding'
       Just DeclDB.External{} ->
         Nothing
-      -- The entry of an inactive dependency records no Haskell name, the
-      -- references of the declaration do
+      -- The entry of an inactive dependency records no Haskell name, but the
+      -- references of the declaration do.
       _inactive ->
         (, dep) <$> Map.lookup dep names
 
