@@ -21,7 +21,7 @@ hs_bindgen_fd8d2d55a19ca20c ::
 hs_bindgen_fd8d2d55a19ca20c =
   \fun0 ->
     fmap BG.castFunPtr (hs_bindgen_fd8d2d55a19ca20c_base (\x1 ->
-                                                            fun0 (BG.fromFFIType x1)))
+                                                            fmap BG.toFFIType (fun0 (BG.fromFFIType x1))))
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr TypedefAndRawCallbacks.Raw_callbacks.Loop -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_04d461784ab83850_base ::
@@ -35,7 +35,7 @@ hs_bindgen_04d461784ab83850 ::
 hs_bindgen_04d461784ab83850 =
   \funPtr0 ->
     \x1 ->
-      hs_bindgen_04d461784ab83850_base (BG.castFunPtr funPtr0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_04d461784ab83850_base (BG.castFunPtr funPtr0) (BG.toFFIType x1))
 
 instance BG.ToFunPtr (BG.Ptr TypedefAndRawCallbacks.Raw_callbacks.Loop -> IO ()) where
 
@@ -58,7 +58,7 @@ hs_bindgen_0ca8c047b5b7c8af =
   \fun0 ->
     fmap BG.castFunPtr (hs_bindgen_0ca8c047b5b7c8af_base (\x1 ->
                                                             \x2 ->
-                                                              fun0 (BG.fromFFIType x1) (BG.fromFFIType x2)))
+                                                              fmap BG.toFFIType (fun0 (BG.fromFFIType x1) (BG.fromFFIType x2))))
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr TypedefAndRawCallbacks.Raw_callbacks.Loop -> BG.CInt -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_fa15f17bed42a445_base ::
@@ -73,7 +73,7 @@ hs_bindgen_fa15f17bed42a445 =
   \funPtr0 ->
     \x1 ->
       \x2 ->
-        hs_bindgen_fa15f17bed42a445_base (BG.castFunPtr funPtr0) (BG.toFFIType x1) (BG.toFFIType x2)
+        fmap BG.fromFFIType (hs_bindgen_fa15f17bed42a445_base (BG.castFunPtr funPtr0) (BG.toFFIType x1) (BG.toFFIType x2))
 
 instance BG.ToFunPtr (BG.Ptr TypedefAndRawCallbacks.Raw_callbacks.Loop -> BG.CInt -> IO ()) where
 

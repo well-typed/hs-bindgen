@@ -41,8 +41,7 @@ module HsBindgen.IR.C.Type (
   , anonRefType
 
     -- * Normal forms
-  , Normalize(..)
-  , getCanonicalType
+  , Normalize
 
     -- * Queries
   , getOutermostFunType
@@ -58,7 +57,8 @@ module HsBindgen.IR.C.Type (
   , dequalify
 
     -- * Classification
-  , isVoid
+  , isCanonicalTypeVoid
+  , isCanonicalTypeVoid'
   , isCanonicalTypeComplex
   , isCanonicalTypeFunction
   , isCanonicalTypeStruct
@@ -70,6 +70,8 @@ module HsBindgen.IR.C.Type (
   , coerceTypeFunSig
   ) where
 
+
+import Data.Type.Equality (type (:~:) (..))
 
 import HsBindgen.Imports
 import HsBindgen.IR.C.Naming qualified as C
@@ -494,6 +496,10 @@ _completePragmaCoversAllCases = \case
   Computing normal forms
 -------------------------------------------------------------------------------}
 
+-- | Enables pattern matching on a macro ref's underlying type
+type MacroUnderlyingT p = Either (MacroUnderlying p :~: Void)
+                                 (MacroUnderlying p :~: Type p)
+
 -- | Normal-form computation.
 --
 -- Normalization recurses into 'MacroRef.underlying', which only makes sense if
@@ -501,12 +507,13 @@ _completePragmaCoversAllCases = \case
 -- 'HsBindgen.Frontend.Pass.ReparseMacroExpansions.IsPass.ReparseMacroExpansions'
 -- pass, the 'MacroUnderlying' is temporarily set to @()@.
 class Normalize tag tag' where
-  normalize :: (
-      MacroUnderlying p ~ Type p
-    ) => TypeF tag p -> TypeF tag' p
+  normalize ::
+       MacroUnderlyingT p
+    -> TypeF tag p
+    -> TypeF tag' p
 
 instance Normalize tag tag where
-  normalize = id
+  normalize _ = id
 
 -- | Erase @typedef@s
 --
@@ -519,45 +526,52 @@ instance Normalize tag tag where
 -- problematic performance.
 instance Normalize Full Erased where
   normalize :: forall p.
-       MacroUnderlying p ~ Type p
-    => TypeF Full p
+       MacroUnderlyingT p
+    -> TypeF Full p
     -> TypeF Erased p
-  normalize = mapTypeF fTypedefRef fQual fMacroRef fEnumRef
+  normalize mut = mapTypeF fTypedefRef fQual fMacroRef fEnumRef
     where
       fTypedefRef :: TypedefRef p -> TypeF Erased p
-      fTypedefRef ref = normalize ref.underlying
+      fTypedefRef ref = normalize mut ref.underlying
 
       fQual :: TypeQual -> TypeF Full p -> TypeF Erased p
-      fQual qual typ = TypeQual qual $ normalize typ
+      fQual qual typ = TypeQual qual $ normalize mut typ
 
       fMacroRef :: MacroRef p -> TypeF Erased p
-      fMacroRef ref = normalize ref.underlying
+      fMacroRef ref = case mut of
+        Left Refl -> absurd ref.underlying
+        Right Refl -> normalize mut ref.underlying
 
       fEnumRef :: EnumRef p -> TypeF Erased p
-      fEnumRef ref = normalize ref.underlying
+      fEnumRef ref = normalize mut ref.underlying
 
 instance Normalize Erased Canonical where
-  normalize = mapTypeF absurd fQual absurd absurd
+  normalize :: forall p.
+       MacroUnderlyingT p
+    -> TypeF Erased p
+    -> TypeF Canonical p
+  normalize mut = mapTypeF absurd fQual absurd absurd
     where
       fQual ::
-           MacroUnderlying p ~ Type p
-        => TypeQual
+           TypeQual
         -> TypeF Erased p
         -> TypeF Canonical p
-      fQual _qual typ = normalize typ
+      fQual _qual typ = normalize mut typ
 
 instance Normalize Full Canonical where
-  normalize = getCanonicalType . getErasedType
+  normalize mut = getCanonicalType mut . getErasedType mut
 
 getCanonicalType ::
-     (Normalize tag Canonical, MacroUnderlying p ~ Type p)
-  => TypeF tag p
+     Normalize tag Canonical
+  => MacroUnderlyingT p
+  -> TypeF tag p
   -> CanonicalType p
 getCanonicalType = normalize
 
 getErasedType ::
-     (Normalize tag Erased, MacroUnderlying p ~ Type p)
-  => TypeF tag p
+     Normalize tag Erased
+  => MacroUnderlyingT p
+  -> TypeF tag p
   -> ErasedType p
 getErasedType = normalize
 
@@ -746,14 +760,21 @@ dequalifyArg arg = TypeFunArgF {
   Classification: simple classifiers
 -------------------------------------------------------------------------------}
 
--- | Is the type @void@, possibly qualified?
---
--- Does not see through typedefs.
-isVoid :: Type p -> Bool
-isVoid = \case
-    TypeVoid     -> True
-    TypeQual _ t -> isVoid t
-    _otherwise   -> False
+-- | Is the canonical type a @void@ type?
+isCanonicalTypeVoid ::
+     forall tag p. (tag ~ Full, MacroUnderlying p ~ Type p)
+  => TypeF tag p -> Bool
+isCanonicalTypeVoid ty = case getCanonicalType (Right Refl) ty of
+    TypeVoid   -> True
+    _otherwise -> False
+
+-- | Is the canonical type a @void@ type?
+isCanonicalTypeVoid' ::
+     (Normalize tag Canonical, MacroUnderlying p ~ Void)
+  => TypeF tag p -> Bool
+isCanonicalTypeVoid' ty = case getCanonicalType (Left Refl) ty of
+    TypeVoid   -> True
+    _otherwise -> False
 
 -- | Is the canonical type a complex type?
 isCanonicalTypeComplex ::
@@ -761,7 +782,7 @@ isCanonicalTypeComplex ::
   => TypeF tag p
   -> Bool
 isCanonicalTypeComplex ty =
-    case getCanonicalType ty of
+    case getCanonicalType (Right Refl) ty of
       TypeComplex{} -> True
       _otherwise    -> False
 
@@ -771,7 +792,7 @@ isCanonicalTypeFunction ::
   => TypeF tag p
   -> Bool
 isCanonicalTypeFunction ty =
-    case getCanonicalType ty of
+    case getCanonicalType (Right Refl) ty of
       TypeFun{} -> True
       _         -> False
 
@@ -786,7 +807,7 @@ isCanonicalTypeStruct :: forall tag p.
      )
   => TypeF tag p -> Bool
 isCanonicalTypeStruct ty =
-    case getCanonicalType ty of
+    case getCanonicalType (Right Refl) ty of
       TypeRef ref ->
         refNameKind (Proxy @p) ref == C.NameKindTagged C.TagKindStruct
       _otherwise  -> False
@@ -802,7 +823,7 @@ isCanonicalTypeUnion :: forall tag p.
      )
   => TypeF tag p -> Bool
 isCanonicalTypeUnion ty =
-    case getCanonicalType ty of
+    case getCanonicalType (Right Refl) ty of
       TypeRef ref ->
         refNameKind (Proxy @p) ref == C.NameKindTagged C.TagKindUnion
       _otherwise  -> False
@@ -813,8 +834,8 @@ isCanonicalTypeArray ::
   => TypeF tag p
   -> Bool
 isCanonicalTypeArray ty =
-    case getCanonicalType ty of
-      TypeConstArray{}   -> True
+    case getCanonicalType (Right Refl) ty of
+      TypeConstArray{}      -> True
       TypeIncompleteArray{} -> True
       _                     -> False
 
@@ -824,7 +845,7 @@ isErasedTypeConstQualified ::
   => TypeF tag p
   -> Bool
 isErasedTypeConstQualified ty =
-    case getErasedType ty of
+    case getErasedType (Right Refl) ty of
       -- Types can be directly @const@-qualified,
       TypeQual QualConst _ -> True
 

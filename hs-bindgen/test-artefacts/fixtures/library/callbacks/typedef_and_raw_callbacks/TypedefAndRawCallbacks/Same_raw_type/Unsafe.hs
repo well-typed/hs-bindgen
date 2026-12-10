@@ -11,7 +11,7 @@ module TypedefAndRawCallbacks.Same_raw_type.Unsafe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import qualified TypedefAndRawCallbacks.Raw_callbacks
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <typedef_and_raw_callbacks.h>"
@@ -41,7 +41,7 @@ hs_bindgen_ea07b705fa52af7b ::
 hs_bindgen_ea07b705fa52af7b =
   \x0 ->
     \x1 ->
-      hs_bindgen_ea07b705fa52af7b_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_ea07b705fa52af7b_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @also_takes_raw_callback@
 

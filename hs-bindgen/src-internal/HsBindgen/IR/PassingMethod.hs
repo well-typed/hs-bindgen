@@ -45,7 +45,13 @@ instance (
 
 -- | How a function result is passed from C to Haskell
 data ResPassingMethod p =
-    PassResVoid
+    -- | The function result is a @void@-like type
+    --
+    -- @'PassResVoid' _@ is /not/ the same as @'PassResNonVoid' ('PassDirect'
+    -- _)@ when it comes to generating a C wrapper function for user-land CAPI.
+    -- For the former, we do not generate a @return@ statement, while for the
+    -- latter we do.
+    PassResVoid Hs.FFIType
   | PassResNonVoid (PassingMethod p)
 
 deriving stock instance IsPass p => Show (ResPassingMethod p)
@@ -55,7 +61,7 @@ instance (
       CoercePassTypes p p'
     ) => CoercePass ResPassingMethod p p' where
   coercePass = \case
-      PassResVoid      -> PassResVoid
+      PassResVoid x    -> PassResVoid x
       PassResNonVoid x -> PassResNonVoid (coercePass x)
 
 -- | Is the value serialised?
@@ -67,7 +73,7 @@ isSerialized = \case
 -- | Is the result serialised?
 isResSerialized :: ResPassingMethod p -> Maybe Bool
 isResSerialized = \case
-    PassResVoid      -> Nothing
+    PassResVoid{}    -> Nothing
     PassResNonVoid x -> isSerialized x
 
 -- | FFI type of a serialised value

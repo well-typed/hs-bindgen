@@ -11,7 +11,7 @@ module Example.Safe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <edge-cases/unnamed_type_multiple_typedefs.h>"
@@ -38,7 +38,7 @@ hs_bindgen_f01f9e6bbeae9e46 ::
 hs_bindgen_f01f9e6bbeae9e46 =
   \x0 ->
     \x1 ->
-      hs_bindgen_f01f9e6bbeae9e46_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_f01f9e6bbeae9e46_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @test@
 

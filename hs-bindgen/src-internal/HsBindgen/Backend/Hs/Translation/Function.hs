@@ -225,9 +225,9 @@ getWrapperCFunDefn ::
   -> String -- ^ original C name
   -> PC.FunDefn
 getWrapperCFunDefn wrapperName sig origName
-    | PassResVoid <- sig.res.ann
+    | PassResVoid{} <- sig.res.ann
     = PC.withArgs sig.args $ \args' ->
-        PC.FunDefn wrapperName C.TypeVoid C.ImpureFunction (wrapperArgCType <$> args') $
+        PC.FunDefn wrapperName sig.res.typ.c C.ImpureFunction (wrapperArgCType <$> args') $
         PC.CSList $
           PC.CSStatement
             (PC.ExpressionStatement $ PC.Call origName (callArgs args' (PC.argsToIdx args')))
@@ -320,8 +320,12 @@ getWrapperImportDecl decl originalC safety wrapperCName runInIO = wrapperImport
     -- Serialised results become parameters.
     result :: Hs.ForeignImport.FunRes
     result = case originalC.sig.res.ann of
-        PassResVoid ->
-          unit
+        PassResVoid ffiType -> Hs.ForeignImport.FunRes{
+            hsType = hsIO runInIO $ originalC.sig.res.typ.hs
+          , ffiType = case runInIO of
+              RunInIO -> Hs.FFIResIO ffiType
+              RunPure -> Hs.FFIRes   ffiType
+          }
         PassResNonVoid (PassDirect ffiType) -> Hs.ForeignImport.FunRes{
             hsType  = hsIO runInIO $ originalC.sig.res.typ.hs
           , ffiType = case runInIO of

@@ -13,7 +13,7 @@ import qualified GeneratedSpecs.Same_header
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import ExternalSpecs.Uses_external
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <external_specs.h>"
@@ -44,7 +44,7 @@ hs_bindgen_1938ba0dde224a97 =
   \x0 ->
     \x1 ->
       \x2 ->
-        hs_bindgen_1938ba0dde224a97_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2)
+        fmap BG.fromFFIType (hs_bindgen_1938ba0dde224a97_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2))
 
 {-| __C declaration:__ @uses_external_make@
 

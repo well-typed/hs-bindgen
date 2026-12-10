@@ -6,7 +6,17 @@
 
 ### New features
 
+* Add a `Unit` short-hand type to module `HsBindgen.Runtime.HasFFIType`. See
+  [issue #2361][is-2361].
+* Add a `HasFFIType` instance for `()` that maps to `Unit`. See
+  [issue #2361][is-2361].
+
+[is-2361]: https://github.com/well-typed/hs-bindgen/issues/2361
+
 ### Minor changes
+
+* The `HsBindgen.Runtime.Support` module now re-exports `Unit` from module
+  `HsBindgen.Runtime.HasFFIType`. See [issue #2361][is-2361].
 
 ### Bug fixes
 

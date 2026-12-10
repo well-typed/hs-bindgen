@@ -11,7 +11,7 @@ module IncludeCycle.A.Unsafe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import qualified IncludeCycle.B
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <include_cycle.h>"
@@ -34,7 +34,7 @@ hs_bindgen_d948d4dfcc7ac8aa ::
   -> IO ()
 hs_bindgen_d948d4dfcc7ac8aa =
   \x0 ->
-    hs_bindgen_d948d4dfcc7ac8aa_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_d948d4dfcc7ac8aa_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @a_takes_b@
 

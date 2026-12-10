@@ -40,6 +40,12 @@
 
 [is-2368]: https://github.com/well-typed/hs-bindgen/issues/2368
 
+* Translate a C `void` type to a Haskell `()` type regardless of context.
+  Previously, `void` would either be translated to an opaque Haskell type or a
+  `Void` Haskell type. See [issue #1968][is-1968]
+
+[is-1968]: https://github.com/well-typed/hs-bindgen/issues/1968
+
 ### New features
 
 - Macro fallback: macros that the macro language fails to handle can be
@@ -90,6 +96,14 @@
 
 [is-742]: https://github.com/well-typed/hs-bindgen/issues/742
 [manual-library-mode]: https://github.com/well-typed/hs-bindgen/blob/main/manual/low-level/usage/library-mode.md
+
+* All `void` C types are now supported in function results. This includes
+  `typedef`s, macro types, and qualifiers on top the `void` type. They are
+  translated to (newtypes of) `()` and their FFI type is
+  `HsBindgen.Runtime.Support.Unit` (a short-hand for `()`) by default. See
+  [issue #2361][is-2361].
+
+[is-2361]: https://github.com/well-typed/hs-bindgen/issues/2361
 
 ### Minor changes
 
@@ -249,6 +263,15 @@
   type now compiles. See [issue #2403][is-2403].
 
 [is-2403]: https://github.com/well-typed/hs-bindgen/issues/2403
+
+- Recognize `typedef`s of `void` even if they include elaborate type sugar
+  and/or qualifiers. Such `typedef`s would previously induce a panic. See [issue
+  #2359][is-2359].
+
+- Drop global variables of a `void` type with a warning message. Such variables
+  would previously induce a panic. See [issue #2359][is-2359].
+
+[is-2359]: https://github.com/well-typed/hs-bindgen/issues/2359
 
 ### Binding specification format
 

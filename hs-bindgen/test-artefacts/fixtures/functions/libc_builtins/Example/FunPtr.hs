@@ -49,7 +49,7 @@ foreign import ccall unsafe "hs_bindgen_d52eebfcdc653f31" hs_bindgen_d52eebfcdc6
      IO (BG.FunPtr BG.Void)
 
 -- __unique:__ @test_functionslibc_builtins_Example_get_malloc@
-hs_bindgen_d52eebfcdc653f31 :: IO (BG.FunPtr (BG.CULong -> IO (BG.Ptr BG.Void)))
+hs_bindgen_d52eebfcdc653f31 :: IO (BG.FunPtr (BG.CULong -> IO (BG.Ptr ())))
 hs_bindgen_d52eebfcdc653f31 =
   fmap BG.fromFFIType hs_bindgen_d52eebfcdc653f31_base
 
@@ -60,7 +60,7 @@ hs_bindgen_d52eebfcdc653f31 =
 
     __exported by:__ @functions\/libc_builtins.h@
 -}
-malloc :: BG.FunPtr (BG.CULong -> IO (BG.Ptr BG.Void))
+malloc :: BG.FunPtr (BG.CULong -> IO (BG.Ptr ()))
 malloc =
   BG.unsafePerformIO hs_bindgen_d52eebfcdc653f31
 

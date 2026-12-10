@@ -35,7 +35,6 @@ data FunPtrHead =
 
 -- | An argument of the function type
 data FunPtrArg = FunPtrArg {
-      -- | Translated in context @FunArg@
       hs  :: Hs.Type
     , ffi :: Hs.FFIType
     }
@@ -43,7 +42,6 @@ data FunPtrArg = FunPtrArg {
 
 -- | The result of the function type
 data FunPtrRes = FunPtrRes {
-      -- | Translated in context @FunRes@
       hs  :: Hs.Type
       -- | Always in 'IO': 'Hs.FFIResIOUnit' or 'Hs.FFIResIO'
     , ffi :: Hs.FFIResType

@@ -32,13 +32,14 @@ classifyResPassingMethod ::
   -> Classified (ResPassingMethod p)
 classifyResPassingMethod ty hsType
   -- No value to pass
-  | C.isVoid ty
-  = pure $ Right PassResVoid
+  | C.isCanonicalTypeVoid ty
+  = second PassResVoid <$>
+      passDirect FunPositionRes ty hsType
   -- Heap types: the Haskell FFI cannot pass them by value, so they cross it
   -- through a buffer on the Haskell heap
   | isHeapType ty
   = pure $ Right $ PassResNonVoid $ PassSerialized
-      (serializedPointer Translation.FunRes ty)
+      (serializedPointer ty)
       (C.isErasedTypeConstQualified ty)
   -- Other types
   | otherwise
@@ -57,7 +58,7 @@ classifyArgPassingMethod pos ty hsType
   -- through a buffer on the Haskell heap
   | isHeapType ty
   = pure $ Right $ PassSerialized
-      (serializedPointer Translation.FunArg ty)
+      (serializedPointer ty)
       (C.isErasedTypeConstQualified ty)
   -- Other types
   | otherwise
@@ -73,12 +74,11 @@ isHeapType ty =
 -- | The pointer to a serialised value
 serializedPointer ::
      Translation.IsPassCompat p
-  => Translation.TypeContext
-  -> C.Type p
+  => C.Type p
   -> TranslatedTypes p
-serializedPointer ctx ty = Translated{
+serializedPointer ty = Translated{
       c  = ty'
-    , hs = Translation.inContext ctx ty'
+    , hs = Translation.translateType ty'
     }
   where
     ty' = C.TypePointers 1 ty

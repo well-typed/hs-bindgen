@@ -93,8 +93,8 @@ foreign import ccall unsafe "hs_bindgen_3cdf92558d7dc09d" hs_bindgen_3cdf92558d7
 
 -- __unique:__ @test_edgecasesprelude_names_Example_Unsafe_identity@
 hs_bindgen_3cdf92558d7dc09d ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 hs_bindgen_3cdf92558d7dc09d =
   \x0 ->
     fmap BG.fromFFIType (hs_bindgen_3cdf92558d7dc09d_base (BG.toFFIType x0))
@@ -106,7 +106,7 @@ hs_bindgen_3cdf92558d7dc09d =
     __exported by:__ @edge-cases\/prelude_names.h@
 -}
 identity ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
      -- ^ __C declaration:__ @ptr@
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 identity = hs_bindgen_3cdf92558d7dc09d

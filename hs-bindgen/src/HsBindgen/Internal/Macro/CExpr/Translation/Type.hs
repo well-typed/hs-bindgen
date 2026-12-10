@@ -34,7 +34,7 @@ translateMacroType tcExpr = go tcExpr.macroTypeBody
       CExpr.TypeChar sign      -> translateCPrimType $ C.PrimChar (convertCharSign sign)
       CExpr.TypeFloat size     -> translateCPrimType $ C.PrimFloating (convertFloatSize size)
       CExpr.TypeBool           -> translateCPrimType C.PrimBool
-      CExpr.TypeVoid           -> Hs.PrimVoid
+      CExpr.TypeVoid           -> Hs.PrimUnit
 
     convertSign :: Maybe CExpr.Sign -> C.PrimSign
     convertSign = \case

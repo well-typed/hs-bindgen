@@ -1,9 +1,11 @@
 -- | Golden tests: edge cases
 module Test.HsBindgen.Golden.EdgeCases (testCases) where
 
+import System.FilePath ((<.>), (</>))
+
 import HsBindgen.Config.ClangArgs
 import HsBindgen.Config.Internal
-import HsBindgen.Frontend.DeclDB (Unusable (..))
+import HsBindgen.Frontend.DeclDB (Unusable (..), UnusableReason (ParseFailed))
 import HsBindgen.Frontend.Pass.Select.IsPass
 import HsBindgen.Frontend.Predicate
 import HsBindgen.Imports
@@ -33,7 +35,6 @@ testCases = [
     , defaultTest "edge-cases/prelude_names"
     , defaultTest "edge-cases/spec_examples"
     , defaultTest "edge-cases/typedef_bitfield"
-    , defaultTest "edge-cases/typedef_void"
     , defaultTest "edge-cases/unnamed_type_multiple_fields"
     , defaultTest "edge-cases/unnamed_type_multiple_typedefs"
     , defaultTest "edge-cases/uses_utf8"
@@ -50,6 +51,8 @@ testCases = [
     , test_select_no_match
     , test_thread_local
     , test_unsupported_builtin
+    , test_void_types
+    , test_void_types_external
     ]
 
 {-------------------------------------------------------------------------------
@@ -179,3 +182,58 @@ test_unsupported_builtin =
   where
     declsWithMsgs :: [C.DeclName]
     declsWithMsgs = ["va_list"]
+
+test_void_types :: TestCase
+test_void_types =
+  defaultTest "edge-cases/void_types"
+    & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
+          MatchUnusable name (ParseFailed ParseUnsupportedVoidGlobal)
+            | name `elem` unsupportedVoidGlobals
+            -> Just $ Expected name
+          _otherwise ->
+            Nothing
+        )
+  where
+    declsWithMsgs :: [C.DeclName]
+    declsWithMsgs = concat [
+        unsupportedVoidGlobals
+      ]
+
+    -- ParseUnsupportedVoidGlobal
+    unsupportedVoidGlobals :: [C.DeclName]
+    unsupportedVoidGlobals = [
+          "xyzzy",   "fnord"
+      , "a_xyzzy", "a_fnord"
+      , "b_xyzzy", "b_fnord"
+      , "c_xyzzy", "c_fnord"
+      , "d_xyzzy", "d_fnord"
+      , "e_xyzzy", "e_fnord"
+      , "f_xyzzy", "f_fnord"
+      , "g_xyzzy", "g_fnord"
+      ]
+
+test_void_types_external :: TestCase
+test_void_types_external = defaultTest "edge-cases/void_types_external"
+    & #specExternal .~
+        [ foldr (</>) ("void_types_external" <.> "yaml")
+                      ["test-artefacts", "headers", "golden", "edge-cases"] ]
+    & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
+          MatchUnusable name (ParseFailed ParseUnsupportedVoidGlobal)
+            | name `elem` unsupportedVoidGlobals
+            -> Just $ Expected name
+          _otherwise ->
+            Nothing
+        )
+  where
+    declsWithMsgs :: [C.DeclName]
+    declsWithMsgs = concat [
+        unsupportedVoidGlobals
+      ]
+
+    -- ParseUnsupportedVoidGlobal
+    unsupportedVoidGlobals :: [C.DeclName]
+    unsupportedVoidGlobals = [
+          "xyzzy",   "fnord"
+      , "a_xyzzy", "a_fnord"
+      , "b_xyzzy", "b_fnord"
+      ]

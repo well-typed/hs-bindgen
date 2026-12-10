@@ -1,13 +1,13 @@
-/* Function types with a typedef of void as result type do not get instances */
+/* Function types with a typedef of void as result type get instances */
 
 typedef void V;
 typedef int T;
 
-// g is bound, but its nested function type does not get instances
+// g is bound, and its nested function type gets instances
 void g(V (*x)(void));
 
-// Typedef of a function type: F is bound, but does not get instances
+// Typedef of a function type: F is bound, and gets instances
 typedef V F(void);
 
-// A function type nested in one without instances still gets them
+// Function type nested in function type: gets instances
 void k(V (*x)(void (*y)(T)));

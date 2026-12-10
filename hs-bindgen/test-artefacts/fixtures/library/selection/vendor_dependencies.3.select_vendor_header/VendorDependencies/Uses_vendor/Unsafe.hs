@@ -48,7 +48,7 @@ hs_bindgen_d454a2fc6a22beb1 ::
 hs_bindgen_d454a2fc6a22beb1 =
   \x0 ->
     \x1 ->
-      hs_bindgen_d454a2fc6a22beb1_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_d454a2fc6a22beb1_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @uses_vendor_take@
 

@@ -495,7 +495,7 @@ foreign import ccall unsafe "hs_bindgen_b882a6f77db6bd0e" hs_bindgen_b882a6f77db
      IO (BG.FunPtr BG.Void)
 
 -- __unique:__ @test_comprehensivesmoke_Example_get_foo11@
-hs_bindgen_b882a6f77db6bd0e :: IO (BG.FunPtr (BG.FunPtr (IO (BG.Ptr BG.Void)) -> IO (BG.Ptr BG.Void)))
+hs_bindgen_b882a6f77db6bd0e :: IO (BG.FunPtr (BG.FunPtr (IO (BG.Ptr ())) -> IO (BG.Ptr ())))
 hs_bindgen_b882a6f77db6bd0e =
   fmap BG.fromFFIType hs_bindgen_b882a6f77db6bd0e_base
 
@@ -506,7 +506,7 @@ hs_bindgen_b882a6f77db6bd0e =
 
     __exported by:__ @comprehensive\/smoke.h@
 -}
-foo11 :: BG.FunPtr (BG.FunPtr (IO (BG.Ptr BG.Void)) -> IO (BG.Ptr BG.Void))
+foo11 :: BG.FunPtr (BG.FunPtr (IO (BG.Ptr ())) -> IO (BG.Ptr ()))
 foo11 =
   BG.unsafePerformIO hs_bindgen_b882a6f77db6bd0e
 
@@ -515,7 +515,7 @@ foreign import ccall unsafe "hs_bindgen_c219c7d6d459a7e0" hs_bindgen_c219c7d6d45
      IO (BG.FunPtr BG.Void)
 
 -- __unique:__ @test_comprehensivesmoke_Example_get_foo12@
-hs_bindgen_c219c7d6d459a7e0 :: IO (BG.FunPtr (BG.FunPtr (BG.CInt -> IO (BG.Ptr BG.Void)) -> IO (BG.Ptr BG.Void)))
+hs_bindgen_c219c7d6d459a7e0 :: IO (BG.FunPtr (BG.FunPtr (BG.CInt -> IO (BG.Ptr ())) -> IO (BG.Ptr ())))
 hs_bindgen_c219c7d6d459a7e0 =
   fmap BG.fromFFIType hs_bindgen_c219c7d6d459a7e0_base
 
@@ -526,7 +526,7 @@ hs_bindgen_c219c7d6d459a7e0 =
 
     __exported by:__ @comprehensive\/smoke.h@
 -}
-foo12 :: BG.FunPtr (BG.FunPtr (BG.CInt -> IO (BG.Ptr BG.Void)) -> IO (BG.Ptr BG.Void))
+foo12 :: BG.FunPtr (BG.FunPtr (BG.CInt -> IO (BG.Ptr ())) -> IO (BG.Ptr ()))
 foo12 =
   BG.unsafePerformIO hs_bindgen_c219c7d6d459a7e0
 

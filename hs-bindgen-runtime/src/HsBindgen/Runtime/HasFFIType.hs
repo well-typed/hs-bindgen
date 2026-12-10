@@ -6,6 +6,7 @@ module HsBindgen.Runtime.HasFFIType (
     -- * Shorthand types
   , PtrVoid
   , FunPtrVoid
+  , Unit
     -- * Deriving-via
   , ViaIdentity (..)
   ) where
@@ -46,6 +47,9 @@ import HsBindgen.Runtime.PtrConst as Types (PtrConst, unsafeFromPtr,
 -- @M.T'@, is valid if @T'@ is legal to appear as an argument or result in
 -- @foreign import@ declarations in a context where @M@ is in scope.
 --
+-- NOTE: an exception is the @()@ unit type. It is only valid as a function
+-- *result*, but it gets a 'HasFFIType' instance regardless.
+--
 -- @foreign import@ declarations only compile if their type is a valid /foreign
 -- type/. This depends on the context of which modules are in scope. A @foreign
 -- import@ that uses FFI types exclusively will always compile.
@@ -76,6 +80,9 @@ type PtrVoid = Ptr Void
 -- | 'FunPtr' 'Void'
 type FunPtrVoid = FunPtr Void
 
+-- | '()'
+type Unit = ()
+
 {-------------------------------------------------------------------------------
   Deriving-via
 -------------------------------------------------------------------------------}
@@ -96,6 +103,9 @@ instance HasFFIType (ViaIdentity a) where
 
 -- === Prelude ===
 
+-- | '()' is exceptional because it only valid as a function result, but it gets
+-- a 'HasFFIType' instance regardless.
+deriving via ViaIdentity ()     instance HasFFIType ()
 deriving via ViaIdentity Char   instance HasFFIType Char
 deriving via ViaIdentity Int    instance HasFFIType Int
 deriving via ViaIdentity Double instance HasFFIType Double

@@ -375,7 +375,6 @@ translateCompletePragma = DCompletePragma
 
 translateHsPrimType :: Hs.PrimType -> SType ctx
 translateHsPrimType = \case
-    Hs.PrimVoid    -> tBindgenGlobal Void_type
     Hs.PrimUnit    -> TUnit
     Hs.PrimInt     -> tBindgenGlobal Int_type
     Hs.PrimCChar   -> tBindgenGlobal CChar_type
@@ -463,6 +462,7 @@ translateFFIType = \case
     Hs.FFIExternal r -> TRef (RefExt r)
     Hs.FFIPtrVoid -> TApp (tBindgenGlobal Foreign_Ptr_type) (tBindgenGlobal Void_type)
     Hs.FFIFunPtrVoid -> TApp (tBindgenGlobal Foreign_FunPtr_type) (tBindgenGlobal Void_type)
+    Hs.FFIPrimUnit -> TUnit
     Hs.FFIPrimCChar -> tBindgenGlobal CChar_type
     Hs.FFIPrimCSChar -> tBindgenGlobal CSChar_type
     Hs.FFIPrimCUChar -> tBindgenGlobal CUChar_type

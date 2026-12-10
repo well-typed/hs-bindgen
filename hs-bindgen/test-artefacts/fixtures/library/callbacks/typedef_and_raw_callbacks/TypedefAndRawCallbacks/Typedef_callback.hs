@@ -107,11 +107,11 @@ instance HasCField.HasCField Event "event_code" where
     __exported by:__ @typedef_and_raw_callbacks.h@
 -}
 newtype Typedef_callback_Aux = Typedef_callback_Aux
-  { unwrapTypedef_callback_Aux :: PtrConst.PtrConst Event -> BG.Ptr BG.Void -> IO ()
+  { unwrapTypedef_callback_Aux :: PtrConst.PtrConst Event -> BG.Ptr () -> IO ()
   }
   deriving stock (BG.Generic)
 
-instance ( ty ~ (PtrConst.PtrConst Event -> BG.Ptr BG.Void -> IO ())
+instance ( ty ~ (PtrConst.PtrConst Event -> BG.Ptr () -> IO ())
          ) => BG.CompatHasField.HasField "unwrapTypedef_callback_Aux" Typedef_callback_Aux ty where
 
   hasField =
@@ -121,7 +121,7 @@ instance ( ty ~ (PtrConst.PtrConst Event -> BG.Ptr BG.Void -> IO ())
       , BG.getField @"unwrapTypedef_callback_Aux" x0
       )
 
-instance ( ty ~ (PtrConst.PtrConst Event -> BG.Ptr BG.Void -> IO ())
+instance ( ty ~ (PtrConst.PtrConst Event -> BG.Ptr () -> IO ())
          ) => BG.HasField "unwrapTypedef_callback_Aux" (BG.Ptr Typedef_callback_Aux) (BG.Ptr ty) where
 
   getField =
@@ -130,7 +130,7 @@ instance ( ty ~ (PtrConst.PtrConst Event -> BG.Ptr BG.Void -> IO ())
 instance HasCField.HasCField Typedef_callback_Aux "unwrapTypedef_callback_Aux" where
 
   type CFieldType Typedef_callback_Aux "unwrapTypedef_callback_Aux" =
-    PtrConst.PtrConst Event -> BG.Ptr BG.Void -> IO ()
+    PtrConst.PtrConst Event -> BG.Ptr () -> IO ()
 
   offset# = \_ -> \_ -> 0
 
@@ -188,7 +188,7 @@ hs_bindgen_9e597cf3bc0f375d =
   \fun0 ->
     fmap BG.castFunPtr (hs_bindgen_9e597cf3bc0f375d_base (\x1 ->
                                                             \x2 ->
-                                                              BG.getField @"unwrapTypedef_callback_Aux" fun0 (BG.fromFFIType x1) (BG.fromFFIType x2)))
+                                                              fmap BG.toFFIType (BG.getField @"unwrapTypedef_callback_Aux" fun0 (BG.fromFFIType x1) (BG.fromFFIType x2))))
 
 -- __unique:__ @fromTypedef_callback_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_f78eba5a3cd8d3f1_base ::
@@ -203,7 +203,7 @@ hs_bindgen_f78eba5a3cd8d3f1 =
   \funPtr0 ->
     Typedef_callback_Aux (\x1 ->
                             \x2 ->
-                              hs_bindgen_f78eba5a3cd8d3f1_base (BG.castFunPtr funPtr0) (BG.toFFIType x1) (BG.toFFIType x2))
+                              fmap BG.fromFFIType (hs_bindgen_f78eba5a3cd8d3f1_base (BG.castFunPtr funPtr0) (BG.toFFIType x1) (BG.toFFIType x2)))
 
 instance BG.ToFunPtr Typedef_callback_Aux where
 

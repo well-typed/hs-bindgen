@@ -325,7 +325,7 @@ data A_typedef_struct_t
 
                                __exported by:__ @edge-cases\/distilled_lib_1.h@
                           -},
-                          a_typedef_struct_t_field_6 :: (Ptr Void)
+                          a_typedef_struct_t_field_6 :: (Ptr ())
                           {- ^ __C declaration:__ @field_6@
 
                                __defined at:__ @edge-cases\/distilled_lib_1.h 43:31@
@@ -523,7 +523,7 @@ instance HasCField A_typedef_struct_t "a_typedef_struct_t_field_5"
     where type CFieldType A_typedef_struct_t
                           "a_typedef_struct_t_field_5" = Ptr Another_typedef_struct_t
           offset# = \_ -> \_ -> 16
-instance (~) ty (Ptr Void) =>
+instance (~) ty (Ptr ()) =>
          HasField "a_typedef_struct_t_field_6" A_typedef_struct_t ty
     where hasField = \x_0 -> (\y_1 -> A_typedef_struct_t{a_typedef_struct_t_field_6 = y_1,
                                                          a_typedef_struct_t_field_0 = getField @"a_typedef_struct_t_field_0" x_0,
@@ -537,14 +537,14 @@ instance (~) ty (Ptr Void) =>
                                                          a_typedef_struct_t_field_9 = getField @"a_typedef_struct_t_field_9" x_0,
                                                          a_typedef_struct_t_field_10 = getField @"a_typedef_struct_t_field_10" x_0},
                               getField @"a_typedef_struct_t_field_6" x_0)
-instance (~) ty (Ptr Void) =>
+instance (~) ty (Ptr ()) =>
          HasField "a_typedef_struct_t_field_6"
                   (Ptr A_typedef_struct_t)
                   (Ptr ty)
     where getField = fromPtr (Proxy @"a_typedef_struct_t_field_6")
 instance HasCField A_typedef_struct_t "a_typedef_struct_t_field_6"
     where type CFieldType A_typedef_struct_t
-                          "a_typedef_struct_t_field_6" = Ptr Void
+                          "a_typedef_struct_t_field_6" = Ptr ()
           offset# = \_ -> \_ -> 24
 instance (~) ty (ConstantArray 7 HsBindgen.Runtime.LibC.Word32) =>
          HasField "a_typedef_struct_t_field_7" A_typedef_struct_t ty
@@ -794,26 +794,26 @@ pattern ENUM_CASE_3 = A_typedef_enum_e 3
     __exported by:__ @edge-cases\/distilled_lib_1.h@
 -}
 newtype Callback_t_Aux
-    = Callback_t_Aux {unwrapCallback_t_Aux :: (Ptr Void ->
+    = Callback_t_Aux {unwrapCallback_t_Aux :: (Ptr () ->
                                                HsBindgen.Runtime.LibC.Word32 ->
                                                IO HsBindgen.Runtime.LibC.Word32)}
     deriving stock Generic
 instance (~) ty
-             (Ptr Void ->
+             (Ptr () ->
               HsBindgen.Runtime.LibC.Word32 ->
               IO HsBindgen.Runtime.LibC.Word32) =>
          HasField "unwrapCallback_t_Aux" Callback_t_Aux ty
     where hasField = \x_0 -> (\y_1 -> Callback_t_Aux{unwrapCallback_t_Aux = y_1},
                               getField @"unwrapCallback_t_Aux" x_0)
 instance (~) ty
-             (Ptr Void ->
+             (Ptr () ->
               HsBindgen.Runtime.LibC.Word32 ->
               IO HsBindgen.Runtime.LibC.Word32) =>
          HasField "unwrapCallback_t_Aux" (Ptr Callback_t_Aux) (Ptr ty)
     where getField = fromPtr (Proxy @"unwrapCallback_t_Aux")
 instance HasCField Callback_t_Aux "unwrapCallback_t_Aux"
     where type CFieldType Callback_t_Aux
-                          "unwrapCallback_t_Aux" = Ptr Void ->
+                          "unwrapCallback_t_Aux" = Ptr () ->
                                                    HsBindgen.Runtime.LibC.Word32 ->
                                                    IO HsBindgen.Runtime.LibC.Word32
           offset# = \_ -> \_ -> 0

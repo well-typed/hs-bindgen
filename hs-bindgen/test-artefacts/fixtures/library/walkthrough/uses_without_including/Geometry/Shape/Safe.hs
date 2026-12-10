@@ -84,7 +84,7 @@ hs_bindgen_f041f289ac01463c ::
      BG.Ptr (BG.Ptr Shape)
   -> BG.CInt
   -> Shape_filter
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO BG.CInt
 hs_bindgen_f041f289ac01463c =
   \x0 ->
@@ -106,7 +106,7 @@ shape_count_matching ::
      -- ^ __C declaration:__ @count@
   -> Shape_filter
      -- ^ __C declaration:__ @filter@
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
      -- ^ __C declaration:__ @user@
   -> IO BG.CInt
 shape_count_matching = hs_bindgen_f041f289ac01463c
@@ -121,14 +121,14 @@ foreign import ccall safe "hs_bindgen_3ee1063f30e62015" hs_bindgen_3ee1063f30e62
 -- __unique:__ @test_librarywalkthroughuses_witho_Geometry.Shape_Safe_shape_for_each_point@
 hs_bindgen_3ee1063f30e62015 ::
      BG.Ptr Shape
-  -> BG.FunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr BG.Void -> IO ())
-  -> BG.Ptr BG.Void
+  -> BG.FunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr () -> IO ())
+  -> BG.Ptr ()
   -> IO ()
 hs_bindgen_3ee1063f30e62015 =
   \x0 ->
     \x1 ->
       \x2 ->
-        hs_bindgen_3ee1063f30e62015_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2)
+        fmap BG.fromFFIType (hs_bindgen_3ee1063f30e62015_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2))
 
 {-| __C declaration:__ @shape_for_each_point@
 
@@ -139,9 +139,9 @@ hs_bindgen_3ee1063f30e62015 =
 shape_for_each_point ::
      BG.Ptr Shape
      -- ^ __C declaration:__ @shape@
-  -> BG.FunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr BG.Void -> IO ())
+  -> BG.FunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr () -> IO ())
      -- ^ __C declaration:__ @visit@
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
      -- ^ __C declaration:__ @user@
   -> IO ()
 shape_for_each_point = hs_bindgen_3ee1063f30e62015

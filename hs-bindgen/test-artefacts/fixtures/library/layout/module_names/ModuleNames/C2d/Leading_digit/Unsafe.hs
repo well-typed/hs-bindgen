@@ -12,7 +12,7 @@ import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import qualified ModuleNames.Dash_name
 import qualified ModuleNames.Same_basename
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <module_names.h>"
@@ -39,7 +39,7 @@ hs_bindgen_f4df2a1e9a895fb6 ::
 hs_bindgen_f4df2a1e9a895fb6 =
   \x0 ->
     \x1 ->
-      hs_bindgen_f4df2a1e9a895fb6_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_f4df2a1e9a895fb6_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @leading_digit_fill@
 

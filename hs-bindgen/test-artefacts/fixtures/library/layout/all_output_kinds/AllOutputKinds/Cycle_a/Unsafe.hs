@@ -78,7 +78,7 @@ hs_bindgen_aad17c09be80bc16 ::
 hs_bindgen_aad17c09be80bc16 =
   \x0 ->
     \x1 ->
-      hs_bindgen_aad17c09be80bc16_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_aad17c09be80bc16_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @cycle_a_on_pair@
 
