@@ -1,5 +1,3 @@
-{- HLINT ignore "Use asks" -}
-
 module HsBindgen.Backend.Hs.Translation.Newtype (
     newtypeDec
   , FFITypeOverride (..)
@@ -7,14 +5,11 @@ module HsBindgen.Backend.Hs.Translation.Newtype (
   , hasFieldPtrDecs
   ) where
 
-import Control.Monad.Reader qualified as Reader
-
 import HsBindgen.Backend.Hs.AST qualified as Hs
 import HsBindgen.Backend.Hs.Haddock.Documentation qualified as HsDoc
 import HsBindgen.Backend.Hs.Origin qualified as Origin
-import HsBindgen.Backend.Hs.Translation.Monad (HsM)
-import HsBindgen.Backend.Hs.Translation.Monad qualified as HsM
 import HsBindgen.Frontend.Pass.TranslateTypes.FFIType qualified as FFIType
+import HsBindgen.Frontend.Pass.TranslateTypes.SugarInfo (SugarInfos)
 import HsBindgen.Imports
 import HsBindgen.Instances qualified as Inst
 import HsBindgen.IR.Hs qualified as Hs
@@ -24,30 +19,30 @@ import HsBindgen.Language.Haskell qualified as Hs
 --
 -- The FFI type of the newtype is recorded iff it has a @HasFFIType@ instance.
 newtypeDec ::
-     Hs.Name Hs.NsTypeConstr
+     SugarInfos
+  -> Hs.Name Hs.NsTypeConstr
   -> Hs.Name Hs.NsConstr
   -> Hs.Field
   -> FFITypeOverride
   -> Origin.Decl Origin.Newtype
   -> Maybe HsDoc.Comment
   -> Set Inst.TypeClass -- ^ Instances
-  -> HsM Hs.Newtype
-newtypeDec name constr field override orig comment insts = do
-    env <- Reader.ask
-    pure Hs.Newtype {
+  -> Hs.Newtype
+newtypeDec sugars name constr field override orig comment insts =
+    Hs.Newtype {
         name      = name
       , constr    = constr
-      , ffiType   = ffiType env
+      , ffiType   = ffiType
       , field     = field
       , origin    = orig
       , instances = insts
       , comment   = comment
       }
   where
-    ffiType :: HsM.Env -> Maybe (Hs.ExtRef Hs.NsTypeConstr)
-    ffiType env = do
+    ffiType :: Maybe (Hs.ExtRef Hs.NsTypeConstr)
+    ffiType = do
         guard $ Inst.HasFFIType `elem` insts
-        ffi <- withOverride override (FFIType.toFFIType env.sugars field.typ)
+        ffi <- withOverride override (FFIType.toFFIType sugars field.typ)
         pure $ Hs.ffiExtRef ffi
 
 data FFITypeOverride =

@@ -121,7 +121,6 @@ library internal
     HsBindgen.Backend.Hs.Translation.Field
     HsBindgen.Backend.Hs.Translation.ForeignImport
     HsBindgen.Backend.Hs.Translation.Function
-    HsBindgen.Backend.Hs.Translation.Monad
     HsBindgen.Backend.Hs.Translation.Newtype
     HsBindgen.Backend.Hs.Translation.Structure
     HsBindgen.Backend.Hs.Translation.ToFromFunPtr

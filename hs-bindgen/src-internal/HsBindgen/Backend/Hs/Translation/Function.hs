@@ -2,7 +2,6 @@ module HsBindgen.Backend.Hs.Translation.Function (
     functionDecs
   ) where
 
-import Control.Monad.Reader qualified as Reader
 import Data.Bifoldable (biany)
 import Data.Kind (Type)
 import Data.Text qualified as T
@@ -17,13 +16,12 @@ import HsBindgen.Backend.Hs.Name qualified as Hs
 import HsBindgen.Backend.Hs.Origin qualified as Origin
 import HsBindgen.Backend.Hs.Translation.ForeignImport qualified as Hs.ForeignImport
 import HsBindgen.Backend.Hs.Translation.ForeignImport qualified as HsFI
-import HsBindgen.Backend.Hs.Translation.Monad (HsM)
-import HsBindgen.Backend.Hs.Translation.Monad qualified as HsM
 import HsBindgen.Backend.SHs.AST qualified as SHs
 import HsBindgen.Backend.SHs.Translation.Common (reverseEnv)
 import HsBindgen.Backend.SHs.Translation.Common qualified as SHs
 import HsBindgen.Backend.UniqueSymbol
 import HsBindgen.Config.MangleCandidate (mangleCandidateDefaultFallback)
+import HsBindgen.Config.Prelims (BaseModuleName, UniqueId)
 import HsBindgen.Frontend.Pass.Final
 import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass
 import HsBindgen.Frontend.PrettyC qualified as PC
@@ -97,41 +95,39 @@ import HsBindgen.NameHint (NameHint (..))
 --   > foo :: S -> IO CInt
 --   > foo x = with x $ \ptr -> hs_bindgen_b66ead8229086e95  ptr
 --
-functionDecs :: forall l.
-     SHs.Safety
+functionDecs ::
+     UniqueId
+  -> BaseModuleName
+  -> SHs.Safety
   -> C.Decl l Final
   -> C.Function Final
   -> PrescriptiveDeclSpec
-  -> HsM [Hs.Decl l]
-functionDecs safety decl originalC _spec = do
-    env <- Reader.ask
-    pure $ aux env
+  -> [Hs.Decl l]
+functionDecs uniqueId baseModuleName safety decl originalC _spec =
+    concat [
+        -- @wrapperC@ is included in @wrapperImport@, so it is not a separate
+        -- declaration
+        wrapperImport
+      , [restoreFun]
+      ]
   where
-    aux :: HsM.Env -> [Hs.Decl l]
-    aux env = concat [
-          -- @wrapperC@ is included in @wrapperImport@, so it is not a separate
-          -- declaration
-          wrapperImport
-        , [restoreFun]
-        ]
-      where
-        wrapperImport = getWrapperImportDecl decl originalC safety wrapperCName runInIO
-        restoreFun = getRestoreFunDecl decl originalC wrapperCName runInIO
+    wrapperImport = getWrapperImportDecl decl originalC safety wrapperCName runInIO
+    restoreFun = getRestoreFunDecl decl originalC wrapperCName runInIO
 
-        wrapperCName :: UniqueSymbol
-        wrapperCName =
-            globallyUnique env.uniqueId env.baseModuleName $
-              concat [
-                  show safety
-                , "_"
-                , T.unpack origCName
-                ]
+    wrapperCName :: UniqueSymbol
+    wrapperCName =
+        globallyUnique uniqueId baseModuleName $
+          concat [
+              show safety
+            , "_"
+            , T.unpack origCName
+            ]
 
-        origCName :: Text
-        origCName = decl.id.cName.name.text
+    origCName :: Text
+    origCName = decl.id.cName.name.text
 
-        runInIO :: RunInIO
-        runInIO = functionShouldRunInIO originalC.attrs.purity originalC.sig
+    runInIO :: RunInIO
+    runInIO = functionShouldRunInIO originalC.attrs.purity originalC.sig
 
 {-------------------------------------------------------------------------------
   Common getters

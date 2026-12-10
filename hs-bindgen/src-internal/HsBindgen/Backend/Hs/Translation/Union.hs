@@ -9,11 +9,11 @@ import HsBindgen.Backend.Hs.Haddock.Documentation qualified as HsDoc
 import HsBindgen.Backend.Hs.Haddock.Translation
 import HsBindgen.Backend.Hs.Origin qualified as Origin
 import HsBindgen.Backend.Hs.Translation.Field
-import HsBindgen.Backend.Hs.Translation.Monad (HsM)
 import HsBindgen.Backend.Hs.Translation.Newtype qualified as Hs
 import HsBindgen.Frontend.Pass.Final
 import HsBindgen.Frontend.Pass.MangleNames.IsPass qualified as MangleNames
 import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass
+import HsBindgen.Frontend.Pass.TranslateTypes.SugarInfo (SugarInfos)
 import HsBindgen.Imports
 import HsBindgen.Instances qualified as Inst
 import HsBindgen.IR.C qualified as C
@@ -22,19 +22,20 @@ import HsBindgen.IR.Translation
 import HsBindgen.Language.Haskell qualified as Hs
 
 unionDecs ::
-     C.Decl l Final
+     SugarInfos
+  -> C.Decl l Final
   -> C.Union Final
   -> PrescriptiveDeclSpec
-  -> HsM [Hs.Decl l]
-unionDecs decl union spec =
-    aux <$> newtypeDec
+  -> [Hs.Decl l]
+unionDecs sugars decl union spec =
+    aux newtypeDec
   where
     newtypeIdent :: Hs.Identifier
     newtypeIdent = decl.id.hsIdent
 
-    newtypeDec :: HsM Hs.Newtype
-    newtypeDec = do
-        Hs.newtypeDec newtypeName newtypeConstr newtypeField Hs.NoOverride
+    newtypeDec :: Hs.Newtype
+    newtypeDec =
+        Hs.newtypeDec sugars newtypeName newtypeConstr newtypeField Hs.NoOverride
           newtypeOrigin newtypeComment union.instances
       where
         newtypeName :: Hs.Name Hs.NsTypeConstr
