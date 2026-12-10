@@ -15,6 +15,7 @@ module HsBindgen.Instances (
     -- * Supported instances
   , SupportedInstances(..)
   , SupportedStrategies(..)
+  , supportedInstances
   ) where
 
 import Data.Map.Strict qualified as Map
@@ -168,8 +169,8 @@ data Instance = Instance {
 -- | Supported instances
 --
 -- This type tracks the instances that may be generated/derived in generated
--- bindings.  The 'Default' instance of this type specifies the instances and
--- strategies that are supported by this version of @hs-bindgen@.
+-- bindings. 'supportedInstances' specifies the instances and strategies that
+-- are supported by this version of @hs-bindgen@.
 --
 -- If we decide to allow users to configure this, to change which instances are
 -- generated/derived by default, then we should probably provide an API that
@@ -212,8 +213,9 @@ data SupportedStrategies = SupportedStrategies {
     }
   deriving stock (Show)
 
-instance Default SupportedInstances where
-  def =
+-- | The instances and strategies supported by this version of @hs-bindgen@
+supportedInstances :: SupportedInstances
+supportedInstances =
     SupportedInstances{
         struct = Map.fromList [
             mkDef Eq             Dependent   Stock     []
@@ -307,26 +309,26 @@ instance Default SupportedInstances where
             mkDef StaticSize      Independent HsBindgen []
           ]
       }
-    where
-      mkDef ::
-           TypeClass
-        -> Dependency
-        -> Strategy
-        -> [Strategy]
-        -> (TypeClass, SupportedStrategies)
-      mkDef cls dep strat strats = (cls,) $ SupportedStrategies{
-          dependency  = dep
-        , strategies  = Set.fromList $ strat : strats
-        , defStrategy = Just strat
-        }
+  where
+    mkDef ::
+         TypeClass
+      -> Dependency
+      -> Strategy
+      -> [Strategy]
+      -> (TypeClass, SupportedStrategies)
+    mkDef cls dep strat strats = (cls,) $ SupportedStrategies{
+        dependency  = dep
+      , strategies  = Set.fromList $ strat : strats
+      , defStrategy = Just strat
+      }
 
-      mkOpt ::
-           TypeClass
-        -> Dependency
-        -> [Strategy]
-        -> (TypeClass, SupportedStrategies)
-      mkOpt cls dep strats = (cls,) $ SupportedStrategies{
-          dependency  = dep
-        , strategies  = Set.fromList strats
-        , defStrategy = Nothing
-        }
+    mkOpt ::
+         TypeClass
+      -> Dependency
+      -> [Strategy]
+      -> (TypeClass, SupportedStrategies)
+    mkOpt cls dep strats = (cls,) $ SupportedStrategies{
+        dependency  = dep
+      , strategies  = Set.fromList strats
+      , defStrategy = Nothing
+      }

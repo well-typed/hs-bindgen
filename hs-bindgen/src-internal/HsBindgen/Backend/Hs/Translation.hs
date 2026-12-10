@@ -86,11 +86,8 @@ generateDeclarations uniqueId name sugars sourcePeers insts =
     partitionBindingCategories xs (WithCategory cat decl) =
       over (lensForCategory cat) (decl :) xs
 
-    supInsts :: Inst.SupportedInstances
-    supInsts = def
-
     env :: HsM.Env
-    env = HsM.initEnv uniqueId name supInsts sugars
+    env = HsM.initEnv uniqueId name sugars
 
 -- | Internal. Top-level declaration with foreign import category.
 data WithCategory a = WithCategory {
@@ -150,7 +147,7 @@ generateDecs ::
 generateDecs funPtrNewtypes decl =
     case decl.kind of
       C.DeclStruct struct -> withCategoryM CType $
-        structDecs decl struct spec
+        pure $ structDecs decl struct spec
       C.DeclUnion union -> withCategoryM CType $
         unionDecs decl union spec
       C.DeclEnum enum -> withCategoryM CType $
@@ -282,9 +279,8 @@ enumDecs ::
   -> C.Enum Final
   -> PrescriptiveDeclSpec
   -> HsM [Hs.Decl l]
-enumDecs decl enum spec = do
-    env <- Reader.ask
-    aux env <$> newtypeDec
+enumDecs decl enum spec =
+    aux <$> newtypeDec
   where
     valueMap :: Map Integer (NonEmpty (C.FieldInfo Final, Hs.Name Hs.NsConstr))
     valueMap = Map.fromListWith (flip (<>)) [ -- preserve source order
@@ -337,8 +333,8 @@ enumDecs decl enum spec = do
         newtypeComment :: Maybe HsDoc.Comment
         newtypeComment = mkHaddocks decl
 
-    aux :: HsM.Env -> Hs.Newtype -> [Hs.Decl l]
-    aux env nt =
+    aux :: Hs.Newtype -> [Hs.Decl l]
+    aux nt =
         Hs.DeclNewtype nt
         : marshalDecls
         ++ primDecl
@@ -414,7 +410,7 @@ enumDecs decl enum spec = do
                 , strategy = strat
                 , comment  = Nothing
                 }
-          | (clss, supStrats) <- Map.assocs env.supportedInstances.enum
+          | (clss, supStrats) <- Map.assocs Inst.supportedInstances.enum
           ]
 
         cEnumInstanceDecls :: [Hs.Decl l]
@@ -495,9 +491,8 @@ typedefDecs ::
   -> Set Inst.TypeClass -- ^ Instances computed by @ResolveInstances@
   -> Hs.Type            -- ^ The type the newtype wraps
   -> HsM [Hs.Decl l]
-typedefDecs funPtrNewtypes origin comment names annotation hsType = do
-    env <- Reader.ask
-    aux env <$> newtypeDec
+typedefDecs funPtrNewtypes origin comment names annotation hsType =
+    aux <$> newtypeDec
   where
     newtypeDec :: HsM Hs.Newtype
     newtypeDec = do
@@ -533,8 +528,8 @@ typedefDecs funPtrNewtypes origin comment names annotation hsType = do
     hasFunPtrInstances :: Bool
     hasFunPtrInstances = newtypeIdent `Set.member` funPtrNewtypes
 
-    aux :: HsM.Env -> Hs.Newtype -> [Hs.Decl l]
-    aux env nt =
+    aux :: Hs.Newtype -> [Hs.Decl l]
+    aux nt =
         Hs.DeclNewtype nt
         : optDecls
         ++ Hs.hasFieldCompatDecs newtypeIdent nt
@@ -550,7 +545,7 @@ typedefDecs funPtrNewtypes origin comment names annotation hsType = do
                 , strategy = strat
                 , comment  = Nothing
                 }
-          | (clss, supStrats) <- Map.assocs env.supportedInstances.typedef
+          | (clss, supStrats) <- Map.assocs Inst.supportedInstances.typedef
           , clss `Set.member` nt.instances
           ]
 
@@ -634,9 +629,8 @@ macroDecsTypedef ::
   -> TranslatedMacroType Final
   -> PrescriptiveDeclSpec
   -> HsM [Hs.Decl l]
-macroDecsTypedef decl macroType spec = do
-    env <- Reader.ask
-    aux env <$> newtypeDec
+macroDecsTypedef decl macroType spec =
+    aux <$> newtypeDec
   where
     newtypeDec :: HsM Hs.Newtype
     newtypeDec = do
@@ -671,8 +665,8 @@ macroDecsTypedef decl macroType spec = do
         newtypeComment :: Maybe HsDoc.Comment
         newtypeComment = mkHaddocks decl
 
-    aux :: HsM.Env -> Hs.Newtype -> [Hs.Decl l]
-    aux env nt =
+    aux :: Hs.Newtype -> [Hs.Decl l]
+    aux nt =
         Hs.DeclNewtype nt
         : optDecls
         ++ Hs.hasFieldCompatDecs decl.id.hsIdent nt
@@ -688,7 +682,7 @@ macroDecsTypedef decl macroType spec = do
                 , strategy = strat
                 , comment  = Nothing
                 }
-          | (clss, supStrats) <- Map.assocs env.supportedInstances.typedef
+          | (clss, supStrats) <- Map.assocs Inst.supportedInstances.typedef
           , clss `Set.member` nt.instances
           ]
 

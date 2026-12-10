@@ -4,7 +4,6 @@ module HsBindgen.Backend.Hs.Translation.Structure (
     structDecs
   ) where
 
-import Control.Monad.Reader qualified as Reader
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
 import Data.Text qualified as Text
@@ -17,8 +16,6 @@ import HsBindgen.Backend.Hs.Haddock.Translation
 import HsBindgen.Backend.Hs.Origin qualified as Origin
 import HsBindgen.Backend.Hs.Translation.Field
 import HsBindgen.Backend.Hs.Translation.Instances qualified as Hs
-import HsBindgen.Backend.Hs.Translation.Monad (HsM)
-import HsBindgen.Backend.Hs.Translation.Monad qualified as HsM
 import HsBindgen.Frontend.Pass.Final
 import HsBindgen.Frontend.Pass.MangleNames.IsPass
 import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass
@@ -35,8 +32,8 @@ structDecs ::
      C.Decl l Final
   -> C.Struct Final
   -> PrescriptiveDeclSpec
-  -> HsM [Hs.Decl l]
-structDecs decl struct spec = do
+  -> [Hs.Decl l]
+structDecs decl struct spec =
     case struct.flam of
       C.NoFlam ->
         getDeclsRegular spec decl struct
@@ -47,13 +44,12 @@ getDeclsRegular ::
      PrescriptiveDeclSpec
   -> C.Decl l Final
   -> C.Struct Final
-  -> HsM [Hs.Decl l]
-getDeclsRegular spec decl struct = do
-    env <- Reader.ask
-    let (hsStruct, decls) =
-          getDecls env.supportedInstances.struct spec name ident decl struct
-    pure $ Hs.DeclData hsStruct : decls
+  -> [Hs.Decl l]
+getDeclsRegular spec decl struct =
+    Hs.DeclData hsStruct : decls
   where
+    (hsStruct, decls) = getDecls spec name ident decl struct
+
     ident :: Hs.Identifier
     ident = decl.id.hsIdent
 
@@ -66,14 +62,12 @@ getDeclsFlam ::
   -> PrescriptiveDeclSpec
   -> C.Decl l Final
   -> C.Struct Final
-  -> HsM [Hs.Decl l]
-getDeclsFlam flam auxName spec decl struct = do
-    env <- Reader.ask
-    let (hsStruct, decls) =
-          getDecls env.supportedInstances.struct spec auxName auxIdent decl struct
-    pure $
-      Hs.DeclData hsStruct : decls ++ [getHasFlamInstanceDecl hsStruct, flamDecl]
+  -> [Hs.Decl l]
+getDeclsFlam flam auxName spec decl struct =
+    Hs.DeclData hsStruct : decls ++ [hasFlamInstanceDecl, flamDecl]
   where
+    (hsStruct, decls) = getDecls spec auxName auxIdent decl struct
+
     ident :: Hs.Identifier
     ident = decl.id.hsIdent
 
@@ -86,8 +80,8 @@ getDeclsFlam flam auxName spec decl struct = do
     name :: Hs.Name Hs.NsTypeConstr
     name = Hs.assertNs (Proxy @Hs.NsTypeConstr) ident.name
 
-    getHasFlamInstanceDecl :: Hs.Struct -> Hs.Decl l
-    getHasFlamInstanceDecl hsStruct =
+    hasFlamInstanceDecl :: Hs.Decl l
+    hasFlamInstanceDecl =
       Hs.DeclDefineInstance
         Hs.DefineInstance{
             comment      = Nothing
@@ -115,14 +109,13 @@ getDeclsFlam flam auxName spec decl struct = do
           }
 
 getDecls ::
-     Map Inst.TypeClass Inst.SupportedStrategies
-  -> PrescriptiveDeclSpec
+     PrescriptiveDeclSpec
   -> Hs.Name Hs.NsTypeConstr
   -> Hs.Identifier
   -> C.Decl l Final
   -> C.Struct Final
   -> (Hs.Struct, [Hs.Decl l])
-getDecls supInsts spec structName structIdent decl struct =
+getDecls spec structName structIdent decl struct =
     ( hsStruct
     , marshalDecls ++ optDecls ++ isStructDecl ++ fieldDecls
     )
@@ -235,7 +228,7 @@ getDecls supInsts spec structName structIdent decl struct =
             , strategy = strat
             , comment  = Nothing
             }
-      | (clss, supStrats) <- Map.assocs supInsts
+      | (clss, supStrats) <- Map.assocs Inst.supportedInstances.struct
       , clss `Set.member` insts
       ]
 

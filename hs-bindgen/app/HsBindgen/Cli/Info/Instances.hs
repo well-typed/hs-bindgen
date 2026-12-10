@@ -30,7 +30,7 @@ info = progDesc "List supported instances and strategies"
 -------------------------------------------------------------------------------}
 
 exec :: IO ()
-exec = mapM_ putStrLn (aux def)
+exec = mapM_ putStrLn (aux Inst.supportedInstances)
   where
     aux :: Inst.SupportedInstances -> [String]
     aux supportedInstances =

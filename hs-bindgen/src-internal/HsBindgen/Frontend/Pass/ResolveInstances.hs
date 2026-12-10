@@ -112,10 +112,9 @@ resolveInstances sugars unit = unit{C.db = db'}
 
     env :: Env l
     env = Env{
-        sugars             = sugars
-      , supportedInstances = def
-      , db                 = unit.db
-      , useDeclGraph       = DeclUseGraph.fromDeclUseGraph unit.db.declUseGraph
+        sugars       = sugars
+      , db           = unit.db
+      , useDeclGraph = DeclUseGraph.fromDeclUseGraph unit.db.declUseGraph
       }
 
 -- | Functions and globals sort last: nothing looks them up
@@ -130,10 +129,9 @@ isFunctionOrGlobal decl = case decl.kind of
 -------------------------------------------------------------------------------}
 
 data Env l = Env{
-      sugars             :: SugarInfos
-    , supportedInstances :: Inst.SupportedInstances
-    , db                 :: DeclDB l In
-    , useDeclGraph       :: UseDeclGraph
+      sugars       :: SugarInfos
+    , db           :: DeclDB l In
+    , useDeclGraph :: UseDeclGraph
     }
 
 data St = St{
@@ -287,13 +285,13 @@ processDeclKind ::
   -> C.DeclKind l In
   -> M (C.DeclKind l Out)
 processDeclKind env refs declId = \case
-    C.DeclStruct               struct   -> C.DeclStruct   <$> processStruct  env refs declId struct
+    C.DeclStruct               struct   -> C.DeclStruct   <$> processStruct  refs declId struct
     C.DeclUnion                union    -> C.DeclUnion    <$> processUnion   refs declId union
     C.DeclTypedef              typedef  -> C.DeclTypedef  <$> processTypedef env refs declId typedef
     C.DeclEnum                 enum     -> C.DeclEnum     <$> processEnum    env refs declId enum
     C.DeclUntaggedEnumConstant cnst     -> pure $ C.DeclUntaggedEnumConstant $ coercePass cnst
     C.DeclOpaque               opaque   -> C.DeclOpaque   <$> processOpaque  declId opaque
-    C.DeclMacro                macro    -> C.DeclMacro    <$> processMacro   env refs declId macro
+    C.DeclMacro                macro    -> C.DeclMacro    <$> processMacro   refs declId macro
     C.DeclFunction             function -> pure $ C.DeclFunction $ coercePass function
     C.DeclGlobal               global   -> C.DeclGlobal   <$> processGlobal  refs global
 
@@ -302,15 +300,14 @@ processDeclKind env refs declId = \case
 -------------------------------------------------------------------------------}
 
 processStruct ::
-     Env l
-  -> Refs
+     Refs
   -> C.DeclId
   -> C.Struct In
   -> M (C.Struct Out)
-processStruct env refs declId struct = do
+processStruct refs declId struct = do
     resolved <-
       resolve refs
-        (Resolve.getCandidateInsts env.supportedInstances.struct)
+        (Resolve.getCandidateInsts Inst.supportedInstances.struct)
         (map (.typ.hs) struct.fields)
     let insts :: Set Inst.TypeClass
         insts = Set.insert Inst.Generic resolved <> flamInsts
@@ -514,7 +511,7 @@ processTypedef env refs declId typedef = do
     typedefInsts hsType =
         newtypeInsts refs
           (FFIType.toFFIType env.sugars hsType)
-          (Resolve.getCandidateInsts env.supportedInstances.typedef)
+          (Resolve.getCandidateInsts Inst.supportedInstances.typedef)
           knownTypedefInsts
           hsType
 
@@ -545,7 +542,7 @@ processEnum env refs declId enum = do
     insts <-
       newtypeInsts refs
         (FFIType.toFFIType env.sugars enum.typ.hs)
-        (Resolve.getCandidateInsts env.supportedInstances.enum)
+        (Resolve.getCandidateInsts Inst.supportedInstances.enum)
         knownInsts
         enum.typ.hs
     know declId insts
@@ -610,17 +607,16 @@ processOpaque declId opaque = do
 -------------------------------------------------------------------------------}
 
 processMacro ::
-     Env l
-  -> Refs
+     Refs
   -> C.DeclId
   -> TranslatedMacro In l
   -> M (TranslatedMacro Out l)
-processMacro env refs declId = \case
+processMacro refs declId = \case
     TMacroType macroType -> do
       insts <-
         newtypeInsts refs
           macroType.ffiType
-          (Resolve.getCandidateInsts env.supportedInstances.typedef)
+          (Resolve.getCandidateInsts Inst.supportedInstances.typedef)
           knownTypedefInsts
           macroType.typ
       know declId insts
