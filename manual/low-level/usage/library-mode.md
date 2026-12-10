@@ -177,8 +177,8 @@ A library declaration that uses a `typedef` from outside the `--library`
 directories is selected only if the `typedef` is selected too. This holds even
 when `hs-bindgen` squashes the `typedef` into a type of the library. Enable
 program slicing, or add a `--select-by-header-path` predicate that matches the
-header of the `typedef`. See [Typedefs in headers that are not
-selected][manual:selecting-and-program-slicing-typedefs].
+header of the `typedef`. See [Selecting and program
+slicing][manual:selecting-and-program-slicing].
 
 ## Checking first with `--dry-run`
 
@@ -253,12 +253,11 @@ fixtures][source:fixtures/library] show the full output for many more cases.
 <!-- sources and references -->
 
 [dev:library-mode]: ../../../dev/library-mode.md
-[ghc:guide:mutually-recursive-modules]: https://downloads.haskell.org/ghc/latest/docs/users_guide/separate_compilation.html#how-to-compile-mutually-recursive-modules
+[ghc:guide:mutually-recursive-modules]: https://downloads.haskell.org/ghc/latest/docs/users_guide/separate_compilation.html#mutually-recursive-modules-and-hs-boot-files
 [manual:binding-specifications-multiple-modules]: binding-specifications.md#generating-multiple-modules
 [manual:functions-wrapper-dynamic]: ../translation/functions.md#wrapper-and-dynamic-imports
 [manual:invocation]: invocation.md#module-generation
 [manual:selecting-and-program-slicing]: selecting-and-program-slicing.md
-[manual:selecting-and-program-slicing-typedefs]: selecting-and-program-slicing.md#typedefs-in-headers-that-are-not-selected
 [source:fixtures/library]: ../../../hs-bindgen/test-artefacts/fixtures/library
 [source:fixtures/library/walkthrough/follows_includes]: ../../../hs-bindgen/test-artefacts/fixtures/library/walkthrough/follows_includes
 [source:headers/library/layout/module_names]: ../../../hs-bindgen/test-artefacts/headers/library/layout/module_names

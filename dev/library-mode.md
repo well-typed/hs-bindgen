@@ -238,7 +238,7 @@ The includes form no cycle, but the declarations do, so `Geometry.Layer` and
 `Geometry.Scene` need each other.
 
 Library mode breaks the cycle with a [boot
-file](https://downloads.haskell.org/ghc/latest/docs/users_guide/separate_compilation.html#how-to-compile-mutually-recursive-modules).
+file](https://downloads.haskell.org/ghc/latest/docs/users_guide/separate_compilation.html#mutually-recursive-modules-and-hs-boot-files).
 A boot file `M.hs-boot` declares part of the module `M`: which types,
 instances and values exist. Another module imports it with `import {-#
 SOURCE #-} M`, and GHC compiles the boot file before the modules that use it.
