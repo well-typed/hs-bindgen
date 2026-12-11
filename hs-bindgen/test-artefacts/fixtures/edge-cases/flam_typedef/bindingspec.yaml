@@ -1,0 +1,64 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+hsmodule: Example
+ctypes:
+- headers: edge-cases/flam_typedef.h
+  cname: struct S
+  hsname: S_Aux
+- headers: edge-cases/flam_typedef.h
+  cname: struct S
+  hsname: S
+- headers: edge-cases/flam_typedef.h
+  cname: T1
+  hsname: T1
+- headers: edge-cases/flam_typedef.h
+  cname: T2
+  hsname: T2
+hstypes:
+- hsname: S
+  representation: typealias
+- hsname: S_Aux
+  representation:
+    record:
+      constructor: S
+      fields:
+      - s_n
+  instances:
+  - Eq
+  - Flam_Offset
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: T1
+  representation:
+    newtype:
+      constructor: T1
+      fields:
+      - unwrapT1
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+- hsname: T2
+  representation:
+    newtype:
+      constructor: T2
+      fields:
+      - unwrapT2
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr

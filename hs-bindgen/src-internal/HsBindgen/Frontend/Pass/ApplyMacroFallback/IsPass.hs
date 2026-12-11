@@ -54,6 +54,8 @@ instance PassExtBinding ApplyMacroFallback
 instance PassCommentDecl ApplyMacroFallback where
   type CommentDecl ApplyMacroFallback = Maybe (C.Comment ApplyMacroFallback)
 
+instance PassInstances ApplyMacroFallback
+
 instance PassAnn ApplyMacroFallback where
   type Ann ix ApplyMacroFallback = AnnApplyMacroFallback ix
 

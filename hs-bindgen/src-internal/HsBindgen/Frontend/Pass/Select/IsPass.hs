@@ -11,6 +11,7 @@ module HsBindgen.Frontend.Pass.Select.IsPass (
   ) where
 
 import Data.Default (Default (def))
+import Data.Set (Set)
 import Text.SimplePrettyPrint (CtxDoc, (<+>), (><))
 import Text.SimplePrettyPrint qualified as PP
 
@@ -23,9 +24,11 @@ import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.DelayedMsg
 import HsBindgen.Frontend.Pass.MangleNames.IsPass
 import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass
+import HsBindgen.Frontend.Pass.ResolveInstances.IsPass
 import HsBindgen.Frontend.Pass.TranslateTypes.IsPass
 import HsBindgen.Frontend.Pass.TranslateTypes.TranslatedMacro (TranslatedMacro)
 import HsBindgen.Frontend.Predicate
+import HsBindgen.Instances qualified as Inst
 import HsBindgen.IR.AddressStub (AddressStub)
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Hs qualified as Hs
@@ -94,6 +97,9 @@ instance PassExtBinding Select where
 
 instance PassCommentDecl Select where
   type CommentDecl Select = Maybe (C.Comment Select)
+
+instance PassInstances Select where
+  type Instances Select = Set Inst.TypeClass
 
 instance PassAnn Select where
   type Ann ix Select = AnnSelect ix
@@ -305,35 +311,35 @@ instance IsTrace Level SelectMsg where
   CoercePass
 -------------------------------------------------------------------------------}
 
-instance CoercePassAnonRef TranslateTypes Select where
+instance CoercePassAnonRef ResolveInstances Select where
   coercePassAnonRef _ = coercePass
 
-instance CoercePassId      TranslateTypes Select
+instance CoercePassId ResolveInstances Select
 
-instance CoercePassTypes TranslateTypes Select where
+instance CoercePassTypes ResolveInstances Select where
   coercePassTypes _ = coercePass
 
-instance CoercePassTypeFunArg TranslateTypes Select where
+instance CoercePassTypeFunArg ResolveInstances Select where
   coercePassTypeFunArg _ = coercePass
 
-instance CoercePassMacroId TranslateTypes Select
+instance CoercePassMacroId ResolveInstances Select
 
-instance CoercePassMacroUnderlying TranslateTypes Select where
+instance CoercePassMacroUnderlying ResolveInstances Select where
   coercePassMacroUnderlying _ = coercePass
 
-instance CoercePassMacroBody TranslateTypes Select where
+instance CoercePassMacroBody ResolveInstances Select where
   coercePassMacroBody _ = coercePassParam
 
-instance CoercePassAnn "FunctionArg" TranslateTypes Select where
+instance CoercePassAnn "FunctionArg" ResolveInstances Select where
   coercePassAnn _ = coercePass
 
-instance CoercePassAnn "FunctionRes" TranslateTypes Select where
+instance CoercePassAnn "FunctionRes" ResolveInstances Select where
   coercePassAnn _ = coercePass
 
-instance CoercePassAnn "IndirectField" TranslateTypes Select where
+instance CoercePassAnn "IndirectField" ResolveInstances Select where
   coercePassAnn _ = coercePass
 
-instance CoercePassAnn "TypeFunArg" TranslateTypes Select
+instance CoercePassAnn "TypeFunArg" ResolveInstances Select
 
-instance CoercePassCommentDecl TranslateTypes Select where
+instance CoercePassCommentDecl ResolveInstances Select where
   coercePassCommentDecl _ = fmap coercePass

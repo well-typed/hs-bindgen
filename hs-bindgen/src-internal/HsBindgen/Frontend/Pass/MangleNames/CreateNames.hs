@@ -102,6 +102,8 @@ instance PassExtBinding CreateNames where
 instance PassCommentDecl CreateNames where
   type CommentDecl CreateNames = Maybe (C.Comment CreateNames)
 
+instance PassInstances CreateNames
+
 instance PassAnn CreateNames where
   type Ann ix CreateNames = AnnCreateNames ix
 
@@ -436,7 +438,7 @@ createDeclKind hsName = \case
     C.DeclFunction             x -> C.DeclFunction             <$> createFunction x
     C.DeclMacro                x -> C.DeclMacro                <$> createMacro hsName x
     C.DeclGlobal               x -> C.DeclGlobal               <$> createGlobal x
-    C.DeclOpaque mSize           -> pure (C.DeclOpaque mSize)
+    C.DeclOpaque               x -> C.DeclOpaque               <$> pure (coercePass x)
 
 {-------------------------------------------------------------------------------
   Traversal 1b: name-bundle constructors
@@ -545,6 +547,7 @@ createStruct hsName struct = do
     pure C.Struct{
         fields    = fields
       , flam      = flam
+      , instances = NoInstances
       , ann       = names
       , sizeof    = struct.sizeof
       , alignment = struct.alignment
@@ -558,6 +561,7 @@ createUnion hsName union = do
     fields   <- mapM (createField hsName) union.fields
     pure C.Union{
         fields    = fields
+      , instances = NoInstances
       , ann       = names
       , sizeof    = union.sizeof
       , alignment = union.alignment
@@ -581,10 +585,11 @@ createRegularField hsName field = do
                    , name    = name'.cName
                    , comment = fmap coercePass field.info.comment
                    }
-      , typ    = coercePass field.typ
-      , offset = field.offset
-      , width  = field.width
-      , ann    = field.ann
+      , typ       = coercePass field.typ
+      , offset    = field.offset
+      , width     = field.width
+      , instances = NoInstances
+      , ann       = field.ann
       }
 
 createImplicitField ::
@@ -600,10 +605,11 @@ createImplicitField hsName field = do
                  , name    = name'.cName
                  , comment = fmap coercePass field.info.comment
                  }
-      , typRef = coercePass field.typRef
-      , offset = field.offset
-      , indirect = indirect'
-      , ann  = NoAnn
+      , typRef    = coercePass field.typRef
+      , offset    = field.offset
+      , indirect  = indirect'
+      , instances = NoInstances
+      , ann       = NoAnn
       }
 
 createIndirectField ::
@@ -618,11 +624,12 @@ createIndirectField hsName field = do
                  , name    = name'.cName
                  , comment = fmap coercePass field.info.comment
                  }
-      , typ  = coercePass field.typ
-      , offset = field.offset
-      , width = field.width
-      , path = map coercePass field.path
-      , ann  = NoAnn
+      , typ       = coercePass field.typ
+      , offset    = field.offset
+      , width     = field.width
+      , path      = map coercePass field.path
+      , instances = NoInstances
+      , ann       = NoAnn
       }
 
 createEnum :: Text -> C.Enum ResolveBindingSpecs -> CreateE (C.Enum CreateNames)
@@ -633,6 +640,7 @@ createEnum hsName enum = do
     pure C.Enum{
         typ       = coercePass enum.typ
       , constants = constants
+      , instances = NoInstances
       , ann       = names
       , sizeof    = enum.sizeof
       , alignment = enum.alignment
@@ -670,13 +678,14 @@ createTypedef hsName typedef = do
     typ'     <- case typedef.typ of
       C.TypedefFun sig NoAnn ->
         pure $ C.TypedefFun (C.coerceTypeFunSig sig) NoAnn
-      C.TypedefFunIndirect indirections sig NoAnn ->
-        C.TypedefFunIndirect indirections (C.coerceTypeFunSig sig)
+      C.TypedefFunIndirect indirections sig NoInstances NoAnn ->
+        C.TypedefFunIndirect indirections (C.coerceTypeFunSig sig) NoInstances
           <$> createAuxNames strategy hsName
       C.TypedefOther typ ->
         pure $ C.TypedefOther (coercePass typ)
     pure C.Typedef{
         typ = typ'
+      , instances = NoInstances
       , ann = names
       }
 
@@ -715,6 +724,7 @@ createGlobal ::
   -> CreateE (C.Global CreateNames)
 createGlobal global = pure C.Global{
       typ = coercePass global.typ
+    , instances = NoInstances
     , ann = global.ann
     }
 

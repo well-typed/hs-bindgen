@@ -1,30 +1,30 @@
--- | Instance resolution
+-- | Instance resolution by intersection
 --
--- Instance resolution as currently implemented in the backend is /not/ feature
--- complete.  It does not take into account prescriptive binding specifications.
--- One therefore cannot generate/derive an instance that is not
--- generated/derived by default or use a non-default strategy, and it cannot
--- generate instances with constraints.  Instance resolution will be implemented
--- in a completely different way in the frontend to support these features,
--- where problems may emit warnings or even drop declarations.
-module HsBindgen.Backend.Hs.Translation.Instances (
+-- The instances of a Haskell type are the candidate instances that every type
+-- it contains /by value/ has as well. The walk over the Haskell type stops at
+-- pointers, and knows the instances of primitive types, arrays, pointers, byte
+-- arrays and external bindings; it looks up the instances of a referenced type
+-- ('Hs.TypRef') with the given function.
+--
+-- Intended for qualified import.
+--
+-- > import HsBindgen.Frontend.Pass.ResolveInstances.Resolve qualified as Resolve
+module HsBindgen.Frontend.Pass.ResolveInstances.Resolve (
     getCandidateInsts
-  , getDeriveStrat
-  , InstanceMap
   , getInstances
   ) where
 
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
 
-import HsBindgen.Backend.Hs.AST qualified as Hs
 import HsBindgen.BindingSpec
-import HsBindgen.Errors
 import HsBindgen.Imports
 import HsBindgen.Instances qualified as Inst
 import HsBindgen.IR.Hs qualified as Hs
 
---------------------------------------------------------------------------------
+{-------------------------------------------------------------------------------
+  Candidates
+-------------------------------------------------------------------------------}
 
 -- | Get candidate instances for instance resolution
 --
@@ -39,56 +39,49 @@ getCandidateInsts supInsts = Set.fromList $ catMaybes [
     , supStrats.dependency == Inst.Dependent
     ]
 
-getDeriveStrat :: Inst.SupportedStrategies -> Maybe (Hs.Strategy ty)
-getDeriveStrat supStrats = case supStrats.defStrategy of
-    Nothing             -> Nothing
-    Just Inst.HsBindgen -> Nothing
-    Just Inst.Newtype   -> Just Hs.DeriveNewtype
-    Just Inst.Stock     -> Just Hs.DeriveStock
+{-------------------------------------------------------------------------------
+  Resolution
+-------------------------------------------------------------------------------}
 
---------------------------------------------------------------------------------
-
-type InstanceMap = Map Hs.Identifier (Set Inst.TypeClass)
-
-getInstances ::
-     HasCallStack
-  => InstanceMap                  -- ^ Current state
-  -> Maybe Hs.Identifier          -- ^ Name of current type (optional)
-  -> Set Inst.TypeClass           -- ^ Candidate instances
-  -> [Hs.Type]                    -- ^ Dependencies
-  -> Set Inst.TypeClass
-getInstances instanceMap name = aux
+-- | Restrict the candidate instances to those every type contains by value
+--
+-- Looks up a referenced type only while some candidate remains.
+getInstances :: forall m.
+     Monad m
+  => (Hs.Identifier -> m (Set Inst.TypeClass)) -- ^ Instances of a referenced type
+  -> Set Inst.TypeClass                        -- ^ Candidate instances
+  -> [Hs.Type]                                 -- ^ Types contained by value
+  -> m (Set Inst.TypeClass)
+getInstances lookupRef = aux
   where
-    aux :: Set Inst.TypeClass -> [Hs.Type] -> Set Inst.TypeClass
-    aux acc [] = acc
+    aux :: Set Inst.TypeClass -> [Hs.Type] -> m (Set Inst.TypeClass)
+    aux acc [] = pure acc
     aux acc (hsType:hsTypes)
-      | Set.null acc = acc
+      | Set.null acc = pure acc
       | otherwise = case hsType of
           Hs.PrimType primType ->
             aux (acc /\ getHsPrimTypeInsts primType) hsTypes
-          Hs.TypRef name'
-            | Just name' == name -> aux acc hsTypes
-            | otherwise -> case Map.lookup name' instanceMap of
-                Just instances -> aux (acc /\ instances) hsTypes
-                Nothing -> panicPure $ "Type not found: " ++ show name'
+          Hs.TypRef name -> do
+            instances <- lookupRef name
+            aux (acc /\ instances) hsTypes
           Hs.ConstArray _n hsType' ->
             -- TODO: instance resolution for 'IsArray' is currently
             -- special-cased because for 'IsArray' instances we don't have to
             -- check all dependencies. See issue #1739.
             (if Inst.IsArray `Set.member` acc
               then Set.insert Inst.IsArray
-              else id) $
+              else id) <$>
             -- constrain by ConstantArray item type in next step
-            aux (acc /\ cArrayInsts) $ hsType' : hsTypes
+            aux (acc /\ cArrayInsts) (hsType' : hsTypes)
           Hs.IncompleteArray hsType' ->
             -- TODO: instance resolution for 'IsArray' is currently
             -- special-cased because for 'IsArray' instances we don't have to
             -- check all dependencies. See issue #1739.
             (if Inst.IsArray `Set.member` acc
               then Set.insert Inst.IsArray
-              else id) $
+              else id) <$>
             -- constrain by Array item type in next step
-            aux (acc /\ arrayInsts) $ hsType' : hsTypes
+            aux (acc /\ arrayInsts) (hsType' : hsTypes)
           Hs.PtrArrayElem{} -> aux (acc /\ ptrInsts) hsTypes
           Hs.PtrConstArrayElem{} -> aux (acc /\ ptrInsts) hsTypes
           Hs.Ptr{} -> aux (acc /\ ptrInsts) hsTypes
@@ -108,12 +101,12 @@ getInstances instanceMap name = aux
           Hs.Block{} ->
             aux (blockInsts /\ acc) (hsTypes)
           Hs.ComplexType primType -> aux (acc /\ getHsPrimTypeInsts primType) hsTypes
-          Hs.StrLit{} -> Set.empty
+          Hs.StrLit{} -> pure Set.empty
           -- TODO <https://github.com/well-typed/hs-bindgen/issues/1572>
           -- Instances for 'WithFlam'.
-          Hs.WithFlam{} -> Set.empty
-          Hs.EquivStorable{} -> Set.empty
-          Hs.IsStructViaReadRaw{} -> Set.empty
+          Hs.WithFlam{} -> pure Set.empty
+          Hs.EquivStorable{} -> pure Set.empty
+          Hs.IsStructViaReadRaw{} -> pure Set.empty
 
     (/\) :: Ord a => Set a -> Set a -> Set a
     (/\) = Set.intersection

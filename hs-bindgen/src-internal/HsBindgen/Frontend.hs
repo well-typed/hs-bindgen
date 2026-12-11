@@ -51,6 +51,8 @@ import HsBindgen.Frontend.Pass.ReparseMacroExpansions
 import HsBindgen.Frontend.Pass.ReparseMacroExpansions.IsPass
 import HsBindgen.Frontend.Pass.ResolveBindingSpecs
 import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass
+import HsBindgen.Frontend.Pass.ResolveInstances
+import HsBindgen.Frontend.Pass.ResolveInstances.IsPass
 import HsBindgen.Frontend.Pass.Select
 import HsBindgen.Frontend.Pass.Select.IsPass
 import HsBindgen.Frontend.Pass.SimplifyAST
@@ -239,7 +241,24 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 -- "HsBindgen.Frontend.Pass.TranslateTypes" translates C types (use sites) to
 -- Haskell types.
 --
--- == 13. "HsBindgen.Frontend.Pass.Select"
+-- == 13. "HsBindgen.Frontend.Pass.ResolveInstances"
+--
+-- "HsBindgen.Frontend.Pass.ResolveInstances" annotates declarations and fields
+-- with the instances of the Haskell types generated for them, except
+-- @ToFunPtr@ and @FromFunPtr@ (see "HsBindgen.Frontend.Pass.FunPtrInstances").
+-- It visits the declarations in dependency order over the
+-- 'HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsShape' edges. The backend
+-- generates the instances the annotations name.
+--
+-- Constraints:
+--
+-- * Must be after "HsBindgen.Frontend.Pass.TranslateTypes", because instances
+--   depend on the Haskell types.
+-- * Must be before "HsBindgen.Frontend.Pass.Select", so that a declaration
+--   failing an instance requirement (not checked yet) is deselected together
+--   with its transitive users.
+--
+-- == 14. "HsBindgen.Frontend.Pass.Select"
 --
 -- "HsBindgen.Frontend.Pass.Select" deselects declarations
 -- ('HsBindgen.Frontend.DeclDB.Deselected') using predicates and program
@@ -255,7 +274,7 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 --   unusable declaration /and all declarations that use it/, directly or
 --   transitively, will not be selected.
 --
--- == 14. "HsBindgen.Frontend.Pass.FunPtrInstances"
+-- == 15. "HsBindgen.Frontend.Pass.FunPtrInstances"
 --
 -- "HsBindgen.Frontend.Pass.FunPtrInstances" decides which function types get
 -- @ToFunPtr@ and @FromFunPtr@ instances. It returns them next to the
@@ -482,14 +501,18 @@ runFrontend tracer config libraryDirs boot = do
       macroLang            <- boot.macroLang
       pure $ translateTypes macroLang afterMangleNamesPass
 
+    resolveInstancesPass <- cache "resolveInstances" $ do
+      (afterTranslateTypesPass, sugars) <- translateTypesPass
+      pure $ resolveInstances sugars afterTranslateTypesPass
+
     selectPass <- cache "select" $ do
       afterParse <- parsePass
-      afterTranslateTypesPass <- fst <$> translateTypesPass
+      afterResolveInstances <- resolveInstancesPass
       let (afterSelect, msgsSelect) =
             selectDecls
               afterParse.headerPredicates
               selectConfig
-              afterTranslateTypesPass
+              afterResolveInstances
       traceSorted (contramap FrontendSelect tracer) msgsSelect
       pure afterSelect
 
@@ -521,6 +544,7 @@ runFrontend tracer config libraryDirs boot = do
       , mangleNames              = mangleNamesPass
       , translateTypes           = fst <$> translateTypesPass
       , sugars                   = snd <$> translateTypesPass
+      , resolveInstances         = resolveInstancesPass
       , select                   = selectPass
       , funPtrInstances          = funPtrInstancesPass
       , final                    = finalPass
@@ -574,6 +598,7 @@ data FrontendArtefact l = FrontendArtefact {
     , mangleNames              :: Cached (C.TranslationUnit l MangleNames)
     , translateTypes           :: Cached (C.TranslationUnit l TranslateTypes)
     , sugars                   :: Cached SugarInfos
+    , resolveInstances         :: Cached (C.TranslationUnit l ResolveInstances)
     , select                   :: Cached (C.TranslationUnit l Select)
     , funPtrInstances          :: Cached (FunPtrInstances.Result l)
     , final                    :: Cached (C.TranslationUnit l Final)

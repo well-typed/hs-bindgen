@@ -31,26 +31,29 @@ class ForgetAnn a where
 
 instance ForgetAnn C.RegularField where
   forgetAnn field = C.RegularField{
-          typ    = coercePass field.typ
-        , ann    = NoAnn
-        , offset = field.offset
-        , width  = field.width
-        , info   = coercePass field.info
+          typ       = coercePass field.typ
+        , instances = NoInstances
+        , ann       = NoAnn
+        , offset    = field.offset
+        , width     = field.width
+        , info      = coercePass field.info
         }
 
 instance ForgetAnn C.IndirectField where
   forgetAnn field = C.IndirectField{
-          typ    = coercePass field.typ
-        , ann    = NoAnn
-        , offset = field.offset
-        , width  = field.width
-        , path   = fmap coercePass field.path
-        , info   = coercePass field.info
+          typ       = coercePass field.typ
+        , instances = NoInstances
+        , ann       = NoAnn
+        , offset    = field.offset
+        , width     = field.width
+        , path      = fmap coercePass field.path
+        , info      = coercePass field.info
         }
 
 instance ForgetAnn C.Typedef where
   forgetAnn typedef = C.Typedef{
           typ = coercePass typedef.typ
+        , instances = NoInstances
         , ann = NoAnn
         }
 
@@ -64,6 +67,7 @@ instance ForgetAnn C.Function where
 instance ForgetAnn C.Global where
   forgetAnn global = C.Global {
         typ = coercePass global.typ
+      , instances = NoInstances
       , ann = NoAnn
       }
 

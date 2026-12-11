@@ -158,7 +158,7 @@ processTypedef :: C.Decl l Select -> C.Typedef Select -> M l ()
 processTypedef decl typedef = case typedef.typ of
     C.TypedefFun sig _hs ->
       processOwn (HeadNewtype decl.id.hsIdent typedef.ann) sig
-    C.TypedefFunIndirect _indirections sig (auxNames, _auxTypes) ->
+    C.TypedefFunIndirect _indirections sig _insts (auxNames, _auxTypes) ->
       -- The auxiliary newtype is defined next to the typedef
       processOwn
         (HeadNewtype
@@ -244,11 +244,9 @@ isDefinedInCurrentModule db =
     any (isDefined . (.cName) . fst) . depsOfType
   where
     isDefined :: C.DeclId -> Bool
-    isDefined declId = case DeclDB.lookupEntry declId db of
-      Just DeclDB.Active{} -> True
-      -- Uses of a squashed typedef refer to the declaration of its target
-      Just (DeclDB.Squashed _ target) -> isJust $ DeclDB.lookup target.c db
-      _otherwise -> False
+    isDefined declId = case DeclDB.lookupUse declId db of
+      Just DeclDB.UseActive{} -> True
+      _otherwise              -> False
 
 -- | A function type, with the Haskell types of its arguments and result
 --

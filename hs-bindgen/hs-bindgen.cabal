@@ -117,11 +117,10 @@ library internal
     HsBindgen.Backend.Hs.Name
     HsBindgen.Backend.Hs.Origin
     HsBindgen.Backend.Hs.Translation
+    HsBindgen.Backend.Hs.Translation.Deriving
     HsBindgen.Backend.Hs.Translation.Field
     HsBindgen.Backend.Hs.Translation.ForeignImport
     HsBindgen.Backend.Hs.Translation.Function
-    HsBindgen.Backend.Hs.Translation.Instances
-    HsBindgen.Backend.Hs.Translation.Monad
     HsBindgen.Backend.Hs.Translation.Newtype
     HsBindgen.Backend.Hs.Translation.Structure
     HsBindgen.Backend.Hs.Translation.ToFromFunPtr
@@ -249,6 +248,10 @@ library internal
     HsBindgen.Frontend.Pass.ReparseMacroExpansions.Zip.Error
     HsBindgen.Frontend.Pass.ResolveBindingSpecs
     HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass
+    HsBindgen.Frontend.Pass.ResolveInstances
+    HsBindgen.Frontend.Pass.ResolveInstances.IsPass
+    HsBindgen.Frontend.Pass.ResolveInstances.IsPass.Msg
+    HsBindgen.Frontend.Pass.ResolveInstances.Resolve
     HsBindgen.Frontend.Pass.Select
     HsBindgen.Frontend.Pass.Select.IsPass
     HsBindgen.Frontend.Pass.SimplifyAST
@@ -299,6 +302,7 @@ library internal
     HsBindgen.IR.Pass.Definition
     HsBindgen.IR.Pass.ExtBinding
     HsBindgen.IR.Pass.Id
+    HsBindgen.IR.Pass.Instances
     HsBindgen.IR.Pass.Macro
     HsBindgen.IR.Pass.Msg
     HsBindgen.IR.Pass.ScopedName

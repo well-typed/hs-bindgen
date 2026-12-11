@@ -173,8 +173,8 @@ instance UpdateUseSites (C.DeclKind l) where
       C.DeclUntaggedEnumConstant x -> C.DeclUntaggedEnumConstant <$> updateUseSites x
       C.DeclFunction             x -> C.DeclFunction             <$> updateUseSites x
       C.DeclGlobal               x -> C.DeclGlobal               <$> updateUseSites x
-      C.DeclMacro                x -> return $ C.DeclMacro x
-      C.DeclOpaque mSize           -> return $ C.DeclOpaque mSize
+      C.DeclMacro                x -> C.DeclMacro                <$> pure x
+      C.DeclOpaque               x -> C.DeclOpaque               <$> pure (coercePass x)
 
 instance UpdateUseSites C.Struct where
   updateUseSites struct =
@@ -191,6 +191,7 @@ instance UpdateUseSites C.Struct where
           , flam      = flam'
           , sizeof    = struct.sizeof
           , alignment = struct.alignment
+          , instances = NoInstances
           , ann       = NoAnn
           }
 
@@ -203,6 +204,7 @@ instance UpdateUseSites C.Union where
             fields    = fields'
           , sizeof    = union.sizeof
           , alignment = union.alignment
+          , instances = NoInstances
           , ann       = NoAnn
           }
 
@@ -227,11 +229,12 @@ instance UpdateUseSites C.RegularField where
         -> C.Type FillUnnamedIds
         -> C.RegularField FillUnnamedIds
       reconstruct info' typ' = C.RegularField {
-            info   = info'
-          , typ    = typ'
-          , offset = field.offset
-          , width  = field.width
-          , ann    = field.ann
+            info      = info'
+          , typ       = typ'
+          , offset    = field.offset
+          , width     = field.width
+          , instances = NoInstances
+          , ann       = field.ann
           }
 
 instance UpdateUseSites C.ImplicitField where
@@ -247,11 +250,12 @@ instance UpdateUseSites C.ImplicitField where
         -> [C.IndirectField FillUnnamedIds]
         -> C.ImplicitField FillUnnamedIds
       reconstruct info' typRef' indirect' = C.ImplicitField {
-            info     = info'
-          , typRef   = typRef'
-          , offset   = field.offset
-          , indirect = indirect'
-          , ann      = NoAnn
+            info      = info'
+          , typRef    = typRef'
+          , offset    = field.offset
+          , indirect  = indirect'
+          , instances = NoInstances
+          , ann       = NoAnn
           }
 
 instance UpdateUseSites C.AnonRef where
@@ -276,6 +280,7 @@ instance UpdateUseSites C.IndirectField where
           , offset = field.offset
           , width = Nothing
           , path = path'
+          , instances = NoInstances
           , ann = field.ann
           }
 
@@ -287,6 +292,7 @@ instance UpdateUseSites C.Typedef where
       reconstruct :: C.TypedefType FillUnnamedIds -> C.Typedef FillUnnamedIds
       reconstruct typedefType' = C.Typedef {
           typ = typedefType'
+        , instances = NoInstances
         , ann = typedef.ann
         }
 
@@ -297,6 +303,7 @@ instance UpdateUseSites C.Global where
       reconstruct :: C.Type FillUnnamedIds -> C.Global FillUnnamedIds
       reconstruct globalType' = C.Global {
           typ = globalType'
+        , instances = NoInstances
         , ann = global.ann
         }
 
@@ -315,6 +322,7 @@ instance UpdateUseSites C.Enum where
           , constants = enumConstants'
           , sizeof    = enum.sizeof
           , alignment = enum.alignment
+          , instances = NoInstances
           , ann       = enum.ann
           }
 

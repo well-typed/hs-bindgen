@@ -103,7 +103,7 @@ reparseDecl decl = case decl.kind of
     C.DeclUnion union                    -> processUnion                decl union
     C.DeclEnum enum                      -> processEnum                 decl enum
     C.DeclUntaggedEnumConstant enumConst -> processUntaggedEnumConstant decl enumConst
-    C.DeclOpaque mSize                   -> processOpaque               decl (C.DeclOpaque mSize)
+    C.DeclOpaque opaque                  -> processOpaque               decl opaque
     C.DeclFunction fun                   -> processFunction             decl fun
     C.DeclGlobal global                  -> processGlobal               decl global
 
@@ -145,6 +145,7 @@ processStruct decl struct = do
         , flam      = flam
         , sizeof    = struct.sizeof
         , alignment = struct.alignment
+        , instances = NoInstances
         , ann       = struct.ann
         }
 
@@ -163,6 +164,7 @@ processUnion decl union = do
           fields    = fields
         , sizeof    = union.sizeof
         , alignment = union.alignment
+        , instances = NoInstances
         , ann       = union.ann
         }
 
@@ -200,11 +202,12 @@ processRegularField declId field =
 
     withReparse :: (C.Type LanC, Text) -> M (C.RegularField LanC)
     withReparse (ty, name) = pure C.RegularField{
-          info   = mkFieldInfo field.info (Just name)
-        , typ    = ty
-        , offset = field.offset
-        , width  = field.width
-        , ann    = NoAnn
+          info      = mkFieldInfo field.info (Just name)
+        , typ       = ty
+        , offset    = field.offset
+        , width     = field.width
+        , instances = NoInstances
+        , ann       = NoAnn
         }
 
 processImplicitField ::
@@ -214,11 +217,12 @@ processImplicitField ::
 processImplicitField declId field = do
     indirect' <- mapM (processIndirectField declId) field.indirect
     pure C.ImplicitField {
-        info     = coercePass field.info
-      , typRef   = coercePass field.typRef
-      , offset   = field.offset
-      , indirect = indirect'
-      , ann      = field.ann
+        info      = coercePass field.info
+      , typRef    = coercePass field.typRef
+      , offset    = field.offset
+      , indirect  = indirect'
+      , instances = NoInstances
+      , ann       = field.ann
       }
 
 processIndirectField ::
@@ -233,20 +237,21 @@ processIndirectField declId field =
 
     withReparse :: (C.Type LanC, Text) -> M (C.IndirectField LanC)
     withReparse (ty, name) = pure C.IndirectField{
-          info   = mkFieldInfo field.info (Just name)
-        , typ    = ty
-        , offset = field.offset
-        , width  = field.width
-        , path   = fmap coercePass field.path
-        , ann    = NoAnn
+          info      = mkFieldInfo field.info (Just name)
+        , typ       = ty
+        , offset    = field.offset
+        , width     = field.width
+        , path      = fmap coercePass field.path
+        , instances = NoInstances
+        , ann       = NoAnn
         }
 
 processOpaque ::
      C.Decl l PrepareReparse
-  -> C.DeclKind l ReparseMacroExpansions
+  -> C.Opaque PrepareReparse
   -> M (C.Decl l ReparseMacroExpansions)
-processOpaque decl kind =
-    pure $ reparsedDecl decl kind
+processOpaque decl opaque =
+    pure $ reparsedDecl decl $ C.DeclOpaque (coercePass opaque)
 
 processEnum ::
      forall l.
@@ -264,6 +269,7 @@ processEnum decl enum =
         , constants = enumerators
         , sizeof    = enum.sizeof
         , alignment = enum.alignment
+        , instances = NoInstances
         , ann       = NoAnn
         }
 
@@ -312,6 +318,7 @@ processTypedef decl typedef = do
       -> M (C.Typedef LanC)
     withReparse typ' = pure C.Typedef{
           typ = C.classifyTypedef typ'
+        , instances = NoInstances
         , ann = NoAnn
         }
 
@@ -363,6 +370,7 @@ processGlobal decl global = do
     withReparse :: C.Type LanC -> M (C.Global LanC)
     withReparse ty = pure C.Global{
           typ = ty
+        , instances = NoInstances
         , ann = NoAnn
         }
 

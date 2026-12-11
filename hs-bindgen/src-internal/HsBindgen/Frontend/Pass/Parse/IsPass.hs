@@ -62,6 +62,8 @@ instance PassExtBinding Parse
 
 instance PassCommentDecl Parse
 
+instance PassInstances Parse
+
 instance PassAnn Parse where
   type Ann ix Parse = AnnParse ix
 

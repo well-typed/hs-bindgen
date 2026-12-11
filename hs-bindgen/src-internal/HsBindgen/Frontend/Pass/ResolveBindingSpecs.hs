@@ -317,9 +317,9 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
     applyHsTypeSpec = case mHsTypeSpec of
       Nothing         -> return (decl, Nothing)
       Just hsTypeSpec -> do
-        -- TODO <https://github.com/well-typed/hs-bindgen/issues/1447>
+        -- TODO <https://github.com/well-typed/hs-bindgen/issues/1758>
         -- We should validate instances only set for supported kinds
-        -- (instances themselves are to be resolved in a separate pass)
+        -- (instances themselves are resolved by @ResolveInstances@)
         (decl', hsRep') <- case hsTypeSpec.hsRep of
           Nothing    -> return (decl, Nothing)
           Just hsRep -> case hsRep of
@@ -333,7 +333,7 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
          BindingSpec.HsRecordRep
       -> MaybeT (M l) (C.Decl l PreviousPass, Maybe BindingSpec.HsTypeRep)
     auxRecord recordRep =
-      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1447>
+      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1758>
       -- We should validate the record type and number of fields.
       return (decl, Just (BindingSpec.HsTypeRepRecord recordRep))
 
@@ -341,7 +341,7 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
          BindingSpec.HsNewtypeRep
       -> MaybeT (M l) (C.Decl l PreviousPass, Maybe BindingSpec.HsTypeRep)
     auxNewtype newtypeRep =
-      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1447>
+      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1758>
       -- We should validate enum, typedef, or macro type
       return (decl, Just (BindingSpec.HsTypeRepNewtype newtypeRep))
 
@@ -360,7 +360,7 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
             C.DeclUnion  u    -> (True, Just (C.OpaqueSize u.sizeof u.alignment))
             C.DeclEnum   e    -> (True, Just (C.OpaqueSize e.sizeof e.alignment))
             C.DeclTypedef td  -> (True, underlyingOpaqueSize declDB (C.typedefType td.typ))
-            C.DeclOpaque m    -> (True, m)
+            C.DeclOpaque o    -> (True, o.size)
             C.DeclMacro macro -> case macro of
               MacroType{}  -> (True,  Nothing)
               MacroValue{} -> (False, Nothing)
@@ -377,7 +377,10 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
                 , C.id        = decl.id
                 , C.comment   = decl.comment
                 , C.enclosing = decl.enclosing
-                , C.kind      = C.DeclOpaque mSize
+                , C.kind      = C.DeclOpaque C.Opaque{
+                                    size      = mSize
+                                  , instances = NoInstances
+                                  }
                 , C.ann       = decl.ann
                 }
           return (decl', Just BindingSpec.HsTypeRepEmptyData)
@@ -388,7 +391,7 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
     auxTypeAlias ::
       MaybeT (M l) (C.Decl l PreviousPass, Maybe BindingSpec.HsTypeRep)
     auxTypeAlias =
-      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1447>
+      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1758>
       -- We should validate types.
       -- Return different decl?
       return (decl, Just BindingSpec.HsTypeRepTypeAlias)
@@ -463,7 +466,7 @@ instance Resolve (C.DeclKind l) l where
       C.DeclTypedef typedef                -> C.DeclTypedef  <$> resolve ctx typedef
       C.DeclEnum enum                      -> C.DeclEnum     <$> resolve ctx enum
       C.DeclUntaggedEnumConstant enumConst -> C.DeclUntaggedEnumConstant <$> resolve ctx enumConst
-      C.DeclOpaque mSize                   -> return (C.DeclOpaque mSize)
+      C.DeclOpaque opaque                  -> C.DeclOpaque   <$> pure (coercePass opaque)
       C.DeclMacro macro                    -> C.DeclMacro    <$> resolveFlip ctx macro
       C.DeclFunction fun                   -> C.DeclFunction <$> resolve ctx fun
       C.DeclGlobal ty                      -> C.DeclGlobal   <$> resolve ctx ty
@@ -483,6 +486,7 @@ instance Resolve C.Struct l where
           , flam      = structFlam'
           , sizeof    = struct.sizeof
           , alignment = struct.alignment
+          , instances = NoInstances
           , ann       = struct.ann
           }
 
@@ -497,6 +501,7 @@ instance Resolve C.Union l where
           fields    = unionFields'
         , sizeof    = union.sizeof
         , alignment = union.alignment
+        , instances = NoInstances
         , ann       = union.ann
         }
 
@@ -513,11 +518,12 @@ instance Resolve C.RegularField l where
            C.Type ResolveBindingSpecs
         -> C.RegularField ResolveBindingSpecs
       reconstruct typ' = C.RegularField {
-          typ    = typ'
-        , info   = coercePass field.info
-        , offset = field.offset
-        , width  = field.width
-        , ann    = field.ann
+          typ       = typ'
+        , info      = coercePass field.info
+        , offset    = field.offset
+        , width     = field.width
+        , instances = NoInstances
+        , ann       = field.ann
         }
 
 instance Resolve C.ImplicitField l where
@@ -531,11 +537,12 @@ instance Resolve C.ImplicitField l where
         -> [C.IndirectField ResolveBindingSpecs]
         -> C.ImplicitField ResolveBindingSpecs
       reconstruct typRef' indirect' = C.ImplicitField {
-          typRef   = typRef'
-        , info     = coercePass field.info
-        , offset   = field.offset
-        , indirect = indirect'
-        , ann      = field.ann
+          typRef    = typRef'
+        , info      = coercePass field.info
+        , offset    = field.offset
+        , indirect  = indirect'
+        , instances = NoInstances
+        , ann       = field.ann
         }
 
 instance Resolve C.AnonRef l where
@@ -573,12 +580,13 @@ resolveIndirectField ctx field = do
       -> [C.AnonRef ResolveBindingSpecs]
       -> C.IndirectField ResolveBindingSpecs
     reconstruct typ' path' = C.IndirectField {
-        typ    = typ'
-      , info   = coercePass field.info
-      , offset = field.offset
-      , width  = field.width
-      , path   = path'
-      , ann    = field.ann
+        typ       = typ'
+      , info      = coercePass field.info
+      , offset    = field.offset
+      , width     = field.width
+      , path      = path'
+      , instances = NoInstances
+      , ann       = field.ann
       }
 
 instance Resolve C.Enum l where
@@ -591,6 +599,7 @@ instance Resolve C.Enum l where
         , constants = map coercePass enum.constants
         , sizeof    = enum.sizeof
         , alignment = enum.alignment
+        , instances = NoInstances
         , ann       = enum.ann
         }
 
@@ -616,6 +625,7 @@ instance Resolve C.Typedef l where
         -> C.Typedef ResolveBindingSpecs
       reconstruct typedefType' = C.Typedef {
             typ = typedefType'
+          , instances = NoInstances
           , ann = typedef.ann
           }
 
@@ -642,6 +652,7 @@ instance Resolve C.Global l where
       reconstruct :: C.Type ResolveBindingSpecs -> C.Global ResolveBindingSpecs
       reconstruct globalType' = C.Global{
             typ = globalType'
+          , instances = NoInstances
           , ann = global.ann
           }
 

@@ -1,0 +1,61 @@
+-- addDependentFile test-artefacts/headers/golden/binding-specs/enum/external_underlying.h
+{-| __C declaration:__ @enum E@
+
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 5:6@
+
+    __exported by:__ @binding-specs\/enum\/external_underlying.h@
+-}
+newtype E = E {unwrapE :: M.T} deriving stock Generic
+instance StaticSize E
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw E
+    where readRaw = \ptr_0 -> pure E <*> readRawByteOff ptr_0 (0 :: Int)
+instance WriteRaw E
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       E unwrapE_2 -> writeRawByteOff ptr_0 (0 :: Int) unwrapE_2
+deriving via (EquivStorable E) instance Storable E
+deriving via M.T instance Prim E
+instance CEnum E
+    where type CEnumZ E = M.T
+          toCEnum = E
+          fromCEnum = getField @"unwrapE"
+          declaredValues = \_ -> declaredValuesFromList [(0, singleton "A"),
+                                                         (1, singleton "B")]
+          showsUndeclared = showsWrappedUndeclared "E"
+          readPrecUndeclared = readPrecWrappedUndeclared "E"
+          isDeclared = seqIsDeclared
+          mkDeclared = seqMkDeclared
+instance SequentialCEnum E
+    where minDeclaredValue = A
+          maxDeclaredValue = B
+instance Show E
+    where showsPrec = shows
+instance Read E
+    where readPrec = readPrec
+          readList = readListDefault
+          readListPrec = readListPrecDefault
+instance (~) ty M.T => HasField "unwrapE" E ty
+    where hasField = \x_0 -> (\y_1 -> E{unwrapE = y_1},
+                              getField @"unwrapE" x_0)
+instance (~) ty M.T => HasField "unwrapE" (Ptr E) (Ptr ty)
+    where getField = fromPtr (Proxy @"unwrapE")
+instance HasCField E "unwrapE"
+    where type CFieldType E "unwrapE" = M.T
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @A@
+
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 5:14@
+
+    __exported by:__ @binding-specs\/enum\/external_underlying.h@
+-}
+pattern A :: E
+pattern A = E 0
+{-| __C declaration:__ @B@
+
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 5:17@
+
+    __exported by:__ @binding-specs\/enum\/external_underlying.h@
+-}
+pattern B :: E
+pattern B = E 1

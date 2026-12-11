@@ -80,7 +80,7 @@ typecheckDecl tcResults decl = C.coercePassDeclWith kind' decl.ann decl
       C.DeclUnion                x -> C.DeclUnion                $ coercePass x
       C.DeclEnum                 x -> C.DeclEnum                 $ coercePass x
       C.DeclUntaggedEnumConstant x -> C.DeclUntaggedEnumConstant $ coercePass x
-      C.DeclOpaque               x -> C.DeclOpaque                 x
+      C.DeclOpaque               x -> C.DeclOpaque               $ coercePass x
       C.DeclFunction             x -> C.DeclFunction             $ coercePass x
       C.DeclGlobal               x -> C.DeclGlobal               $ coercePass x
 

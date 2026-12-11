@@ -1,14 +1,11 @@
 -- | Low-level translation of the C header to a Haskell module
 module HsBindgen.Backend.Hs.Translation (
     generateDeclarations
-  , Hs.InstanceMap
     -- * Predicting the output
   , callbackCategory
   , declCategories
   ) where
 
-import Control.Monad.Reader qualified as Reader
-import Control.Monad.State qualified as State hiding (MonadState)
 import Data.List qualified as List
 import Data.List.NonEmpty qualified as NonEmpty
 import Data.Map.Strict qualified as Map
@@ -25,11 +22,9 @@ import HsBindgen.Backend.Hs.Haddock.Documentation qualified as HsDoc
 import HsBindgen.Backend.Hs.Haddock.Translation
 import HsBindgen.Backend.Hs.Name qualified as Hs
 import HsBindgen.Backend.Hs.Origin qualified as Origin
+import HsBindgen.Backend.Hs.Translation.Deriving qualified as Hs
 import HsBindgen.Backend.Hs.Translation.ForeignImport qualified as Hs.ForeignImport
 import HsBindgen.Backend.Hs.Translation.Function
-import HsBindgen.Backend.Hs.Translation.Instances qualified as Hs
-import HsBindgen.Backend.Hs.Translation.Monad (HsM)
-import HsBindgen.Backend.Hs.Translation.Monad qualified as HsM
 import HsBindgen.Backend.Hs.Translation.Newtype qualified as Hs
 import HsBindgen.Backend.Hs.Translation.Structure
 import HsBindgen.Backend.Hs.Translation.ToFromFunPtr qualified as ToFromFunPtr
@@ -65,15 +60,8 @@ import HsBindgen.NameHint
   Top-level
 -------------------------------------------------------------------------------}
 
--- | Translate C declarations to Haskell declarations
---
--- Returns a pair:
---
--- 1. Per-declaration Haskell declarations, partitioned by binding category.
--- 2. The instance map, recording which types have which instances.
---
--- The instance map starts from the given one, so that the caller can translate
--- the declarations in several groups, as library mode does for its headers.
+-- | Translate C declarations to Haskell declarations, partitioned by binding
+-- category
 generateDeclarations ::
      UniqueId
   -> BaseModuleName
@@ -82,24 +70,18 @@ generateDeclarations ::
      -- ^ The source peers of the types module: the base modules whose types
      -- modules it imports with @{-# SOURCE #-}@. Empty outside an import
      -- cycle (see 'callbackCategory').
-  -> Hs.InstanceMap
   -> [FunPtrInstance] -- ^ In output order
   -> [C.Decl l Final]
-  -> (ByCategory_ [Hs.Decl l], Hs.InstanceMap)
-generateDeclarations uniqueId name sugars sourcePeers instanceMap0 insts =
-      first (fmap reverse . foldl' partitionBindingCategories mempty)
-    . generateDeclarations' env (callbackCategory sourcePeers) instanceMap0 insts
+  -> ByCategory_ [Hs.Decl l]
+generateDeclarations uniqueId baseModuleName sugars sourcePeers insts =
+    fmap reverse .
+      foldl' partitionBindingCategories mempty .
+      generateDeclarations' uniqueId baseModuleName sugars (callbackCategory sourcePeers) insts
   where
     partitionBindingCategories ::
       ByCategory_ [a] -> WithCategory a  -> ByCategory_ [a]
     partitionBindingCategories xs (WithCategory cat decl) =
       over (lensForCategory cat) (decl :) xs
-
-    supInsts :: Inst.SupportedInstances
-    supInsts = def
-
-    env :: HsM.Env
-    env = HsM.initEnv uniqueId name supInsts sugars
 
 -- | Internal. Top-level declaration with foreign import category.
 data WithCategory a = WithCategory {
@@ -120,24 +102,26 @@ callbackCategory sourcePeers
   | otherwise            = CTerm CCallback
 
 generateDeclarations' ::
-     HsM.Env
+     UniqueId
+  -> BaseModuleName
+  -> SugarInfos
   -> Category -- ^ The category of the code behind callbacks
-  -> Hs.InstanceMap
   -> [FunPtrInstance]
   -> [C.Decl l Final]
-  -> ([WithCategory (Hs.Decl l)], Hs.InstanceMap)
-generateDeclarations' env callbackCat instanceMap0 insts decs =
-    HsM.runHsM env instanceMap0 $ do
-      let -- In the types module, to avoid orphan instances, or in the
-          -- callback module (see 'callbackCategory')
-          fFIStubsAndFunPtrInstances =
-                   [ WithCategory callbackCat d
-                   | inst <- insts
-                   , d <- ToFromFunPtr.forInstance env.baseModuleName inst
-                   ]
-      hsDecls <- concat <$> mapM (generateDecs funPtrNewtypes) decs
-      pure $ hsDecls ++ fFIStubsAndFunPtrInstances
+  -> [WithCategory (Hs.Decl l)]
+generateDeclarations' uniqueId baseModuleName sugars callbackCat insts decs =
+    concatMap (generateDecs uniqueId baseModuleName sugars funPtrNewtypes) decs
+      ++ fFIStubsAndFunPtrInstances
   where
+    -- In the types module, to avoid orphan instances, or in the callback
+    -- module (see 'callbackCategory')
+    fFIStubsAndFunPtrInstances :: [WithCategory (Hs.Decl l)]
+    fFIStubsAndFunPtrInstances = [
+          WithCategory callbackCat d
+        | inst <- insts
+        , d <- ToFromFunPtr.forInstance baseModuleName inst
+        ]
+
     funPtrNewtypes :: FunPtrNewtypes
     funPtrNewtypes = Set.fromList [
           name
@@ -154,60 +138,64 @@ type FunPtrNewtypes = Set Hs.Identifier
 -- TODO <https://github.com/well-typed/hs-bindgen/issues/1758>
 -- Take the 'PrescriptiveDeclSpec' into account.
 generateDecs ::
-     FunPtrNewtypes
+     UniqueId
+  -> BaseModuleName
+  -> SugarInfos
+  -> FunPtrNewtypes
   -> C.Decl l Final
-  -> HsM [WithCategory (Hs.Decl l)]
-generateDecs funPtrNewtypes decl =
+  -> [WithCategory (Hs.Decl l)]
+generateDecs uniqueId baseModuleName sugars funPtrNewtypes decl =
     case decl.kind of
-      C.DeclStruct struct -> withCategoryM CType $
+      C.DeclStruct struct -> withCategory CType $
         structDecs decl struct spec
-      C.DeclUnion union -> withCategoryM CType $
-        unionDecs decl union spec
-      C.DeclEnum enum -> withCategoryM CType $
-        enumDecs decl enum spec
-      C.DeclUntaggedEnumConstant enumConst -> withCategoryM CType $ do
+      C.DeclUnion union -> withCategory CType $
+        unionDecs sugars decl union spec
+      C.DeclEnum enum -> withCategory CType $
+        enumDecs sugars decl enum spec
+      C.DeclUntaggedEnumConstant enumConst -> withCategory CType $
         untaggedEnumConstantDecs decl enumConst
-      C.DeclTypedef typedef -> withCategoryM CType $
+      C.DeclTypedef typedef -> withCategory CType $
         case typedef.typ of
           C.TypedefFun _sig hs ->
-            typedefDecs funPtrNewtypes
+            typedefDecs sugars funPtrNewtypes
               (typedefOrigin decl typedef spec) (mkHaddocks decl)
-              typedef.names hs
-          C.TypedefFunIndirect _indirections _sig (auxNames, auxTypes) ->
-            typedefFunTypeIndirectionDecs funPtrNewtypes decl typedef
-              auxNames auxTypes spec
+              typedef.names typedef.instances hs
+          C.TypedefFunIndirect _indirections _sig auxInsts (auxNames, auxTypes) ->
+            typedefFunTypeIndirectionDecs sugars funPtrNewtypes decl typedef
+              auxNames auxTypes auxInsts spec
           C.TypedefOther typ ->
-            typedefDecs funPtrNewtypes
+            typedefDecs sugars funPtrNewtypes
               (typedefOrigin decl typedef spec) (mkHaddocks decl)
-              typedef.names typ.hs
-      C.DeclOpaque mSize -> withCategoryM CType $
-        opaqueDecs decl spec mSize
-      C.DeclFunction function -> do
+              typedef.names typedef.instances typ.hs
+      C.DeclOpaque opaque -> withCategory CType $
+        opaqueDecs decl spec opaque
+      C.DeclFunction function ->
         let funDeclsWith safety =
-              functionDecs safety decl function spec
+              functionDecs uniqueId baseModuleName safety decl function spec
             -- Declare a function pointer. We can pass this 'FunPtr' to C
             -- functions that take a function pointer of the appropriate type.
-            funPtrDecls = fst <$>
-                addressStubDecs
+            funPtrDecls = fst $
+                addressStubDecs uniqueId baseModuleName
                   decl
                   (C.typeOfFunction function)
                   function.addressStub
                   HaskellId
                   spec
-        safes   <- withCategoryM (CTerm CSafe)   (funDeclsWith SHs.Safe)
-        unsafes <- withCategoryM (CTerm CUnsafe) (funDeclsWith SHs.Unsafe)
-        funPtrs <- withCategoryM (CTerm CFunPtr) funPtrDecls
-        pure $ safes ++ unsafes ++ funPtrs
-      C.DeclMacro macro -> withCategoryM CType $
-        macroDecs decl macro spec
-      C.DeclGlobal g -> withCategoryM (CTerm CGlobal) $
-        global decl g spec
+        in  concat [
+                withCategory (CTerm CSafe)   (funDeclsWith SHs.Safe)
+              , withCategory (CTerm CUnsafe) (funDeclsWith SHs.Unsafe)
+              , withCategory (CTerm CFunPtr) funPtrDecls
+              ]
+      C.DeclMacro macro -> withCategory CType $
+        macroDecs sugars decl macro spec
+      C.DeclGlobal g -> withCategory (CTerm CGlobal) $
+        global uniqueId baseModuleName decl g spec
   where
     spec :: PrescriptiveDeclSpec
     spec = decl.ann
 
-    withCategoryM :: Category -> HsM [a] -> HsM [WithCategory a]
-    withCategoryM c = fmap (map (WithCategory c))
+    withCategory :: Category -> [a] -> [WithCategory a]
+    withCategory c = map (WithCategory c)
 
 -- | The categories in which 'generateDecs' puts the declarations of a C
 -- declaration
@@ -237,14 +225,12 @@ declCategories decl =
 -------------------------------------------------------------------------------}
 
 opaqueDecs ::
-     HasCallStack
-  => C.Decl l Final
+     C.Decl l Final
   -> PrescriptiveDeclSpec
-  -> Maybe C.OpaqueSize
-  -> HsM [Hs.Decl l]
-opaqueDecs decl spec mSize = do
-    State.modify' $ #instanceMap %~ Map.insert ident insts
-    return $ mkDecl : staticSizeDecls
+  -> C.Opaque Final
+  -> [Hs.Decl l]
+opaqueDecs decl spec opaque =
+    mkDecl : staticSizeDecls
   where
     ident :: Hs.Identifier
     ident = decl.id.hsIdent
@@ -261,48 +247,42 @@ opaqueDecs decl spec mSize = do
             , kind = Origin.Opaque decl.id.cName.name.kind
             , spec = spec
             }
-        , instances = insts
+        , instances = opaque.instances
         , comment   = mkHaddocks decl
         }
-
-    -- TODO: <https://github.com/well-typed/hs-bindgen/issues/1528>
-    -- Do not generate a 'StaticSize' instance if it is omitted in a
-    -- prescriptive binding specification.
 
     -- We generate a 'StaticSize' instance for C types with known size and
     -- alignment that are made /opaque/ in Haskell bindings by prescribing an
     -- @emptydata@ representation.  This makes it possible to allocate memory
     -- for such a type, necessary to support APIs that require users to manage
     -- the memory.
-    (insts, staticSizeDecls)
-      | Just (C.OpaqueSize sz al) <- mSize =
-          ( Set.singleton Inst.StaticSize
-          , [ Hs.DeclDefineInstance Hs.DefineInstance{
-                  comment      = Nothing
-                , instanceDecl =
-                    Hs.InstanceStaticSize name Hs.StaticSizeInstance{
-                        staticSizeOf    = sz
-                      , staticAlignment = al
-                      }
-                }
-            ]
-          )
-      | otherwise = (Set.empty, [])
+    staticSizeDecls :: [Hs.Decl l]
+    staticSizeDecls
+      | Inst.StaticSize `Set.member` opaque.instances
+      , Just (C.OpaqueSize sz al) <- opaque.size =
+          [ Hs.DeclDefineInstance Hs.DefineInstance{
+                comment      = Nothing
+              , instanceDecl =
+                  Hs.InstanceStaticSize name Hs.StaticSizeInstance{
+                      staticSizeOf    = sz
+                    , staticAlignment = al
+                    }
+              }
+          ]
+      | otherwise = []
 
 {-------------------------------------------------------------------------------
   Enum
 -------------------------------------------------------------------------------}
 
 enumDecs ::
-     HasCallStack
-  => C.Decl l Final
+     SugarInfos
+  -> C.Decl l Final
   -> C.Enum Final
   -> PrescriptiveDeclSpec
-  -> HsM [Hs.Decl l]
-enumDecs decl enum spec = do
-    env <- Reader.ask
-    nt <- newtypeDec env
-    pure $ aux env nt
+  -> [Hs.Decl l]
+enumDecs sugars decl enum spec =
+    aux newtypeDec
   where
     valueMap :: Map Integer (NonEmpty (C.FieldInfo Final, Hs.Name Hs.NsConstr))
     valueMap = Map.fromListWith (flip (<>)) [ -- preserve source order
@@ -322,10 +302,10 @@ enumDecs decl enum spec = do
       guard $ maxV - minV + 1 == fromIntegral (Map.size valueMap)
       return (NonEmpty.head minNames, NonEmpty.head maxNames)
 
-    newtypeDec :: HsM.Env -> HsM Hs.Newtype
-    newtypeDec env = do
-        Hs.newtypeDec newtypeName newtypeIdent newtypeConstr newtypeField Hs.NoOverride
-          newtypeOrigin newtypeComment candidateInsts knownInsts
+    newtypeDec :: Hs.Newtype
+    newtypeDec =
+        Hs.newtypeDec sugars newtypeName newtypeConstr newtypeField Hs.NoOverride
+          newtypeOrigin newtypeComment enum.instances
       where
         newtypeIdent :: Hs.Identifier
         newtypeIdent = decl.id.hsIdent
@@ -355,30 +335,8 @@ enumDecs decl enum spec = do
         newtypeComment :: Maybe HsDoc.Comment
         newtypeComment = mkHaddocks decl
 
-        candidateInsts :: Set Inst.TypeClass
-        candidateInsts = Hs.getCandidateInsts env.supportedInstances.enum
-
-        knownInsts :: Set Inst.TypeClass
-        knownInsts = Set.fromList $ catMaybes [
-            Just Inst.CEnum
-          , Just Inst.Generic
-          , Just Inst.HasCField
-          , Just Inst.HasField
-          , Just Inst.HasFieldCompat
-          , Just Inst.HasFieldPtr
-          , Just Inst.Prim
-          , Just Inst.Read
-          , Just Inst.ReadRaw
-          , Inst.SequentialCEnum <$ mSeqBounds
-          , Just Inst.Show
-          , Just Inst.StaticSize
-          , Just Inst.Storable
-          , Just Inst.WriteRaw
-          ]
-
-    -- everything in aux is state-dependent
-    aux :: HsM.Env -> Hs.Newtype -> [Hs.Decl l]
-    aux env nt =
+    aux :: Hs.Newtype -> [Hs.Decl l]
+    aux nt =
         Hs.DeclNewtype nt
         : marshalDecls
         ++ primDecl
@@ -445,17 +403,7 @@ enumDecs decl enum spec = do
             }
 
         optDecls :: [Hs.Decl l]
-        optDecls = catMaybes [
-            case Hs.getDeriveStrat supStrats of
-              Nothing    -> Nothing
-              Just strat -> Just $ Hs.DeclDeriveInstance Hs.DeriveInstance{
-                  name     = nt.name
-                , clss     = clss
-                , strategy = strat
-                , comment  = Nothing
-                }
-          | (clss, supStrats) <- Map.assocs env.supportedInstances.enum
-          ]
+        optDecls = Hs.deriveDecls Inst.supportedInstances.enum nt.instances nt.name
 
         cEnumInstanceDecls :: [Hs.Decl l]
         cEnumInstanceDecls =
@@ -528,22 +476,21 @@ typedefOrigin decl typedef spec = Origin.Decl{
 
 -- | Newtype for a typedef, or for the auxiliary type of a typedef
 typedefDecs ::
-     HasCallStack
-  => FunPtrNewtypes
+     SugarInfos
+  -> FunPtrNewtypes
   -> Origin.Decl Origin.Newtype
   -> Maybe HsDoc.Comment
   -> NewtypeNames
-  -> Hs.Type -- ^ The type the newtype wraps
-  -> HsM [Hs.Decl l]
-typedefDecs funPtrNewtypes origin comment names hsType = do
-    env <- Reader.ask
-    nt <- newtypeDec env
-    pure $ aux env nt
+  -> Set Inst.TypeClass -- ^ Instances computed by @ResolveInstances@
+  -> Hs.Type            -- ^ The type the newtype wraps
+  -> [Hs.Decl l]
+typedefDecs sugars funPtrNewtypes origin comment names annotation hsType =
+    aux newtypeDec
   where
-    newtypeDec :: HsM.Env -> HsM Hs.Newtype
-    newtypeDec env = do
-        Hs.newtypeDec newtypeName newtypeIdent newtypeConstr newtypeField Hs.NoOverride
-          origin comment candidateInsts knownInsts
+    newtypeDec :: Hs.Newtype
+    newtypeDec =
+        Hs.newtypeDec sugars newtypeName newtypeConstr newtypeField Hs.NoOverride
+          origin comment insts
       where
         newtypeConstr :: Hs.Name Hs.NsConstr
         newtypeConstr = names.dataConstr
@@ -556,19 +503,13 @@ typedefDecs funPtrNewtypes origin comment names hsType = do
             , comment = Nothing
             }
 
-        candidateInsts :: Set Inst.TypeClass
-        candidateInsts = Hs.getCandidateInsts env.supportedInstances.typedef
-
-        knownInsts :: Set Inst.TypeClass
-        knownInsts = Set.fromList $ catMaybes [
-            Inst.FromFunPtr <$ guard hasFunPtrInstances
-          , Just Inst.Generic
-          , Just Inst.HasCField
-          , Just Inst.HasField
-          , Just Inst.HasFieldCompat
-          , Just Inst.HasFieldPtr
-          , Inst.ToFunPtr <$ guard hasFunPtrInstances
-          ]
+    -- The @ToFunPtr@ and @FromFunPtr@ instances are decided by @FunPtrInstances@
+    insts :: Set Inst.TypeClass
+    insts
+      | hasFunPtrInstances =
+          annotation <> Set.fromList [Inst.FromFunPtr, Inst.ToFunPtr]
+      | otherwise =
+          annotation
 
     newtypeName :: Hs.Name Hs.NsTypeConstr
     newtypeName = Hs.assertNs (Proxy @Hs.NsTypeConstr) newtypeIdent.name
@@ -580,27 +521,15 @@ typedefDecs funPtrNewtypes origin comment names hsType = do
     hasFunPtrInstances :: Bool
     hasFunPtrInstances = newtypeIdent `Set.member` funPtrNewtypes
 
-    -- everything in aux is state-dependent
-    aux :: HsM.Env -> Hs.Newtype -> [Hs.Decl l]
-    aux env nt =
+    aux :: Hs.Newtype -> [Hs.Decl l]
+    aux nt =
         Hs.DeclNewtype nt
         : optDecls
         ++ Hs.hasFieldCompatDecs newtypeIdent nt
         ++ Hs.hasFieldPtrDecs newtypeIdent nt
       where
         optDecls :: [Hs.Decl l]
-        optDecls = catMaybes [
-            case Hs.getDeriveStrat supStrats of
-              Nothing    -> Nothing
-              Just strat -> Just $ Hs.DeclDeriveInstance Hs.DeriveInstance{
-                  name     = nt.name
-                , clss     = clss
-                , strategy = strat
-                , comment  = Nothing
-                }
-          | (clss, supStrats) <- Map.assocs env.supportedInstances.typedef
-          , clss `Set.member` nt.instances
-          ]
+        optDecls = Hs.deriveDecls Inst.supportedInstances.typedef nt.instances nt.name
 
 -- | Typedef around function type indirection
 --
@@ -615,22 +544,24 @@ typedefDecs funPtrNewtypes origin comment names hsType = do
 --
 -- so that @F_Aux@ can be given @ToFunPtr@/@FromFunPtr@ instances.
 typedefFunTypeIndirectionDecs ::
-     HasCallStack
-  => FunPtrNewtypes
+     SugarInfos
+  -> FunPtrNewtypes
   -> C.Decl l Final
   -> C.Typedef Final
   -> AuxNames
   -> AuxTypes
+  -> Set Inst.TypeClass -- ^ Instances of the auxiliary newtype
   -> PrescriptiveDeclSpec
-  -> HsM [Hs.Decl l]
+  -> [Hs.Decl l]
 typedefFunTypeIndirectionDecs
-  funPtrNewtypes origDecl origTypedef auxNames auxTypes origSpec =
-    (++)
-      <$> typedefDecs funPtrNewtypes auxOrigin
-            (mkHaddocksAux origDecl) auxNames.newtypeNames auxTypes.funType
-      <*> typedefDecs funPtrNewtypes
-            (typedefOrigin origDecl origTypedef origSpec)
-            (mkHaddocks origDecl) origTypedef.names auxTypes.mainType
+  sugars funPtrNewtypes origDecl origTypedef auxNames auxTypes auxInsts origSpec =
+       typedefDecs sugars funPtrNewtypes auxOrigin
+         (mkHaddocksAux origDecl) auxNames.newtypeNames auxInsts
+         auxTypes.funType
+    ++ typedefDecs sugars funPtrNewtypes
+         (typedefOrigin origDecl origTypedef origSpec)
+         (mkHaddocks origDecl) origTypedef.names origTypedef.instances
+         auxTypes.mainType
   where
     auxOrigin :: Origin.Decl Origin.Newtype
     auxOrigin = Origin.Decl{
@@ -664,31 +595,31 @@ typedefFunTypeIndirectionDecs
 -------------------------------------------------------------------------------}
 
 macroDecs ::
-     C.Decl l Final
+     SugarInfos
+  -> C.Decl l Final
   -> TranslatedMacro Final l
   -> PrescriptiveDeclSpec
-  -> HsM [Hs.Decl l]
-macroDecs decl checkedMacro spec =
+  -> [Hs.Decl l]
+macroDecs sugars decl checkedMacro spec =
     case checkedMacro of
-      TMacroType  ty       -> macroDecsTypedef decl ty spec
-      TMacroValue val      -> pure $ macroVarDecs decl (Hs.MacroValueTranslated val)
-      TMacroRaw   fallback -> pure $ macroVarDecs decl (Hs.MacroValueRaw fallback.raw)
+      TMacroType  ty       -> macroDecsTypedef sugars decl ty spec
+      TMacroValue val      -> macroVarDecs decl (Hs.MacroValueTranslated val)
+      TMacroRaw   fallback -> macroVarDecs decl (Hs.MacroValueRaw fallback.raw)
 
 macroDecsTypedef ::
-     forall l. HasCallStack
-  => C.Decl l Final
+     forall l.
+     SugarInfos
+  -> C.Decl l Final
   -> TranslatedMacroType Final
   -> PrescriptiveDeclSpec
-  -> HsM [Hs.Decl l]
-macroDecsTypedef decl macroType spec = do
-    env <- Reader.ask
-    nt <- newtypeDec env
-    pure $ aux env nt
+  -> [Hs.Decl l]
+macroDecsTypedef sugars decl macroType spec =
+    aux newtypeDec
   where
-    newtypeDec :: HsM.Env -> HsM Hs.Newtype
-    newtypeDec env = do
-        Hs.newtypeDec newtypeName newtypeIdent newtypeConstr newtypeField (Hs.Override macroType.ffiType)
-          newtypeOrigin newtypeComment candidateInsts knownInsts
+    newtypeDec :: Hs.Newtype
+    newtypeDec =
+        Hs.newtypeDec sugars newtypeName newtypeConstr newtypeField (Hs.Override macroType.ffiType)
+          newtypeOrigin newtypeComment macroType.instances
       where
         newtypeIdent :: Hs.Identifier
         newtypeIdent = decl.id.hsIdent
@@ -718,39 +649,15 @@ macroDecsTypedef decl macroType spec = do
         newtypeComment :: Maybe HsDoc.Comment
         newtypeComment = mkHaddocks decl
 
-        candidateInsts :: Set Inst.TypeClass
-        candidateInsts = Hs.getCandidateInsts env.supportedInstances.typedef
-
-        knownInsts :: Set Inst.TypeClass
-        knownInsts = Set.fromList [
-              Inst.HasCField
-            , Inst.HasField
-            , Inst.HasFieldCompat
-            , Inst.HasFieldPtr
-            , Inst.Generic
-            ]
-
-    -- everything in aux is state-dependent
-    aux :: HsM.Env -> Hs.Newtype -> [Hs.Decl l]
-    aux env nt =
+    aux :: Hs.Newtype -> [Hs.Decl l]
+    aux nt =
         Hs.DeclNewtype nt
         : optDecls
         ++ Hs.hasFieldCompatDecs decl.id.hsIdent nt
         ++ Hs.hasFieldPtrDecs decl.id.hsIdent nt
       where
         optDecls :: [Hs.Decl l]
-        optDecls = catMaybes [
-            case Hs.getDeriveStrat supStrats of
-              Nothing    -> Nothing
-              Just strat -> Just $ Hs.DeclDeriveInstance Hs.DeriveInstance{
-                  name     = nt.name
-                , clss     = clss
-                , strategy = strat
-                , comment  = Nothing
-                }
-          | (clss, supStrats) <- Map.assocs env.supportedInstances.typedef
-          , clss `Set.member` nt.instances
-          ]
+        optDecls = Hs.deriveDecls Inst.supportedInstances.typedef nt.instances nt.name
 
 {-------------------------------------------------------------------------------
   Globals
@@ -806,12 +713,13 @@ macroDecsTypedef decl macroType spec = do
 -- precisely the value of the constant rather than a /pointer/ to the value.
 global ::
      forall l.
-     C.Decl l Final
+     UniqueId
+  -> BaseModuleName
+  -> C.Decl l Final
   -> C.Global Final
   -> PrescriptiveDeclSpec
-  -> HsM [Hs.Decl l]
-global decl g _spec = do
-    insts <- getInsts
+  -> [Hs.Decl l]
+global uniqueId baseModuleName decl g _spec =
     -- Generate getter if the type is @const@-qualified. We inspect the /erased/
     -- type because we want to see through newtypes as well.
     --
@@ -826,27 +734,19 @@ global decl g _spec = do
     --
     -- TODO <https://github.com/well-typed/hs-bindgen/issues/993>
     -- We should check that the Storable instance has no superclass constraints.
-    if C.isErasedTypeConstQualified g.typ.c && Inst.Storable `elem` insts then do
-      (stubDecs :: [Hs.Decl l], pureStubName :: Hs.TermName) <- getStubDecsWith GlobalUniqueId
-      let constGetterOfType :: [Hs.Decl l]
-          constGetterOfType = constGetter g.typ.hs decl pureStubName
-      pure (stubDecs ++ constGetterOfType)
-    -- Otherwise, do not generate a getter
-    else do
-      fst <$> getStubDecsWith HaskellId
+    --
+    -- @ResolveInstances@ records 'Inst.Storable' iff the type has it.
+    if C.isErasedTypeConstQualified g.typ.c && Inst.Storable `elem` g.instances
+      then
+        let (stubDecs, pureStubName) = getStubDecsWith GlobalUniqueId
+        in  stubDecs ++ constGetter g.typ.hs decl pureStubName
+      -- Otherwise, do not generate a getter
+      else
+        fst $ getStubDecsWith HaskellId
   where
-    getStubDecsWith :: RunnerNameSpec -> HsM ([Hs.Decl l], Hs.TermName)
+    getStubDecsWith :: RunnerNameSpec -> ([Hs.Decl l], Hs.TermName)
     getStubDecsWith x =
-      addressStubDecs decl g.typ.c g.addressStub x _spec
-
-    getInsts :: HsM (Set Inst.TypeClass)
-    getInsts = do
-        st <- State.get
-        pure $ Hs.getInstances
-          st.instanceMap
-          Nothing
-          (Set.singleton Inst.Storable)
-          [g.typ.hs]
+      addressStubDecs uniqueId baseModuleName decl g.typ.c g.addressStub x _spec
 
 -- | Getter for a constant (i.e., @const@) global variable
 --
@@ -901,122 +801,118 @@ data RunnerNameSpec =
 --
 -- * @pureStubName@: the identifier of the /pure/ stub.
 addressStubDecs ::
-     C.Decl l Final   -- ^ The given declaration
+     UniqueId
+  -> BaseModuleName
+  -> C.Decl l Final   -- ^ The given declaration
   -> C.Type Final     -- ^ The type of the given declaration
   -> AddressStub      -- ^ Its address, as the stub returns it
   -> RunnerNameSpec
   -> PrescriptiveDeclSpec
-  -> HsM ( [Hs.Decl l]
-         , Hs.TermName
-         )
-addressStubDecs decl ty stub runnerNameSpec _spec = do
-    env <- Reader.ask
-    pure $ aux env
+  -> ([Hs.Decl l], Hs.TermName)
+addressStubDecs uniqueId baseModuleName decl ty stub runnerNameSpec _spec =
+    (foreignImport ++ runnerDecls, runnerName)
   where
-    aux :: HsM.Env -> ([Hs.Decl l],  Hs.TermName)
-    aux env = (foreignImport ++ runnerDecls, runnerName)
-      where
-        -- *** Stub (impure) ***
-        stubImportType :: Hs.Type
-        stubImportType = Hs.IO stub.typ
+    -- *** Stub (impure) ***
+    stubImportType :: Hs.Type
+    stubImportType = Hs.IO stub.typ
 
-        stubSymbol :: UniqueSymbol
-        stubSymbol = globallyUnique env.uniqueId env.baseModuleName $ "get_" ++ varName
+    stubSymbol :: UniqueSymbol
+    stubSymbol = globallyUnique uniqueId baseModuleName $ "get_" ++ varName
 
-        stubName :: Hs.TermName
-        stubName = Hs.InternalName stubSymbol
+    stubName :: Hs.TermName
+    stubName = Hs.InternalName stubSymbol
 
-        varName :: String
-        varName = Text.unpack $ decl.id.cName.name.text
+    varName :: String
+    varName = Text.unpack $ decl.id.cName.name.text
 
-        -- | The C stub return type.
-        --
-        -- If that type references an untagged struct\/union\/enum, then the C type
-        -- can not be pretty-printed because there is no name to refer to. In such
-        -- cases we use @void *@ instead, or @const void *@ if the original type was
-        -- additionally const-qualified.
-        cStubType :: C.Type Final
-        cStubType =
-              C.TypePointers 1
-            $ if referencesUntagged ty
-              then if C.isErasedTypeConstQualified ty
-                  then C.TypeQual C.QualConst C.TypeVoid
-                  else C.TypeVoid
-              else ty
+    -- | The C stub return type.
+    --
+    -- If that type references an untagged struct\/union\/enum, then the C type
+    -- can not be pretty-printed because there is no name to refer to. In such
+    -- cases we use @void *@ instead, or @const void *@ if the original type was
+    -- additionally const-qualified.
+    cStubType :: C.Type Final
+    cStubType =
+          C.TypePointers 1
+        $ if referencesUntagged ty
+          then if C.isErasedTypeConstQualified ty
+              then C.TypeQual C.QualConst C.TypeVoid
+              else C.TypeVoid
+          else ty
 
-        prettyStub :: String
-        prettyStub = concat [
-              "/* ", stubSymbol.source, " */\n"
-            , PC.prettyFunDefn stubDecl ""
-            ]
+    prettyStub :: String
+    prettyStub = concat [
+          "/* ", stubSymbol.source, " */\n"
+        , PC.prettyFunDefn stubDecl ""
+        ]
 
-        stubDecl :: PC.FunDefn
-        stubDecl =
-            PC.withArgs [] $ \args' ->
-              PC.FunDefn stubSymbol.unique cStubType C.HaskellPureFunction args' $
-                PC.CSList $
-                PC.CSStatement
-                  (PC.ExpressionStatement $ PC.Return $ PC.Address $ PC.NamedVar varName)
-                  PC.CSNil
+    stubDecl :: PC.FunDefn
+    stubDecl =
+        PC.withArgs [] $ \args' ->
+          PC.FunDefn stubSymbol.unique cStubType C.HaskellPureFunction args' $
+            PC.CSList $
+            PC.CSStatement
+              (PC.ExpressionStatement $ PC.Return $ PC.Address $ PC.NamedVar varName)
+              PC.CSNil
 
-        cWrapper :: CWrapper
-        cWrapper = CWrapper {
-              definition = prettyStub
+    cWrapper :: CWrapper
+    cWrapper = CWrapper {
+          definition = prettyStub
+        }
+
+    foreignImport :: [Hs.Decl l]
+    foreignImport =
+        Hs.ForeignImport.foreignImportDec
+          (Hs.ForeignImport.FunName stubSymbol)
+          []
+          Hs.ForeignImport.FunRes{
+              hsType  = stubImportType
+            , ffiType = Hs.FFIResIO stub.ffiType
             }
+          (uniqueCDeclName stubSymbol)
+          (CallConvUserlandCapi cWrapper)
+          (Origin.Global ty)
+          -- These imports can be unsafe. We're binding to simple address stubs,
+          -- so there are no callbacks into Haskell code. Moreover, they are
+          -- short running code.
+          SHs.Unsafe
 
-        foreignImport :: [Hs.Decl l]
-        foreignImport =
-            Hs.ForeignImport.foreignImportDec
-              (Hs.ForeignImport.FunName stubSymbol)
-              []
-              Hs.ForeignImport.FunRes{
-                  hsType  = stubImportType
-                , ffiType = Hs.FFIResIO stub.ffiType
-                }
-              (uniqueCDeclName stubSymbol)
-              (CallConvUserlandCapi cWrapper)
-              (Origin.Global ty)
-              -- These imports can be unsafe. We're binding to simple address stubs,
-              -- so there are no callbacks into Haskell code. Moreover, they are
-              -- short running code.
-              SHs.Unsafe
+    -- *** Stub (pure) ***
 
-        -- *** Stub (pure) ***
+    runnerDecls :: [Hs.Decl l]
+    runnerDecls = singleton runnerDecl
 
-        runnerDecls :: [Hs.Decl l]
-        runnerDecls = singleton runnerDecl
+    runnerDecl :: Hs.Decl l
+    runnerDecl = Hs.DeclVar $ Hs.Var {
+          name    = runnerName
+        , typ     = runnerType
+        , expr    = runnerExpr
+        , pragmas = [SHs.NOINLINE]
+        , comment = mbComment <> mbUniqueSymbolComment
+        }
 
-        runnerDecl :: Hs.Decl l
-        runnerDecl = Hs.DeclVar $ Hs.Var {
-              name    = runnerName
-            , typ     = runnerType
-            , expr    = runnerExpr
-            , pragmas = [SHs.NOINLINE]
-            , comment = mbComment <> mbUniqueSymbolComment
-            }
+    mbComment :: Maybe HsDoc.Comment
+    mbComment = mkHaddocks decl
 
-        mbComment :: Maybe HsDoc.Comment
-        mbComment = mkHaddocks decl
+    mbUniqueSymbolComment :: Maybe HsDoc.Comment
+    mbUniqueSymbolComment = case runnerName of
+      Hs.ExportedName _ -> Nothing
+      Hs.InternalName x -> Just $ HsDoc.uniqueSymbol x
 
-        mbUniqueSymbolComment :: Maybe HsDoc.Comment
-        mbUniqueSymbolComment = case runnerName of
-          Hs.ExportedName _ -> Nothing
-          Hs.InternalName x -> Just $ HsDoc.uniqueSymbol x
+    name :: Hs.SomeName
+    name = decl.id.hsIdent.name
 
-        name :: Hs.SomeName
-        name = decl.id.hsIdent.name
+    uniquify :: Text -> UniqueSymbol
+    uniquify = globallyUnique uniqueId baseModuleName . Text.unpack
 
-        uniquify :: Text -> UniqueSymbol
-        uniquify = globallyUnique env.uniqueId env.baseModuleName . Text.unpack
+    runnerName :: Hs.TermName
+    runnerName = case runnerNameSpec of
+        HaskellId      -> Hs.ExportedName $ Hs.assertNs (Proxy @Hs.NsVar) name
+        GlobalUniqueId -> Hs.InternalName $ uniquify name.text
 
-        runnerName :: Hs.TermName
-        runnerName = case runnerNameSpec of
-            HaskellId      -> Hs.ExportedName $ Hs.assertNs (Proxy @Hs.NsVar) name
-            GlobalUniqueId -> Hs.InternalName $ uniquify name.text
-
-        runnerType = SHs.translateType decl.id.hsIdent.baseModule stub.typ
-        runnerExpr = SHs.eBindgenGlobal IO_unsafePerformIO
-                    `SHs.EApp` SHs.EFree stubName
+    runnerType = SHs.translateType decl.id.hsIdent.baseModule stub.typ
+    runnerExpr = SHs.eBindgenGlobal IO_unsafePerformIO
+                `SHs.EApp` SHs.EFree stubName
 
 -- | Does the C type reference an untagged struct\/union\/enum?
 --
@@ -1110,9 +1006,9 @@ untaggedEnumConstantDecs ::
      HasCallStack
   => C.Decl l Final
   -> C.UntaggedEnumConstant Final
-  -> HsM [Hs.Decl l]
-untaggedEnumConstantDecs decl enumConstant = do
-    pure aux
+  -> [Hs.Decl l]
+untaggedEnumConstantDecs decl enumConstant =
+    aux
   where
     aux :: [Hs.Decl l]
     aux =

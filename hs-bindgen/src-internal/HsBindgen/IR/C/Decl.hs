@@ -18,6 +18,7 @@ module HsBindgen.IR.C.Decl (
   , FieldInfo(..)
   , DeclKind(..)
   , coercePassDeclWith
+  , Opaque(..)
   , OpaqueSize(..)
   , Struct(..)
   , Flam(..)
@@ -176,15 +177,23 @@ data DeclKind l p =
     -- When parsing, a C @struct@, @union@, or @enum@ may be opaque.  Users may
     -- specify any kind of type to be opaque using a prescriptive binding
     -- specification, however, including @typedef@ types.
-    --
-    -- The size and alignment are retained when known (i.e. when a /complete/ C
-    -- type is given the @emptydata@ representation), and 'Nothing' when the type
-    -- is genuinely opaque in C (e.g. a forward declaration).
-  | DeclOpaque (Maybe OpaqueSize)
+  | DeclOpaque (Opaque p)
   | DeclMacro (MacroBody p l)
   | DeclFunction (Function p)
     -- | A global variable, whether it be declared @extern@, @static@ or neither.
   | DeclGlobal (Global p)
+
+data Opaque (p :: Pass) = Opaque {
+      -- | Size and alignment, when known
+      --
+      -- Known when a /complete/ C type is given the @emptydata@
+      -- representation; 'Nothing' when the type is genuinely opaque in C (e.g.
+      -- a forward declaration).
+      size      :: Maybe OpaqueSize
+      -- | Instances of the generated type
+    , instances :: Instances p
+    }
+  deriving stock (Generic)
 
 -- | Size and alignment of an opaque type, when known
 --
@@ -202,6 +211,8 @@ data Struct (p :: Pass) = Struct {
     , alignment :: Int
     , fields    :: [Field p]
     , flam      :: Flam p
+      -- | Instances of the generated type (@S_Aux@ if the struct has a FLAM)
+    , instances :: Instances p
     , ann       :: Ann "Struct" p
     }
   deriving stock (Generic)
@@ -254,13 +265,15 @@ data Union (p :: Pass) = Union {
       sizeof    :: Int
     , alignment :: Int
     , fields    :: [Field p]
+    , instances :: Instances p
     , ann       :: Ann "Union" p
     }
   deriving stock (Generic)
 
 data Typedef (p :: Pass) = Typedef {
-      typ :: TypedefType p
-    , ann :: Ann "Typedef" p
+      typ       :: TypedefType p
+    , instances :: Instances p
+    , ann       :: Ann "Typedef" p
     }
   deriving stock (Generic)
 
@@ -287,6 +300,7 @@ data TypedefType (p :: Pass) =
   | TypedefFunIndirect
       (NonEmpty C.Indirection) -- ^ Outermost first
       (C.TypeFunSig p)
+      (Instances p)            -- ^ Instances of the auxiliary newtype
       (Ann "TypedefFunIndirect" p)
 
     -- | Any other type
@@ -296,13 +310,14 @@ data TypedefType (p :: Pass) =
 -- | Classify the type of a typedef
 classifyTypedef ::
      ( Types p ~ C.Type p
+     , Instances p ~ NoInstances
      , Ann "TypedefFun" p ~ NoAnn
      , Ann "TypedefFunIndirect" p ~ NoAnn
      )
   => C.Type p -> TypedefType p
 classifyTypedef ty = case C.splitOutermostFunType ty of
     Just ([]    , sig) -> TypedefFun sig NoAnn
-    Just (i : is, sig) -> TypedefFunIndirect (i :| is) sig NoAnn
+    Just (i : is, sig) -> TypedefFunIndirect (i :| is) sig NoInstances NoAnn
     Nothing            -> TypedefOther ty
 
 -- | The type of a typedef
@@ -310,7 +325,7 @@ typedefType :: forall p. PassTypes p => TypedefType p -> C.Type p
 typedefType = \case
     TypedefFun sig _ ->
       C.TypeFun sig
-    TypedefFunIndirect indirections sig _ ->
+    TypedefFunIndirect indirections sig _ _ ->
       C.applyIndirections (toList indirections) (C.TypeFun sig)
     TypedefOther typ ->
       cType (Proxy @p) typ
@@ -320,6 +335,7 @@ traverseTypedefType ::
      ( Applicative f
      , Types p  ~ C.Type p
      , Types p' ~ C.Type p'
+     , Instances p ~ Instances p'
      , Ann "TypedefFun" p ~ Ann "TypedefFun" p'
      , Ann "TypedefFunIndirect" p ~ Ann "TypedefFunIndirect" p'
      )
@@ -330,8 +346,8 @@ traverseTypedefType ::
 traverseTypedefType fArg fType = \case
     TypedefFun sig ann ->
       (\sig' -> TypedefFun sig' ann) <$> bitraverse fArg fType sig
-    TypedefFunIndirect indirections sig ann ->
-      (\sig' -> TypedefFunIndirect indirections sig' ann)
+    TypedefFunIndirect indirections sig insts ann ->
+      (\sig' -> TypedefFunIndirect indirections sig' insts ann)
         <$> bitraverse fArg fType sig
     TypedefOther typ ->
       TypedefOther <$> fType typ
@@ -345,6 +361,7 @@ data Enum (p :: Pass) = Enum {
     , sizeof    :: Int
     , alignment :: Int
     , constants :: [EnumConstant p]
+    , instances :: Instances p
     , ann       :: Ann "Enum" p
     }
   deriving stock (Generic)
@@ -500,8 +517,10 @@ decideFunctionPurity = foldr prefer ImpureFunction
       CPureFunction -> ()
 
 data Global (p :: Pass) = Global {
-      typ :: Types p
-    , ann :: Ann "Global" p
+      typ       :: Types p
+      -- | Instances the getter of a @const@ global needs
+    , instances :: Instances p
+    , ann       :: Ann "Global" p
     }
   deriving stock (Generic)
 
@@ -551,27 +570,31 @@ elimField f g = \case
     FieldImplicit field -> g field
 
 data RegularField p = RegularField {
-      info   :: FieldInfo p
-    , typ    :: Types p
+      info      :: FieldInfo p
+    , typ       :: Types p
       -- | Offset in bits
-    , offset :: Int
-    , width  :: Maybe Int
-    , ann    :: Ann "RegularField" p
+    , offset    :: Int
+    , width     :: Maybe Int
+      -- | Instances the accessors of the field need
+    , instances :: Instances p
+    , ann       :: Ann "RegularField" p
     }
     deriving stock (Generic)
 
 data ImplicitField p = ImplicitField {
-      info     :: FieldInfo p
+      info      :: FieldInfo p
       -- | Implicit fields can only refer to anonymous structs or unions
-    , typRef   :: AnonRef p
+    , typRef    :: AnonRef p
       -- | Offset in bits
-    , offset   :: Int
+    , offset    :: Int
       -- | Indirect fields that go via this implicit field
       --
       -- Indirect fields only exist via implicit fields. This is enforced
       -- statically by making indirect fields a sub-tree of an implicit field.
-    , indirect :: [IndirectField p]
-    , ann      :: Ann "ImplicitField" p
+    , indirect  :: [IndirectField p]
+      -- | Instances the accessors of the field need
+    , instances :: Instances p
+    , ann       :: Ann "ImplicitField" p
     }
     deriving stock (Generic)
 
@@ -602,8 +625,10 @@ data IndirectField p = IndirectField {
       --
       -- NOTE: technically we could make this @[Id p]@ if we disallow external
       -- references
-    , path   :: [AnonRef p]
-    , ann    :: Ann "IndirectField" p
+    , path      :: [AnonRef p]
+      -- | Instances the accessors of the field need
+    , instances :: Instances p
+    , ann       :: Ann "IndirectField" p
     }
     deriving stock (Generic)
 
@@ -639,6 +664,7 @@ deriving stock instance IsPass p => Eq (Function             p)
 deriving stock instance IsPass p => Eq (FunctionArg          p)
 deriving stock instance IsPass p => Eq (FunctionRes          p)
 deriving stock instance IsPass p => Eq (Global               p)
+deriving stock instance IsPass p => Eq (Opaque               p)
 deriving stock instance IsPass p => Eq (ImplicitField        p)
 deriving stock instance IsPass p => Eq (IndirectField        p)
 deriving stock instance IsPass p => Eq (RegularField         p)
@@ -659,6 +685,7 @@ deriving stock instance IsPass p => Show (Function             p)
 deriving stock instance IsPass p => Show (FunctionArg          p)
 deriving stock instance IsPass p => Show (FunctionRes          p)
 deriving stock instance IsPass p => Show (Global               p)
+deriving stock instance IsPass p => Show (Opaque               p)
 deriving stock instance IsPass p => Show (ImplicitField        p)
 deriving stock instance IsPass p => Show (IndirectField        p)
 deriving stock instance IsPass p => Show (RegularField         p)
@@ -722,6 +749,7 @@ instance (
      , CoercePass Typedef  p p'
      , CoercePass Function p p'
      , CoercePass Global   p p'
+     , CoercePass Opaque   p p'
      , CoercePass UntaggedEnumConstant p p'
      , CoercePassMacroBody p p'
      ) => CoercePass (DeclKind l) p p' where
@@ -734,11 +762,18 @@ instance (
       DeclFunction             x -> DeclFunction             $ coercePass x
       DeclGlobal               x -> DeclGlobal               $ coercePass x
       DeclMacro                x -> DeclMacro                $ coercePassMacroBody (Proxy @'(p, p')) x
-      DeclOpaque           mSize -> DeclOpaque mSize
+      DeclOpaque               x -> DeclOpaque               $ coercePass x
+
+instance (Instances p ~ Instances p') => CoercePass Opaque p p' where
+  coercePass opaque = Opaque{
+        size      = opaque.size
+      , instances = opaque.instances
+      }
 
 instance (
       CoercePass Flam p p'
     , CoercePass Field p p'
+    , Instances p ~ Instances p'
     , Ann "Struct" p ~ Ann "Struct" p'
     ) => CoercePass Struct p p' where
   coercePass struct = Struct{
@@ -746,6 +781,7 @@ instance (
       , flam      = coercePass struct.flam
       , sizeof    = struct.sizeof
       , alignment = struct.alignment
+      , instances = struct.instances
       , ann       = struct.ann
       }
 
@@ -759,12 +795,14 @@ instance (
 
 instance (
       CoercePass Field p p'
+    , Instances p ~ Instances p'
     , Ann "Union" p ~ Ann "Union" p'
     ) => CoercePass Union p p' where
   coercePass union = Union{
         fields    = coercePass <$> union.fields
       , sizeof    = union.sizeof
       , alignment = union.alignment
+      , instances = union.instances
       , ann       = union.ann
       }
 
@@ -779,6 +817,7 @@ instance (
 instance (
       CoercePass FieldInfo p p'
     , CoercePassTypes p p'
+    , Instances p ~ Instances p'
     , Ann "RegularField" p ~ Ann "RegularField" p'
     ) => CoercePass RegularField p p' where
   coercePass field = RegularField {
@@ -786,6 +825,7 @@ instance (
       , typ = coercePassTypes (Proxy @'(p, p')) field.typ
       , offset = field.offset
       , width = field.width
+      , instances = field.instances
       , ann = field.ann
       }
 
@@ -793,6 +833,7 @@ instance (
       CoercePass FieldInfo p p'
     , CoercePassAnonRef p p'
     , CoercePass IndirectField p p'
+    , Instances p ~ Instances p'
     , Ann "ImplicitField" p ~ Ann "ImplicitField" p'
     ) => CoercePass ImplicitField p p' where
   coercePass field = ImplicitField {
@@ -800,6 +841,7 @@ instance (
       , typRef = coercePassAnonRef (Proxy @'(p, p')) field.typRef
       , offset = field.offset
       , indirect = fmap coercePass field.indirect
+      , instances = field.instances
       , ann = field.ann
       }
 
@@ -807,6 +849,7 @@ instance (
       CoercePass FieldInfo p p'
     , CoercePassTypes p p'
     , CoercePassAnonRef p p'
+    , Instances p ~ Instances p'
     , CoercePassAnn "IndirectField" p p'
     ) => CoercePass IndirectField p p' where
   coercePass field = IndirectField {
@@ -815,16 +858,19 @@ instance (
       , offset = field.offset
       , width = field.width
       , path = fmap (coercePassAnonRef (Proxy @'(p, p'))) field.path
+      , instances = field.instances
       , ann = coercePassAnn (Proxy @'("IndirectField", p, p')) field.ann
       }
 
 instance (
       CoercePass TypedefType p p'
+    , Instances p ~ Instances p'
     , Ann "Typedef" p ~ Ann "Typedef" p'
     ) => CoercePass Typedef p p' where
   coercePass typedef = Typedef{
-        typ = coercePass typedef.typ
-      , ann = typedef.ann
+        typ       = coercePass typedef.typ
+      , instances = typedef.instances
+      , ann       = typedef.ann
       }
 
 instance (
@@ -832,19 +878,21 @@ instance (
     , CoercePass C.Type p p'
     , CoercePass C.TypeFunArg p p'
     , Ann "TypedefFun" p ~ Ann "TypedefFun" p'
+    , Instances p ~ Instances p'
     , Ann "TypedefFunIndirect" p ~ Ann "TypedefFunIndirect" p'
     ) => CoercePass TypedefType p p' where
   coercePass = \case
       TypedefFun sig ann ->
         TypedefFun (C.coerceTypeFunSig sig) ann
-      TypedefFunIndirect indirections sig ann ->
-        TypedefFunIndirect indirections (C.coerceTypeFunSig sig) ann
+      TypedefFunIndirect indirections sig insts ann ->
+        TypedefFunIndirect indirections (C.coerceTypeFunSig sig) insts ann
       TypedefOther typ ->
         TypedefOther (coercePassTypes (Proxy @'(p, p')) typ)
 
 instance (
        CoercePassTypes p p'
      , CoercePass EnumConstant p p'
+     , Instances p ~ Instances p'
      , Ann "Enum" p ~ Ann "Enum" p'
      ) => CoercePass Enum p p' where
   coercePass enum = Enum{
@@ -852,6 +900,7 @@ instance (
       , constants = coercePass <$> enum.constants
       , sizeof    = enum.sizeof
       , alignment = enum.alignment
+      , instances = enum.instances
       , ann       = enum.ann
       }
 
@@ -908,11 +957,13 @@ instance (
 
 instance (
       CoercePassTypes p p'
+    , Instances p ~ Instances p'
     , Ann "Global" p ~ Ann "Global" p'
     ) => CoercePass Global p p' where
   coercePass global = Global{
-        typ = coercePassTypes (Proxy @'(p, p')) global.typ
-      , ann = global.ann
+        typ       = coercePassTypes (Proxy @'(p, p')) global.typ
+      , instances = global.instances
+      , ann       = global.ann
       }
 
 instance (

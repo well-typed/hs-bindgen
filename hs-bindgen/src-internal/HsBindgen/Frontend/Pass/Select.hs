@@ -24,8 +24,8 @@ import HsBindgen.Frontend.MacroFallback (FallbackMacro (..))
 import HsBindgen.Frontend.Pass.MangleNames.Error (MangleNamesError (..),
                                                   MangleNamesResolutionError (..))
 import HsBindgen.Frontend.Pass.Parse.Msg
+import HsBindgen.Frontend.Pass.ResolveInstances.IsPass (ResolveInstances)
 import HsBindgen.Frontend.Pass.Select.IsPass
-import HsBindgen.Frontend.Pass.TranslateTypes.IsPass (TranslateTypes)
 import HsBindgen.Frontend.Pass.TranslateTypes.TranslatedMacro (TranslatedMacro (TMacroRaw))
 import HsBindgen.Frontend.Predicate
 import HsBindgen.Frontend.TranslationUnit qualified as C
@@ -42,7 +42,7 @@ import HsBindgen.Util.Tracer
 -- Declaration itself.
 type Decl l = C.Decl l Select
 
-type In = TranslateTypes
+type In = ResolveInstances
 
 -- | Why a dependency is missing from the output, so that its users cannot be
 -- selected
@@ -75,7 +75,7 @@ selectDecls ::
      forall l. HasCallStack
   => HeaderPredicates
   -> SelectConfig
-  -> C.TranslationUnit l TranslateTypes
+  -> C.TranslationUnit l In
   -> (C.TranslationUnit l Select, [AnnMsg Select])
 selectDecls headerPreds config unit =
     let -- Directly match the selection predicate on the 'DeclDB', obtaining

@@ -15,6 +15,7 @@ module HsBindgen.Instances (
     -- * Supported instances
   , SupportedInstances(..)
   , SupportedStrategies(..)
+  , supportedInstances
   ) where
 
 import Data.Map.Strict qualified as Map
@@ -49,14 +50,13 @@ data TypeClass =
   | HasFFIType
     -- | 'GHC.Records.HasField'
     --
-    -- Indicates instances for all fields (except for union fields in some
-    -- cases, see TODO below).
-     --
-    -- TODO <https://github.com/well-typed/hs-bindgen/issues/1447#issuecomment-4809540458>:
-    -- a union field can only be given a @HasField@ instance if the field's type
-    -- has a @Storable@ instance. @HasField@ instances for some but not all
-    -- union fields can currently not be represented in the 'TypeClass'
-    -- datatype.
+    -- Indicates instances for all fields, except for union fields whose type
+    -- has no @Storable@ instance: @ResolveInstances@ records per union field
+    -- whether its type has one (the @instances@ field of the field).
+    --
+    -- TODO <https://github.com/well-typed/hs-bindgen/issues/2253>: a struct
+    -- field nested in an anonymous union gets @HasField@ instances composed
+    -- from those of the union field, which may be missing.
   | HasField
     -- | 'GHC.Records.Compat.HasField' instance
     --
@@ -169,8 +169,8 @@ data Instance = Instance {
 -- | Supported instances
 --
 -- This type tracks the instances that may be generated/derived in generated
--- bindings.  The 'Default' instance of this type specifies the instances and
--- strategies that are supported by this version of @hs-bindgen@.
+-- bindings. 'supportedInstances' specifies the instances and strategies that
+-- are supported by this version of @hs-bindgen@.
 --
 -- If we decide to allow users to configure this, to change which instances are
 -- generated/derived by default, then we should probably provide an API that
@@ -213,8 +213,9 @@ data SupportedStrategies = SupportedStrategies {
     }
   deriving stock (Show)
 
-instance Default SupportedInstances where
-  def =
+-- | The instances and strategies supported by this version of @hs-bindgen@
+supportedInstances :: SupportedInstances
+supportedInstances =
     SupportedInstances{
         struct = Map.fromList [
             mkDef Eq             Dependent   Stock     []
@@ -308,26 +309,26 @@ instance Default SupportedInstances where
             mkDef StaticSize      Independent HsBindgen []
           ]
       }
-    where
-      mkDef ::
-           TypeClass
-        -> Dependency
-        -> Strategy
-        -> [Strategy]
-        -> (TypeClass, SupportedStrategies)
-      mkDef cls dep strat strats = (cls,) $ SupportedStrategies{
-          dependency  = dep
-        , strategies  = Set.fromList $ strat : strats
-        , defStrategy = Just strat
-        }
+  where
+    mkDef ::
+         TypeClass
+      -> Dependency
+      -> Strategy
+      -> [Strategy]
+      -> (TypeClass, SupportedStrategies)
+    mkDef cls dep strat strats = (cls,) $ SupportedStrategies{
+        dependency  = dep
+      , strategies  = Set.fromList $ strat : strats
+      , defStrategy = Just strat
+      }
 
-      mkOpt ::
-           TypeClass
-        -> Dependency
-        -> [Strategy]
-        -> (TypeClass, SupportedStrategies)
-      mkOpt cls dep strats = (cls,) $ SupportedStrategies{
-          dependency  = dep
-        , strategies  = Set.fromList strats
-        , defStrategy = Nothing
-        }
+    mkOpt ::
+         TypeClass
+      -> Dependency
+      -> [Strategy]
+      -> (TypeClass, SupportedStrategies)
+    mkOpt cls dep strats = (cls,) $ SupportedStrategies{
+        dependency  = dep
+      , strategies  = Set.fromList strats
+      , defStrategy = Nothing
+      }

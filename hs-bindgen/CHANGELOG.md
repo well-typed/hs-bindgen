@@ -144,6 +144,19 @@
 
 [is-2387]: https://github.com/well-typed/hs-bindgen/issues/2387
 
+* A `struct` with a flexible array member that is used by value, e.g., by a
+  `typedef` or a `const` global, no longer panics ("Type not found"). Its
+  users see the type synonym for `WithFlam`, which has no instances. See
+  [issue #2404][is-2404].
+
+[is-2404]: https://github.com/well-typed/hs-bindgen/issues/2404
+
+* An `enum` whose fixed underlying type comes from an external binding
+  specification (C23, e.g., `enum E : T { A };`) derives `Eq`, `Ord`,
+  `Bitfield` and `HasFFIType` only if `T` has them. Previously it derived them
+  regardless, and the generated code did not compile if `T` lacked `Bitfield`
+  or `HasFFIType`.
+
 * A tagged `enum` now depends on the `typedef` that fixes its underlying type
   (C23, e.g., `enum E : T { A };`). Previously, if `T` was not selected,
   `hs-bindgen` panicked ("Type not found"); now `E` is deselected with a

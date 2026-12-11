@@ -158,11 +158,12 @@ instance ZipReparsed C.RegularField where
       offset' <- checkEq      fieldPre.offset field.offset
       width'  <- checkEq      fieldPre.width  field.width
       success C.RegularField{
-          info   = info'
-        , typ    = typ'
-        , offset = offset'
-        , width  = width'
-        , ann    = NoAnn
+          info      = info'
+        , typ       = typ'
+        , offset    = offset'
+        , width     = width'
+        , instances = NoInstances
+        , ann       = NoAnn
         }
 
 instance ZipReparsed C.IndirectField where
@@ -173,12 +174,13 @@ instance ZipReparsed C.IndirectField where
       width'  <- checkEq            fieldPre.width  field.width
       path'   <- zipList zipAnonRef fieldPre.path field.path
       success C.IndirectField{
-          info   = info'
-        , typ    = typ'
-        , offset = offset'
-        , width  = width'
-        , path   = path'
-        , ann    = NoAnn
+          info      = info'
+        , typ       = typ'
+        , offset    = offset'
+        , width     = width'
+        , path      = path'
+        , instances = NoInstances
+        , ann       = NoAnn
         }
     where
       zipAnonRef :: C.AnonRef In -> C.AnonRef Out -> ZipResult (C.AnonRef ReparseMacroExpansions)
@@ -190,6 +192,7 @@ instance ZipReparsed C.Typedef where
       typ' <- zipTypedefType typedefPre.typ typedef.typ
       success C.Typedef{
           typ = typ'
+        , instances = NoInstances
         , ann = NoAnn
         }
 
@@ -234,6 +237,7 @@ instance ZipReparsed C.Global where
       typ' <- zipType globalPre.typ global.typ
       success C.Global {
           typ = typ'
+        , instances = NoInstances
         , ann = NoAnn
         }
 
@@ -330,10 +334,11 @@ zipTypedefType ::
 zipTypedefType t1 t2 = case (t1, t2) of
     (C.TypedefFun sig1 NoAnn, C.TypedefFun sig2 NoAnn) ->
       (\sig -> C.TypedefFun sig NoAnn) <$> zipTypeFunSig sig1 sig2
-    ( C.TypedefFunIndirect indirections1 sig1 NoAnn
-      , C.TypedefFunIndirect indirections2 sig2 NoAnn
+    ( C.TypedefFunIndirect indirections1 sig1 NoInstances NoAnn
+      , C.TypedefFunIndirect indirections2 sig2 NoInstances NoAnn
       ) ->
-      (\indirections sig -> C.TypedefFunIndirect indirections sig NoAnn)
+      (\indirections sig ->
+          C.TypedefFunIndirect indirections sig NoInstances NoAnn)
         <$> checkEq indirections1 indirections2
         <*> zipTypeFunSig sig1 sig2
     (C.TypedefOther typ1, C.TypedefOther typ2) ->

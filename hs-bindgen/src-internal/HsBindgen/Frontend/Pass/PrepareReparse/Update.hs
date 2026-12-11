@@ -131,7 +131,7 @@ instance Update (C.DeclKind l) where
       C.DeclTypedef typedef        -> C.DeclTypedef              <$> recurse typedef
       C.DeclEnum enum              -> C.DeclEnum                 <$> recurse enum
       C.DeclUntaggedEnumConstant c -> C.DeclUntaggedEnumConstant <$> recurse c
-      C.DeclOpaque mSize           -> pure (C.DeclOpaque mSize)
+      C.DeclOpaque               x -> C.DeclOpaque               <$> pure (coercePass x)
       C.DeclMacro macro            -> C.DeclMacro                <$> (flipM recurse) macro
       C.DeclFunction function      -> C.DeclFunction             <$> recurse function
       C.DeclGlobal global          -> C.DeclGlobal               <$> recurse global
@@ -151,6 +151,7 @@ instance Update C.Struct where
         , alignment = struct.alignment
         , fields    = fields'
         , flam      = flam'
+        , instances = NoInstances
         , ann       = struct.ann
         }
 
@@ -162,6 +163,7 @@ instance Update C.Union where
           sizeof    = union.sizeof
         , alignment = union.alignment
         , fields    = fields'
+        , instances = NoInstances
         , ann       = union.ann
         }
 
@@ -172,34 +174,37 @@ instance Update C.RegularField where
   updateIt declId field = do
       ann' <- updateReparseInfo declId (fieldTag declId field.info) field.ann
       pure C.RegularField {
-          info   = coercePass field.info
-        , typ    = coercePass field.typ
-        , offset = field.offset
-        , width  = field.width
-        , ann    = ann'
+          info      = coercePass field.info
+        , typ       = coercePass field.typ
+        , offset    = field.offset
+        , width     = field.width
+        , instances = NoInstances
+        , ann       = ann'
         }
 
 instance Update C.ImplicitField where
   updateIt declId field = do
       indirect' <- mapM (updateIt declId) field.indirect
       pure C.ImplicitField {
-          info     = coercePass field.info
-        , typRef   = coercePass field.typRef
-        , offset   = field.offset
-        , indirect = indirect'
-        , ann      = field.ann
+          info      = coercePass field.info
+        , typRef    = coercePass field.typRef
+        , offset    = field.offset
+        , indirect  = indirect'
+        , instances = NoInstances
+        , ann       = field.ann
         }
 
 instance Update C.IndirectField where
   updateIt declId field = do
       ann' <- updateReparseInfo declId (fieldTag declId field.info) field.ann
       pure C.IndirectField {
-          info   = coercePass field.info
-        , typ    = coercePass field.typ
-        , offset = field.offset
-        , width  = field.width
-        , path   = fmap coercePass field.path
-        , ann    = ann'
+          info      = coercePass field.info
+        , typ       = coercePass field.typ
+        , offset    = field.offset
+        , width     = field.width
+        , path      = fmap coercePass field.path
+        , instances = NoInstances
+        , ann       = ann'
         }
 
 instance Update C.Typedef where
@@ -207,6 +212,7 @@ instance Update C.Typedef where
       ann' <- updateReparseInfo declId (typedefTag declId) typedef.ann
       pure C.Typedef {
           typ = coercePass typedef.typ
+        , instances = NoInstances
         , ann = ann'
         }
 
@@ -233,6 +239,7 @@ instance Update C.Global where
       ann' <- updateReparseInfo declId (variableTag declId) global.ann
       pure C.Global {
           typ = coercePass global.typ
+        , instances = NoInstances
         , ann = ann'
         }
 
