@@ -549,10 +549,12 @@ the include path, but pkg-config in a typical cross setup is not
 target-aware -- it either fails or returns host paths -- so the preprocessing
 fails with `zlib.h: No such file or directory`.
 
-The simplest fix is to make the target zlib's headers visible to all
-packages:
+The simplest fix is to build `zlib` without pkg-config and make the target
+zlib's headers visible to all packages:
 
 ```cabal
+constraints: zlib -pkg-config
+
 package *
   extra-include-dirs: /path/to/target/zlib/include
   extra-lib-dirs:     /path/to/target/zlib/lib
@@ -588,21 +590,27 @@ subsequent `AC_CHECK_HEADER([clang-c/Index.h])` checks against host include
 paths and the configure step fails with a "Cannot find libclang headers" error.
 
 The simplest fix is to set `LLVM_PATH` to the target LLVM installation for the
-build. It needs `include` and `lib` under one prefix; if the target headers and
-library live in separate directories, link them into one:
+build. It needs `include` and `lib` under one prefix. When cross-compiling, the
+configure script cannot run a program linked against the target `libclang` to
+ask for its version; it reads the version from the LLVM header
+`llvm/Config/llvm-config.h` instead, so `include` must provide that header too
+(see "Cross-compiling" in the `libclang-bindings` manual). If the target headers
+and library live in separate directories, link them into one:
 
 ```bash
-mkdir -p llvm-target
-ln -sfn /path/to/target/libclang/include llvm-target/include
+mkdir -p llvm-target/include
+ln -sfn /path/to/target/libclang/include/clang-c llvm-target/include/clang-c
+ln -sfn /path/to/target/llvm/include/llvm llvm-target/include/llvm
 ln -sfn /path/to/target/libclang/lib llvm-target/lib
 
 LLVM_PATH=$(pwd)/llvm-target cabal build ...
 ```
 
 On Nix, the target paths come from
-`pkgsCross.<target>.llvmPackages.libclang.{lib,dev}`. The `.dev` output
-provides the headers that go in `include`; the `.lib` output provides the `.so`
-files that go in `lib`.
+`pkgsCross.<target>.llvmPackages.libclang.{lib,dev}` and
+`pkgsCross.<target>.llvmPackages.llvm.dev`. The `libclang.dev` output provides
+the `clang-c` headers, the `llvm.dev` output the `llvm` headers, and the
+`libclang.lib` output the `.so` files that go in `lib`.
 
 Alternatively, provide a target-aware `llvm-config` for the build, as the
 [cross-compilation example][example:cross-compilation] does. Write a small stub
@@ -629,8 +637,10 @@ PATH=$(pwd)/llvm-stub-bin:$PATH cabal build ...
 The four flags above are the subset that our consumers actually call:
 
 - `--version` -- `libclang-bindings` configure.ac: must print the version of
-  the target `libclang` (`19.1.7` above); the configure step fails if the two
-  differ
+  the target `libclang` (`19.1.7` above). The configure script uses it as the
+  `libclang` version unless `<includedir>` provides
+  `llvm/Config/llvm-config.h`; if it does, the configure step fails if the
+  two differ
 - `--libdir` -- `libclang-bindings` configure.ac: `LDFLAGS=-L<libdir>`
 - `--includedir` -- `libclang-bindings` configure.ac:
   `CPPFLAGS=-I<includedir>`

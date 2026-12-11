@@ -35,6 +35,7 @@ QEMU_LD_PREFIX="${QEMU_AARCH64_LD_PREFIX:-}"
 LIB_DIR_AARCH64="$C_SRC_DIR/lib-aarch64"
 LIBCLANG_DIR_AARCH64="${AARCH64_LIBCLANG_LIB:-}"
 LIBCLANG_INC_AARCH64="${AARCH64_LIBCLANG_INCLUDE:-}"
+LIBCLANG_VERSION_AARCH64="${AARCH64_LIBCLANG_VERSION:-}"
 ZLIB_DIR_AARCH64="${AARCH64_ZLIB_LIB:-}"
 EXE_NAME="cross-compilation-aarch64"
 EXE_NAME_TH="cross-compilation-aarch64-th"
@@ -123,9 +124,10 @@ generate_bindings() {
         fi
     fi
 
+    # `-pkg-config`: see "System pkg-config" in the README.
     BINDGEN_EXTRA_CLANG_ARGS="" \
     BINDGEN_BUILTIN_INCLUDE_DIR="" \
-    cabal run hs-bindgen-cli -- \
+    cabal run --constraint='zlib -pkg-config' hs-bindgen-cli -- \
         preprocess \
         "${clang_opts[@]}" \
         -I "$C_SRC_DIR" \
@@ -348,17 +350,15 @@ write_iserv_wrapper "$TH_ISERV_WRAPPER" "$th_iserv_ld_path"
 # The four flags below are the subset of llvm-config's interface our
 # consumers actually call:
 #
-#   --version    libclang-bindings configure.ac sanity check
-#                (output unused beyond `$? == 0` + non-empty check;
-#                see configure.ac:30-44 in the libclang-bindings tree)
+#   --version    libclang-bindings configure.ac: the version of the target
+#                libclang. Cross-compiling, configure cannot run a program
+#                linked against libclang to ask it, and <includedir> lacks
+#                llvm/Config/llvm-config.h, so this is the version it uses.
 #   --libdir     libclang-bindings configure.ac: LDFLAGS=-L<libdir>
 #   --includedir libclang-bindings configure.ac: CPPFLAGS=-I<includedir>
 #   --prefix     hs-bindgen Clang/BuiltinIncDir.hs (used to locate clang's
 #                builtin headers -- only exercised when
 #                BINDGEN_BUILTIN_INCLUDE_DIR != "disable")
-#
-# 19.1.7 happens to match LLVM in our nixos-25.05 pin, but any non-empty
-# string would do.
 
 LLVM_STUB_BIN_DIR="$HS_PROJECT_TH_DIR/llvm-stub-bin"
 LLVM_CONFIG_STUB="$LLVM_STUB_BIN_DIR/llvm-config"
@@ -367,7 +367,7 @@ mkdir -p "$LLVM_STUB_BIN_DIR"
 write_if_changed "$LLVM_CONFIG_STUB" << STUB_EOF
 #!/usr/bin/env bash
 case "\$1" in
-    --version)    echo "19.1.7" ;;  # value unused beyond non-empty check
+    --version)    echo "$LIBCLANG_VERSION_AARCH64" ;;
     --libdir)     echo "$LIBCLANG_DIR_AARCH64" ;;
     --includedir) echo "$LIBCLANG_INC_AARCH64" ;;
     --prefix)     echo "${LIBCLANG_DIR_AARCH64%/lib}" ;;
@@ -389,13 +389,14 @@ package *
   ${AARCH64_GMP_LIB:+extra-lib-dirs: $AARCH64_GMP_LIB}
   ${LIBCLANG_DIR_AARCH64:+extra-lib-dirs: $LIBCLANG_DIR_AARCH64}
   ${ZLIB_DIR_AARCH64:+extra-lib-dirs: $ZLIB_DIR_AARCH64}
-  -- zlib's hsc files \`#include <zlib.h>\`. With the default
-  -- \`+pkg-config\` flag, cabal asks pkg-config for the include path,
-  -- but pkg-config is not target-aware in our cross setup, so the
-  -- preprocessing fails with \`zlib.h: No such file or directory\`.
-  -- Adding the target zlib's include dir here lets the cross-CC find
-  -- it without overriding cabal flags.
+  -- zlib's hsc files \`#include <zlib.h>\`. pkg-config is not
+  -- target-aware in our cross setup, so zlib is built without it (see
+  -- the constraint below), and the cross-CC finds the target zlib's
+  -- header through this include dir.
   ${AARCH64_ZLIB_INCLUDE:+extra-include-dirs: $AARCH64_ZLIB_INCLUDE}
+
+-- See "System pkg-config" in the README.
+constraints: zlib -pkg-config
 
 package cross-compilation-th
   extra-include-dirs: $C_SRC_DIR

@@ -111,8 +111,9 @@ mode. Compared to preprocess mode, TH mode has additional requirements:
   `LD_LIBRARY_PATH` accordingly.
 - **Two transitive cross-deps need scoped workarounds**, both applied just
   for Phase 4:
-  - `zlib`: pkg-config in this cross setup is not target-aware; add the target
-    zlib's include dir to `package *` so the cross-CC finds the header. (The
+  - `zlib`: pkg-config in this cross setup is not target-aware; build `zlib`
+    with `-pkg-config` and add the target zlib's include dir to `package *`
+    so the cross-CC finds the header. (The
     `+bundled-c-zlib` flag is an alternative if you don't have a target
     zlib's headers handy.)
   - `libclang-bindings`: place a tiny `llvm-config` stub that returns
@@ -155,6 +156,26 @@ therefore to run `hs-bindgen-cli` on the host to generate `.hs` sources
 `libclang` out of the cross-compiled output.
 
 ## Known issues and workarounds
+
+### System pkg-config
+
+`nix develop` keeps the host's `PATH`, so on a distribution other than
+NixOS (e.g., Ubuntu) cabal finds `/usr/bin/pkg-config` and the system's
+`.pc` files. The Hackage `zlib` package then keeps its automatic
+`+pkg-config` flag, and cabal, which runs pkg-config with
+`PKG_CONFIG_ALLOW_SYSTEM_LIBS=1`, adds `-L/usr/lib/x86_64-linux-gnu` ahead
+of the library directories of the GHC RTS. Linking `zlib`'s hsc2hs
+helper then picks up the system's `libdw` and `libelf` instead of those
+from Nix, and running it fails:
+
+```
+Stream_hsc_make: error while loading shared libraries: libzstd.so.1:
+cannot open shared object file: No such file or directory
+```
+
+The script therefore builds `zlib` with `-pkg-config` in Phase 2 and
+Phase 4; `zlib` then links `-lz` from the library directories of the
+Nix shell (Phase 2) or the target zlib (Phase 4).
 
 ### LLVM ARM32 crash (GHC 9.10+)
 
