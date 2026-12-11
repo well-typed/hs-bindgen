@@ -612,6 +612,7 @@ getBugMsgsNotSelected declDB notSelected =
     isBug = \case
       NotAttempted{}  -> False
       ParseFailed err -> getDefaultLogLevel err == Bug
+      UndefedMacro    -> False
       PassFailed r    -> getDefaultLogLevel r == Bug
 
 -- | Bug-level delayed messages of every entry that is not active, whether
@@ -652,6 +653,7 @@ isDroppedMacro = \case
       -- failure.
       ParseFailed p                     -> isMacroParseFailure p
       NotAttempted{}                    -> False
+      UndefedMacro                      -> True
       PassFailed MangleNamesFailed{}    -> False
       PassFailed TranslateTypesFailed{} -> False
     _otherwise                          -> False

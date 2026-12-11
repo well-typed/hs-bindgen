@@ -323,6 +323,7 @@ library internal
     HsBindgen.Macro.Raw.Parse
     HsBindgen.Macro.Syntax
     HsBindgen.Macro.Type
+    HsBindgen.Macro.Undefs
     HsBindgen.Macro.UniqueExpansion
     HsBindgen.Macro.UniqueExpansion.Parse
     HsBindgen.Macro.UniqueExpansion.Types

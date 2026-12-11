@@ -13,6 +13,7 @@ module HsBindgen.Frontend.Pass.Parse.Monad.Decl (
     -- ** "Reader"
   , getTranslationUnit
   , getEmptyMacros
+  , getMacroUndefinitions
   , evalGetMainHeadersAndInclude
     -- ** "State"
   , recordMacroDefinition
@@ -60,6 +61,7 @@ import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Pass
 import HsBindgen.Macro.Error (MacroParseError)
 import HsBindgen.Macro.Syntax (MacroDefinition (..), MacroInvocation (..))
+import HsBindgen.Macro.UniqueExpansion.Types (Undefinition)
 import HsBindgen.Util.Tracer
 
 {-------------------------------------------------------------------------------
@@ -96,6 +98,7 @@ data Env = Env {
       unit                     :: CXTranslationUnit
     , getMainHeadersAndInclude :: GetMainHeadersAndInclude
     , emptyMacros              :: EmptyMacros
+    , undefMacros              :: Set Undefinition
     , tracer                   :: Tracer (Msg Parse)
     }
 
@@ -104,6 +107,9 @@ getTranslationUnit = wrapEff $ \support -> return support.env.unit
 
 getEmptyMacros :: ParseDecl EmptyMacros
 getEmptyMacros = wrapEff $ \support -> return support.env.emptyMacros
+
+getMacroUndefinitions :: ParseDecl (Set Undefinition)
+getMacroUndefinitions = wrapEff $ \support -> return support.env.undefMacros
 
 evalGetMainHeadersAndInclude ::
      RealPath

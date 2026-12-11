@@ -51,7 +51,10 @@ determinePPStatus tc
       , "attributes/visibility/functions"
       , "attributes/visibility/variables"
       , "declarations/tentative_definitions"
-      , "macros/redeclaration/different"
-      , "macros/redeclaration/different.1.empty"
-      , "macros/redeclaration/different.2.raw"
+      , "macros/redeclaration/type/different"
+      , "macros/redeclaration/type/different.1.empty"
+      , "macros/redeclaration/type/different.2.raw"
+      , "macros/redeclaration/type/identical_syntax"
+      , "macros/redeclaration/type/identical_syntax.1.empty"
+      , "macros/redeclaration/type/identical_syntax.2.raw"
       ]

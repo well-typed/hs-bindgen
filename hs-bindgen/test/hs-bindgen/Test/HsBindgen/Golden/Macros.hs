@@ -41,7 +41,6 @@ testCases = [
     , defaultTest "macros/object_like_as_function_like"
     , defaultTest "macros/parse/first_parse_then_typecheck"
     , defaultTest "macros/parse/macro_typedef_scope"
-    , defaultTest "macros/undef"
       -- Bespoke tests
     , test_command_line_uses
     , test_command_line_uses_no_slicing
@@ -64,6 +63,7 @@ testCases = [
     , test_parse_intermittent_include
     , test_parse_intermittent_include_conditional
     , test_parse_macro_typedef_scope_multiple
+    , test_undef
     , test_wrong_source_location
     ]
 
@@ -516,6 +516,19 @@ test_parse_macro_typedef_scope_multiple =
       & #onFrontend .~ (\cfg -> cfg
           & #selectionPredicate .~ BIf (SelectHeader FromAllHeaders)
           )
+
+test_undef :: TestCase
+test_undef =
+    defaultTest "macros/undef"
+      & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
+            MatchUnusable name UndefedMacro ->
+              Just $ Expected name
+            _otherwise ->
+              Nothing
+          )
+  where
+    declsWithMsgs :: [C.DeclName]
+    declsWithMsgs = ["macro T"]
 
 test_wrong_source_location :: TestCase
 test_wrong_source_location =

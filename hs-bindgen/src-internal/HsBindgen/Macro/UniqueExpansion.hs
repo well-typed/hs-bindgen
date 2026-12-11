@@ -16,6 +16,7 @@ module HsBindgen.Macro.UniqueExpansion (
   , redefinition
   , ambiguity
   , ambiguous
+  , undefed
     -- * Unique expansion
   , isExpansionUnique
   ) where
@@ -189,20 +190,26 @@ parseInvocation inv =
 --
 -- A replacement list consisting of literals only needs no special treatment:
 -- it depends on nothing, so it is ambiguous only if it is in the seed.
-newtype Analysis = Analysis {
+data Analysis = Analysis {
       ambiguous :: Set Name
+    , undefs    :: Set Name
     }
+  deriving stock Show
 
-analyseMacroDefinitions :: [ParseResult Definition] -> Analysis
-analyseMacroDefinitions defs = Analysis{
+analyseMacroDefinitions :: [ParseResult Definition] -> Set Undefinition -> Analysis
+analyseMacroDefinitions defs undefs = Analysis{
       ambiguous = seed <> Digraph.reaches seed graph
+    , undefs = Set.map (.name) undefs
     }
   where
     byName :: Map Name [Either Error Definition]
     byName = Map.fromListWith (++) [ (d.macroName, [d.result]) | d <- defs ]
 
     seed :: Set Name
-    seed = Map.keysSet $ Map.filter (not . identical) byName
+    seed = Set.unions [
+        Map.keysSet $ Map.filter (not . identical) byName
+      , Map.keysSet byName `Set.intersection` Set.map (.name) undefs
+      ]
 
     graph :: DependentsGraph
     graph = mkDependentsGraph $ rights $ map (.result) defs
@@ -239,6 +246,9 @@ ambiguity analysis name
 -- | The names of all ambiguous macros
 ambiguous :: Analysis -> Set Name
 ambiguous analysis = analysis.ambiguous
+
+undefed :: Analysis -> Name -> Bool
+undefed analysis name = name `Set.member` analysis.undefs
 
 {-------------------------------------------------------------------------------
   Unique expansion
