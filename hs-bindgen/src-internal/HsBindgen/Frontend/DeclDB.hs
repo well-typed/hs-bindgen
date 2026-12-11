@@ -42,6 +42,7 @@ module HsBindgen.Frontend.DeclDB (
     -- * Other queries
   , lookupEntry
   , Use(..)
+  , UseSoFar(..)
   , lookupUse
   , lookupDelayedMsgs
   , toList
@@ -81,6 +82,7 @@ import HsBindgen.Frontend.Pass.MangleNames.Error
 import HsBindgen.Frontend.Pass.Parse.Msg
 import HsBindgen.Frontend.Pass.Parse.Result
 import HsBindgen.Frontend.Pass.ReparseMacroExpansions.IsPass (ReparseMacroExpansions)
+import HsBindgen.Frontend.Pass.ResolveInstances.Error
 import HsBindgen.Frontend.Pass.TranslateTypes.Error
 import HsBindgen.Frontend.Predicate (IsMainHeader)
 import HsBindgen.Imports hiding (toList)
@@ -220,10 +222,13 @@ instance PrettyForTrace UnusableReason where
 
 data PassFailure =
     -- | In @ApplyMacroFallback@, for a macro that does not fall back
-    MacroFailed          MacroLangFailure
-  | MangleNamesFailed    MangleNamesError
+    MacroFailed            MacroLangFailure
+  | MangleNamesFailed      MangleNamesError
     -- | For a function
-  | TranslateTypesFailed TranslateTypesError
+  | TranslateTypesFailed   TranslateTypesError
+    -- | For a declaration whose instances depend on a reference we cannot
+    -- resolve
+  | ResolveInstancesFailed ResolveInstancesError
   deriving stock (Show, Generic)
 
 instance PrettyForTrace PassFailure where
@@ -237,20 +242,25 @@ instance PrettyForTrace PassFailure where
       "Name mangler failure"
     TranslateTypesFailed{} ->
       "Type translation failure"
+    ResolveInstancesFailed{} ->
+      "Instance resolution failure"
 
 instance IsTrace Level PassFailure where
   getDefaultLogLevel = \case
-    MacroFailed          err -> getDefaultLogLevel err
-    MangleNamesFailed    err -> getDefaultLogLevel err
-    TranslateTypesFailed err -> getDefaultLogLevel err
+    MacroFailed            err -> getDefaultLogLevel err
+    MangleNamesFailed      err -> getDefaultLogLevel err
+    TranslateTypesFailed   err -> getDefaultLogLevel err
+    ResolveInstancesFailed err -> getDefaultLogLevel err
   getSource = \case
-    MacroFailed          err -> getSource err
-    MangleNamesFailed    err -> getSource err
-    TranslateTypesFailed err -> getSource err
+    MacroFailed            err -> getSource err
+    MangleNamesFailed      err -> getSource err
+    TranslateTypesFailed   err -> getSource err
+    ResolveInstancesFailed err -> getSource err
   getTraceId = \case
-    MacroFailed          err -> getTraceId err
-    MangleNamesFailed    err -> getTraceId err
-    TranslateTypesFailed err -> getTraceId err
+    MacroFailed            err -> getTraceId err
+    MangleNamesFailed      err -> getTraceId err
+    TranslateTypesFailed   err -> getTraceId err
+    ResolveInstancesFailed err -> getTraceId err
 
 entryToLoc :: Entry l p -> C.DeclLocs
 entryToLoc = \case
@@ -711,13 +721,8 @@ traverseActive order f = traverseActiveWithId order (const f)
 -- | Advance the active declarations, like 'traverseActive'; the step also sees
 -- the entries advanced so far
 --
--- The step gets a lookup of the entries of the result:
---
--- * For an active declaration visited already, its entry after the step.
--- * For any other entry (squashed, external, not selected, unusable), the
---   entry, which the traversal does not change.
--- * 'Nothing' for an active declaration not visited yet, or for an identifier
---   without an entry.
+-- The step gets 'lookupUse' over the entries advanced so far (see
+-- 'UseSoFar').
 --
 -- With @'DependencyOrder' edges key@, the dependencies of a declaration along
 -- @edges@ come before it, so the step can look up their results.
@@ -726,7 +731,7 @@ traverseActive order f = traverseActiveWithId order (const f)
 traverseActiveWithDeps ::
      forall m l p p'. (HasCallStack, Monad m)
   => Order l p
-  -> ((C.DeclId -> Maybe (Entry l p')) -> C.Decl l p -> m (PassResult l p'))
+  -> ((C.DeclId -> Maybe (UseSoFar l p')) -> C.Decl l p -> m (PassResult l p'))
   -> DeclDB l p
   -> m (DeclDB l p')
 traverseActiveWithDeps order f db =
@@ -738,18 +743,24 @@ traverseActiveWithDeps order f db =
       -> StateT (Map C.DeclId (Entry l p')) m (PassResult l p')
     step declId decl = do
       visited <- get
-      result  <- lift $ f (lookupVisited visited) decl
+      result  <- lift $ f (lookupUseSoFar visited) decl
       modify' $ Map.insert declId (advanceEntry decl result)
       pure result
 
-    lookupVisited ::
+    lookupUseSoFar ::
          Map C.DeclId (Entry l p')
       -> C.DeclId
-      -> Maybe (Entry l p')
-    lookupVisited visited declId = case splitActive <$> lookupEntry declId db of
-      Nothing            -> Nothing
-      Just (Left _decl)  -> Map.lookup declId visited
-      Just (Right entry) -> Just entry
+      -> Maybe (UseSoFar l p')
+    lookupUseSoFar visited declId = lookupEntry declId db >>= \case
+      Squashed _ target -> lookupEntry target.c db >>= useSoFar target.c
+      entry             -> useSoFar declId entry
+      where
+        useSoFar :: C.DeclId -> Entry l p -> Maybe (UseSoFar l p')
+        useSoFar declId' entry = case splitActive entry of
+          Left _decl   -> case Map.lookup declId' visited of
+            Nothing     -> Just UseNotVisited
+            Just entry' -> UseVisited <$> useOf entry'
+          Right entry' -> UseVisited <$> useOf entry'
 
 -- | 'traverseActive', with the identifier of the declaration
 --
@@ -991,6 +1002,15 @@ data Use l p =
     -- selected
   | UseUnavailable
 
+-- | What users of a declaration refer to, during 'traverseActiveWithDeps'
+data UseSoFar l p =
+    -- | An active declaration, the declaration itself or its squash target,
+    -- that the traversal has not visited yet
+    UseNotVisited
+    -- | After the step for the declaration, or the entry, which the traversal
+    -- does not change
+  | UseVisited (Use l p)
+
 -- | Look up what users of a declaration refer to
 --
 -- 'Nothing' if the declaration, or its squash target, has no entry. A squash
@@ -999,14 +1019,15 @@ lookupUse :: C.DeclId -> DeclDB l p -> Maybe (Use l p)
 lookupUse declId db = lookupEntry declId db >>= \case
     Squashed _ target -> lookupEntry target.c db >>= useOf
     entry             -> useOf entry
-  where
-    useOf :: Entry l p -> Maybe (Use l p)
-    useOf = \case
-      Active   decl -> Just $ UseActive decl
-      External _ b  -> Just $ UseExternal b
-      NotSelected{} -> Just UseUnavailable
-      Unusable{}    -> Just UseUnavailable
-      Squashed{}    -> Nothing
+
+-- | What users of a declaration with this entry refer to, if not squashed
+useOf :: Entry l p -> Maybe (Use l p)
+useOf = \case
+    Active   decl -> Just $ UseActive decl
+    External _ b  -> Just $ UseExternal b
+    NotSelected{} -> Just UseUnavailable
+    Unusable{}    -> Just UseUnavailable
+    Squashed{}    -> Nothing
 
 -- | The delayed messages of a declaration, in the order the passes issued them
 lookupDelayedMsgs :: C.DeclId -> DeclDB l p -> [DelayedMsg]

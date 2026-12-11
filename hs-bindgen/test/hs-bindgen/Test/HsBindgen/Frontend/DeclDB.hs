@@ -211,7 +211,9 @@ checkFrontend = do
             ToFailed TranslateTypesFailed{} -> True
             _otherwise                      -> False)
           mangleNames translateTypes
-      , pair "translateTypes" "resolveInstances" none
+      , pair "translateTypes" "resolveInstances" (\case
+            ToFailed ResolveInstancesFailed{} -> True
+            _otherwise                        -> False)
           translateTypes resolveInstances
       , pair "resolveInstances" "select" (\case
             ToNotSelected Deselected -> True

@@ -247,16 +247,17 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 -- with the instances of the Haskell types generated for them, except
 -- @ToFunPtr@ and @FromFunPtr@ (see "HsBindgen.Frontend.Pass.FunPtrInstances").
 -- It visits the declarations in dependency order over the
--- 'HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsShape' edges. The backend
--- generates the instances the annotations name.
+-- 'HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsShape' edges. It fails a
+-- declaration whose instances depend on a reference it cannot resolve, such as
+-- a dependency that is not selected or unusable. The backend generates the
+-- instances the annotations name.
 --
 -- Constraints:
 --
 -- * Must be after "HsBindgen.Frontend.Pass.TranslateTypes", because instances
 --   depend on the Haskell types.
--- * Must be before "HsBindgen.Frontend.Pass.Select", so that a declaration
---   failing an instance requirement (not checked yet) is deselected together
---   with its transitive users.
+-- * Must be before "HsBindgen.Frontend.Pass.Select", so that the transitive
+--   users of a declaration it fails are deselected.
 --
 -- == 14. "HsBindgen.Frontend.Pass.Select"
 --
