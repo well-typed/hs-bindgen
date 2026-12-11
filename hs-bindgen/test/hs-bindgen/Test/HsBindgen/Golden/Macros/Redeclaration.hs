@@ -26,12 +26,19 @@ import Test.HsBindgen.Golden.Infra.TestCaseTree
 
 testCases :: [TestCaseTree]
 testCases = [
-      TestCaseLeaf test_def_undef_def
-    , TestCaseLeaf test_different
-    , TestCaseLeaf test_different_value
-    , TestCaseLeaf test_identical_semantics
-    , TestCaseLeaf test_identical_syntax
-    , TestCaseLeaf test_identical_value
+      -- * Macro types
+      TestCaseLeaf test_type_different_undef
+    , TestCaseLeaf test_type_different
+    , TestCaseLeaf test_type_identical_semantics_undef
+    , TestCaseLeaf test_type_identical_semantics
+    , TestCaseLeaf test_type_identical_syntax_undef
+    , TestCaseLeaf test_type_identical_syntax
+      -- * Macro values
+    , TestCaseLeaf test_value_different_undef
+    , TestCaseLeaf test_value_different
+    , TestCaseLeaf test_value_identical_undef
+    , TestCaseLeaf test_value_identical
+      -- * Others
     , TestCaseLeaf test_main_header
     , TestCaseLeaf test_noguard
     , TestCaseLeaf test_same_line_tag_field
@@ -39,26 +46,21 @@ testCases = [
     ]
 
 {-------------------------------------------------------------------------------
-  Individual test definitions
+  Macro types
 -------------------------------------------------------------------------------}
 
-test_def_undef_def :: TestCase
-test_def_undef_def =
-    defaultTest_custom "macros/redeclaration/def_undef_def"
+test_type_different_undef :: TestCase
+test_type_different_undef =
+    defaultTest_custom "macros/redeclaration/type/different_undef"
       & #tracePredicate .~ multiTracePredicate_custom expected trace
   where
     expected :: [C.DeclName]
     expected = ["macro T", "foo", "foo", "foo", "bar", "bar", "bar"]
 
-    -- NOTE: though messages related to reparsing are most often info-level or
-    -- below, this predicate matches on all reparse-related trace messages so
-    -- that we can precisely assert that the messages make sense
     trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
     trace = \case
       MatchSelect name@"macro T" SelectConflict{} ->
         Just $ Expected name
-      (matchDiagnosticSpelling "macro redefined" -> Just _diag) ->
-        Just $ Tolerated
       MatchDelayedPrepareReparse name@"foo" PrepareReparseExpansionNotUnique{} ->
         Just $ Expected name
       MatchDelayedReparseMacroExpansions name@"foo" (ReparseMacroExpansionUnknownType "T") ->
@@ -74,23 +76,20 @@ test_def_undef_def =
       _otherwise ->
         Nothing
 
-test_different :: TestCase
-test_different =
-    defaultTest_custom "macros/redeclaration/different"
+test_type_different :: TestCase
+test_type_different =
+    defaultTest_custom "macros/redeclaration/type/different"
       & #tracePredicate .~ multiTracePredicate_custom expected trace
   where
     expected :: [C.DeclName]
     expected = ["macro T", "foo", "foo", "foo", "bar", "bar", "bar"]
 
-    -- NOTE: though messages related to reparsing are most often info-level or
-    -- below, this predicate matches on all reparse-related trace messages so
-    -- that we can precisely assert that the messages make sense
     trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
     trace = \case
-      MatchSelect name@"macro T" SelectConflict{} ->
-        Just $ Expected name
       (matchDiagnosticSpelling "macro redefined" -> Just _diag) ->
         Just $ Tolerated
+      MatchSelect name@"macro T" SelectConflict{} ->
+        Just $ Expected name
       MatchDelayedPrepareReparse name@"foo" PrepareReparseExpansionNotUnique{} ->
         Just $ Expected name
       MatchDelayedReparseMacroExpansions name@"foo" (ReparseMacroExpansionUnknownType "T") ->
@@ -106,42 +105,22 @@ test_different =
       _otherwise ->
         Nothing
 
-test_different_value :: TestCase
-test_different_value =
-    defaultTest_custom "macros/redeclaration/different_value"
-      & #tracePredicate .~ multiTracePredicate_custom expected trace
-  where
-    expected :: [C.DeclName]
-    expected = ["macro A"]
+test_type_identical_semantics_undef :: TestCase
+test_type_identical_semantics_undef =
+    defaultTest_custom "macros/redeclaration/type/identical_semantics_undef"
 
-    trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
-    trace = \case
-      MatchSelect name@"macro A" SelectConflict{} ->
-        Just $ Expected name
-      (matchDiagnosticSpelling "macro redefined" -> Just _diag) ->
-        Just $ Tolerated
-      MatchNoDeclarations ->
-        Just $ Tolerated
-      _otherwise ->
-        Nothing
+test_type_identical_semantics :: TestCase
+test_type_identical_semantics =
+    defaultTest_custom "macros/redeclaration/type/identical_semantics"
 
--- | The two definitions of @T@ are identical: @T@ is treated as defined once,
--- and its expansion is unique.
-test_identical_semantics :: TestCase
-test_identical_semantics =
-    defaultTest_custom "macros/redeclaration/identical_semantics"
-
-test_identical_syntax :: TestCase
-test_identical_syntax =
-    defaultTest_custom "macros/redeclaration/identical_syntax"
+test_type_identical_syntax_undef :: TestCase
+test_type_identical_syntax_undef =
+    defaultTest_custom "macros/redeclaration/type/identical_syntax_undef"
       & #tracePredicate .~ multiTracePredicate_custom expected trace
   where
     expected :: [C.DeclName]
     expected = ["macro A", "macro T", "foo", "foo", "foo", "bar", "bar", "bar"]
 
-    -- NOTE: though messages related to reparsing are most often info-level or
-    -- below, this predicate matches on all reparse-related trace messages so
-    -- that we can precisely assert that the messages make sense
     trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
     trace = \case
       -- The definitions of @T@ are identical, but @T@ inherits the ambiguity
@@ -165,9 +144,90 @@ test_identical_syntax =
       _otherwise ->
         Nothing
 
-test_identical_value :: TestCase
-test_identical_value =
-    defaultTest_custom "macros/redeclaration/identical_value"
+test_type_identical_syntax :: TestCase
+test_type_identical_syntax =
+    defaultTest_custom "macros/redeclaration/type/identical_syntax"
+      & #tracePredicate .~ multiTracePredicate_custom expected trace
+  where
+    expected :: [C.DeclName]
+    expected = ["macro A", "macro T", "foo", "foo", "foo", "bar", "bar", "bar"]
+
+    trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
+    trace = \case
+      (matchDiagnosticSpelling "macro redefined" -> Just _diag) ->
+        Just $ Tolerated
+      -- The definitions of @T@ are identical, but @T@ inherits the ambiguity
+      -- of @A@, so it conflicts too.
+      MatchSelect name@"macro A" SelectConflict{} ->
+        Just $ Expected name
+      MatchSelect name@"macro T" SelectConflict{} ->
+        Just $ Expected name
+      MatchDelayedPrepareReparse name@"foo" PrepareReparseExpansionNotUnique{} ->
+        Just $ Expected name
+      MatchDelayedReparseMacroExpansions name@"foo" (ReparseMacroExpansionUnknownType "T") ->
+        Just $ Expected name
+      MatchDelayedReparseMacroExpansions name@"foo" ReparseMacroExpansionsLanC{} ->
+        Just $ Expected name
+      MatchDelayedPrepareReparse name@"bar" PrepareReparseExpansionNotUnique{} ->
+        Just $ Expected name
+      MatchDelayedReparseMacroExpansions name@"bar" (ReparseMacroExpansionUnknownType "T") ->
+        Just $ Expected name
+      MatchDelayedReparseMacroExpansions name@"bar" ReparseMacroExpansionsLanC{} ->
+        Just $ Expected name
+      _otherwise ->
+        Nothing
+
+{-------------------------------------------------------------------------------
+  Macro values
+-------------------------------------------------------------------------------}
+
+test_value_different_undef :: TestCase
+test_value_different_undef =
+    defaultTest_custom "macros/redeclaration/value/different_undef"
+      & #tracePredicate .~ multiTracePredicate_custom expected trace
+  where
+    expected :: [C.DeclName]
+    expected = ["macro A"]
+
+    trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
+    trace = \case
+      MatchSelect name@"macro A" SelectConflict{} ->
+        Just $ Expected name
+      MatchNoDeclarations ->
+        Just $ Tolerated
+      _otherwise ->
+        Nothing
+
+test_value_different :: TestCase
+test_value_different =
+    defaultTest_custom "macros/redeclaration/value/different"
+      & #tracePredicate .~ multiTracePredicate_custom expected trace
+  where
+    expected :: [C.DeclName]
+    expected = ["macro A"]
+
+    trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
+    trace = \case
+      (matchDiagnosticSpelling "macro redefined" -> Just _diag) ->
+        Just $ Tolerated
+      MatchSelect name@"macro A" SelectConflict{} ->
+        Just $ Expected name
+      MatchNoDeclarations ->
+        Just $ Tolerated
+      _otherwise ->
+        Nothing
+
+test_value_identical_undef :: TestCase
+test_value_identical_undef =
+    defaultTest_custom "macros/redeclaration/value/identical_undef"
+
+test_value_identical :: TestCase
+test_value_identical =
+    defaultTest_custom "macros/redeclaration/value/identical"
+
+{-------------------------------------------------------------------------------
+  Others
+-------------------------------------------------------------------------------}
 
 -- | A macro defined identically in an included header and in the main header
 test_main_header :: TestCase

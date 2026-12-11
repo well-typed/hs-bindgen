@@ -1,0 +1,15 @@
+-- addDependentFile test-artefacts/headers/golden/macros/redeclaration/value/identical_undef.h
+{-| __C declaration:__ @macro A@
+
+    __defined at:__ @macros\/redeclaration\/value\/identical_undef.h 3:9@
+
+    __exported by:__ @macros\/redeclaration\/value\/identical_undef.h@
+-}
+a :: CInt
+{-| __C declaration:__ @macro A@
+
+    __defined at:__ @macros\/redeclaration\/value\/identical_undef.h 3:9@
+
+    __exported by:__ @macros\/redeclaration\/value\/identical_undef.h@
+-}
+a = 5 :: CInt
