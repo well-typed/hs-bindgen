@@ -29,6 +29,7 @@ module HsBindgen.Frontend.DeclDB (
   , outputOrder
   , PassResult(..)
   , traverseActive
+  , traverseActiveWithDeps
   , active
     -- * Transitions
   , externalize
@@ -40,6 +41,8 @@ module HsBindgen.Frontend.DeclDB (
   , lookup
     -- * Other queries
   , lookupEntry
+  , Use(..)
+  , lookupUse
   , lookupDelayedMsgs
   , toList
   , lookupLoc
@@ -53,6 +56,8 @@ module HsBindgen.Frontend.DeclDB (
 
 import Prelude hiding (lookup)
 
+import Control.Monad.State.Strict (StateT, evalStateT, get, modify')
+import Control.Monad.Trans.Class (lift)
 import Data.Digraph qualified as Digraph
 import Data.Foldable qualified as Foldable
 import Data.Functor.Const (Const (..))
@@ -701,28 +706,73 @@ traverseActive ::
   -> (C.Decl l p -> f (PassResult l p'))
   -> DeclDB l p
   -> f (DeclDB l p')
-traverseActive order f db = case order of
-    AnyOrder                  -> traverseAll (const step) db
+traverseActive order f = traverseActiveWithId order (const f)
+
+-- | Advance the active declarations, like 'traverseActive'; the step also sees
+-- the entries advanced so far
+--
+-- The step gets a lookup of the entries of the result:
+--
+-- * For an active declaration visited already, its entry after the step.
+-- * For any other entry (squashed, external, not selected, unusable), the
+--   entry, which the traversal does not change.
+-- * 'Nothing' for an active declaration not visited yet, or for an identifier
+--   without an entry.
+--
+-- With @'DependencyOrder' edges key@, the dependencies of a declaration along
+-- @edges@ come before it, so the step can look up their results.
+--
+-- Keeps every dependency edge.
+traverseActiveWithDeps ::
+     forall m l p p'. (HasCallStack, Monad m)
+  => Order l p
+  -> ((C.DeclId -> Maybe (Entry l p')) -> C.Decl l p -> m (PassResult l p'))
+  -> DeclDB l p
+  -> m (DeclDB l p')
+traverseActiveWithDeps order f db =
+    evalStateT (traverseActiveWithId order step db) Map.empty
+  where
+    step ::
+         C.DeclId
+      -> C.Decl l p
+      -> StateT (Map C.DeclId (Entry l p')) m (PassResult l p')
+    step declId decl = do
+      visited <- get
+      result  <- lift $ f (lookupVisited visited) decl
+      modify' $ Map.insert declId (advanceEntry decl result)
+      pure result
+
+    lookupVisited ::
+         Map C.DeclId (Entry l p')
+      -> C.DeclId
+      -> Maybe (Entry l p')
+    lookupVisited visited declId = case splitActive <$> lookupEntry declId db of
+      Nothing            -> Nothing
+      Just (Left _decl)  -> Map.lookup declId visited
+      Just (Right entry) -> Just entry
+
+-- | 'traverseActive', with the identifier of the declaration
+--
+-- Panics if the vertices of the dependency graph are not the keys of the
+-- entries, an invariant of 'DeclDB'.
+traverseActiveWithId ::
+     forall f l p p'. (HasCallStack, Applicative f)
+  => Order l p
+  -> (C.DeclId -> C.Decl l p -> f (PassResult l p'))
+  -> DeclDB l p
+  -> f (DeclDB l p')
+traverseActiveWithId order f db = case order of
+    AnyOrder                  -> traverseAll step db
     DependencyOrder edges key ->
       -- 'Nothing' sorts first
       inOrder $ Digraph.sortBy
         (comparing $ \declId -> key <$> lookup declId db)
         (graph edges)
   where
-    step :: Entry l p -> f (Entry l p')
-    step = \case
-      Active      decl      -> advance decl <$> f decl
-      Squashed    info    t -> pure $ Squashed info t
-      External    locs b    -> pure $ External locs b
-      NotSelected info    r -> pure $ NotSelected info r
-      Unusable    unusable  -> pure $ Unusable unusable
-
-    advance :: C.Decl l p -> PassResult l p' -> Entry l p'
-    advance decl = \case
-      Advanced decl'  -> Active decl'
-      Squash target   -> Squashed decl.info target
-      NotSelect r     -> NotSelected decl.info r
-      Fail failure    -> Unusable $ UnusableDecl decl.info (PassFailed failure)
+    step :: C.DeclId -> Entry l p -> f (Entry l p')
+    step declId e = case splitActive e of
+      Left decl    -> advanceEntry decl <$> f declId decl
+      Right entry' -> pure entry'
 
     graph :: Edges -> Digraph.Digraph Dependency C.DeclId
     graph = \case
@@ -743,7 +793,24 @@ traverseActive order f db = case order of
           panicPure "traverseActive: the vertices are not the keys"
       | otherwise =
           withEntries db . Map.fromList <$>
-            traverse (\declId -> (declId,) <$> step (entry declId)) declIds
+            traverse (\declId -> (declId,) <$> step declId (entry declId)) declIds
+
+-- | An active declaration, or the entry, which a traversal does not change
+splitActive :: Entry l p -> Either (C.Decl l p) (Entry l p')
+splitActive = \case
+    Active      decl     -> Left decl
+    Squashed    info t   -> Right $ Squashed info t
+    External    locs b   -> Right $ External locs b
+    NotSelected info r   -> Right $ NotSelected info r
+    Unusable    unusable -> Right $ Unusable unusable
+
+-- | The entry of an active declaration after a step
+advanceEntry :: C.Decl l p -> PassResult l p' -> Entry l p'
+advanceEntry decl = \case
+    Advanced decl' -> Active decl'
+    Squash target  -> Squashed decl.info target
+    NotSelect r    -> NotSelected decl.info r
+    Fail failure   -> Unusable $ UnusableDecl decl.info (PassFailed failure)
 
 -- | Get active declarations
 active :: Order l p -> DeclDB l p -> [C.Decl l p]
@@ -911,6 +978,35 @@ lookup declId db = case Map.lookup declId db.entries of
 -- | Lookup an entry.
 lookupEntry :: C.DeclId -> DeclDB l p -> Maybe (Entry l p)
 lookupEntry x db = Map.lookup x db.entries
+
+-- | What users of a declaration refer to
+--
+-- Users of a squashed typedef refer to its squash target.
+data Use l p =
+    -- | An active declaration: the declaration itself, or its squash target
+    UseActive (C.Decl l p)
+    -- | An external binding replaces the declaration
+  | UseExternal ResolvedExtBinding
+    -- | The declaration is not selected or unusable, so its users cannot be
+    -- selected
+  | UseUnavailable
+
+-- | Look up what users of a declaration refer to
+--
+-- 'Nothing' if the declaration, or its squash target, has no entry. A squash
+-- target is a tagged type, never a squashed typedef; 'Nothing' if it is.
+lookupUse :: C.DeclId -> DeclDB l p -> Maybe (Use l p)
+lookupUse declId db = lookupEntry declId db >>= \case
+    Squashed _ target -> lookupEntry target.c db >>= useOf
+    entry             -> useOf entry
+  where
+    useOf :: Entry l p -> Maybe (Use l p)
+    useOf = \case
+      Active   decl -> Just $ UseActive decl
+      External _ b  -> Just $ UseExternal b
+      NotSelected{} -> Just UseUnavailable
+      Unusable{}    -> Just UseUnavailable
+      Squashed{}    -> Nothing
 
 -- | The delayed messages of a declaration, in the order the passes issued them
 lookupDelayedMsgs :: C.DeclId -> DeclDB l p -> [DelayedMsg]

@@ -247,8 +247,8 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 -- with the instances of the Haskell types generated for them, except
 -- @ToFunPtr@ and @FromFunPtr@ (see "HsBindgen.Frontend.Pass.FunPtrInstances").
 -- It visits the declarations in dependency order over the
--- 'HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsShape' edges, functions and
--- globals last. The backend generates the instances the annotations name.
+-- 'HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsShape' edges. The backend
+-- generates the instances the annotations name.
 --
 -- Constraints:
 --

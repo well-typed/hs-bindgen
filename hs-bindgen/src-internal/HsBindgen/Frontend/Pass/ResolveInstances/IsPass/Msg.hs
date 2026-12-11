@@ -21,8 +21,14 @@ data DelayedResolveInstancesMsg =
     --   the dependencies of the declaration
     ResolveInstancesUnknownReference Hs.Identifier
     -- | Several dependencies of the declaration have the Haskell name that a
-    --   Haskell type of the declaration refers to
-  | ResolveInstancesAmbiguousReference Hs.Identifier [C.DeclId]
+    --   Haskell type of the declaration refers to; two of them
+  | ResolveInstancesAmbiguousReference Hs.Identifier C.DeclId C.DeclId
+    -- | A Haskell type of the declaration refers to a dependency without an
+    --   entry, or whose squash target has none
+  | ResolveInstancesMissingEntry Hs.Identifier C.DeclId
+    -- | A Haskell type of the declaration refers to a declaration that is not
+    --   a type
+  | ResolveInstancesNotAType Hs.Identifier C.DeclId
     -- | A Haskell type of the declaration refers to a dependency whose instances
     --   are not known yet
   | ResolveInstancesUnresolvedReference Hs.Identifier C.DeclId
@@ -36,15 +42,31 @@ instance PrettyForTrace DelayedResolveInstancesMsg where
         , "is not a dependency;"
         , "dropping the instances that depend on it"
         ]
-      ResolveInstancesAmbiguousReference name declIds -> PP.hang
+      ResolveInstancesAmbiguousReference name declId1 declId2 -> PP.hang
         (PP.hsep [
             "The reference to"
           , prettyForTrace name
           , "is ambiguous;"
-          , "dropping the instances that depend on it; candidates:"
+          , "dropping the instances that depend on it; candidates include:"
           ])
         2
-        (PP.vcat $ map prettyForTrace declIds)
+        (PP.vcat [prettyForTrace declId1, prettyForTrace declId2])
+      ResolveInstancesMissingEntry name declId -> PP.hsep [
+          "The reference to"
+        , prettyForTrace name
+        , "names"
+        , prettyForTrace declId
+        , "which has no entry;"
+        , "dropping the instances that depend on it"
+        ]
+      ResolveInstancesNotAType name declId -> PP.hsep [
+          "The reference to"
+        , prettyForTrace name
+        , "names"
+        , prettyForTrace declId
+        , "which is not a type;"
+        , "dropping the instances that depend on it"
+        ]
       ResolveInstancesUnresolvedReference name declId -> PP.hsep [
           "The reference to"
         , prettyForTrace name
@@ -58,6 +80,8 @@ instance IsTrace Level DelayedResolveInstancesMsg where
   getDefaultLogLevel = \case
       ResolveInstancesUnknownReference{}    -> Bug
       ResolveInstancesAmbiguousReference{}  -> Bug
+      ResolveInstancesMissingEntry{}        -> Bug
+      ResolveInstancesNotAType{}            -> Bug
       ResolveInstancesUnresolvedReference{} -> Bug
   getSource  = const HsBindgen
   getTraceId = const "resolve-instances"

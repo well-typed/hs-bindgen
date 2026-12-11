@@ -244,11 +244,9 @@ isDefinedInCurrentModule db =
     any (isDefined . (.cName) . fst) . depsOfType
   where
     isDefined :: C.DeclId -> Bool
-    isDefined declId = case DeclDB.lookupEntry declId db of
-      Just DeclDB.Active{} -> True
-      -- Uses of a squashed typedef refer to the declaration of its target
-      Just (DeclDB.Squashed _ target) -> isJust $ DeclDB.lookup target.c db
-      _otherwise -> False
+    isDefined declId = case DeclDB.lookupUse declId db of
+      Just DeclDB.UseActive{} -> True
+      _otherwise              -> False
 
 -- | A function type, with the Haskell types of its arguments and result
 --

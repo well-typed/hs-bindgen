@@ -29,7 +29,7 @@ module HsBindgen.Frontend.Pass.ResolveInstances (
     resolveInstances
   ) where
 
-import Control.Monad.State.Strict (State, gets, modify', runState)
+import Control.Monad.State.Strict (State, modify', runState)
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
 
@@ -78,9 +78,9 @@ resolveInstances sugars unit = unit{C.db = db'}
     st :: St
     (db, st) =
       flip runState initSt $
-        DeclDB.traverseActive
-          (DeclDB.DependencyOrder DeclDB.ShapeEdges isFunctionOrGlobal)
-          (fmap DeclDB.Advanced . processDecl env)
+        DeclDB.traverseActiveWithDeps
+          (DeclDB.DependencyOrder DeclDB.ShapeEdges (const ()))
+          (\visited -> fmap DeclDB.Advanced . processDecl env visited)
           unit.db
 
     env :: Env l
@@ -88,13 +88,6 @@ resolveInstances sugars unit = unit{C.db = db'}
         sugars = sugars
       , db     = unit.db
       }
-
--- | Functions and globals sort last: nothing looks them up
-isFunctionOrGlobal :: C.Decl l p -> Bool
-isFunctionOrGlobal decl = case decl.kind of
-    C.DeclFunction{} -> True
-    C.DeclGlobal{}   -> True
-    _otherwise       -> False
 
 {-------------------------------------------------------------------------------
   Monad
@@ -106,25 +99,16 @@ data Env l = Env{
     }
 
 data St = St{
-      -- | Per declaration, the instances available to users
-      knowledge :: Map C.DeclId (Set Inst.TypeClass)
       -- | Delayed messages, in reverse order
-    , messages  :: [(C.DeclId, DelayedResolveInstancesMsg)]
+      messages :: [(C.DeclId, DelayedResolveInstancesMsg)]
     }
 
 initSt :: St
 initSt = St{
-      knowledge = Map.empty
-    , messages  = []
+      messages = []
     }
 
 type M = State St
-
--- | Record the instances users of a declaration see
-know :: C.DeclId -> Set Inst.TypeClass -> M ()
-know declId insts = modify' $ \st -> st{
-      knowledge = Map.insert declId insts st.knowledge
-    }
 
 addMessage :: C.DeclId -> DelayedResolveInstancesMsg -> M ()
 addMessage declId msg = modify' $ \st -> st{
@@ -135,49 +119,72 @@ addMessage declId msg = modify' $ \st -> st{
   References
 -------------------------------------------------------------------------------}
 
+-- | The entries resolved so far (see 'DeclDB.traverseActiveWithDeps')
+type Visited l = C.DeclId -> Maybe (DeclDB.Entry l Out)
+
 -- | The dependencies the Haskell types of a declaration may refer to
-data Refs = Refs{
+data Refs l = Refs{
       -- | The declaration
-      user     :: C.DeclId
+      user    :: C.DeclId
       -- | The dependencies, by the Haskell name the declaration refers to them
-    , byName   :: Map Hs.Identifier (Set C.DeclId)
-      -- | The inactive dependencies
-      --
-      -- "HsBindgen.Frontend.Pass.Select" deselects the users of an inactive
-      -- declaration, so their instances do not matter.
-    , inactive :: Set C.DeclId
+    , byName  :: Map Hs.Identifier Ref
+      -- | The entries resolved so far
+    , visited :: Visited l
     }
+
+-- | What the Haskell name of a reference names
+data Ref =
+    -- | An active declaration: the dependency, or the target of a squashed
+    -- dependency
+    RefDecl C.DeclId
+    -- | A dependency that is not selected or unusable
+    --
+    -- "HsBindgen.Frontend.Pass.Select" deselects its users, so their instances
+    -- do not matter.
+  | RefUnavailable
+    -- | A dependency without an entry, or whose squash target has none
+  | RefNoEntry C.DeclId
+    -- | Two of the dependencies with this name
+  | RefAmbiguous C.DeclId C.DeclId
+  deriving stock (Eq)
+
+-- | Combine the references of two dependencies with the same Haskell name
+--
+-- A dependency that is not available decides: "HsBindgen.Frontend.Pass.Select"
+-- deselects the user anyway.
+combineRefs :: Ref -> Ref -> Ref
+combineRefs r1 r2 = case (r1, r2) of
+    (RefUnavailable, _)            -> RefUnavailable
+    (_, RefUnavailable)            -> RefUnavailable
+    (RefAmbiguous{}, _)            -> r1
+    (_, RefAmbiguous{})            -> r2
+    _ | r1 == r2                   -> r1
+    (RefDecl    d1, RefDecl    d2) -> RefAmbiguous d1 d2
+    (RefDecl    d1, RefNoEntry d2) -> RefAmbiguous d1 d2
+    (RefNoEntry d1, RefDecl    d2) -> RefAmbiguous d1 d2
+    (RefNoEntry d1, RefNoEntry d2) -> RefAmbiguous d1 d2
 
 -- | The references of a declaration along its 'NeedsShape' edges
 --
 -- The Haskell types of a declaration contain these by value; the walk of
 -- "HsBindgen.Frontend.Pass.ResolveInstances.Resolve" looks up no others.
-getRefs :: forall l. Env l -> C.Decl l In -> Refs
-getRefs env decl = Refs{
-      user     = decl.id.cName
-    , byName   = Map.fromListWith (<>) [
-                     (name, Set.singleton declId)
-                   | (name, declId) <- refs
-                   ]
-    , inactive = Set.fromList $ filter (isInactive env) $ map snd refs
+getRefs :: forall l. Env l -> Visited l -> C.Decl l In -> Refs l
+getRefs env visited decl = Refs{
+      user    = decl.id.cName
+    , byName  = Map.fromListWith combineRefs $ mapMaybe ref [
+                    pair
+                  | (pair, NeedsShape) <- depsOfDeclWith macroDeps decl.kind
+                  ]
+    , visited = visited
     }
   where
-    refs :: [(Hs.Identifier, C.DeclId)]
-    refs = mapMaybe ref [
-        pair
-      | (pair, NeedsShape) <- depsOfDeclWith macroDeps decl.kind
-      ]
-
-    ref :: DeclIdPair -> Maybe (Hs.Identifier, C.DeclId)
-    ref pair = case DeclDB.lookupEntry pair.cName env.db of
-      -- Users refer to a squashed typedef by the identifier of its target
-      Just (DeclDB.Squashed _ target) ->
-        Just (pair.hsIdent, target.c)
+    ref :: DeclIdPair -> Maybe (Hs.Identifier, Ref)
+    ref pair = (pair.hsIdent,) <$> case DeclDB.lookupUse pair.cName env.db of
+      Just (DeclDB.UseActive target) -> Just $ RefDecl target.id.cName
       -- Users refer to an external binding by 'Hs.ExtBinding'
-      Just DeclDB.External{} ->
-        Nothing
-      _otherwise ->
-        Just (pair.hsIdent, pair.cName)
+      Just DeclDB.UseExternal{}      -> Nothing
+      Just DeclDB.UseUnavailable     -> Just RefUnavailable
+      Nothing                        -> Just $ RefNoEntry pair.cName
 
     -- Value macros have no instances
     macroDeps :: TranslatedMacro In l -> [(DeclIdPair, Dependency)]
@@ -185,69 +192,83 @@ getRefs env decl = Refs{
       TMacroType macroType -> macroType.refs
       _otherwise           -> []
 
--- | Is the entry of a declaration inactive?
-isInactive :: Env l -> C.DeclId -> Bool
-isInactive env declId = case DeclDB.lookupEntry declId env.db of
-    Just DeclDB.NotSelected{} -> True
-    Just DeclDB.Unusable{}    -> True
-    _otherwise                -> False
-
 -- | The instances users of a referenced type see
 --
 -- A reference that we cannot resolve is a bug: we emit a 'Bug' message and
 -- drop the instances that depend on the reference.
-lookupRef :: Refs -> Hs.Identifier -> M (Set Inst.TypeClass)
-lookupRef refs name =
-    case Set.toList <$> Map.lookup name refs.byName of
-      Nothing ->
-        bug $ ResolveInstancesUnknownReference name
-      Just declIds
-        | any (`Set.member` refs.inactive) declIds ->
-            pure Set.empty
-      Just [declId] -> do
-        mInsts <- gets $ Map.lookup declId . (.knowledge)
-        case mInsts of
-          Just insts -> pure insts
-          Nothing    -> bug $ ResolveInstancesUnresolvedReference name declId
-      Just declIds ->
-        bug $ ResolveInstancesAmbiguousReference name declIds
+lookupRef :: Refs l -> Hs.Identifier -> M (Set Inst.TypeClass)
+lookupRef refs name = case Map.lookup name refs.byName of
+    Nothing ->
+      bug $ ResolveInstancesUnknownReference name
+    Just RefUnavailable ->
+      pure Set.empty
+    Just (RefNoEntry declId) ->
+      bug $ ResolveInstancesMissingEntry name declId
+    Just (RefAmbiguous declId1 declId2) ->
+      bug $ ResolveInstancesAmbiguousReference name declId1 declId2
+    -- The step of the traversal always advances, so a visited declaration is
+    -- active
+    Just (RefDecl declId) -> case refs.visited declId of
+      Just (DeclDB.Active decl) -> case usersSee decl of
+        Just insts -> pure insts
+        Nothing    -> bug $ ResolveInstancesNotAType name declId
+      _otherwise ->
+        bug $ ResolveInstancesUnresolvedReference name declId
   where
     bug :: DelayedResolveInstancesMsg -> M (Set Inst.TypeClass)
     bug msg = Set.empty <$ addMessage refs.user msg
 
+-- | The instances users of a resolved declaration see
+--
+-- Usually, these are the instances of the generated type. However, users of a
+-- struct with a flexible array member see a synonym for @WithFlam@, which has
+-- no instances. 'Nothing' for a declaration that is not a type.
+usersSee :: C.Decl l Out -> Maybe (Set Inst.TypeClass)
+usersSee decl = case decl.kind of
+    C.DeclStruct struct -> Just $ case struct.flam of
+      C.NoFlam -> struct.instances
+      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1572>
+      -- Users see the synonym for 'WithFlam', which has no instances.
+      C.Flam{} -> Set.empty
+    C.DeclUnion   union                  -> Just union.instances
+    C.DeclTypedef typedef                -> Just typedef.instances
+    C.DeclEnum    enum                   -> Just enum.instances
+    C.DeclOpaque  opaque                 -> Just opaque.instances
+    C.DeclMacro   (TMacroType macroType) -> Just macroType.instances
+    C.DeclMacro   _value                 -> Nothing
+    C.DeclUntaggedEnumConstant{}         -> Nothing
+    C.DeclFunction{}                     -> Nothing
+    C.DeclGlobal{}                       -> Nothing
+
 -- | Restrict the candidate instances to those every given type has
-resolve :: Refs -> Set Inst.TypeClass -> [Hs.Type] -> M (Set Inst.TypeClass)
+resolve :: Refs l -> Set Inst.TypeClass -> [Hs.Type] -> M (Set Inst.TypeClass)
 resolve refs = Resolve.getInstances (lookupRef refs)
 
 {-------------------------------------------------------------------------------
   Declarations
 -------------------------------------------------------------------------------}
 
-processDecl :: Env l -> C.Decl l In -> M (C.Decl l Out)
-processDecl env decl = do
-    kind' <- processDeclKind env refs declId decl.kind
+processDecl :: forall l. Env l -> Visited l -> C.Decl l In -> M (C.Decl l Out)
+processDecl env visited decl = do
+    kind' <- processDeclKind env refs decl.kind
     pure $ C.coercePassDeclWith kind' decl.ann decl
   where
-    declId :: C.DeclId
-    declId = decl.id.cName
-
-    refs :: Refs
-    refs = getRefs env decl
+    refs :: Refs l
+    refs = getRefs env visited decl
 
 processDeclKind ::
      Env l
-  -> Refs
-  -> C.DeclId
+  -> Refs l
   -> C.DeclKind l In
   -> M (C.DeclKind l Out)
-processDeclKind env refs declId = \case
-    C.DeclStruct               struct   -> C.DeclStruct   <$> processStruct  refs declId struct
-    C.DeclUnion                union    -> C.DeclUnion    <$> processUnion   refs declId union
-    C.DeclTypedef              typedef  -> C.DeclTypedef  <$> processTypedef env refs declId typedef
-    C.DeclEnum                 enum     -> C.DeclEnum     <$> processEnum    env refs declId enum
+processDeclKind env refs = \case
+    C.DeclStruct               struct   -> C.DeclStruct   <$> processStruct  refs struct
+    C.DeclUnion                union    -> C.DeclUnion    <$> processUnion   refs union
+    C.DeclTypedef              typedef  -> C.DeclTypedef  <$> processTypedef env refs typedef
+    C.DeclEnum                 enum     -> C.DeclEnum     <$> processEnum    env refs enum
     C.DeclUntaggedEnumConstant cnst     -> pure $ C.DeclUntaggedEnumConstant $ coercePass cnst
-    C.DeclOpaque               opaque   -> C.DeclOpaque   <$> processOpaque  declId opaque
-    C.DeclMacro                macro    -> C.DeclMacro    <$> processMacro   refs declId macro
+    C.DeclOpaque               opaque   -> pure $ C.DeclOpaque $ processOpaque opaque
+    C.DeclMacro                macro    -> C.DeclMacro    <$> processMacro   refs macro
     C.DeclFunction             function -> pure $ C.DeclFunction $ coercePass function
     C.DeclGlobal               global   -> C.DeclGlobal   <$> processGlobal  refs global
 
@@ -256,11 +277,10 @@ processDeclKind env refs declId = \case
 -------------------------------------------------------------------------------}
 
 processStruct ::
-     Refs
-  -> C.DeclId
+     Refs l
   -> C.Struct In
   -> M (C.Struct Out)
-processStruct refs declId struct = do
+processStruct refs struct = do
     resolved <-
       resolve refs
         (Resolve.getCandidateInsts Inst.supportedInstances.struct)
@@ -270,11 +290,6 @@ processStruct refs declId struct = do
 
         insts' :: Set Inst.TypeClass
         insts' = insts <> knownInsts insts
-    know declId $ case struct.flam of
-      C.NoFlam -> insts'
-      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1572>
-      -- Users see the synonym for 'WithFlam', which has no instances.
-      C.Flam{} -> Set.empty
     -- The accessors of a struct field need no instances
     fields' <- mapM (processField noFieldInsts) struct.fields
     flam'   <- C.traverseFlamField (processRegularField noFieldInsts) struct.flam
@@ -323,14 +338,12 @@ processStruct refs declId struct = do
 -------------------------------------------------------------------------------}
 
 processUnion ::
-     Refs
-  -> C.DeclId
+     Refs l
   -> C.Union In
   -> M (C.Union Out)
-processUnion refs declId union = do
+processUnion refs union = do
     -- A union has no candidate instances: all its instances are known
     insts <- newtypeInsts refs Nothing Set.empty knownInsts Hs.ByteArray
-    know declId insts
     fields' <- mapM (processField fieldStorable) union.fields
     pure C.Union{
         sizeof    = union.sizeof
@@ -435,11 +448,10 @@ processIndirectField fieldInsts field = do
 
 processTypedef ::
      Env l
-  -> Refs
-  -> C.DeclId
+  -> Refs l
   -> C.Typedef In
   -> M (C.Typedef Out)
-processTypedef env refs declId typedef = do
+processTypedef env refs typedef = do
     (typ', insts) <- case typedef.typ of
       C.TypedefFun sig hsType -> do
         insts <- typedefInsts hsType
@@ -458,7 +470,6 @@ processTypedef env refs declId typedef = do
       C.TypedefOther typ -> do
         insts <- typedefInsts typ.hs
         pure (C.TypedefOther (coercePass typ), insts)
-    know declId insts
     pure C.Typedef{
         typ       = typ'
       , instances = insts
@@ -492,18 +503,16 @@ knownTypedefInsts = Set.fromList [
 
 processEnum ::
      Env l
-  -> Refs
-  -> C.DeclId
+  -> Refs l
   -> C.Enum In
   -> M (C.Enum Out)
-processEnum env refs declId enum = do
+processEnum env refs enum = do
     insts <-
       newtypeInsts refs
         (FFIType.toFFIType env.sugars enum.typ.hs)
         (Resolve.getCandidateInsts Inst.supportedInstances.enum)
         knownInsts
         enum.typ.hs
-    know declId insts
     pure C.Enum{
         typ       = coercePass enum.typ
       , sizeof    = enum.sizeof
@@ -544,13 +553,11 @@ processEnum env refs declId enum = do
   Opaque types
 -------------------------------------------------------------------------------}
 
-processOpaque :: C.DeclId -> C.Opaque In -> M (C.Opaque Out)
-processOpaque declId opaque = do
-    know declId insts
-    pure C.Opaque{
-        size      = opaque.size
-      , instances = insts
-      }
+processOpaque :: C.Opaque In -> C.Opaque Out
+processOpaque opaque = C.Opaque{
+      size      = opaque.size
+    , instances = insts
+    }
   where
     -- TODO <https://github.com/well-typed/hs-bindgen/issues/1528>
     -- Do not generate a 'StaticSize' instance if it is omitted in a
@@ -565,11 +572,10 @@ processOpaque declId opaque = do
 -------------------------------------------------------------------------------}
 
 processMacro ::
-     Refs
-  -> C.DeclId
+     Refs l
   -> TranslatedMacro In l
   -> M (TranslatedMacro Out l)
-processMacro refs declId = \case
+processMacro refs = \case
     TMacroType macroType -> do
       insts <-
         newtypeInsts refs
@@ -577,7 +583,6 @@ processMacro refs declId = \case
           (Resolve.getCandidateInsts Inst.supportedInstances.typedef)
           knownTypedefInsts
           macroType.typ
-      know declId insts
       pure $ TMacroType TranslatedMacroType{
           typ       = macroType.typ
         , refs      = macroType.refs
@@ -596,7 +601,7 @@ processMacro refs declId = \case
 --
 -- TODO <https://github.com/well-typed/hs-bindgen/issues/993>
 -- We should check that the Storable instance has no superclass constraints.
-processGlobal :: Refs -> C.Global In -> M (C.Global Out)
+processGlobal :: Refs l -> C.Global In -> M (C.Global Out)
 processGlobal refs global = do
     insts <- resolve refs (Set.singleton Inst.Storable) [global.typ.hs]
     pure C.Global{
@@ -613,7 +618,7 @@ processGlobal refs global = do
 --
 -- Keeps @HasFFIType@ only if the wrapped type has an FFI type.
 newtypeInsts ::
-     Refs
+     Refs l
   -> Maybe Hs.FFIType   -- ^ FFI type of the wrapped type
   -> Set Inst.TypeClass -- ^ Candidate instances
   -> Set Inst.TypeClass -- ^ Known instances
