@@ -4,6 +4,9 @@
 module HsBindgen.IR.FunPtrInstance (
     FunPtrInstance(..)
   , FunPtrHead(..)
+  , FunPtrNewtype(..)
+  , funPtrNewtypeIdent
+  , funPtrNewtypeType
   , FunPtrArg(..)
   , FunPtrRes(..)
   ) where
@@ -11,6 +14,7 @@ module HsBindgen.IR.FunPtrInstance (
 import HsBindgen.Frontend.Pass.MangleNames.IsPass (NewtypeNames)
 import HsBindgen.IR.FunSig
 import HsBindgen.IR.Hs qualified as Hs
+import HsBindgen.IR.Translation (DeclIdPair (..))
 
 -- | A pair of @ToFunPtr@ and @FromFunPtr@ instances to generate, with their
 -- @"wrapper"@ and @"dynamic"@ imports
@@ -27,11 +31,28 @@ data FunPtrInstance = FunPtrInstance {
 data FunPtrHead =
     -- | The function type itself: @instance ToFunPtr (T -> IO ())@
     HeadFunType
-    -- | The newtype of a typedef of a function type (@typedef void F(T)@), or
-    -- the @_Aux@ newtype of a typedef of a pointer to one
-    -- (@typedef void (*F)(T)@): @instance ToFunPtr F@
-  | HeadNewtype Hs.Identifier NewtypeNames
+    -- | A newtype around the function type: @instance ToFunPtr F@
+  | HeadNewtype FunPtrNewtype NewtypeNames
   deriving stock (Show, Eq, Ord)
+
+-- | A newtype around a function type
+data FunPtrNewtype =
+    -- | The newtype of a typedef of a function type (@typedef void F(T)@)
+    NewtypeTypedef DeclIdPair
+    -- | The @_Aux@ newtype of a typedef of a pointer to one
+    -- (@typedef void (*F)(T)@)
+  | NewtypeAux Hs.Identifier
+  deriving stock (Show, Eq, Ord)
+
+funPtrNewtypeIdent :: FunPtrNewtype -> Hs.Identifier
+funPtrNewtypeIdent = \case
+    NewtypeTypedef pair  -> pair.hsIdent
+    NewtypeAux     ident -> ident
+
+funPtrNewtypeType :: FunPtrNewtype -> Hs.Type
+funPtrNewtypeType = \case
+    NewtypeTypedef pair  -> Hs.TypRef pair
+    NewtypeAux     ident -> Hs.TypAux ident
 
 -- | An argument of the function type
 data FunPtrArg = FunPtrArg {

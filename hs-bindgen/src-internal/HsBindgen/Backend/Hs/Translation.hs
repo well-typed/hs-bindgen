@@ -124,8 +124,8 @@ generateDeclarations' uniqueId baseModuleName sugars callbackCat insts decs =
 
     funPtrNewtypes :: FunPtrNewtypes
     funPtrNewtypes = Set.fromList [
-          name
-        | FunPtrInstance{head = HeadNewtype name _} <- insts
+          funPtrNewtypeIdent nt
+        | FunPtrInstance{head = HeadNewtype nt _} <- insts
         ]
 
 -- | The newtypes with @ToFunPtr@ and @FromFunPtr@ instances
@@ -342,8 +342,8 @@ enumDecs sugars decl enum spec =
         ++ primDecl
         : optDecls
         ++ cEnumInstanceDecls
-        ++ Hs.hasFieldCompatDecs decl.id.hsIdent nt
-        ++ Hs.hasFieldPtrDecs decl.id.hsIdent nt
+        ++ Hs.hasFieldCompatDecs (Hs.TypRef decl.id) nt
+        ++ Hs.hasFieldPtrDecs (Hs.TypRef decl.id) nt
         ++ valueDecls
         ++ completeDecl
       where
@@ -387,7 +387,7 @@ enumDecs sugars decl enum spec =
                     }
               }
           , Hs.DeclDeriveInstance Hs.DeriveInstance{
-                strategy = Hs.DeriveVia (Hs.EquivStorable (Hs.TypRef decl.id.hsIdent))
+                strategy = Hs.DeriveVia (Hs.EquivStorable (Hs.TypRef decl.id))
               , clss     = Inst.Storable
               , name     = nt.name
               , comment  = Nothing
@@ -436,7 +436,7 @@ enumDecs sugars decl enum spec =
         valueDecls = [
               Hs.DeclPatSyn Hs.PatSyn{
                   name    = Hs.assertNs (Proxy @Hs.NsConstr) constant.info.name.hsName
-                , typ     = Hs.TypRef decl.id.hsIdent
+                , typ     = Hs.TypRef decl.id
                 , constr  = Just nt.constr
                 , value   = constant.value
                 , origin  = Origin.EnumConstant constant
@@ -517,6 +517,12 @@ typedefDecs sugars funPtrNewtypes origin comment names annotation hsType =
     newtypeIdent :: Hs.Identifier
     newtypeIdent = origin.id.hsIdent
 
+    newtypeType :: Hs.Type
+    newtypeType = case origin.kind of
+      -- The auxiliary newtype borrows the 'C.DeclId' of the typedef
+      Origin.Aux -> Hs.TypAux newtypeIdent
+      _otherwise -> Hs.TypRef origin.id
+
     -- The instances themselves are generated at the end of the module
     hasFunPtrInstances :: Bool
     hasFunPtrInstances = newtypeIdent `Set.member` funPtrNewtypes
@@ -525,8 +531,8 @@ typedefDecs sugars funPtrNewtypes origin comment names annotation hsType =
     aux nt =
         Hs.DeclNewtype nt
         : optDecls
-        ++ Hs.hasFieldCompatDecs newtypeIdent nt
-        ++ Hs.hasFieldPtrDecs newtypeIdent nt
+        ++ Hs.hasFieldCompatDecs newtypeType nt
+        ++ Hs.hasFieldPtrDecs newtypeType nt
       where
         optDecls :: [Hs.Decl l]
         optDecls = Hs.deriveDecls Inst.supportedInstances.typedef nt.instances nt.name
@@ -653,8 +659,8 @@ macroDecsTypedef sugars decl macroType spec =
     aux nt =
         Hs.DeclNewtype nt
         : optDecls
-        ++ Hs.hasFieldCompatDecs decl.id.hsIdent nt
-        ++ Hs.hasFieldPtrDecs decl.id.hsIdent nt
+        ++ Hs.hasFieldCompatDecs (Hs.TypRef decl.id) nt
+        ++ Hs.hasFieldPtrDecs (Hs.TypRef decl.id) nt
       where
         optDecls :: [Hs.Decl l]
         optDecls = Hs.deriveDecls Inst.supportedInstances.typedef nt.instances nt.name

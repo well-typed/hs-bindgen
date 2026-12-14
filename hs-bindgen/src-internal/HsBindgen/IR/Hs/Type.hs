@@ -19,6 +19,7 @@ module HsBindgen.IR.Hs.Type (
 
 import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.Imports
+import HsBindgen.IR.DeclIdPair
 import HsBindgen.IR.FunSig
 import HsBindgen.IR.Hs.Naming qualified as Hs
 import HsBindgen.Language.Haskell qualified as Hs
@@ -54,7 +55,25 @@ data PrimType =
 
 data Type =
     PrimType PrimType
-  | TypRef Hs.Identifier
+    -- | A type generated for a declaration
+    --
+    -- The t'HsBindgen.IR.C.DeclId' is that of the declaration that generates
+    -- the type: for a reference to a squashed typedef, its squash target (see
+    -- 'HsBindgen.Frontend.DeclDB.useTarget'). Two references to the same
+    -- Haskell type are therefore equal;
+    -- "HsBindgen.Frontend.Pass.FunPtrInstances" deduplicates instance heads by
+    -- type.
+  | TypRef DeclIdPair
+    -- | An auxiliary type generated for a declaration, which has no
+    -- t'HsBindgen.IR.C.DeclId' of its own: the newtype of the function type of
+    -- a typedef (e.g., @F_Aux@ for @typedef void (*F)(int)@), or the struct
+    -- without its flexible array member (e.g., @S_Aux@)
+    --
+    -- In the types the frontend translates, it occurs only directly under
+    -- 'FunPtr' or 'Block' (in the type of a typedef of a pointer to a function
+    -- type), so instance resolution never looks it up. The backend also uses
+    -- it for the auxiliary type itself, e.g., in its instance heads.
+  | TypAux Hs.Identifier
   | ConstArray Natural Type
   | IncompleteArray Type
   | PtrArrayElem Type
@@ -70,7 +89,10 @@ data Type =
   | Block Type
   | ComplexType PrimType
   | StrLit String
-  | WithFlam Type Type
+    -- | A struct with a flexible array member: the element type, and the
+    -- auxiliary type of the struct without its flexible array member (e.g.,
+    -- @S_Aux@)
+  | WithFlam Type Hs.Identifier
   | EquivStorable Type
     -- | 'HsBindgen.Runtime.Struct.IsStructViaReadRaw'
   | IsStructViaReadRaw Type

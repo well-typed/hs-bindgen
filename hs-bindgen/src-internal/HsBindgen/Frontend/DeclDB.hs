@@ -44,6 +44,7 @@ module HsBindgen.Frontend.DeclDB (
   , Use(..)
   , UseSoFar(..)
   , lookupUse
+  , useTarget
   , lookupDelayedMsgs
   , toList
   , lookupLoc
@@ -1021,6 +1022,13 @@ lookupUse :: C.DeclId -> DeclDB l p -> Maybe (Use l p)
 lookupUse declId db = lookupEntry declId db >>= \case
     Squashed _ target -> lookupEntry target.c db >>= useOf target.c
     entry             -> useOf declId entry
+
+-- | The declaration users of a declaration refer to: the squash target of a
+-- squashed typedef, the declaration itself otherwise
+useTarget :: C.DeclId -> DeclDB l p -> C.DeclId
+useTarget declId db = case lookupEntry declId db of
+    Just (Squashed _ target) -> target.c
+    _otherwise               -> declId
 
 -- | What users of a declaration with this entry refer to, if not squashed
 useOf :: C.DeclId -> Entry l p -> Maybe (Use l p)

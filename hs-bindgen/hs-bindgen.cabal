@@ -291,6 +291,7 @@ library internal
     HsBindgen.IR.C.PrettyPrinter
     HsBindgen.IR.C.RootDirective
     HsBindgen.IR.C.Type
+    HsBindgen.IR.DeclIdPair
     HsBindgen.IR.FunPtrInstance
     HsBindgen.IR.FunSig
     HsBindgen.IR.Hs

@@ -71,8 +71,11 @@ withOverride = \case
 --
 -- > instance GHC.Records.Compat.HasField "unwrapMyType" MyType CInt
 --
-hasFieldCompatDecs :: Hs.Identifier -> Hs.Newtype -> [Hs.Decl l]
-hasFieldCompatDecs ident nt =
+hasFieldCompatDecs ::
+     Hs.Type
+  -> Hs.Newtype
+  -> [Hs.Decl l]
+hasFieldCompatDecs parentType nt =
     [ Hs.DeclDefineInstance $
         Hs.DefineInstance {
               comment      = Nothing
@@ -81,9 +84,6 @@ hasFieldCompatDecs ident nt =
     | Inst.HasFieldCompat `elem` nt.instances
     ]
   where
-    parentType :: Hs.Type
-    parentType = Hs.TypRef ident
-
     hasFieldCompatDecl :: Hs.HasFieldCompatInstance
     hasFieldCompatDecl = Hs.HasFieldCompatInstance {
           parentType  = parentType
@@ -107,8 +107,11 @@ hasFieldCompatDecs ident nt =
 -- >   type CFieldType "unwrapMyType" MyType = CInt
 -- > instance GHC.Records.HasField "unwrapMyType" (Ptr MyType) (Ptr CInt)
 --
-hasFieldPtrDecs :: Hs.Identifier -> Hs.Newtype -> [Hs.Decl l]
-hasFieldPtrDecs ident nt = concat [
+hasFieldPtrDecs ::
+     Hs.Type
+  -> Hs.Newtype
+  -> [Hs.Decl l]
+hasFieldPtrDecs parentType nt = concat [
       [ Hs.DeclDefineInstance $
           Hs.DefineInstance {
               comment      = Nothing
@@ -125,9 +128,6 @@ hasFieldPtrDecs ident nt = concat [
       ]
     ]
   where
-    parentType :: Hs.Type
-    parentType = Hs.TypRef ident
-
     hasFieldPtrDecl :: Hs.HasFieldPtrInstance
     hasFieldPtrDecl = Hs.HasFieldPtrInstance{
           parentType = parentType

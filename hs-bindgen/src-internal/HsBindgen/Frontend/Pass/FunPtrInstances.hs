@@ -157,12 +157,12 @@ processImplicitField field =
 processTypedef :: C.Decl l Select -> C.Typedef Select -> M l ()
 processTypedef decl typedef = case typedef.typ of
     C.TypedefFun sig _hs ->
-      processOwn (HeadNewtype decl.id.hsIdent typedef.ann) sig
+      processOwn (HeadNewtype (NewtypeTypedef decl.id) typedef.ann) sig
     C.TypedefFunIndirect _indirections sig _insts (auxNames, _auxTypes) ->
       -- The auxiliary newtype is defined next to the typedef
       processOwn
         (HeadNewtype
-          (Hs.Identifier
+          (NewtypeAux $ Hs.Identifier
             decl.id.hsIdent.baseModule
             (Hs.demoteNs auxNames.typeConstr))
           auxNames.newtypeNames)
@@ -211,6 +211,11 @@ processFunType ::
   -> M l ()
 processFunType hd loc sig = do
     db <- asks (.db)
+    let funType :: FunType
+        funType = translateFunType (`DeclDB.useTarget` db) sig
+
+        key :: Hs.Type
+        key = funTypeHs funType
     when (isLocalInstance db hd (C.TypeFun sig)) $ do
       mSigOk <- classifyCached loc key funType
       forM_ mSigOk $ \sigOk ->
@@ -219,12 +224,6 @@ processFunType hd loc sig = do
               instances = FunPtrInstance{head = hd, sig = sigOk} : st.instances
             , seen      = Set.insert (hd, key) st.seen
             }
-  where
-    funType :: FunType
-    funType = translateFunType sig
-
-    key :: Hs.Type
-    key = funTypeHs funType
 
 -- | May this module define the instances with this head for the function type?
 --
@@ -254,10 +253,10 @@ isDefinedInCurrentModule db =
 -- @FunRes@.
 type FunType = FunSig (TranslatedTypeFunArg Select) (TranslatedTypes Select)
 
-translateFunType :: C.TypeFunSig Select -> FunType
-translateFunType = bimap
-    (\arg -> Translated{c = arg, hs = Translation.inContext Translation.FunArg arg})
-    (\res -> Translated{c = res, hs = Translation.inContext Translation.FunRes res})
+translateFunType :: Translation.UseTarget -> C.TypeFunSig Select -> FunType
+translateFunType useTarget = bimap
+    (\arg -> Translated{c = arg, hs = Translation.inContext useTarget Translation.FunArg arg})
+    (\res -> Translated{c = res, hs = Translation.inContext useTarget Translation.FunRes res})
 
 -- | The Haskell type of the function type, as in the instance head
 funTypeHs :: FunType -> Hs.Type
@@ -299,9 +298,11 @@ classify loc funType = do
          Int
       -> TranslatedTypeFunArg Select
       -> M l (Either FunPositionError (Either FunPosition FunPtrArg))
-    classifyArg i arg =
+    classifyArg i arg = do
+        db <- asks (.db)
         fmap direct <$>
-          classified loc pos (classifyArgPassingMethod pos arg.c.typ arg.hs)
+          classified loc pos
+            (classifyArgPassingMethod (`DeclDB.useTarget` db) pos arg.c.typ arg.hs)
       where
         pos :: FunPosition
         pos = argPosition i
@@ -314,9 +315,11 @@ classify loc funType = do
     classifyRes ::
          TranslatedTypes Select
       -> M l (Either FunPositionError (Either FunPosition FunPtrRes))
-    classifyRes res =
+    classifyRes res = do
+        db <- asks (.db)
         fmap direct <$>
-          classified loc FunPositionRes (classifyResPassingMethod res.c res.hs)
+          classified loc FunPositionRes
+            (classifyResPassingMethod (`DeclDB.useTarget` db) res.c res.hs)
       where
         direct :: ResPassingMethod Select -> Either FunPosition FunPtrRes
         direct = \case

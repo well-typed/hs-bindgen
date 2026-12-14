@@ -418,11 +418,8 @@ translateType' mCurrentBase = go
     go :: Hs.Type -> ClosedType
     go = \case
       Hs.PrimType t           -> translateHsPrimType t
-      Hs.TypRef ident
-        | Just currentBase <- mCurrentBase
-        , ident.baseModule /= currentBase -> TRef (RefLocal ident)
-        | otherwise ->
-            TCon (Hs.assertNs (Proxy @Hs.NsTypeConstr) ident.name)
+      Hs.TypRef pair           -> ref pair.hsIdent
+      Hs.TypAux ident          -> ref ident
       Hs.ConstArray n t        -> tBindgenGlobal ConstantArray_type `TApp` TLit n `TApp` go t
       Hs.IncompleteArray t     -> tBindgenGlobal IncompleteArray_type `TApp` go t
       Hs.PtrArrayElem t        -> tBindgenGlobal Foreign_Ptr_type `TApp` (tBindgenGlobal IsArray_Elem `TApp` go t)
@@ -438,10 +435,16 @@ translateType' mCurrentBase = go
       Hs.Block t               -> tBindgenGlobal Block_type `TApp` go t
       Hs.ComplexType t         -> TApp (tBindgenGlobal Complex_type) (go (Hs.PrimType t))
       Hs.StrLit s              -> TStrLit s
-      Hs.WithFlam x y          ->
-        TApp (TApp (tBindgenGlobal Flam_WithFlam_type) (go x)) (go y)
+      Hs.WithFlam x aux        ->
+        TApp (TApp (tBindgenGlobal Flam_WithFlam_type) (go x)) (ref aux)
       Hs.EquivStorable t       -> TApp (tBindgenGlobal EquivStorable_type) (go t)
       Hs.IsStructViaReadRaw t  -> TApp (tBindgenGlobal IsStructViaReadRaw_type) (go t)
+
+    ref :: Hs.Identifier -> ClosedType
+    ref ident
+      | Just currentBase <- mCurrentBase
+      , ident.baseModule /= currentBase = TRef (RefLocal ident)
+      | otherwise = TCon (Hs.assertNs (Proxy @Hs.NsTypeConstr) ident.name)
 
 {-------------------------------------------------------------------------------
   FFI types

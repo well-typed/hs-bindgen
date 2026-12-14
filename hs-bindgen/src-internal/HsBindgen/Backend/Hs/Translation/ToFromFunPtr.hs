@@ -84,7 +84,7 @@ forInstance currentBase inst = concat [
     instHead :: Hs.Type
     instHead = case inst.head of
       HeadFunType        -> funType
-      HeadNewtype ident _ -> Hs.TypRef ident
+      HeadNewtype nt _    -> funPtrNewtypeType nt
 
     importFor :: ImportFor
     importFor = case inst.head of
@@ -103,9 +103,9 @@ forInstance currentBase inst = concat [
           funTypeName "ToFunPtr"
         , funTypeName "FromFunPtr"
         )
-      HeadNewtype ident _ -> (
-          locallyUnique $ "to"   <> Text.unpack ident.name.text
-        , locallyUnique $ "from" <> Text.unpack ident.name.text
+      HeadNewtype nt _ -> (
+          locallyUnique $ "to"   <> Text.unpack (funPtrNewtypeIdent nt).name.text
+        , locallyUnique $ "from" <> Text.unpack (funPtrNewtypeIdent nt).name.text
         )
 
     funTypeName :: String -> UniqueSymbol

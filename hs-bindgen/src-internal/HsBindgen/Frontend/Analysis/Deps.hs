@@ -4,7 +4,6 @@
 -- Intended for unqualified import.
 module HsBindgen.Frontend.Analysis.Deps (
     depsOfDecl
-  , depsOfDeclWith
     -- * Structs and unions
   , depsOfStruct
   , depsOfUnion

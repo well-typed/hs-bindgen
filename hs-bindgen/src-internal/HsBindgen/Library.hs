@@ -454,8 +454,8 @@ planLibrary config placement tu insts = do
             unitInstances :: [FunPtrInstance]
             unitInstances = [
                 inst
-              | inst@FunPtrInstance{head = HeadNewtype ident _} <- insts
-              , ident.baseModule == base
+              | inst@FunPtrInstance{head = HeadNewtype nt _} <- insts
+              , (funPtrNewtypeIdent nt).baseModule == base
               ]
 
             squashedIn :: Map C.DeclId (RealPath, Hs.Name Hs.NsTypeConstr)
