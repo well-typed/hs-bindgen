@@ -11,7 +11,7 @@ import Data.Functor ((<&>))
 import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.DelayedMsg
-import HsBindgen.Frontend.Pass.MangleNames.IsPass (AuxNames (..), MangleNames)
+import HsBindgen.Frontend.Pass.MangleNames.IsPass (MangleNames, auxIdentifier)
 import HsBindgen.Frontend.Pass.TranslateTypes.Error
 import HsBindgen.Frontend.Pass.TranslateTypes.FFIType qualified as FFIType
 import HsBindgen.Frontend.Pass.TranslateTypes.IsPass
@@ -32,7 +32,6 @@ import HsBindgen.IR.FunSig
 import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.IR.Pass
 import HsBindgen.IR.Translation
-import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
 
@@ -172,9 +171,8 @@ processIndirectField field = do
 
 processTypedef :: C.Typedef MangleNames -> DM l (C.Typedef TranslateTypes)
 processTypedef typedef = do
-    -- The auxiliary newtype is defined next to the typedef
-    baseModule <- asks (.declIdPair.hsIdent.baseModule)
-    (typ', hs) <- translate baseModule
+    typedefIdent <- asks (.declIdPair.hsIdent)
+    (typ', hs) <- translate typedefIdent
     registerSugarInfoM $ Sugar hs
     pure C.Typedef{
         typ = typ'
@@ -184,18 +182,17 @@ processTypedef typedef = do
   where
     -- | The type of the typedef, and the type the newtype wraps
     translate ::
-         Hs.BaseModuleName
+         Hs.Identifier -- ^ The typedef
       -> DM l (C.TypedefType TranslateTypes, Hs.Type)
-    translate baseModule = case typedef.typ of
+    translate typedefIdent = case typedef.typ of
       C.TypedefFun sig NoAnn -> do
         hsFun <- topLevel (C.TypeFun sig)
         pure (C.TypedefFun (C.coerceTypeFunSig sig) hsFun, hsFun)
       C.TypedefFunIndirect indirections sig InstancesNotResolved auxNames -> do
         auxHs <- topLevel (C.TypeFun sig)
-        let auxIdent = Hs.Identifier baseModule (Hs.demoteNs auxNames.typeConstr)
-            mainHs   = Translation.indirectionsType indirections $
-              Hs.TypAux auxIdent
-            types    = AuxTypes{
+        let mainHs = Translation.indirectionsType indirections $
+              Hs.TypAux (auxIdentifier typedefIdent auxNames)
+            types  = AuxTypes{
                 funType  = auxHs
               , mainType = mainHs
               }

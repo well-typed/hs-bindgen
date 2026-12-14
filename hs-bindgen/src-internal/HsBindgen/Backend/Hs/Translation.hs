@@ -157,14 +157,14 @@ generateDecs uniqueId baseModuleName sugars funPtrNewtypes decl =
       C.DeclTypedef typedef -> withCategory CType $
         case typedef.typ of
           C.TypedefFun _sig hs ->
-            typedefDecs sugars funPtrNewtypes
+            typedefDecs sugars funPtrNewtypes (NewtypeTypedef decl.id)
               (typedefOrigin decl typedef spec) (mkHaddocks decl)
               typedef.names typedef.instances hs
           C.TypedefFunIndirect _indirections _sig auxInsts (auxNames, auxTypes) ->
             typedefFunTypeIndirectionDecs sugars funPtrNewtypes decl typedef
               auxNames auxTypes auxInsts spec
           C.TypedefOther typ ->
-            typedefDecs sugars funPtrNewtypes
+            typedefDecs sugars funPtrNewtypes (NewtypeTypedef decl.id)
               (typedefOrigin decl typedef spec) (mkHaddocks decl)
               typedef.names typedef.instances typ.hs
       C.DeclOpaque opaque -> withCategory CType $
@@ -478,13 +478,14 @@ typedefOrigin decl typedef spec = Origin.Decl{
 typedefDecs ::
      SugarInfos
   -> FunPtrNewtypes
+  -> FunPtrNewtype      -- ^ The newtype to generate
   -> Origin.Decl Origin.Newtype
   -> Maybe HsDoc.Comment
   -> NewtypeNames
   -> Set Inst.TypeClass -- ^ Instances computed by @ResolveInstances@
   -> Hs.Type            -- ^ The type the newtype wraps
   -> [Hs.Decl l]
-typedefDecs sugars funPtrNewtypes origin comment names annotation hsType =
+typedefDecs sugars funPtrNewtypes self origin comment names annotation hsType =
     aux newtypeDec
   where
     newtypeDec :: Hs.Newtype
@@ -515,13 +516,10 @@ typedefDecs sugars funPtrNewtypes origin comment names annotation hsType =
     newtypeName = Hs.assertNs (Proxy @Hs.NsTypeConstr) newtypeIdent.name
 
     newtypeIdent :: Hs.Identifier
-    newtypeIdent = origin.id.hsIdent
+    newtypeIdent = funPtrNewtypeIdent self
 
     newtypeType :: Hs.Type
-    newtypeType = case origin.kind of
-      -- The auxiliary newtype borrows the 'C.DeclId' of the typedef
-      Origin.Aux -> Hs.TypAux newtypeIdent
-      _otherwise -> Hs.TypRef origin.id
+    newtypeType = funPtrNewtypeType self
 
     -- The instances themselves are generated at the end of the module
     hasFunPtrInstances :: Bool
@@ -561,10 +559,11 @@ typedefFunTypeIndirectionDecs ::
   -> [Hs.Decl l]
 typedefFunTypeIndirectionDecs
   sugars funPtrNewtypes origDecl origTypedef auxNames auxTypes auxInsts origSpec =
-       typedefDecs sugars funPtrNewtypes auxOrigin
+       typedefDecs sugars funPtrNewtypes
+         (NewtypeAux $ auxIdentifier origDecl.id.hsIdent auxNames) auxOrigin
          (mkHaddocksAux origDecl) auxNames.newtypeNames auxInsts
          auxTypes.funType
-    ++ typedefDecs sugars funPtrNewtypes
+    ++ typedefDecs sugars funPtrNewtypes (NewtypeTypedef origDecl.id)
          (typedefOrigin origDecl origTypedef origSpec)
          (mkHaddocks origDecl) origTypedef.names origTypedef.instances
          auxTypes.mainType
@@ -572,20 +571,9 @@ typedefFunTypeIndirectionDecs
     auxOrigin :: Origin.Decl Origin.Newtype
     auxOrigin = Origin.Decl{
           info = origDecl.info
-        , id   = auxDeclIdPair
+        , id   = origDecl.id
         , kind = Origin.Aux
         , spec = auxSpec
-        }
-
-    -- TODO <https://github.com/well-typed/hs-bindgen/issues/1379>
-    -- The name of this auxiliary type should be configurable.
-    auxDeclIdPair :: DeclIdPair
-    auxDeclIdPair = DeclIdPair{
-          cName  = origDecl.id.cName
-          -- Still refer to the /original/ C decl...?
-        , hsIdent = Hs.Identifier
-            origDecl.id.hsIdent.baseModule
-            (Hs.demoteNs auxNames.typeConstr)
         }
 
     -- TODO <https://github.com/well-typed/hs-bindgen/issues/1379>

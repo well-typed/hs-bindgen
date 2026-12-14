@@ -58,7 +58,8 @@ data Newtype =
     -- | Auxiliary newtype of a typedef with a function type behind
     -- indirections
     --
-    -- Carries no declaration: the newtype has no C counterpart.
+    -- Carries no declaration: the newtype has no C counterpart. The 'id' of
+    -- the origin is that of the typedef.
   | Aux
   | Macro   (TranslatedMacroType Final)
 

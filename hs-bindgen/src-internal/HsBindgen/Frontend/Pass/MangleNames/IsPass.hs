@@ -5,6 +5,7 @@ module HsBindgen.Frontend.Pass.MangleNames.IsPass (
   , FlamNames(..)
   , NewtypeNames(..)
   , AuxNames(..)
+  , auxIdentifier
   , IndirectFieldNames(..)
     -- * Trace messages
   , MangleNamesMsg(..)
@@ -18,6 +19,7 @@ import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass
 import HsBindgen.Frontend.Pass.TypecheckMacros.IsPass
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
+import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.IR.Pass
 import HsBindgen.IR.Translation
 import HsBindgen.Language.Haskell qualified as Hs
@@ -120,6 +122,18 @@ data AuxNames = AuxNames {
     , newtypeNames :: NewtypeNames
     }
   deriving stock (Show, Eq, Ord, Generic)
+
+-- | Identifier of the auxiliary newtype of a typedef
+--
+-- The auxiliary newtype is defined next to the typedef.
+auxIdentifier ::
+     Hs.Identifier -- ^ The typedef
+  -> AuxNames
+  -> Hs.Identifier
+auxIdentifier typedef names = Hs.Identifier{
+      baseModule = typedef.baseModule
+    , name       = Hs.demoteNs names.typeConstr
+    }
 
 -- | Names for Haskell code generation for indirect fields
 --

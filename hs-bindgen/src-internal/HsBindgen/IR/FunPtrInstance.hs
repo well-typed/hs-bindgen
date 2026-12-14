@@ -35,11 +35,14 @@ data FunPtrHead =
   | HeadNewtype FunPtrNewtype NewtypeNames
   deriving stock (Show, Eq, Ord)
 
--- | A newtype around a function type
+-- | The newtype of a typedef, or its auxiliary newtype
+--
+-- A 'FunPtrHead' names one around a function type; the backend also names
+-- with it the newtype of a typedef of any other type.
 data FunPtrNewtype =
-    -- | The newtype of a typedef of a function type (@typedef void F(T)@)
+    -- | The newtype of the typedef itself (@typedef void F(T)@)
     NewtypeTypedef DeclIdPair
-    -- | The @_Aux@ newtype of a typedef of a pointer to one
+    -- | The @_Aux@ newtype of a typedef of a pointer to a function type
     -- (@typedef void (*F)(T)@)
   | NewtypeAux Hs.Identifier
   deriving stock (Show, Eq, Ord)

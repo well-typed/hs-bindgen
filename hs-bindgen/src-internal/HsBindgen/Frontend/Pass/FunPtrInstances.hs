@@ -32,7 +32,7 @@ import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.FunPtrInstances.IsPass
 import HsBindgen.Frontend.Pass.FunPtrInstances.IsPass.Msg
-import HsBindgen.Frontend.Pass.MangleNames.IsPass (AuxNames (..))
+import HsBindgen.Frontend.Pass.MangleNames.IsPass (AuxNames (..), auxIdentifier)
 import HsBindgen.Frontend.Pass.Select.IsPass
 import HsBindgen.Frontend.Pass.TranslateTypes.Error (FunPositionError)
 import HsBindgen.Frontend.Pass.TranslateTypes.FFIType qualified as FFIType
@@ -52,7 +52,6 @@ import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.IR.Pass
 import HsBindgen.IR.PassingMethod
 import HsBindgen.IR.Translation
-import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Util.Tracer (withCallStack)
 
 {-------------------------------------------------------------------------------
@@ -159,12 +158,9 @@ processTypedef decl typedef = case typedef.typ of
     C.TypedefFun sig _hs ->
       processOwn (HeadNewtype (NewtypeTypedef decl.id) typedef.ann) sig
     C.TypedefFunIndirect _indirections sig _insts (auxNames, _auxTypes) ->
-      -- The auxiliary newtype is defined next to the typedef
       processOwn
         (HeadNewtype
-          (NewtypeAux $ Hs.Identifier
-            decl.id.hsIdent.baseModule
-            (Hs.demoteNs auxNames.typeConstr))
+          (NewtypeAux $ auxIdentifier decl.id.hsIdent auxNames)
           auxNames.newtypeNames)
         sig
     -- Function types occur only behind references
