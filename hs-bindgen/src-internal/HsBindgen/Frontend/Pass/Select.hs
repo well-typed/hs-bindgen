@@ -24,6 +24,8 @@ import HsBindgen.Frontend.MacroFallback (FallbackMacro (..))
 import HsBindgen.Frontend.Pass.MangleNames.Error (MangleNamesError (..),
                                                   MangleNamesResolutionError (..))
 import HsBindgen.Frontend.Pass.Parse.Msg
+import HsBindgen.Frontend.Pass.ResolveInstances.Error (RefError (..),
+                                                       ResolveInstancesError (..))
 import HsBindgen.Frontend.Pass.ResolveInstances.IsPass (ResolveInstances)
 import HsBindgen.Frontend.Pass.Select.IsPass
 import HsBindgen.Frontend.Pass.TranslateTypes.TranslatedMacro (TranslatedMacro (TMacroRaw))
@@ -535,21 +537,30 @@ getDelayedMsgsSelectionRoots getTransitiveSelectability declDB roots =
           , msg = SelectConflict
           }
 
-    -- A dependency without a Haskell name is unusable or not selected, and
-    -- the message on the missing transitive dependencies reports it.
+    -- A dependency without a Haskell name, or one whose instances we cannot
+    -- resolve, is unusable or not selected, and the message on the missing
+    -- transitive dependencies reports it.
     --
     -- TODO <https://github.com/well-typed/hs-bindgen/issues/2326>
-    -- Remove once name mangling gives its own reason for a dependency without
-    -- a Haskell name.
+    -- Remove the name-mangling case once name mangling gives its own reason
+    -- for a dependency without a Haskell name.
     isExplainedByDependency :: C.DeclId -> UnusableReason -> Bool
     isExplainedByDependency declId = \case
       PassFailed (MangleNamesFailed (MangleNamesResolutionError
         (ResolveNamesUnderlyingDeclNotMangled dep _))) ->
+          isTransitivelyUnselectableBy dep
+      PassFailed (ResolveInstancesFailed ResolveInstancesError{
+          reason = RefUnavailable dep
+        }) ->
+          isTransitivelyUnselectableBy dep
+      _otherReason ->
+        False
+      where
+        isTransitivelyUnselectableBy :: C.DeclId -> Bool
+        isTransitivelyUnselectableBy dep =
           case getTransitiveSelectability declId of
             TransitivelyUnselectable reasons -> Map.member dep reasons
             TransitivelySelectable           -> False
-      _otherReason ->
-        False
 
 getDelayedMsgsAdditionalSelectedTransDeps ::
      forall l. HasCallStack
@@ -647,14 +658,15 @@ getBugMsgsNotActive declDB =
 isDroppedMacro :: SelectMsg -> Bool
 isDroppedMacro = \case
     SelectUnusable reason -> case reason of
-      PassFailed MacroFailed{}          -> True
+      PassFailed MacroFailed{}            -> True
       -- A parse failure counts as a dropped macro iff it is a macro parse
       -- failure.
-      ParseFailed p                     -> isMacroParseFailure p
-      NotAttempted{}                    -> False
-      PassFailed MangleNamesFailed{}    -> False
-      PassFailed TranslateTypesFailed{} -> False
-    _otherwise                          -> False
+      ParseFailed p                       -> isMacroParseFailure p
+      NotAttempted{}                      -> False
+      PassFailed MangleNamesFailed{}      -> False
+      PassFailed TranslateTypesFailed{}   -> False
+      PassFailed ResolveInstancesFailed{} -> False
+    _otherwise                            -> False
   where
     isMacroParseFailure :: DelayedParseMsg -> Bool
     isMacroParseFailure = \case

@@ -249,8 +249,8 @@ library internal
     HsBindgen.Frontend.Pass.ResolveBindingSpecs
     HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass
     HsBindgen.Frontend.Pass.ResolveInstances
+    HsBindgen.Frontend.Pass.ResolveInstances.Error
     HsBindgen.Frontend.Pass.ResolveInstances.IsPass
-    HsBindgen.Frontend.Pass.ResolveInstances.IsPass.Msg
     HsBindgen.Frontend.Pass.ResolveInstances.Resolve
     HsBindgen.Frontend.Pass.Select
     HsBindgen.Frontend.Pass.Select.IsPass

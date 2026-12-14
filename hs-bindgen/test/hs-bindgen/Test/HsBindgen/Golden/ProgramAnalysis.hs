@@ -61,6 +61,7 @@ testCases = [
     , test_unusable_delayed_msgs
     , test_unusable_reports_deps
     , test_global_unusable_type
+    , test_unusable_needs_shape_users
     ]
 
 {-------------------------------------------------------------------------------
@@ -726,4 +727,45 @@ test_global_unusable_type =
     declsWithMsgs = [
           ("struct badGlobal", "parse")
         , ("badGlobal"       , "transitivity")
+        ]
+
+-- | A user that needs the shape of an unusable declaration fails to mangle; a
+-- user that needs the shape of that user fails instance resolution, also when
+-- it refers to it by a squashed typedef. Each reports its unusable transitive
+-- dependencies, not its own failure.
+test_unusable_needs_shape_users :: TestCase
+test_unusable_needs_shape_users =
+    testTraceMulti "program-analysis/unusable_needs_shape_users" declsWithMsgs $ \case
+      MatchDelayed name (ParseUnsupportedFloatType UnsupportedLongDouble) ->
+        Just $ Expected (name, "parse")
+      MatchSelect name@"struct direct" (MatchTransMissing [
+          MatchTransUnusable (UnusableDecl _ ParseFailed{})
+        ]) ->
+        Just $ Expected (name, "transitivity")
+      MatchSelect name (MatchTransMissing [
+          MatchTransUnusable (UnusableDecl _ (PassFailed MangleNamesFailed{}))
+        , MatchTransUnusable (UnusableDecl _ ParseFailed{})
+        ]) | name `elem` ["struct indirect", "struct squashed"] ->
+        Just $ Expected (name, "transitivity")
+      MatchSelect name (MatchTransMissing [
+          MatchTransUnusable (UnusableDecl _ (PassFailed MangleNamesFailed{}))
+        , MatchTransUnusable (UnusableDecl _ (PassFailed ResolveInstancesFailed{}))
+        , MatchTransUnusable (UnusableDecl _ ParseFailed{})
+        ]) | name `elem` ["squashed", "struct via_squashed", "struct by_pointer"] ->
+        Just $ Expected (name, "transitivity")
+      -- Explained by the unusable transitive dependencies
+      MatchPassFailed _ ResolveInstancesFailed{} ->
+        Just Unexpected
+      _otherwise ->
+        Nothing
+  where
+    declsWithMsgs :: [(C.DeclName, String)]
+    declsWithMsgs = [
+          ("struct unsupported" , "parse")
+        , ("struct direct"      , "transitivity")
+        , ("struct indirect"    , "transitivity")
+        , ("struct squashed"    , "transitivity")
+        , ("squashed"           , "transitivity")
+        , ("struct via_squashed", "transitivity")
+        , ("struct by_pointer"  , "transitivity")
         ]
