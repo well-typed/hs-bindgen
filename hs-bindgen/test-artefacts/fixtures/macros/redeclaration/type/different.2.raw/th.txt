@@ -1,0 +1,174 @@
+-- addDependentFile test-artefacts/headers/golden/macros/redeclaration/type/different.h
+-- #include <macros/redeclaration/type/different.h>
+-- void hs_bindgen_9e6b4e8abee970b4 (
+--   signed int arg1
+-- )
+-- {
+--   (foo)(arg1);
+-- }
+-- void hs_bindgen_b22732ea9f910754 (
+--   char arg1
+-- )
+-- {
+--   (bar)(arg1);
+-- }
+-- void hs_bindgen_c8af374a11669061 (
+--   signed int arg1
+-- )
+-- {
+--   (foo)(arg1);
+-- }
+-- void hs_bindgen_16d1916b19aff123 (
+--   char arg1
+-- )
+-- {
+--   (bar)(arg1);
+-- }
+-- /* test_macrosredeclarationtypediff_Example_get_foo */
+-- __attribute__ ((const))
+-- void (*hs_bindgen_a976d5d6638290db (void)) (
+--   signed int arg1
+-- )
+-- {
+--   return &foo;
+-- }
+-- /* test_macrosredeclarationtypediff_Example_get_bar */
+-- __attribute__ ((const))
+-- void (*hs_bindgen_daae2c5cfe1f98ac (void)) (
+--   char arg1
+-- )
+-- {
+--   return &bar;
+-- }
+-- __unique:__ @test_macrosredeclarationtypediff_Example_Safe_foo@
+foreign import ccall safe "hs_bindgen_9e6b4e8abee970b4" hs_bindgen_9e6b4e8abee970b4_base ::
+    CInt
+ -> IO ()
+-- __unique:__ @test_macrosredeclarationtypediff_Example_Safe_foo@
+hs_bindgen_9e6b4e8abee970b4 :: CInt -> IO ()
+-- __unique:__ @test_macrosredeclarationtypediff_Example_Safe_foo@
+hs_bindgen_9e6b4e8abee970b4 = \x_0 -> hs_bindgen_9e6b4e8abee970b4_base (toFFIType x_0)
+{-| __C declaration:__ @foo@
+
+    __defined at:__ @macros\/redeclaration\/type\/different.h 3:6@
+
+    __exported by:__ @macros\/redeclaration\/type\/different.h@
+-}
+foo_safe :: CInt -> IO ()
+{-| __C declaration:__ @foo@
+
+    __defined at:__ @macros\/redeclaration\/type\/different.h 3:6@
+
+    __exported by:__ @macros\/redeclaration\/type\/different.h@
+-}
+foo_safe = hs_bindgen_9e6b4e8abee970b4
+-- __unique:__ @test_macrosredeclarationtypediff_Example_Safe_bar@
+foreign import ccall safe "hs_bindgen_b22732ea9f910754" hs_bindgen_b22732ea9f910754_base ::
+    CChar
+ -> IO ()
+-- __unique:__ @test_macrosredeclarationtypediff_Example_Safe_bar@
+hs_bindgen_b22732ea9f910754 :: CChar -> IO ()
+-- __unique:__ @test_macrosredeclarationtypediff_Example_Safe_bar@
+hs_bindgen_b22732ea9f910754 = \x_0 -> hs_bindgen_b22732ea9f910754_base (toFFIType x_0)
+{-| __C declaration:__ @bar@
+
+    __defined at:__ @macros\/redeclaration\/type\/different.h 5:6@
+
+    __exported by:__ @macros\/redeclaration\/type\/different.h@
+-}
+bar_safe :: CChar -> IO ()
+{-| __C declaration:__ @bar@
+
+    __defined at:__ @macros\/redeclaration\/type\/different.h 5:6@
+
+    __exported by:__ @macros\/redeclaration\/type\/different.h@
+-}
+bar_safe = hs_bindgen_b22732ea9f910754
+-- __unique:__ @test_macrosredeclarationtypediff_Example_Unsafe_foo@
+foreign import ccall unsafe "hs_bindgen_c8af374a11669061" hs_bindgen_c8af374a11669061_base ::
+    CInt
+ -> IO ()
+-- __unique:__ @test_macrosredeclarationtypediff_Example_Unsafe_foo@
+hs_bindgen_c8af374a11669061 :: CInt -> IO ()
+-- __unique:__ @test_macrosredeclarationtypediff_Example_Unsafe_foo@
+hs_bindgen_c8af374a11669061 = \x_0 -> hs_bindgen_c8af374a11669061_base (toFFIType x_0)
+{-| __C declaration:__ @foo@
+
+    __defined at:__ @macros\/redeclaration\/type\/different.h 3:6@
+
+    __exported by:__ @macros\/redeclaration\/type\/different.h@
+-}
+foo_unsafe :: CInt -> IO ()
+{-| __C declaration:__ @foo@
+
+    __defined at:__ @macros\/redeclaration\/type\/different.h 3:6@
+
+    __exported by:__ @macros\/redeclaration\/type\/different.h@
+-}
+foo_unsafe = hs_bindgen_c8af374a11669061
+-- __unique:__ @test_macrosredeclarationtypediff_Example_Unsafe_bar@
+foreign import ccall unsafe "hs_bindgen_16d1916b19aff123" hs_bindgen_16d1916b19aff123_base ::
+    CChar
+ -> IO ()
+-- __unique:__ @test_macrosredeclarationtypediff_Example_Unsafe_bar@
+hs_bindgen_16d1916b19aff123 :: CChar -> IO ()
+-- __unique:__ @test_macrosredeclarationtypediff_Example_Unsafe_bar@
+hs_bindgen_16d1916b19aff123 = \x_0 -> hs_bindgen_16d1916b19aff123_base (toFFIType x_0)
+{-| __C declaration:__ @bar@
+
+    __defined at:__ @macros\/redeclaration\/type\/different.h 5:6@
+
+    __exported by:__ @macros\/redeclaration\/type\/different.h@
+-}
+bar_unsafe :: CChar -> IO ()
+{-| __C declaration:__ @bar@
+
+    __defined at:__ @macros\/redeclaration\/type\/different.h 5:6@
+
+    __exported by:__ @macros\/redeclaration\/type\/different.h@
+-}
+bar_unsafe = hs_bindgen_16d1916b19aff123
+-- __unique:__ @test_macrosredeclarationtypediff_Example_get_foo@
+foreign import ccall unsafe "hs_bindgen_a976d5d6638290db" hs_bindgen_a976d5d6638290db_base ::
+    IO (FunPtr Void)
+-- __unique:__ @test_macrosredeclarationtypediff_Example_get_foo@
+hs_bindgen_a976d5d6638290db :: IO (FunPtr (CInt -> IO ()))
+-- __unique:__ @test_macrosredeclarationtypediff_Example_get_foo@
+hs_bindgen_a976d5d6638290db = fmap fromFFIType hs_bindgen_a976d5d6638290db_base
+{-# NOINLINE foo_funptr #-}
+{-| __C declaration:__ @foo@
+
+    __defined at:__ @macros\/redeclaration\/type\/different.h 3:6@
+
+    __exported by:__ @macros\/redeclaration\/type\/different.h@
+-}
+foo_funptr :: FunPtr (CInt -> IO ())
+{-| __C declaration:__ @foo@
+
+    __defined at:__ @macros\/redeclaration\/type\/different.h 3:6@
+
+    __exported by:__ @macros\/redeclaration\/type\/different.h@
+-}
+foo_funptr = unsafePerformIO hs_bindgen_a976d5d6638290db
+-- __unique:__ @test_macrosredeclarationtypediff_Example_get_bar@
+foreign import ccall unsafe "hs_bindgen_daae2c5cfe1f98ac" hs_bindgen_daae2c5cfe1f98ac_base ::
+    IO (FunPtr Void)
+-- __unique:__ @test_macrosredeclarationtypediff_Example_get_bar@
+hs_bindgen_daae2c5cfe1f98ac :: IO (FunPtr (CChar -> IO ()))
+-- __unique:__ @test_macrosredeclarationtypediff_Example_get_bar@
+hs_bindgen_daae2c5cfe1f98ac = fmap fromFFIType hs_bindgen_daae2c5cfe1f98ac_base
+{-# NOINLINE bar_funptr #-}
+{-| __C declaration:__ @bar@
+
+    __defined at:__ @macros\/redeclaration\/type\/different.h 5:6@
+
+    __exported by:__ @macros\/redeclaration\/type\/different.h@
+-}
+bar_funptr :: FunPtr (CChar -> IO ())
+{-| __C declaration:__ @bar@
+
+    __defined at:__ @macros\/redeclaration\/type\/different.h 5:6@
+
+    __exported by:__ @macros\/redeclaration\/type\/different.h@
+-}
+bar_funptr = unsafePerformIO hs_bindgen_daae2c5cfe1f98ac
