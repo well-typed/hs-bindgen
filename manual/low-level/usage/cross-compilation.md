@@ -549,10 +549,12 @@ the include path, but pkg-config in a typical cross setup is not
 target-aware -- it either fails or returns host paths -- so the preprocessing
 fails with `zlib.h: No such file or directory`.
 
-The simplest fix is to make the target zlib's headers visible to all
-packages:
+The simplest fix is to build `zlib` without pkg-config and make the target
+zlib's headers visible to all packages:
 
 ```cabal
+constraints: zlib -pkg-config
+
 package *
   extra-include-dirs: /path/to/target/zlib/include
   extra-lib-dirs:     /path/to/target/zlib/lib
@@ -653,10 +655,11 @@ would be architecturally wrong if the header started using `<stdint.h>` etc.
 ### Working example
 
 The [cross-compilation example][example:cross-compilation] ships both modes
-side-by-side. Phase 4 of `generate-and-run.sh` cross-builds and runs the TH
-executable under QEMU; on success the output reports the target struct sizes
+side-by-side. Phase 4 of `generate-and-run.sh --th` cross-builds and runs the
+TH executable under QEMU; on success the output reports the target struct sizes
 from the TH splice next to the same values measured by `hsc2hs`, and the two
-columns match.
+columns match. Phase 4 does not currently build; "TH mode" in the example's
+README says why.
 
 ### Troubleshooting
 

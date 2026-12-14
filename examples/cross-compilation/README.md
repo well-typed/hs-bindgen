@@ -12,7 +12,8 @@ This example demonstrates:
 ```bash
 cd examples/cross-compilation
 nix develop
-./generate-and-run.sh
+./generate-and-run.sh         # phases 1-3
+./generate-and-run.sh --th    # also phase 4 (TH mode; currently fails)
 ```
 
 ## Prerequisites
@@ -61,7 +62,8 @@ needs.
 
 ## What the script does
 
-`generate-and-run.sh` runs a four-phase pipeline:
+`generate-and-run.sh` runs a four-phase pipeline; phase 4 runs only with
+`--th` (see [TH mode](#th-mode) under known issues):
 
 1. **Build C library** -- cross-compile `arch_types.c` for aarch64 using
    Nix's cross-compiling Clang wrapper.
@@ -98,7 +100,7 @@ because `long` and pointer sizes differ.
 
 ## TH-mode cross-compilation
 
-Phase 4 of `generate-and-run.sh` builds a second executable
+Phase 4 of `generate-and-run.sh --th` builds a second executable
 (`cross-compilation-aarch64-th`) that uses hs-bindgen in Template Haskell
 mode. Compared to preprocess mode, TH mode has additional requirements:
 
@@ -111,8 +113,9 @@ mode. Compared to preprocess mode, TH mode has additional requirements:
   `LD_LIBRARY_PATH` accordingly.
 - **Two transitive cross-deps need scoped workarounds**, both applied just
   for Phase 4:
-  - `zlib`: pkg-config in this cross setup is not target-aware; add the target
-    zlib's include dir to `package *` so the cross-CC finds the header. (The
+  - `zlib`: pkg-config in this cross setup is not target-aware; build `zlib`
+    with `-pkg-config` and add the target zlib's include dir to `package *`
+    so the cross-CC finds the header. (The
     `+bundled-c-zlib` flag is an alternative if you don't have a target
     zlib's headers handy.)
   - `libclang-bindings`: place a tiny `llvm-config` stub that returns
@@ -155,6 +158,45 @@ therefore to run `hs-bindgen-cli` on the host to generate `.hs` sources
 `libclang` out of the cross-compiled output.
 
 ## Known issues and workarounds
+
+### TH mode
+
+Phase 4 does not currently build, so it runs only with `--th`, and CI
+does not run it. Cross-building `hs-bindgen` for the target fails in two
+of its dependencies:
+
+- `libclang-bindings` 0.2.0.0: its configure script runs a program linked
+  against `libclang` to determine the `libclang` version, which fails with
+  "Exec format error" when cross-compiling. "Determine the libclang
+  version when cross-compiling" (well-typed/libclang-bindings#95) fixes
+  this.
+- `language-c`: cabal builds its build tools `alex` and `happy` with the
+  cross-GHC, as it builds all `build-tool-depends`, so the resulting
+  aarch64 executables cannot run on the build host:
+
+  ```
+  .../bin/alex: createProcess: posix_spawnp: invalid argument (Exec format error)
+  ```
+
+### System pkg-config
+
+`nix develop` keeps the host's `PATH`, so on a distribution other than
+NixOS (e.g., Ubuntu) cabal finds `/usr/bin/pkg-config` and the system's
+`.pc` files. The Hackage `zlib` package then keeps its automatic
+`+pkg-config` flag, and cabal, which runs pkg-config with
+`PKG_CONFIG_ALLOW_SYSTEM_LIBS=1`, adds `-L/usr/lib/x86_64-linux-gnu` ahead
+of the library directories of the GHC RTS. Linking `zlib`'s hsc2hs
+helper then picks up the system's `libdw` and `libelf` instead of those
+from Nix, and running it fails:
+
+```
+Stream_hsc_make: error while loading shared libraries: libzstd.so.1:
+cannot open shared object file: No such file or directory
+```
+
+The script therefore builds `zlib` with `-pkg-config` in Phase 2 and
+Phase 4; `zlib` then links `-lz` from the library directories of the
+Nix shell (Phase 2) or the target zlib (Phase 4).
 
 ### LLVM ARM32 crash (GHC 9.10+)
 

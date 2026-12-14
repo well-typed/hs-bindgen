@@ -6,15 +6,27 @@
 #   Phase 1: Build C library for aarch64
 #   Phase 2: Generate Haskell bindings for aarch64 (preprocess mode)
 #   Phase 3: Cross-compile and run preprocess-mode executable under QEMU
-#   Phase 4: Cross-compile and run TH-mode executable under QEMU
+#   Phase 4: Cross-compile and run TH-mode executable under QEMU (only with
+#            --th; it currently fails, see "TH mode" in the README)
 #
 # Requires: nix develop (provides cross-GHC, QEMU, sysroots)
 #
 # Usage:
-#   ./generate-and-run.sh
+#   ./generate-and-run.sh [--th]
 #
 
 set -e
+
+RUN_TH=false
+for arg in "$@"; do
+    case "$arg" in
+        --th) RUN_TH=true ;;
+        *)
+            echo "Usage: $0 [--th]" >&2
+            exit 2
+            ;;
+    esac
+done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -123,9 +135,10 @@ generate_bindings() {
         fi
     fi
 
+    # `-pkg-config`: see "System pkg-config" in the README.
     BINDGEN_EXTRA_CLANG_ARGS="" \
     BINDGEN_BUILTIN_INCLUDE_DIR="" \
-    cabal run hs-bindgen-cli -- \
+    cabal run --constraint='zlib -pkg-config' hs-bindgen-cli -- \
         preprocess \
         "${clang_opts[@]}" \
         -I "$C_SRC_DIR" \
@@ -323,6 +336,11 @@ echo "  Successfully ran aarch64 Haskell executable under QEMU"
 #   is a documented value; see
 #   hs-bindgen/src-internal/HsBindgen/Clang/BuiltinIncDir.hs.
 
+if [ "$RUN_TH" = false ]; then
+    echo "==> Phase 4 (TH mode) not requested (--th); done!"
+    exit 0
+fi
+
 echo "==> Phase 4: Cross-compiling and running TH-mode executable"
 
 TH_ISERV_WRAPPER="$HS_PROJECT_TH_DIR/iserv-wrapper-aarch64.sh"
@@ -389,13 +407,14 @@ package *
   ${AARCH64_GMP_LIB:+extra-lib-dirs: $AARCH64_GMP_LIB}
   ${LIBCLANG_DIR_AARCH64:+extra-lib-dirs: $LIBCLANG_DIR_AARCH64}
   ${ZLIB_DIR_AARCH64:+extra-lib-dirs: $ZLIB_DIR_AARCH64}
-  -- zlib's hsc files \`#include <zlib.h>\`. With the default
-  -- \`+pkg-config\` flag, cabal asks pkg-config for the include path,
-  -- but pkg-config is not target-aware in our cross setup, so the
-  -- preprocessing fails with \`zlib.h: No such file or directory\`.
-  -- Adding the target zlib's include dir here lets the cross-CC find
-  -- it without overriding cabal flags.
+  -- zlib's hsc files \`#include <zlib.h>\`. pkg-config is not
+  -- target-aware in our cross setup, so zlib is built without it (see
+  -- the constraint below), and the cross-CC finds the target zlib's
+  -- header through this include dir.
   ${AARCH64_ZLIB_INCLUDE:+extra-include-dirs: $AARCH64_ZLIB_INCLUDE}
+
+-- See "System pkg-config" in the README.
+constraints: zlib -pkg-config
 
 package cross-compilation-th
   extra-include-dirs: $C_SRC_DIR
