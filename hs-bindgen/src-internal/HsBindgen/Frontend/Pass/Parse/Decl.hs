@@ -240,7 +240,7 @@ macroDefinition macroLang enclosing ctx declId info = \curr -> do
           Right parsed -> parseSucceed C.Decl{
               info      = info
             , id        = declId
-            , comment   = NoComment
+            , comment   = CommentNotAttached
             , enclosing = enclosing
             , kind      = C.DeclMacro parsed
             , ann       = NoAnn
@@ -306,7 +306,7 @@ structDecl macroLang enclosing ctx declId info = \curr -> do
             mkStruct allFields = C.Decl {
                   info      = info
                 , id        = declId
-                , comment   = NoComment
+                , comment   = CommentNotAttached
                 , enclosing = enclosing
                 , ann       = NoAnn
                 , kind      = C.DeclStruct C.Struct{
@@ -314,7 +314,7 @@ structDecl macroLang enclosing ctx declId info = \curr -> do
                     , alignment = fromIntegral alignment
                     , fields    = mapMaybe removePaddingFields regularFields
                     , flam      = maybe C.NoFlam (`C.Flam` NoAnn) mFlam
-                    , instances = NoInstances
+                    , instances = InstancesNotResolved
                     , ann       = IsAnon isAnon
                     }
                 }
@@ -348,7 +348,7 @@ structDecl macroLang enclosing ctx declId info = \curr -> do
             decl = C.Decl{
                 info      = info
               , id        = declId
-              , comment   = NoComment
+              , comment   = CommentNotAttached
               , enclosing = enclosing
               , kind      = opaqueUnknownSize
               , ann       = NoAnn
@@ -402,14 +402,14 @@ unionDecl macroLang enclosing ctx declId info = \curr -> do
             mkUnion fields = C.Decl{
                   info      = info
                 , id        = declId
-                , comment   = NoComment
+                , comment   = CommentNotAttached
                 , enclosing = enclosing
                 , ann       = NoAnn
                 , kind      = C.DeclUnion C.Union{
                              sizeof    = fromIntegral sizeof
                            , alignment = fromIntegral alignment
                            , fields    = mapMaybe removePaddingFields fields
-                           , instances = NoInstances
+                           , instances = InstancesNotResolved
                            , ann       = IsAnon isAnon
                            }
                 }
@@ -440,7 +440,7 @@ unionDecl macroLang enclosing ctx declId info = \curr -> do
             decl = C.Decl{
                 info      = info
               , id        = declId
-              , comment   = NoComment
+              , comment   = CommentNotAttached
               , enclosing = enclosing
               , kind      = opaqueUnknownSize
               , ann       = NoAnn
@@ -488,7 +488,7 @@ typedefDecl enclosing ctx declId info = \curr -> do
           typedefAnn <- getReparseInfo curr
           return $ C.DeclTypedef C.Typedef{
               typ = C.classifyTypedef typedefType
-            , instances = NoInstances
+            , instances = InstancesNotResolved
             , ann = typedefAnn
             }
 
@@ -496,7 +496,7 @@ typedefDecl enclosing ctx declId info = \curr -> do
         decl = C.Decl{
             info      = info
           , id        = declId
-          , comment   = NoComment
+          , comment   = CommentNotAttached
           , enclosing = enclosing
           , kind      = declKind
           , ann       = NoAnn
@@ -609,7 +609,7 @@ enumDecl enclosing ctx declId info = \curr -> do
               ([], constants) -> pure $ (:[]) $ parseSucceed $ C.Decl{
                   info      = info
                 , id        = declId
-                , comment   = NoComment
+                , comment   = CommentNotAttached
                 , enclosing = enclosing
                 , ann       = NoAnn
                 , kind      = C.DeclEnum C.Enum{
@@ -617,7 +617,7 @@ enumDecl enclosing ctx declId info = \curr -> do
                            , sizeof    = fromIntegral sizeof
                            , alignment = fromIntegral alignment
                            , constants = constants
-                           , instances = NoInstances
+                           , instances = InstancesNotResolved
                            , ann       = NoAnn
                            }
                 }
@@ -630,7 +630,7 @@ enumDecl enclosing ctx declId info = \curr -> do
             decl = C.Decl{
                 info      = info
               , id        = declId
-              , comment   = NoComment
+              , comment   = CommentNotAttached
               , enclosing = enclosing
               , kind      = opaqueUnknownSize
               , ann       = NoAnn
@@ -678,7 +678,7 @@ functionDecl macroLang enclosing ctx declId info =
               mkDecl purity = C.Decl{
                   info      = info
                 , id        = declId
-                , comment   = NoComment
+                , comment   = CommentNotAttached
                 , enclosing = enclosing
                 , ann       = NoAnn
                 , kind      = C.DeclFunction C.Function {
@@ -830,7 +830,7 @@ varDecl macroLang enclosing ctx declId info = do
           mkDecl kind = C.Decl{
               info      = info
             , id        = declId
-            , comment   = NoComment
+            , comment   = CommentNotAttached
             , enclosing = enclosing
             , kind      = kind
             , ann       = NoAnn
@@ -875,7 +875,7 @@ varDecl macroLang enclosing ctx declId info = do
                       singleton $ parseSucceedWith msgs $
                         mkDecl $ C.DeclGlobal C.Global{
                             typ = typ
-                          , instances = NoInstances
+                          , instances = InstancesNotResolved
                           , ann = globalAnn
                           }
                   VarThreadLocal ->
@@ -1112,7 +1112,7 @@ withCursorVisibility ctx declId info k = \curr -> do
 opaqueUnknownSize :: C.DeclKind l Parse
 opaqueUnknownSize = C.DeclOpaque C.Opaque{
       size      = Nothing
-    , instances = NoInstances
+    , instances = InstancesNotResolved
     }
 
 -- | Partition declarations into named and unnamed

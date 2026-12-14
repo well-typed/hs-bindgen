@@ -10,7 +10,7 @@ module HsBindgen.IR.Pass.Instances (
     -- * Associated type families
     PassInstances(..)
     -- * Defaults
-  , NoInstances(..)
+  , InstancesNotResolved(..)
   ) where
 
 import HsBindgen.Imports
@@ -33,17 +33,17 @@ class (
   --
   -- 1. Before
   --   'HsBindgen.Frontend.Pass.ResolveInstances.IsPass.ResolveInstances',
-  --   this is 'NoInstances'.
+  --   this is 'InstancesNotResolved'.
   -- 2. After
   --   'HsBindgen.Frontend.Pass.ResolveInstances.IsPass.ResolveInstances',
   --   this is @'Set' 'HsBindgen.Instances.TypeClass'@.
   type Instances p :: Star
-  type Instances p = NoInstances
+  type Instances p = InstancesNotResolved
 
 {-------------------------------------------------------------------------------
   Defaults
 -------------------------------------------------------------------------------}
 
 -- | Instances are not resolved yet
-data NoInstances = NoInstances
+data InstancesNotResolved = InstancesNotResolved
   deriving stock (Eq, Ord, Show)

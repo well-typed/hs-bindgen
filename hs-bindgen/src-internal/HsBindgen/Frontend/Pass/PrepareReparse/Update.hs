@@ -151,7 +151,7 @@ instance Update C.Struct where
         , alignment = struct.alignment
         , fields    = fields'
         , flam      = flam'
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann       = struct.ann
         }
 
@@ -163,7 +163,7 @@ instance Update C.Union where
           sizeof    = union.sizeof
         , alignment = union.alignment
         , fields    = fields'
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann       = union.ann
         }
 
@@ -178,7 +178,7 @@ instance Update C.RegularField where
         , typ       = coercePass field.typ
         , offset    = field.offset
         , width     = field.width
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann       = ann'
         }
 
@@ -190,7 +190,7 @@ instance Update C.ImplicitField where
         , typRef    = coercePass field.typRef
         , offset    = field.offset
         , indirect  = indirect'
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann       = field.ann
         }
 
@@ -203,7 +203,7 @@ instance Update C.IndirectField where
         , offset    = field.offset
         , width     = field.width
         , path      = fmap coercePass field.path
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann       = ann'
         }
 
@@ -212,7 +212,7 @@ instance Update C.Typedef where
       ann' <- updateReparseInfo declId (typedefTag declId) typedef.ann
       pure C.Typedef {
           typ = coercePass typedef.typ
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann = ann'
         }
 
@@ -239,7 +239,7 @@ instance Update C.Global where
       ann' <- updateReparseInfo declId (variableTag declId) global.ann
       pure C.Global {
           typ = coercePass global.typ
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann = ann'
         }
 

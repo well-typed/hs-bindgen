@@ -44,8 +44,8 @@ module HsBindgen.IR.Pass (
   , CoercePassAnn(..)
     -- * Defaults
   , NoAnn(..)
-  , NoComment(..)
-  , NoInstances(..)
+  , CommentNotAttached(..)
+  , InstancesNotResolved(..)
   , NoMsg
   ) where
 

@@ -17,7 +17,7 @@ import HsBindgen.Frontend.Pass.Parse.IsPass (Parse)
 import HsBindgen.Frontend.Pass.Parse.Monad.Decl (ParseDecl)
 import HsBindgen.Frontend.Pass.Parse.Type (fromCXType)
 import HsBindgen.IR.C qualified as C
-import HsBindgen.IR.Pass (NoComment (..), NoInstances (..))
+import HsBindgen.IR.Pass (CommentNotAttached (..), InstancesNotResolved (..))
 
 regularFieldDecl :: ParseCtx -> CXCursor -> ParseDecl (C.RegularField Parse)
 regularFieldDecl ctx = \curr -> do
@@ -31,7 +31,7 @@ regularFieldDecl ctx = \curr -> do
       , typ       = typ
       , offset    = offset
       , width     = width
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = ann
       }
 
@@ -52,5 +52,5 @@ getFieldInfo = \curr -> do
     return C.FieldInfo {
         loc     = fieldLoc
       , name    = fieldName
-      , comment = NoComment
+      , comment = CommentNotAttached
       }

@@ -108,7 +108,7 @@ processStruct struct = do
       , alignment = struct.alignment
       , fields    = fields'
       , flam      = flam'
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = struct.ann
       }
 
@@ -120,7 +120,7 @@ processUnion union = do
         sizeof    = union.sizeof
       , alignment = union.alignment
       , fields    = fields'
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = union.ann
       }
 
@@ -135,7 +135,7 @@ processRegularField field = pure C.RegularField{
     , typ       = processType Translation.Top field.typ
     , offset    = field.offset
     , width     = field.width
-    , instances = NoInstances
+    , instances = InstancesNotResolved
     , ann       = field.ann
     }
 
@@ -147,7 +147,7 @@ processImplicitField field = do
       , typRef    = processType Translation.Top field.typRef
       , offset    = field.offset
       , indirect  = indirect'
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = field.ann
       }
 
@@ -158,7 +158,7 @@ processIndirectField field = pure C.IndirectField{
     , offset    = field.offset
     , width     = field.width
     , path      = map (processType Translation.Top) field.path
-    , instances = NoInstances
+    , instances = InstancesNotResolved
     , ann       = coercePassAnn (Proxy @'("IndirectField", MangleNames, TranslateTypes)) field.ann
     }
 
@@ -170,7 +170,7 @@ processTypedef typedef = do
     registerSugarInfoM $ Sugar hs
     pure C.Typedef{
         typ = typ'
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann = typedef.ann
       }
   where
@@ -182,7 +182,7 @@ processTypedef typedef = do
       C.TypedefFun sig NoAnn ->
         let hsFun = Translation.topLevel (C.TypeFun sig)
         in  (C.TypedefFun (C.coerceTypeFunSig sig) hsFun, hsFun)
-      C.TypedefFunIndirect indirections sig NoInstances auxNames ->
+      C.TypedefFunIndirect indirections sig InstancesNotResolved auxNames ->
         let auxHs    = Translation.topLevel (C.TypeFun sig)
             auxIdent = Hs.Identifier baseModule (Hs.demoteNs auxNames.typeConstr)
             mainHs   = Translation.indirectionsType indirections $
@@ -192,7 +192,7 @@ processTypedef typedef = do
               , mainType = mainHs
               }
         in  ( C.TypedefFunIndirect indirections (C.coerceTypeFunSig sig)
-                NoInstances (auxNames, types)
+                InstancesNotResolved (auxNames, types)
             , mainHs
             )
       C.TypedefOther typ ->
@@ -208,7 +208,7 @@ processEnum enum = do
       , sizeof    = enum.sizeof
       , alignment = enum.alignment
       , constants = map coercePass enum.constants
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = enum.ann
       }
 
@@ -246,7 +246,7 @@ processMacroType macroType = do
           , Just pair      <- [Map.lookup declId pairs]
           ]
       , ffiType   = ffiType
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = macroType.ann
       }
   where
@@ -314,7 +314,7 @@ classified pos = runFFITypeM (TranslateTypesFunctionFFITypes pos)
 processGlobal :: C.Global MangleNames -> DM l (C.Global TranslateTypes)
 processGlobal global = pure C.Global{
       typ = processType Translation.Top global.typ
-    , instances = NoInstances
+    , instances = InstancesNotResolved
     , ann = AddressStub{
           typ     = Translation.topLevel (C.TypePointers 1 global.typ)
         , ffiType = FFIType.pointerTo (Translation.pointee global.typ)

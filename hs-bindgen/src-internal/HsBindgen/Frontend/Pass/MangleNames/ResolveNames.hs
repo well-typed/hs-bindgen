@@ -19,7 +19,7 @@ import HsBindgen.Frontend.Pass.TypecheckMacros.IsPass
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Hs qualified as Hs
-import HsBindgen.IR.Pass (DeclRef (..), NoInstances (..), coercePass)
+import HsBindgen.IR.Pass (DeclRef (..), InstancesNotResolved (..), coercePass)
 import HsBindgen.IR.Translation
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Macro.Type qualified as Macro
@@ -226,7 +226,7 @@ instance Resolve C.Struct where
     pure C.Struct{
         fields    = fields
       , flam      = flam
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = struct.ann
       , sizeof    = struct.sizeof
       , alignment = struct.alignment
@@ -237,7 +237,7 @@ instance Resolve C.Union where
     fields <- mapM (resolve ownerId) union.fields
     pure C.Union{
         fields    = fields
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = union.ann
       , sizeof    = union.sizeof
       , alignment = union.alignment
@@ -257,7 +257,7 @@ instance Resolve C.RegularField where
       , typ       = typ'
       , offset    = field.offset
       , width     = field.width
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = field.ann
       }
 
@@ -271,7 +271,7 @@ instance Resolve C.ImplicitField where
       , typRef    = typRef'
       , offset    = field.offset
       , indirect  = indirect'
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = field.ann
       }
 
@@ -294,7 +294,7 @@ resolveIndirectField ownerId anonRef field = do
       , offset    = field.offset
       , width     = field.width
       , path      = path'
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = ann'
       }
   where
@@ -310,7 +310,7 @@ instance Resolve C.Enum where
     pure C.Enum{
         typ       = typ'
       , constants = constants'
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = enum.ann
       , sizeof    = enum.sizeof
       , alignment = enum.alignment
@@ -338,7 +338,7 @@ instance Resolve C.Typedef where
     typ' <- C.traverseTypedefType (resolve ownerId) (resolve ownerId) typedef.typ
     pure C.Typedef{
         typ = typ'
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann = typedef.ann
       }
 
@@ -378,7 +378,7 @@ instance Resolve C.Global where
     typ' <- resolve ownerId global.typ
     pure C.Global{
         typ = typ'
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann = global.ann
       }
 

@@ -145,7 +145,7 @@ processStruct decl struct = do
         , flam      = flam
         , sizeof    = struct.sizeof
         , alignment = struct.alignment
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann       = struct.ann
         }
 
@@ -164,7 +164,7 @@ processUnion decl union = do
           fields    = fields
         , sizeof    = union.sizeof
         , alignment = union.alignment
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann       = union.ann
         }
 
@@ -206,7 +206,7 @@ processRegularField declId field =
         , typ       = ty
         , offset    = field.offset
         , width     = field.width
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann       = NoAnn
         }
 
@@ -221,7 +221,7 @@ processImplicitField declId field = do
       , typRef    = coercePass field.typRef
       , offset    = field.offset
       , indirect  = indirect'
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = field.ann
       }
 
@@ -242,7 +242,7 @@ processIndirectField declId field =
         , offset    = field.offset
         , width     = field.width
         , path      = fmap coercePass field.path
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann       = NoAnn
         }
 
@@ -269,7 +269,7 @@ processEnum decl enum =
         , constants = enumerators
         , sizeof    = enum.sizeof
         , alignment = enum.alignment
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann       = NoAnn
         }
 
@@ -318,7 +318,7 @@ processTypedef decl typedef = do
       -> M (C.Typedef LanC)
     withReparse typ' = pure C.Typedef{
           typ = C.classifyTypedef typ'
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann = NoAnn
         }
 
@@ -370,7 +370,7 @@ processGlobal decl global = do
     withReparse :: C.Type LanC -> M (C.Global LanC)
     withReparse ty = pure C.Global{
           typ = ty
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann = NoAnn
         }
 

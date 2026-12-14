@@ -32,7 +32,8 @@ import HsBindgen.Frontend.Pass.Parse.IsPass qualified as Origin (FieldOrigin (..
 import HsBindgen.Frontend.Pass.Parse.Msg (ParseImplicitFieldsMsg (..))
 import HsBindgen.Imports (Bifunctor (bimap), MonadIO (..), NonEmpty, forM)
 import HsBindgen.IR.C qualified as C
-import HsBindgen.IR.Pass (DeclRef (..), NoComment (..), NoInstances (..),
+import HsBindgen.IR.Pass (CommentNotAttached (..), DeclRef (..),
+                          InstancesNotResolved (..),
                           PassScopedName (ScopedName))
 
 {-------------------------------------------------------------------------------
@@ -297,7 +298,7 @@ getImplicitField encObj decl = do
       , typRef = minCandField.typRef
       , offset = minCandField.offset
       , indirect = indFields
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann = minCandField.ann
       }
   where
@@ -359,7 +360,7 @@ getCandidateField encObj decl field = do
           info = C.FieldInfo {
                 loc = decl.info.loc
               , name = C.ScopedName ("anon'" <> field.info.name.text)
-              , comment = NoComment
+              , comment = CommentNotAttached
               }
         , typRef = C.AnonRef (RefLocal decl.id)
           -- The offset to the implicit field is equal to the offset to any of
@@ -439,7 +440,7 @@ getIndirectField encObj _decl anonRef field = do
         , offset = offset
         , width =  either (.width) (.width) field
         , path = either (const [anonRef]) ((anonRef:) . (.path)) field
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann = either (.ann) (.ann) field
         }
 

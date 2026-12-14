@@ -547,7 +547,7 @@ createStruct hsName struct = do
     pure C.Struct{
         fields    = fields
       , flam      = flam
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = names
       , sizeof    = struct.sizeof
       , alignment = struct.alignment
@@ -561,7 +561,7 @@ createUnion hsName union = do
     fields   <- mapM (createField hsName) union.fields
     pure C.Union{
         fields    = fields
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = names
       , sizeof    = union.sizeof
       , alignment = union.alignment
@@ -588,7 +588,7 @@ createRegularField hsName field = do
       , typ       = coercePass field.typ
       , offset    = field.offset
       , width     = field.width
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = field.ann
       }
 
@@ -608,7 +608,7 @@ createImplicitField hsName field = do
       , typRef    = coercePass field.typRef
       , offset    = field.offset
       , indirect  = indirect'
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = NoAnn
       }
 
@@ -628,7 +628,7 @@ createIndirectField hsName field = do
       , offset    = field.offset
       , width     = field.width
       , path      = map coercePass field.path
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = NoAnn
       }
 
@@ -640,7 +640,7 @@ createEnum hsName enum = do
     pure C.Enum{
         typ       = coercePass enum.typ
       , constants = constants
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = names
       , sizeof    = enum.sizeof
       , alignment = enum.alignment
@@ -678,14 +678,17 @@ createTypedef hsName typedef = do
     typ'     <- case typedef.typ of
       C.TypedefFun sig NoAnn ->
         pure $ C.TypedefFun (C.coerceTypeFunSig sig) NoAnn
-      C.TypedefFunIndirect indirections sig NoInstances NoAnn ->
-        C.TypedefFunIndirect indirections (C.coerceTypeFunSig sig) NoInstances
+      C.TypedefFunIndirect indirections sig InstancesNotResolved NoAnn ->
+        C.TypedefFunIndirect
+            indirections
+            (C.coerceTypeFunSig sig)
+            InstancesNotResolved
           <$> createAuxNames strategy hsName
       C.TypedefOther typ ->
         pure $ C.TypedefOther (coercePass typ)
     pure C.Typedef{
         typ = typ'
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann = names
       }
 
@@ -724,7 +727,7 @@ createGlobal ::
   -> CreateE (C.Global CreateNames)
 createGlobal global = pure C.Global{
       typ = coercePass global.typ
-    , instances = NoInstances
+    , instances = InstancesNotResolved
     , ann = global.ann
     }
 

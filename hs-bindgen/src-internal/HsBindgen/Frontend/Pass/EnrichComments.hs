@@ -119,9 +119,9 @@ enrichComments doxy results =
   where
     -- Coerce input to 'EnrichComments' before enrichment. The coercion sets
     -- every @comment@ field to 'Nothing' (since 'CommentDecl FillUnnamedIds'
-    -- is 'NoComment' and 'CommentDecl EnrichComments' is @Maybe (Comment EnrichComments)@)
-    -- via 'CoercePassCommentDecl'. We then fill in comments by looking up the
-    -- doxygen state.
+    -- is 'CommentNotAttached' and 'CommentDecl EnrichComments' is
+    -- @Maybe (Comment EnrichComments)@) via 'CoercePassCommentDecl'. We then
+    -- fill in comments by looking up the doxygen state.
     coerced :: [ParseResult l EnrichComments]
     coerced = map coercePass results
 
