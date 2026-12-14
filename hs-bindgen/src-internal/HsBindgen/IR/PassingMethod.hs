@@ -83,7 +83,7 @@ isResSerialized = \case
 
 -- | FFI type of a serialised value
 serializedFFIType :: Hs.FFIType
-serializedFFIType = Hs.FFIPtrVoid
+serializedFFIType = Hs.FFIPtrUnit
 
 -- | Instances of the type of a serialised argument: the constraints of
 -- 'HsBindgen.Runtime.Marshal.with', which writes it to a buffer

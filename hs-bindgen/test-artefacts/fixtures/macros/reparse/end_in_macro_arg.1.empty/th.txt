@@ -189,7 +189,7 @@ g_unsafe :: CInt -> IO CInt
 g_unsafe = hs_bindgen_4bdcd42db8457bfb
 -- __unique:__ @test_macrosreparseend_in_macro_ar_Example_get_f@
 foreign import ccall unsafe "hs_bindgen_96f030fb3ea3d43d" hs_bindgen_96f030fb3ea3d43d_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_macrosreparseend_in_macro_ar_Example_get_f@
 hs_bindgen_96f030fb3ea3d43d :: IO (FunPtr (CInt -> IO CInt))
 -- __unique:__ @test_macrosreparseend_in_macro_ar_Example_get_f@
@@ -211,7 +211,7 @@ f_funptr :: FunPtr (CInt -> IO CInt)
 f_funptr = unsafePerformIO hs_bindgen_96f030fb3ea3d43d
 -- __unique:__ @test_macrosreparseend_in_macro_ar_Example_get_g@
 foreign import ccall unsafe "hs_bindgen_cd7b12aa8c3ceb75" hs_bindgen_cd7b12aa8c3ceb75_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_macrosreparseend_in_macro_ar_Example_get_g@
 hs_bindgen_cd7b12aa8c3ceb75 :: IO (FunPtr (CInt -> IO CInt))
 -- __unique:__ @test_macrosreparseend_in_macro_ar_Example_get_g@
@@ -233,7 +233,7 @@ g_funptr :: FunPtr (CInt -> IO CInt)
 g_funptr = unsafePerformIO hs_bindgen_cd7b12aa8c3ceb75
 -- __unique:__ @test_macrosreparseend_in_macro_ar_Example_get_arr@
 foreign import ccall unsafe "hs_bindgen_fa8758c7fbcb4eb0" hs_bindgen_fa8758c7fbcb4eb0_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_macrosreparseend_in_macro_ar_Example_get_arr@
 hs_bindgen_fa8758c7fbcb4eb0 :: IO (Ptr (ConstantArray 3 CInt))
 -- __unique:__ @test_macrosreparseend_in_macro_ar_Example_get_arr@

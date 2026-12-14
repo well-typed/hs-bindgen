@@ -33,7 +33,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 -- __unique:__ @test_librarylayoutmodule_names_ModuleNames.Same_basename_Safe_same_basename_open@
 foreign import ccall safe "hs_bindgen_127fb1f3dd9ba2a3" hs_bindgen_127fb1f3dd9ba2a3_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_librarylayoutmodule_names_ModuleNames.Same_basename_Safe_same_basename_open@
 hs_bindgen_127fb1f3dd9ba2a3 ::
@@ -57,7 +57,7 @@ same_basename_open = hs_bindgen_127fb1f3dd9ba2a3
 
 -- __unique:__ @test_librarylayoutmodule_names_ModuleNames.Same_basename_Safe_same_basename_close@
 foreign import ccall safe "hs_bindgen_b6b01cddb750e627" hs_bindgen_b6b01cddb750e627_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_librarylayoutmodule_names_ModuleNames.Same_basename_Safe_same_basename_close@

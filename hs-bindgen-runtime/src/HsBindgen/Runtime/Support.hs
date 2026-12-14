@@ -49,8 +49,8 @@ module HsBindgen.Runtime.Support (
 
     -- * 'HasFFIType'
   , HasFFIType(fromFFIType, toFFIType)
-  , PtrVoid
-  , FunPtrVoid
+  , PtrUnit
+  , FunPtrUnit
   , Unit
 
     -- * Unsafe
@@ -137,9 +137,9 @@ import GHC.Records (HasField (getField))
 import System.IO.Unsafe (unsafePerformIO)
 import Text.Read (readListDefault, readListPrec, readListPrecDefault, readPrec)
 
-import HsBindgen.Runtime.HasFFIType (FunPtrVoid,
+import HsBindgen.Runtime.HasFFIType (FunPtrUnit,
                                      HasFFIType (fromFFIType, toFFIType),
-                                     PtrVoid, Unit)
+                                     PtrUnit, Unit)
 import HsBindgen.Runtime.Support.Bitfield (Bitfield)
 import HsBindgen.Runtime.Support.ByteArray (getUnionPayload,
                                             getUnionPayloadBits,

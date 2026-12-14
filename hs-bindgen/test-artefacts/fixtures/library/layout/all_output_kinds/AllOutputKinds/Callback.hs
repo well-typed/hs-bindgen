@@ -11,8 +11,8 @@ import Prelude (IO, fmap)
 
 -- __unique:__ @instance ToFunPtr (BG.Ptr AllOutputKinds.Cycle_b.Cycle_b -> BG.Ptr AllOutputKinds.Cycle_b.Cycle_b -> IO ())@
 foreign import ccall safe "wrapper" hs_bindgen_78a3b90b4e92e9c9_base ::
-     (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ())
-  -> IO (BG.FunPtr (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ()))
+     (BG.Ptr () -> BG.Ptr () -> IO ())
+  -> IO (BG.FunPtr (BG.Ptr () -> BG.Ptr () -> IO ()))
 
 -- __unique:__ @instance ToFunPtr (BG.Ptr AllOutputKinds.Cycle_b.Cycle_b -> BG.Ptr AllOutputKinds.Cycle_b.Cycle_b -> IO ())@
 hs_bindgen_78a3b90b4e92e9c9 ::
@@ -26,8 +26,8 @@ hs_bindgen_78a3b90b4e92e9c9 =
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr AllOutputKinds.Cycle_b.Cycle_b -> BG.Ptr AllOutputKinds.Cycle_b.Cycle_b -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_14c5177d93daed17_base ::
-     BG.FunPtr (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ())
-  -> BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ()
+     BG.FunPtr (BG.Ptr () -> BG.Ptr () -> IO ())
+  -> BG.Ptr () -> BG.Ptr () -> IO ()
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr AllOutputKinds.Cycle_b.Cycle_b -> BG.Ptr AllOutputKinds.Cycle_b.Cycle_b -> IO ())@
 hs_bindgen_14c5177d93daed17 ::

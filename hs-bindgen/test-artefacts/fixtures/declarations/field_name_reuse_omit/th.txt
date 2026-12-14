@@ -130,7 +130,7 @@ bar_unsafe :: IO ()
 bar_unsafe = hs_bindgen_b64ebb06c53fc1b3
 -- __unique:__ @test_declarationsfield_name_reuse__Example_get_bar@
 foreign import ccall unsafe "hs_bindgen_2b628f8ea7c448cd" hs_bindgen_2b628f8ea7c448cd_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_declarationsfield_name_reuse__Example_get_bar@
 hs_bindgen_2b628f8ea7c448cd :: IO (FunPtr (IO ()))
 -- __unique:__ @test_declarationsfield_name_reuse__Example_get_bar@
@@ -152,7 +152,7 @@ bar_funptr :: FunPtr (IO ())
 bar_funptr = unsafePerformIO hs_bindgen_2b628f8ea7c448cd
 -- __unique:__ @test_declarationsfield_name_reuse__Example_get_foo@
 foreign import ccall unsafe "hs_bindgen_8612ede7c1c9d541" hs_bindgen_8612ede7c1c9d541_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_declarationsfield_name_reuse__Example_get_foo@
 hs_bindgen_8612ede7c1c9d541 :: IO (Ptr CInt)
 -- __unique:__ @test_declarationsfield_name_reuse__Example_get_foo@

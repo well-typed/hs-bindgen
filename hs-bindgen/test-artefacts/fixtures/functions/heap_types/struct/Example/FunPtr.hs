@@ -63,7 +63,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_get_fun@
 foreign import ccall unsafe "hs_bindgen_071e2eda58051e4a" hs_bindgen_071e2eda58051e4a_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_get_fun@
 hs_bindgen_071e2eda58051e4a :: IO (BG.FunPtr (T -> IO T))
@@ -82,7 +82,7 @@ fun = BG.unsafePerformIO hs_bindgen_071e2eda58051e4a
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_get_param_underscore@
 foreign import ccall unsafe "hs_bindgen_ee52ac50697405f8" hs_bindgen_ee52ac50697405f8_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_get_param_underscore@
 hs_bindgen_ee52ac50697405f8 :: IO (BG.FunPtr (T -> IO ()))
@@ -102,7 +102,7 @@ param_underscore =
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_get_param_uppercase@
 foreign import ccall unsafe "hs_bindgen_b51cac34e6c4eca3" hs_bindgen_b51cac34e6c4eca3_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_get_param_uppercase@
 hs_bindgen_b51cac34e6c4eca3 :: IO (BG.FunPtr (T -> IO ()))
@@ -122,7 +122,7 @@ param_uppercase =
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_get_param_undersore_capital@
 foreign import ccall unsafe "hs_bindgen_2302284a38d84764" hs_bindgen_2302284a38d84764_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_get_param_undersore_capital@
 hs_bindgen_2302284a38d84764 :: IO (BG.FunPtr (T -> IO ()))
@@ -142,7 +142,7 @@ param_undersore_capital =
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_get_param_haskell_reserved_name@
 foreign import ccall unsafe "hs_bindgen_af57be8569d5f651" hs_bindgen_af57be8569d5f651_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_get_param_haskell_reserved_name@
 hs_bindgen_af57be8569d5f651 :: IO (BG.FunPtr (T -> IO ()))

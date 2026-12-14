@@ -66,7 +66,7 @@ foo_unsafe :: M.B -> IO ()
 foo_unsafe = hs_bindgen_83453c8683cd3ff7
 -- __unique:__ @test_bindingspecstrans_depmacro__Example_get_foo@
 foreign import ccall unsafe "hs_bindgen_a003101b3eb21238" hs_bindgen_a003101b3eb21238_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecstrans_depmacro__Example_get_foo@
 hs_bindgen_a003101b3eb21238 :: IO (FunPtr (M.B -> IO ()))
 -- __unique:__ @test_bindingspecstrans_depmacro__Example_get_foo@

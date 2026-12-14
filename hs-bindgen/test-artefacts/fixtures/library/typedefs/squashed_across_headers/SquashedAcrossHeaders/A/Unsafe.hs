@@ -23,7 +23,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarytypedefssquashed_acro_SquashedAcrossHeaders.A_Unsafe_a_new@
 foreign import ccall unsafe "hs_bindgen_0d2520bbfd9a9e4e" hs_bindgen_0d2520bbfd9a9e4e_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_librarytypedefssquashed_acro_SquashedAcrossHeaders.A_Unsafe_a_new@
 hs_bindgen_0d2520bbfd9a9e4e :: IO (BG.Ptr A)

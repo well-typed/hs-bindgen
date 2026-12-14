@@ -206,7 +206,7 @@ f1 = hs_bindgen_80bb9d1445e894ca
 foreign import ccall unsafe "hs_bindgen_ebf8d1f009064640" hs_bindgen_ebf8d1f009064640_base ::
      BG.CInt
   -> BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_memalign@
 hs_bindgen_ebf8d1f009064640 ::
@@ -234,7 +234,7 @@ my_memalign = hs_bindgen_ebf8d1f009064640
 foreign import ccall unsafe "hs_bindgen_a062d8e757dc6824" hs_bindgen_a062d8e757dc6824_base ::
      BG.CInt
   -> BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_calloc@
 hs_bindgen_a062d8e757dc6824 ::
@@ -260,9 +260,9 @@ my_calloc = hs_bindgen_a062d8e757dc6824
 
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_realloc@
 foreign import ccall unsafe "hs_bindgen_899561850b80c305" hs_bindgen_899561850b80c305_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_realloc@
 hs_bindgen_899561850b80c305 ::
@@ -289,7 +289,7 @@ my_realloc = hs_bindgen_899561850b80c305
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_alloc1@
 foreign import ccall unsafe "hs_bindgen_d5eb45f9de991bca" hs_bindgen_d5eb45f9de991bca_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_alloc1@
 hs_bindgen_d5eb45f9de991bca ::
@@ -313,7 +313,7 @@ my_alloc1 = hs_bindgen_d5eb45f9de991bca
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_alloc2@
 foreign import ccall unsafe "hs_bindgen_a7aa3949fa7cae3f" hs_bindgen_a7aa3949fa7cae3f_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_alloc2@
 hs_bindgen_a7aa3949fa7cae3f ::
@@ -382,9 +382,9 @@ old_fn_deprecated = hs_bindgen_f51c36dd7e8f4133
 
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_dgettext@
 foreign import ccall unsafe "hs_bindgen_bf6f222178bd7c31" hs_bindgen_bf6f222178bd7c31_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_dgettext@
 hs_bindgen_bf6f222178bd7c31 ::
@@ -413,8 +413,8 @@ my_dgettext = hs_bindgen_bf6f222178bd7c31
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_fdopen@
 foreign import ccall unsafe "hs_bindgen_830629dc11c2fdfc" hs_bindgen_830629dc11c2fdfc_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+  -> BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_fdopen@
 hs_bindgen_830629dc11c2fdfc ::
@@ -458,10 +458,10 @@ f2 = hs_bindgen_a5f34f5beb1c74f1
 
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_memcpy@
 foreign import ccall unsafe "hs_bindgen_0f3586df383dffea" hs_bindgen_0f3586df383dffea_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_my_memcpy@
 hs_bindgen_0f3586df383dffea ::
@@ -511,7 +511,7 @@ fatal = hs_bindgen_667d3280d945cd0c
 
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_hash@
 foreign import ccall unsafe "hs_bindgen_394fd662d5fb7aa6" hs_bindgen_394fd662d5fb7aa6_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_hash@
@@ -540,7 +540,7 @@ hash = hs_bindgen_394fd662d5fb7aa6
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_mymalloc@
 foreign import ccall unsafe "hs_bindgen_5594a84fb65782e1" hs_bindgen_5594a84fb65782e1_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_functionsfun_attributes_Example_Unsafe_mymalloc@
 hs_bindgen_5594a84fb65782e1 ::

@@ -177,8 +177,8 @@ instance HasCField.HasCField Forward_declaration "forward_declaration_f" where
 
 -- __unique:__ @toFun_ptr_Aux@
 foreign import ccall safe "wrapper" hs_bindgen_5964bbadb359ee4a_base ::
-     (BG.Ptr BG.Void -> IO ())
-  -> IO (BG.FunPtr (BG.Ptr BG.Void -> IO ()))
+     (BG.Ptr () -> IO ())
+  -> IO (BG.FunPtr (BG.Ptr () -> IO ()))
 
 -- __unique:__ @toFun_ptr_Aux@
 hs_bindgen_5964bbadb359ee4a ::
@@ -191,8 +191,8 @@ hs_bindgen_5964bbadb359ee4a =
 
 -- __unique:__ @fromFun_ptr_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_f8391e85af67fcb6_base ::
-     BG.FunPtr (BG.Ptr BG.Void -> IO ())
-  -> BG.Ptr BG.Void -> IO ()
+     BG.FunPtr (BG.Ptr () -> IO ())
+  -> BG.Ptr () -> IO ()
 
 -- __unique:__ @fromFun_ptr_Aux@
 hs_bindgen_f8391e85af67fcb6 ::

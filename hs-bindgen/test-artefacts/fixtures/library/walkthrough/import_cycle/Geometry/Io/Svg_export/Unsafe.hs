@@ -27,8 +27,8 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Io.Svg_export_Unsafe_svg_export@
 foreign import ccall unsafe "hs_bindgen_f5950dbdf8ce633b" hs_bindgen_f5950dbdf8ce633b_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Io.Svg_export_Unsafe_svg_export@

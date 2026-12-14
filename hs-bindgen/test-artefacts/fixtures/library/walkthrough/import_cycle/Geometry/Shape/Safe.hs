@@ -49,7 +49,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Shape_Safe_shape_new@
 foreign import ccall safe "hs_bindgen_9036a9dd48d6542f" hs_bindgen_9036a9dd48d6542f_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Shape_Safe_shape_new@
 hs_bindgen_9036a9dd48d6542f ::
@@ -73,10 +73,10 @@ shape_new = hs_bindgen_9036a9dd48d6542f
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Shape_Safe_shape_count_matching@
 foreign import ccall safe "hs_bindgen_70641c89d85bd273" hs_bindgen_70641c89d85bd273_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> BG.CInt
-  -> BG.FunPtr BG.Void
-  -> BG.Ptr BG.Void
+  -> BG.FunPtr ()
+  -> BG.Ptr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Shape_Safe_shape_count_matching@
@@ -113,9 +113,9 @@ shape_count_matching = hs_bindgen_70641c89d85bd273
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Shape_Safe_shape_for_each_point@
 foreign import ccall safe "hs_bindgen_32e3ce2cba4768b7" hs_bindgen_32e3ce2cba4768b7_base ::
-     BG.Ptr BG.Void
-  -> BG.FunPtr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.FunPtr ()
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Shape_Safe_shape_for_each_point@

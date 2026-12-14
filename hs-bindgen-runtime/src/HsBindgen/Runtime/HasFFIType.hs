@@ -4,8 +4,8 @@ module HsBindgen.Runtime.HasFFIType (
     -- * Class
     HasFFIType (FFIType, toFFIType, fromFFIType)
     -- * Shorthand types
-  , PtrVoid
-  , FunPtrVoid
+  , PtrUnit
+  , FunPtrUnit
   , Unit
     -- * Deriving-via
   , ViaIdentity (..)
@@ -16,7 +16,6 @@ import Prelude hiding (Bool, Char, Double, Float, Int, Word)
 
 import Data.Int as Types (Int16, Int32, Int64, Int8)
 import Data.Kind (Type)
-import Data.Void (Void)
 import Data.Word as Types (Word16, Word32, Word64, Word8)
 import Foreign.C.Error as Types (Errno (..))
 import Foreign.C.Types as Types (CBool (..), CChar (..), CClock (..),
@@ -74,11 +73,11 @@ class HasFFIType a where
   Shorthand types
 -------------------------------------------------------------------------------}
 
--- | 'Ptr' 'Void'
-type PtrVoid = Ptr Void
+-- | 'Ptr' 'Unit'
+type PtrUnit = Ptr Unit
 
--- | 'FunPtr' 'Void'
-type FunPtrVoid = FunPtr Void
+-- | 'FunPtr' 'Unit'
+type FunPtrUnit = FunPtr Unit
 
 -- | '()'
 type Unit = ()
@@ -130,14 +129,14 @@ deriving via ViaIdentity Word64 instance HasFFIType Word64
 -- === Foreign.Ptr ===
 
 instance HasFFIType (Ptr a) where
-  type FFIType (Ptr a) = PtrVoid
+  type FFIType (Ptr a) = PtrUnit
   {-# INLINE toFFIType #-}
   toFFIType = castPtr
   {-# INLINE fromFFIType #-}
   fromFFIType = castPtr
 
 instance HasFFIType (FunPtr a) where
-  type FFIType (FunPtr a) = FunPtrVoid
+  type FFIType (FunPtr a) = FunPtrUnit
   {-# INLINE toFFIType #-}
   toFFIType = castFunPtr
   {-# INLINE fromFFIType #-}
@@ -149,7 +148,7 @@ deriving via ViaIdentity WordPtr instance HasFFIType WordPtr
 -- === Foreign.StablePtr ===
 
 instance HasFFIType (StablePtr a) where
-  type FFIType (StablePtr a) = StablePtr Void
+  type FFIType (StablePtr a) = StablePtr ()
   {-# INLINE toFFIType #-}
   toFFIType = castStablePtr
   {-# INLINE fromFFIType #-}
@@ -162,7 +161,7 @@ castStablePtr = castPtrToStablePtr . castStablePtrToPtr
 -- === Foreign.C.ConstPtr ===
 
 instance HasFFIType (PtrConst a) where
-  type FFIType (PtrConst a) = Ptr Void
+  type FFIType (PtrConst a) = FFIType (Ptr a)
   {-# INLINE toFFIType #-}
   toFFIType = castPtr . unsafeToPtr
   {-# INLINE fromFFIType #-}

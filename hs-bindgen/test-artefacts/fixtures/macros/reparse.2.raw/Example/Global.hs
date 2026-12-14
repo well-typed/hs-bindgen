@@ -60,7 +60,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_get_global1@
 foreign import ccall unsafe "hs_bindgen_93cfa28c4d516159" hs_bindgen_93cfa28c4d516159_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_get_global1@
 hs_bindgen_93cfa28c4d516159 :: IO (BG.Ptr BG.CInt)
@@ -82,7 +82,7 @@ global1 =
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_get_global2@
 foreign import ccall unsafe "hs_bindgen_9d8438d8f0c6d639" hs_bindgen_9d8438d8f0c6d639_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_get_global2@
 hs_bindgen_9d8438d8f0c6d639 :: IO (BG.Ptr (BG.Ptr BG.CInt))
@@ -102,7 +102,7 @@ global2 =
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_get_global3@
 foreign import ccall unsafe "hs_bindgen_29516306ddb7335f" hs_bindgen_29516306ddb7335f_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_get_global3@
 hs_bindgen_29516306ddb7335f :: IO (BG.Ptr (BG.Ptr (BG.Ptr BG.CInt)))
@@ -122,7 +122,7 @@ global3 =
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_get_const1@
 foreign import ccall unsafe "hs_bindgen_3326ba6dde505604" hs_bindgen_3326ba6dde505604_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_get_const1@
 hs_bindgen_3326ba6dde505604 :: IO (PtrConst.PtrConst BG.CInt)
@@ -149,7 +149,7 @@ const1 =
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_get_const2@
 foreign import ccall unsafe "hs_bindgen_8add8e4cd4511ebc" hs_bindgen_8add8e4cd4511ebc_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_get_const2@
 hs_bindgen_8add8e4cd4511ebc :: IO (PtrConst.PtrConst (BG.Ptr BG.CInt))
@@ -176,7 +176,7 @@ const2 =
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_get_const3@
 foreign import ccall unsafe "hs_bindgen_e00a055156bc89e4" hs_bindgen_e00a055156bc89e4_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_get_const3@
 hs_bindgen_e00a055156bc89e4 :: IO (PtrConst.PtrConst (BG.Ptr (BG.Ptr BG.CInt)))

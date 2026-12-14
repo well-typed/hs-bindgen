@@ -27,7 +27,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_typesqualifierstype_qualifie_Example_Unsafe_list_example@
 foreign import ccall unsafe "hs_bindgen_360934a08f19eaab" hs_bindgen_360934a08f19eaab_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> HsBindgen.Runtime.LibC.CSize
   -> IO BG.CBool
 

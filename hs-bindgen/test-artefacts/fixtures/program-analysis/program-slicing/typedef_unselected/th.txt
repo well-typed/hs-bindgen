@@ -99,7 +99,7 @@ bar_unsafe :: U -> IO ()
 bar_unsafe = hs_bindgen_401f15168ffec8ae
 -- __unique:__ @test_programanalysisprogramslici_Example_get_bar@
 foreign import ccall unsafe "hs_bindgen_e57577b970e09cca" hs_bindgen_e57577b970e09cca_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_programanalysisprogramslici_Example_get_bar@
 hs_bindgen_e57577b970e09cca :: IO (FunPtr (U -> IO ()))
 -- __unique:__ @test_programanalysisprogramslici_Example_get_bar@

@@ -25,7 +25,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_comprehensivesmoke_Example_get_global@
 foreign import ccall unsafe "hs_bindgen_dbeef9adb3c4fba3" hs_bindgen_dbeef9adb3c4fba3_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_get_global@
 hs_bindgen_dbeef9adb3c4fba3 :: IO (BG.Ptr BG.CInt)

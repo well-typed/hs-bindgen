@@ -27,9 +27,9 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Layer_Unsafe_layer_paint_all@
 foreign import ccall unsafe "hs_bindgen_3839a5e7beb1edc9" hs_bindgen_3839a5e7beb1edc9_base ::
-     BG.Ptr BG.Void
-  -> BG.FunPtr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.FunPtr ()
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Layer_Unsafe_layer_paint_all@

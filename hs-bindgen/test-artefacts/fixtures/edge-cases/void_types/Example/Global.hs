@@ -131,7 +131,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_shme@
 foreign import ccall unsafe "hs_bindgen_c2549a679ff50c6f" hs_bindgen_c2549a679ff50c6f_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_shme@
 hs_bindgen_c2549a679ff50c6f :: IO (BG.Ptr (BG.Ptr ()))
@@ -150,7 +150,7 @@ shme = BG.unsafePerformIO hs_bindgen_c2549a679ff50c6f
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_wibble@
 foreign import ccall unsafe "hs_bindgen_08667edb9a6d1294" hs_bindgen_08667edb9a6d1294_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_wibble@
 hs_bindgen_08667edb9a6d1294 :: IO (BG.Ptr (PtrConst.PtrConst ()))
@@ -170,7 +170,7 @@ wibble =
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_a_shme@
 foreign import ccall unsafe "hs_bindgen_34d3d73504afb14b" hs_bindgen_34d3d73504afb14b_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_a_shme@
 hs_bindgen_34d3d73504afb14b :: IO (BG.Ptr (BG.Ptr A))
@@ -190,7 +190,7 @@ a_shme =
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_a_wibble@
 foreign import ccall unsafe "hs_bindgen_0103e181b6a2c231" hs_bindgen_0103e181b6a2c231_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_a_wibble@
 hs_bindgen_0103e181b6a2c231 :: IO (BG.Ptr (PtrConst.PtrConst A))
@@ -210,7 +210,7 @@ a_wibble =
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_b_shme@
 foreign import ccall unsafe "hs_bindgen_c7f691c441eb4d63" hs_bindgen_c7f691c441eb4d63_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_b_shme@
 hs_bindgen_c7f691c441eb4d63 :: IO (BG.Ptr (PtrConst.PtrConst B))
@@ -230,7 +230,7 @@ b_shme =
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_b_wibble@
 foreign import ccall unsafe "hs_bindgen_d91c91e00c3aabaf" hs_bindgen_d91c91e00c3aabaf_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_b_wibble@
 hs_bindgen_d91c91e00c3aabaf :: IO (BG.Ptr (PtrConst.PtrConst B))
@@ -250,7 +250,7 @@ b_wibble =
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_c_shme@
 foreign import ccall unsafe "hs_bindgen_7d4a93fbbd9001ec" hs_bindgen_7d4a93fbbd9001ec_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_c_shme@
 hs_bindgen_7d4a93fbbd9001ec :: IO (BG.Ptr (BG.Ptr C))
@@ -270,7 +270,7 @@ c_shme =
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_c_wibble@
 foreign import ccall unsafe "hs_bindgen_50741615311c30e7" hs_bindgen_50741615311c30e7_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_c_wibble@
 hs_bindgen_50741615311c30e7 :: IO (BG.Ptr (PtrConst.PtrConst C))
@@ -290,7 +290,7 @@ c_wibble =
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_d_shme@
 foreign import ccall unsafe "hs_bindgen_1fc9a8d7dc799a5f" hs_bindgen_1fc9a8d7dc799a5f_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_d_shme@
 hs_bindgen_1fc9a8d7dc799a5f :: IO (BG.Ptr (PtrConst.PtrConst D))
@@ -310,7 +310,7 @@ d_shme =
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_d_wibble@
 foreign import ccall unsafe "hs_bindgen_695100a424b7a6f0" hs_bindgen_695100a424b7a6f0_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_d_wibble@
 hs_bindgen_695100a424b7a6f0 :: IO (BG.Ptr (PtrConst.PtrConst D))
@@ -330,7 +330,7 @@ d_wibble =
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_e_shme@
 foreign import ccall unsafe "hs_bindgen_4a4516a89c64f170" hs_bindgen_4a4516a89c64f170_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_e_shme@
 hs_bindgen_4a4516a89c64f170 :: IO (BG.Ptr (PtrConst.PtrConst E))
@@ -350,7 +350,7 @@ e_shme =
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_e_wibble@
 foreign import ccall unsafe "hs_bindgen_122d127ae381bdbc" hs_bindgen_122d127ae381bdbc_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_e_wibble@
 hs_bindgen_122d127ae381bdbc :: IO (BG.Ptr (PtrConst.PtrConst E))
@@ -370,7 +370,7 @@ e_wibble =
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_f_shme@
 foreign import ccall unsafe "hs_bindgen_a3bc307fdca8b7cc" hs_bindgen_a3bc307fdca8b7cc_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_f_shme@
 hs_bindgen_a3bc307fdca8b7cc :: IO (BG.Ptr (PtrConst.PtrConst F))
@@ -390,7 +390,7 @@ f_shme =
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_f_wibble@
 foreign import ccall unsafe "hs_bindgen_548f74b237ea82e1" hs_bindgen_548f74b237ea82e1_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_f_wibble@
 hs_bindgen_548f74b237ea82e1 :: IO (BG.Ptr (PtrConst.PtrConst F))
@@ -410,7 +410,7 @@ f_wibble =
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_g_shme@
 foreign import ccall unsafe "hs_bindgen_ef69d5d28763f2cf" hs_bindgen_ef69d5d28763f2cf_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_g_shme@
 hs_bindgen_ef69d5d28763f2cf :: IO (BG.Ptr (BG.Ptr ()))
@@ -430,7 +430,7 @@ g_shme =
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_g_wibble@
 foreign import ccall unsafe "hs_bindgen_04afc51f9efadd4c" hs_bindgen_04afc51f9efadd4c_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_get_g_wibble@
 hs_bindgen_04afc51f9efadd4c :: IO (BG.Ptr (PtrConst.PtrConst ()))

@@ -177,8 +177,8 @@ instance HasCField.HasCField Typedef_callback "unwrapTypedef_callback" where
 
 -- __unique:__ @toTypedef_callback_Aux@
 foreign import ccall safe "wrapper" hs_bindgen_9e597cf3bc0f375d_base ::
-     (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ())
-  -> IO (BG.FunPtr (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ()))
+     (BG.Ptr () -> BG.Ptr () -> IO ())
+  -> IO (BG.FunPtr (BG.Ptr () -> BG.Ptr () -> IO ()))
 
 -- __unique:__ @toTypedef_callback_Aux@
 hs_bindgen_9e597cf3bc0f375d ::
@@ -192,8 +192,8 @@ hs_bindgen_9e597cf3bc0f375d =
 
 -- __unique:__ @fromTypedef_callback_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_f78eba5a3cd8d3f1_base ::
-     BG.FunPtr (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ())
-  -> BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ()
+     BG.FunPtr (BG.Ptr () -> BG.Ptr () -> IO ())
+  -> BG.Ptr () -> BG.Ptr () -> IO ()
 
 -- __unique:__ @fromTypedef_callback_Aux@
 hs_bindgen_f78eba5a3cd8d3f1 ::

@@ -41,7 +41,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_tm_res@
 foreign import ccall unsafe "hs_bindgen_a692c3196b8e5437" hs_bindgen_a692c3196b8e5437_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_tm_res@
@@ -65,7 +65,7 @@ tm_res =
 
 -- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_complete_res@
 foreign import ccall unsafe "hs_bindgen_b74ad9d752f679b2" hs_bindgen_b74ad9d752f679b2_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_complete_res@
@@ -89,7 +89,7 @@ complete_res =
 
 -- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_complete_arg@
 foreign import ccall unsafe "hs_bindgen_344e761d4a69a9bb" hs_bindgen_344e761d4a69a9bb_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_complete_arg@

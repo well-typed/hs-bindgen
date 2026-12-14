@@ -1402,7 +1402,7 @@ via_unsafe :: IO ()
 via_unsafe = hs_bindgen_708f6397f5e5ac73
 -- __unique:__ @test_edgecasesnames_Example_get_by@
 foreign import ccall unsafe "hs_bindgen_d50b20f504174dd5" hs_bindgen_d50b20f504174dd5_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_by@
 hs_bindgen_d50b20f504174dd5 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_by@
@@ -1424,7 +1424,7 @@ by'_funptr :: FunPtr (IO ())
 by'_funptr = unsafePerformIO hs_bindgen_d50b20f504174dd5
 -- __unique:__ @test_edgecasesnames_Example_get_forall@
 foreign import ccall unsafe "hs_bindgen_f7e660ea9223a909" hs_bindgen_f7e660ea9223a909_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_forall@
 hs_bindgen_f7e660ea9223a909 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_forall@
@@ -1446,7 +1446,7 @@ forall'_funptr :: FunPtr (IO ())
 forall'_funptr = unsafePerformIO hs_bindgen_f7e660ea9223a909
 -- __unique:__ @test_edgecasesnames_Example_get_mdo@
 foreign import ccall unsafe "hs_bindgen_15319d1b8d2ca927" hs_bindgen_15319d1b8d2ca927_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_mdo@
 hs_bindgen_15319d1b8d2ca927 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_mdo@
@@ -1468,7 +1468,7 @@ mdo'_funptr :: FunPtr (IO ())
 mdo'_funptr = unsafePerformIO hs_bindgen_15319d1b8d2ca927
 -- __unique:__ @test_edgecasesnames_Example_get_pattern@
 foreign import ccall unsafe "hs_bindgen_e5a1961c11d641ed" hs_bindgen_e5a1961c11d641ed_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_pattern@
 hs_bindgen_e5a1961c11d641ed :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_pattern@
@@ -1490,7 +1490,7 @@ pattern'_funptr :: FunPtr (IO ())
 pattern'_funptr = unsafePerformIO hs_bindgen_e5a1961c11d641ed
 -- __unique:__ @test_edgecasesnames_Example_get_proc@
 foreign import ccall unsafe "hs_bindgen_d2dd74adbb4a606c" hs_bindgen_d2dd74adbb4a606c_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_proc@
 hs_bindgen_d2dd74adbb4a606c :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_proc@
@@ -1512,7 +1512,7 @@ proc'_funptr :: FunPtr (IO ())
 proc'_funptr = unsafePerformIO hs_bindgen_d2dd74adbb4a606c
 -- __unique:__ @test_edgecasesnames_Example_get_rec@
 foreign import ccall unsafe "hs_bindgen_bab6d9c9540c9d58" hs_bindgen_bab6d9c9540c9d58_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_rec@
 hs_bindgen_bab6d9c9540c9d58 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_rec@
@@ -1534,7 +1534,7 @@ rec'_funptr :: FunPtr (IO ())
 rec'_funptr = unsafePerformIO hs_bindgen_bab6d9c9540c9d58
 -- __unique:__ @test_edgecasesnames_Example_get_using@
 foreign import ccall unsafe "hs_bindgen_447fa7223c86f5c7" hs_bindgen_447fa7223c86f5c7_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_using@
 hs_bindgen_447fa7223c86f5c7 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_using@
@@ -1556,7 +1556,7 @@ using'_funptr :: FunPtr (IO ())
 using'_funptr = unsafePerformIO hs_bindgen_447fa7223c86f5c7
 -- __unique:__ @test_edgecasesnames_Example_get_anyclass@
 foreign import ccall unsafe "hs_bindgen_f2292c17facdbcde" hs_bindgen_f2292c17facdbcde_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_anyclass@
 hs_bindgen_f2292c17facdbcde :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_anyclass@
@@ -1578,7 +1578,7 @@ anyclass_funptr :: FunPtr (IO ())
 anyclass_funptr = unsafePerformIO hs_bindgen_f2292c17facdbcde
 -- __unique:__ @test_edgecasesnames_Example_get_capi@
 foreign import ccall unsafe "hs_bindgen_393b62c1a821de61" hs_bindgen_393b62c1a821de61_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_capi@
 hs_bindgen_393b62c1a821de61 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_capi@
@@ -1600,7 +1600,7 @@ capi_funptr :: FunPtr (IO ())
 capi_funptr = unsafePerformIO hs_bindgen_393b62c1a821de61
 -- __unique:__ @test_edgecasesnames_Example_get_cases@
 foreign import ccall unsafe "hs_bindgen_962b5bf9813ea6dd" hs_bindgen_962b5bf9813ea6dd_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_cases@
 hs_bindgen_962b5bf9813ea6dd :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_cases@
@@ -1622,7 +1622,7 @@ cases_funptr :: FunPtr (IO ())
 cases_funptr = unsafePerformIO hs_bindgen_962b5bf9813ea6dd
 -- __unique:__ @test_edgecasesnames_Example_get_ccall@
 foreign import ccall unsafe "hs_bindgen_599948844183b4ea" hs_bindgen_599948844183b4ea_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_ccall@
 hs_bindgen_599948844183b4ea :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_ccall@
@@ -1644,7 +1644,7 @@ ccall_funptr :: FunPtr (IO ())
 ccall_funptr = unsafePerformIO hs_bindgen_599948844183b4ea
 -- __unique:__ @test_edgecasesnames_Example_get_dynamic@
 foreign import ccall unsafe "hs_bindgen_aa442ea764d9d93c" hs_bindgen_aa442ea764d9d93c_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_dynamic@
 hs_bindgen_aa442ea764d9d93c :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_dynamic@
@@ -1666,7 +1666,7 @@ dynamic_funptr :: FunPtr (IO ())
 dynamic_funptr = unsafePerformIO hs_bindgen_aa442ea764d9d93c
 -- __unique:__ @test_edgecasesnames_Example_get_export@
 foreign import ccall unsafe "hs_bindgen_98dfb21e9f7b6857" hs_bindgen_98dfb21e9f7b6857_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_export@
 hs_bindgen_98dfb21e9f7b6857 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_export@
@@ -1688,7 +1688,7 @@ export_funptr :: FunPtr (IO ())
 export_funptr = unsafePerformIO hs_bindgen_98dfb21e9f7b6857
 -- __unique:__ @test_edgecasesnames_Example_get_family@
 foreign import ccall unsafe "hs_bindgen_b96b9fd3fa689c75" hs_bindgen_b96b9fd3fa689c75_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_family@
 hs_bindgen_b96b9fd3fa689c75 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_family@
@@ -1710,7 +1710,7 @@ family_funptr :: FunPtr (IO ())
 family_funptr = unsafePerformIO hs_bindgen_b96b9fd3fa689c75
 -- __unique:__ @test_edgecasesnames_Example_get_group@
 foreign import ccall unsafe "hs_bindgen_a4413aed06e03d16" hs_bindgen_a4413aed06e03d16_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_group@
 hs_bindgen_a4413aed06e03d16 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_group@
@@ -1732,7 +1732,7 @@ group_funptr :: FunPtr (IO ())
 group_funptr = unsafePerformIO hs_bindgen_a4413aed06e03d16
 -- __unique:__ @test_edgecasesnames_Example_get_interruptible@
 foreign import ccall unsafe "hs_bindgen_52223789a2752bbe" hs_bindgen_52223789a2752bbe_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_interruptible@
 hs_bindgen_52223789a2752bbe :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_interruptible@
@@ -1754,7 +1754,7 @@ interruptible_funptr :: FunPtr (IO ())
 interruptible_funptr = unsafePerformIO hs_bindgen_52223789a2752bbe
 -- __unique:__ @test_edgecasesnames_Example_get_javascript@
 foreign import ccall unsafe "hs_bindgen_3d349ab20e55d3d5" hs_bindgen_3d349ab20e55d3d5_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_javascript@
 hs_bindgen_3d349ab20e55d3d5 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_javascript@
@@ -1776,7 +1776,7 @@ javascript_funptr :: FunPtr (IO ())
 javascript_funptr = unsafePerformIO hs_bindgen_3d349ab20e55d3d5
 -- __unique:__ @test_edgecasesnames_Example_get_label@
 foreign import ccall unsafe "hs_bindgen_7ab78b24e63738f5" hs_bindgen_7ab78b24e63738f5_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_label@
 hs_bindgen_7ab78b24e63738f5 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_label@
@@ -1798,7 +1798,7 @@ label_funptr :: FunPtr (IO ())
 label_funptr = unsafePerformIO hs_bindgen_7ab78b24e63738f5
 -- __unique:__ @test_edgecasesnames_Example_get_prim@
 foreign import ccall unsafe "hs_bindgen_13caa66b81eebdfb" hs_bindgen_13caa66b81eebdfb_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_prim@
 hs_bindgen_13caa66b81eebdfb :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_prim@
@@ -1820,7 +1820,7 @@ prim_funptr :: FunPtr (IO ())
 prim_funptr = unsafePerformIO hs_bindgen_13caa66b81eebdfb
 -- __unique:__ @test_edgecasesnames_Example_get_role@
 foreign import ccall unsafe "hs_bindgen_99189a38ba22fdad" hs_bindgen_99189a38ba22fdad_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_role@
 hs_bindgen_99189a38ba22fdad :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_role@
@@ -1842,7 +1842,7 @@ role_funptr :: FunPtr (IO ())
 role_funptr = unsafePerformIO hs_bindgen_99189a38ba22fdad
 -- __unique:__ @test_edgecasesnames_Example_get_safe@
 foreign import ccall unsafe "hs_bindgen_fe3819b9444e41b6" hs_bindgen_fe3819b9444e41b6_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_safe@
 hs_bindgen_fe3819b9444e41b6 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_safe@
@@ -1864,7 +1864,7 @@ safe_funptr :: FunPtr (IO ())
 safe_funptr = unsafePerformIO hs_bindgen_fe3819b9444e41b6
 -- __unique:__ @test_edgecasesnames_Example_get_stdcall@
 foreign import ccall unsafe "hs_bindgen_7d4e52bd26694f13" hs_bindgen_7d4e52bd26694f13_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_stdcall@
 hs_bindgen_7d4e52bd26694f13 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_stdcall@
@@ -1886,7 +1886,7 @@ stdcall_funptr :: FunPtr (IO ())
 stdcall_funptr = unsafePerformIO hs_bindgen_7d4e52bd26694f13
 -- __unique:__ @test_edgecasesnames_Example_get_stock@
 foreign import ccall unsafe "hs_bindgen_be2fd8368b1f85bc" hs_bindgen_be2fd8368b1f85bc_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_stock@
 hs_bindgen_be2fd8368b1f85bc :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_stock@
@@ -1908,7 +1908,7 @@ stock_funptr :: FunPtr (IO ())
 stock_funptr = unsafePerformIO hs_bindgen_be2fd8368b1f85bc
 -- __unique:__ @test_edgecasesnames_Example_get_unsafe@
 foreign import ccall unsafe "hs_bindgen_d0faf7702a235ae1" hs_bindgen_d0faf7702a235ae1_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_unsafe@
 hs_bindgen_d0faf7702a235ae1 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_unsafe@
@@ -1930,7 +1930,7 @@ unsafe_funptr :: FunPtr (IO ())
 unsafe_funptr = unsafePerformIO hs_bindgen_d0faf7702a235ae1
 -- __unique:__ @test_edgecasesnames_Example_get_via@
 foreign import ccall unsafe "hs_bindgen_56fc690ff4bc7c4e" hs_bindgen_56fc690ff4bc7c4e_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesnames_Example_get_via@
 hs_bindgen_56fc690ff4bc7c4e :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesnames_Example_get_via@

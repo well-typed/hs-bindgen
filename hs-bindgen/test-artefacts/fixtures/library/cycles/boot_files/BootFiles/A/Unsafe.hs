@@ -26,7 +26,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 -- __unique:__ @test_librarycyclesboot_files_BootFiles.A_Unsafe_a_new@
 foreign import ccall unsafe "hs_bindgen_d3991139bd20f999" hs_bindgen_d3991139bd20f999_base ::
      BG.CUInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_librarycyclesboot_files_BootFiles.A_Unsafe_a_new@
 hs_bindgen_d3991139bd20f999 ::

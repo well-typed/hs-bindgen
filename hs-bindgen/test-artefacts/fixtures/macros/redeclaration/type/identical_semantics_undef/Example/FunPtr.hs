@@ -36,7 +36,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_foo@
 foreign import ccall unsafe "hs_bindgen_fc7124f8eebd4f71" hs_bindgen_fc7124f8eebd4f71_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_foo@
 hs_bindgen_fc7124f8eebd4f71 :: IO (BG.FunPtr (T -> IO ()))
@@ -55,7 +55,7 @@ foo = BG.unsafePerformIO hs_bindgen_fc7124f8eebd4f71
 
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_bar@
 foreign import ccall unsafe "hs_bindgen_db2438acd02d3aa3" hs_bindgen_db2438acd02d3aa3_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_bar@
 hs_bindgen_db2438acd02d3aa3 :: IO (BG.FunPtr (T -> IO ()))

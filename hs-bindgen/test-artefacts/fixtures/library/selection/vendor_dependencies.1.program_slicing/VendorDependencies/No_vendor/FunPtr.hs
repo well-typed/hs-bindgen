@@ -28,7 +28,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_libraryselectionvendor_depen_VendorDependencies.No_vendor_get_no_vendor_read@
 foreign import ccall unsafe "hs_bindgen_c43dd6a2f72b313b" hs_bindgen_c43dd6a2f72b313b_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_libraryselectionvendor_depen_VendorDependencies.No_vendor_get_no_vendor_read@
 hs_bindgen_c43dd6a2f72b313b :: IO (BG.FunPtr (PtrConst.PtrConst No_vendor -> IO BG.CInt))

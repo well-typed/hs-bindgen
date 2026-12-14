@@ -270,7 +270,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f1@
 foreign import ccall unsafe "hs_bindgen_1208d85624465c51" hs_bindgen_1208d85624465c51_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f1@
 hs_bindgen_1208d85624465c51 :: IO (BG.FunPtr (BG.CChar -> IO A))
@@ -289,7 +289,7 @@ f1 = BG.unsafePerformIO hs_bindgen_1208d85624465c51
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f2@
 foreign import ccall unsafe "hs_bindgen_90bf738ed6e126cf" hs_bindgen_90bf738ed6e126cf_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f2@
 hs_bindgen_90bf738ed6e126cf :: IO (BG.FunPtr (BG.CSChar -> IO A))
@@ -308,7 +308,7 @@ f2 = BG.unsafePerformIO hs_bindgen_90bf738ed6e126cf
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f3@
 foreign import ccall unsafe "hs_bindgen_541fb107a8c068d0" hs_bindgen_541fb107a8c068d0_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f3@
 hs_bindgen_541fb107a8c068d0 :: IO (BG.FunPtr (BG.CUChar -> IO A))
@@ -327,7 +327,7 @@ f3 = BG.unsafePerformIO hs_bindgen_541fb107a8c068d0
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f4@
 foreign import ccall unsafe "hs_bindgen_695a21f5c624ca64" hs_bindgen_695a21f5c624ca64_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f4@
 hs_bindgen_695a21f5c624ca64 :: IO (BG.FunPtr (BG.CShort -> IO A))
@@ -346,7 +346,7 @@ f4 = BG.unsafePerformIO hs_bindgen_695a21f5c624ca64
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f5@
 foreign import ccall unsafe "hs_bindgen_43491bdffe43bbe1" hs_bindgen_43491bdffe43bbe1_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f5@
 hs_bindgen_43491bdffe43bbe1 :: IO (BG.FunPtr (BG.CShort -> IO A))
@@ -365,7 +365,7 @@ f5 = BG.unsafePerformIO hs_bindgen_43491bdffe43bbe1
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f6@
 foreign import ccall unsafe "hs_bindgen_ffafdd943146661a" hs_bindgen_ffafdd943146661a_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f6@
 hs_bindgen_ffafdd943146661a :: IO (BG.FunPtr (BG.CShort -> IO A))
@@ -384,7 +384,7 @@ f6 = BG.unsafePerformIO hs_bindgen_ffafdd943146661a
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f7@
 foreign import ccall unsafe "hs_bindgen_7c6250122a3c59a3" hs_bindgen_7c6250122a3c59a3_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f7@
 hs_bindgen_7c6250122a3c59a3 :: IO (BG.FunPtr (BG.CShort -> IO A))
@@ -403,7 +403,7 @@ f7 = BG.unsafePerformIO hs_bindgen_7c6250122a3c59a3
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f8@
 foreign import ccall unsafe "hs_bindgen_60cbc6e072d14643" hs_bindgen_60cbc6e072d14643_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f8@
 hs_bindgen_60cbc6e072d14643 :: IO (BG.FunPtr (BG.CUShort -> IO A))
@@ -422,7 +422,7 @@ f8 = BG.unsafePerformIO hs_bindgen_60cbc6e072d14643
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f9@
 foreign import ccall unsafe "hs_bindgen_fa356fa03c563829" hs_bindgen_fa356fa03c563829_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f9@
 hs_bindgen_fa356fa03c563829 :: IO (BG.FunPtr (BG.CUShort -> IO A))
@@ -441,7 +441,7 @@ f9 = BG.unsafePerformIO hs_bindgen_fa356fa03c563829
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f10@
 foreign import ccall unsafe "hs_bindgen_6971f14ec2033453" hs_bindgen_6971f14ec2033453_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f10@
 hs_bindgen_6971f14ec2033453 :: IO (BG.FunPtr (BG.CInt -> IO A))
@@ -460,7 +460,7 @@ f10 = BG.unsafePerformIO hs_bindgen_6971f14ec2033453
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f11@
 foreign import ccall unsafe "hs_bindgen_18e46ae0dfd9dbe0" hs_bindgen_18e46ae0dfd9dbe0_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f11@
 hs_bindgen_18e46ae0dfd9dbe0 :: IO (BG.FunPtr (BG.CInt -> IO A))
@@ -479,7 +479,7 @@ f11 = BG.unsafePerformIO hs_bindgen_18e46ae0dfd9dbe0
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f12@
 foreign import ccall unsafe "hs_bindgen_0c1c36784fe71810" hs_bindgen_0c1c36784fe71810_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f12@
 hs_bindgen_0c1c36784fe71810 :: IO (BG.FunPtr (BG.CInt -> IO A))
@@ -498,7 +498,7 @@ f12 = BG.unsafePerformIO hs_bindgen_0c1c36784fe71810
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f13@
 foreign import ccall unsafe "hs_bindgen_8d9bec0d1944b558" hs_bindgen_8d9bec0d1944b558_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f13@
 hs_bindgen_8d9bec0d1944b558 :: IO (BG.FunPtr (BG.CUInt -> IO A))
@@ -517,7 +517,7 @@ f13 = BG.unsafePerformIO hs_bindgen_8d9bec0d1944b558
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f14@
 foreign import ccall unsafe "hs_bindgen_796f92f5831916a6" hs_bindgen_796f92f5831916a6_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f14@
 hs_bindgen_796f92f5831916a6 :: IO (BG.FunPtr (BG.CUInt -> IO A))
@@ -536,7 +536,7 @@ f14 = BG.unsafePerformIO hs_bindgen_796f92f5831916a6
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f15@
 foreign import ccall unsafe "hs_bindgen_2cb6292b4cc8f420" hs_bindgen_2cb6292b4cc8f420_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f15@
 hs_bindgen_2cb6292b4cc8f420 :: IO (BG.FunPtr (BG.CLong -> IO A))
@@ -555,7 +555,7 @@ f15 = BG.unsafePerformIO hs_bindgen_2cb6292b4cc8f420
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f16@
 foreign import ccall unsafe "hs_bindgen_b7dd3e78d24cd30c" hs_bindgen_b7dd3e78d24cd30c_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f16@
 hs_bindgen_b7dd3e78d24cd30c :: IO (BG.FunPtr (BG.CLong -> IO A))
@@ -574,7 +574,7 @@ f16 = BG.unsafePerformIO hs_bindgen_b7dd3e78d24cd30c
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f17@
 foreign import ccall unsafe "hs_bindgen_894ff9aa74f040d9" hs_bindgen_894ff9aa74f040d9_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f17@
 hs_bindgen_894ff9aa74f040d9 :: IO (BG.FunPtr (BG.CLong -> IO A))
@@ -593,7 +593,7 @@ f17 = BG.unsafePerformIO hs_bindgen_894ff9aa74f040d9
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f18@
 foreign import ccall unsafe "hs_bindgen_57359ef6c14eb820" hs_bindgen_57359ef6c14eb820_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f18@
 hs_bindgen_57359ef6c14eb820 :: IO (BG.FunPtr (BG.CLong -> IO A))
@@ -612,7 +612,7 @@ f18 = BG.unsafePerformIO hs_bindgen_57359ef6c14eb820
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f19@
 foreign import ccall unsafe "hs_bindgen_2173cee7470d34a4" hs_bindgen_2173cee7470d34a4_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f19@
 hs_bindgen_2173cee7470d34a4 :: IO (BG.FunPtr (BG.CULong -> IO A))
@@ -631,7 +631,7 @@ f19 = BG.unsafePerformIO hs_bindgen_2173cee7470d34a4
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f20@
 foreign import ccall unsafe "hs_bindgen_85dc99217461b608" hs_bindgen_85dc99217461b608_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f20@
 hs_bindgen_85dc99217461b608 :: IO (BG.FunPtr (BG.CULong -> IO A))
@@ -650,7 +650,7 @@ f20 = BG.unsafePerformIO hs_bindgen_85dc99217461b608
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f21@
 foreign import ccall unsafe "hs_bindgen_350486e538e7ca90" hs_bindgen_350486e538e7ca90_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f21@
 hs_bindgen_350486e538e7ca90 :: IO (BG.FunPtr (BG.CLLong -> IO A))
@@ -669,7 +669,7 @@ f21 = BG.unsafePerformIO hs_bindgen_350486e538e7ca90
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f22@
 foreign import ccall unsafe "hs_bindgen_ad2c8dc646b29be0" hs_bindgen_ad2c8dc646b29be0_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f22@
 hs_bindgen_ad2c8dc646b29be0 :: IO (BG.FunPtr (BG.CLLong -> IO A))
@@ -688,7 +688,7 @@ f22 = BG.unsafePerformIO hs_bindgen_ad2c8dc646b29be0
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f23@
 foreign import ccall unsafe "hs_bindgen_01837bab50ebbe4c" hs_bindgen_01837bab50ebbe4c_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f23@
 hs_bindgen_01837bab50ebbe4c :: IO (BG.FunPtr (BG.CLLong -> IO A))
@@ -707,7 +707,7 @@ f23 = BG.unsafePerformIO hs_bindgen_01837bab50ebbe4c
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f24@
 foreign import ccall unsafe "hs_bindgen_051d17dfd1125c86" hs_bindgen_051d17dfd1125c86_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f24@
 hs_bindgen_051d17dfd1125c86 :: IO (BG.FunPtr (BG.CLLong -> IO A))
@@ -726,7 +726,7 @@ f24 = BG.unsafePerformIO hs_bindgen_051d17dfd1125c86
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f25@
 foreign import ccall unsafe "hs_bindgen_ba5dd3a36d6f2756" hs_bindgen_ba5dd3a36d6f2756_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f25@
 hs_bindgen_ba5dd3a36d6f2756 :: IO (BG.FunPtr (BG.CULLong -> IO A))
@@ -745,7 +745,7 @@ f25 = BG.unsafePerformIO hs_bindgen_ba5dd3a36d6f2756
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f26@
 foreign import ccall unsafe "hs_bindgen_22f3b97563fd757f" hs_bindgen_22f3b97563fd757f_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f26@
 hs_bindgen_22f3b97563fd757f :: IO (BG.FunPtr (BG.CULLong -> IO A))
@@ -764,7 +764,7 @@ f26 = BG.unsafePerformIO hs_bindgen_22f3b97563fd757f
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f27@
 foreign import ccall unsafe "hs_bindgen_fc81895dfae9b1e5" hs_bindgen_fc81895dfae9b1e5_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f27@
 hs_bindgen_fc81895dfae9b1e5 :: IO (BG.FunPtr (BG.CFloat -> IO A))
@@ -783,7 +783,7 @@ f27 = BG.unsafePerformIO hs_bindgen_fc81895dfae9b1e5
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f28@
 foreign import ccall unsafe "hs_bindgen_f95062f509265011" hs_bindgen_f95062f509265011_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsearithmetic_type_Example_get_f28@
 hs_bindgen_f95062f509265011 :: IO (BG.FunPtr (BG.CDouble -> IO A))

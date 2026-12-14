@@ -41,7 +41,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 -- __unique:__ @test_functionslibc_builtins_Example_Safe_malloc@
 foreign import ccall safe "hs_bindgen_eb5883c88daf674e" hs_bindgen_eb5883c88daf674e_base ::
      BG.CULong
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_functionslibc_builtins_Example_Safe_malloc@
 hs_bindgen_eb5883c88daf674e ::
@@ -65,7 +65,7 @@ malloc = hs_bindgen_eb5883c88daf674e
 
 -- __unique:__ @test_functionslibc_builtins_Example_Safe_strlen@
 foreign import ccall safe "hs_bindgen_be2c0f129cd05083" hs_bindgen_be2c0f129cd05083_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO BG.CULong
 
 -- __unique:__ @test_functionslibc_builtins_Example_Safe_strlen@
@@ -90,7 +90,7 @@ strlen = hs_bindgen_be2c0f129cd05083
 
 -- __unique:__ @test_functionslibc_builtins_Example_Safe_my_strlen@
 foreign import ccall safe "hs_bindgen_988f2c37e046701b" hs_bindgen_988f2c37e046701b_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO HsBindgen.Runtime.LibC.CSize
 
 -- __unique:__ @test_functionslibc_builtins_Example_Safe_my_strlen@

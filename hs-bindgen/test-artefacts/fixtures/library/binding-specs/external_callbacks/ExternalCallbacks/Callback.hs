@@ -12,8 +12,8 @@ import Prelude (IO, fmap)
 
 -- __unique:__ @instance ToFunPtr (BG.Ptr ExternalCallbacks.Handlers.Handlers -> BG.Ptr GeneratedSpecs.Same_header.Same_header -> IO ())@
 foreign import ccall safe "wrapper" hs_bindgen_3854dd8c57873539_base ::
-     (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ())
-  -> IO (BG.FunPtr (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ()))
+     (BG.Ptr () -> BG.Ptr () -> IO ())
+  -> IO (BG.FunPtr (BG.Ptr () -> BG.Ptr () -> IO ()))
 
 -- __unique:__ @instance ToFunPtr (BG.Ptr ExternalCallbacks.Handlers.Handlers -> BG.Ptr GeneratedSpecs.Same_header.Same_header -> IO ())@
 hs_bindgen_3854dd8c57873539 ::
@@ -27,8 +27,8 @@ hs_bindgen_3854dd8c57873539 =
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr ExternalCallbacks.Handlers.Handlers -> BG.Ptr GeneratedSpecs.Same_header.Same_header -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_60917db5d1d671af_base ::
-     BG.FunPtr (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ())
-  -> BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ()
+     BG.FunPtr (BG.Ptr () -> BG.Ptr () -> IO ())
+  -> BG.Ptr () -> BG.Ptr () -> IO ()
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr ExternalCallbacks.Handlers.Handlers -> BG.Ptr GeneratedSpecs.Same_header.Same_header -> IO ())@
 hs_bindgen_60917db5d1d671af ::

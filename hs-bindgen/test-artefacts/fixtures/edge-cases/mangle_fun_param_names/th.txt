@@ -115,7 +115,7 @@ instance HasCField T "t_x"
           offset# = \_ -> \_ -> 0
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_underscore@
 foreign import ccall safe "hs_bindgen_32fb10fccaa5c64b" hs_bindgen_32fb10fccaa5c64b_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_underscore@
 hs_bindgen_32fb10fccaa5c64b :: Ptr T -> IO ()
@@ -137,7 +137,7 @@ param_underscore_safe :: T -> IO ()
 param_underscore_safe = \__0 -> with __0 (\__1 -> hs_bindgen_32fb10fccaa5c64b __1)
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_uppercase@
 foreign import ccall safe "hs_bindgen_5888c48ab8bc55c6" hs_bindgen_5888c48ab8bc55c6_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_uppercase@
 hs_bindgen_5888c48ab8bc55c6 :: Ptr T -> IO ()
@@ -159,7 +159,7 @@ param_uppercase_safe :: T -> IO ()
 param_uppercase_safe = \type'_0 -> with type'_0 (\type'_1 -> hs_bindgen_5888c48ab8bc55c6 type'_1)
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_undersore_capital@
 foreign import ccall safe "hs_bindgen_330a5861a2d663d1" hs_bindgen_330a5861a2d663d1_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_undersore_capital@
 hs_bindgen_330a5861a2d663d1 :: Ptr T -> IO ()
@@ -181,7 +181,7 @@ param_undersore_capital_safe :: T -> IO ()
 param_undersore_capital_safe = \_T_0 -> with _T_0 (\_T_1 -> hs_bindgen_330a5861a2d663d1 _T_1)
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_haskell_reserved_name@
 foreign import ccall safe "hs_bindgen_8db88cfd2f21fdb1" hs_bindgen_8db88cfd2f21fdb1_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_haskell_reserved_name@
 hs_bindgen_8db88cfd2f21fdb1 :: Ptr T -> IO ()
@@ -203,7 +203,7 @@ param_haskell_reserved_name_safe :: T -> IO ()
 param_haskell_reserved_name_safe = \type'_0 -> with type'_0 (\type'_1 -> hs_bindgen_8db88cfd2f21fdb1 type'_1)
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Unsafe_param_underscore@
 foreign import ccall unsafe "hs_bindgen_0ff5c586f093fdab" hs_bindgen_0ff5c586f093fdab_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Unsafe_param_underscore@
 hs_bindgen_0ff5c586f093fdab :: Ptr T -> IO ()
@@ -225,7 +225,7 @@ param_underscore_unsafe :: T -> IO ()
 param_underscore_unsafe = \__0 -> with __0 (\__1 -> hs_bindgen_0ff5c586f093fdab __1)
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Unsafe_param_uppercase@
 foreign import ccall unsafe "hs_bindgen_83f7b80a01e50f06" hs_bindgen_83f7b80a01e50f06_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Unsafe_param_uppercase@
 hs_bindgen_83f7b80a01e50f06 :: Ptr T -> IO ()
@@ -247,7 +247,7 @@ param_uppercase_unsafe :: T -> IO ()
 param_uppercase_unsafe = \type'_0 -> with type'_0 (\type'_1 -> hs_bindgen_83f7b80a01e50f06 type'_1)
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Unsafe_param_undersore_capital@
 foreign import ccall unsafe "hs_bindgen_a015d9b3e63c0a07" hs_bindgen_a015d9b3e63c0a07_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Unsafe_param_undersore_capital@
 hs_bindgen_a015d9b3e63c0a07 :: Ptr T -> IO ()
@@ -269,7 +269,7 @@ param_undersore_capital_unsafe :: T -> IO ()
 param_undersore_capital_unsafe = \_T_0 -> with _T_0 (\_T_1 -> hs_bindgen_a015d9b3e63c0a07 _T_1)
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Unsafe_param_haskell_reserved_name@
 foreign import ccall unsafe "hs_bindgen_6ac28bcdfd5bcd07" hs_bindgen_6ac28bcdfd5bcd07_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Unsafe_param_haskell_reserved_name@
 hs_bindgen_6ac28bcdfd5bcd07 :: Ptr T -> IO ()
@@ -291,7 +291,7 @@ param_haskell_reserved_name_unsafe :: T -> IO ()
 param_haskell_reserved_name_unsafe = \type'_0 -> with type'_0 (\type'_1 -> hs_bindgen_6ac28bcdfd5bcd07 type'_1)
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_underscore@
 foreign import ccall unsafe "hs_bindgen_2e4a9e3fbd884275" hs_bindgen_2e4a9e3fbd884275_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_underscore@
 hs_bindgen_2e4a9e3fbd884275 :: IO (FunPtr (T -> IO ()))
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_underscore@
@@ -313,7 +313,7 @@ param_underscore_funptr :: FunPtr (T -> IO ())
 param_underscore_funptr = unsafePerformIO hs_bindgen_2e4a9e3fbd884275
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_uppercase@
 foreign import ccall unsafe "hs_bindgen_3364ddfa127443d9" hs_bindgen_3364ddfa127443d9_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_uppercase@
 hs_bindgen_3364ddfa127443d9 :: IO (FunPtr (T -> IO ()))
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_uppercase@
@@ -335,7 +335,7 @@ param_uppercase_funptr :: FunPtr (T -> IO ())
 param_uppercase_funptr = unsafePerformIO hs_bindgen_3364ddfa127443d9
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_undersore_capital@
 foreign import ccall unsafe "hs_bindgen_33f2dcd4eac093b3" hs_bindgen_33f2dcd4eac093b3_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_undersore_capital@
 hs_bindgen_33f2dcd4eac093b3 :: IO (FunPtr (T -> IO ()))
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_undersore_capital@
@@ -357,7 +357,7 @@ param_undersore_capital_funptr :: FunPtr (T -> IO ())
 param_undersore_capital_funptr = unsafePerformIO hs_bindgen_33f2dcd4eac093b3
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_haskell_reserved_name@
 foreign import ccall unsafe "hs_bindgen_89c62efefee0f3b3" hs_bindgen_89c62efefee0f3b3_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_haskell_reserved_name@
 hs_bindgen_89c62efefee0f3b3 :: IO (FunPtr (T -> IO ()))
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_haskell_reserved_name@

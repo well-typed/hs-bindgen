@@ -67,7 +67,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_attributesunexposed_attribute_Example_get_i0@
 foreign import ccall unsafe "hs_bindgen_3def60283a7974bb" hs_bindgen_3def60283a7974bb_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_attributesunexposed_attribute_Example_get_i0@
 hs_bindgen_3def60283a7974bb :: IO (BG.Ptr BG.CInt)
@@ -86,7 +86,7 @@ i0 = BG.unsafePerformIO hs_bindgen_3def60283a7974bb
 
 -- __unique:__ @test_attributesunexposed_attribute_Example_get_i1@
 foreign import ccall unsafe "hs_bindgen_59407b1ef1688834" hs_bindgen_59407b1ef1688834_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_attributesunexposed_attribute_Example_get_i1@
 hs_bindgen_59407b1ef1688834 :: IO (BG.Ptr BG.CInt)
@@ -105,7 +105,7 @@ i1 = BG.unsafePerformIO hs_bindgen_59407b1ef1688834
 
 -- __unique:__ @test_attributesunexposed_attribute_Example_get_i2@
 foreign import ccall unsafe "hs_bindgen_60ac186adaab0fab" hs_bindgen_60ac186adaab0fab_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_attributesunexposed_attribute_Example_get_i2@
 hs_bindgen_60ac186adaab0fab :: IO (BG.Ptr BG.CInt)
@@ -124,7 +124,7 @@ i2 = BG.unsafePerformIO hs_bindgen_60ac186adaab0fab
 
 -- __unique:__ @test_attributesunexposed_attribute_Example_get_i3@
 foreign import ccall unsafe "hs_bindgen_1ebd18589bbb3b45" hs_bindgen_1ebd18589bbb3b45_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_attributesunexposed_attribute_Example_get_i3@
 hs_bindgen_1ebd18589bbb3b45 :: IO (BG.Ptr BG.CInt)
@@ -143,7 +143,7 @@ i3 = BG.unsafePerformIO hs_bindgen_1ebd18589bbb3b45
 
 -- __unique:__ @test_attributesunexposed_attribute_Example_get_i4@
 foreign import ccall unsafe "hs_bindgen_a057c2043ab25421" hs_bindgen_a057c2043ab25421_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_attributesunexposed_attribute_Example_get_i4@
 hs_bindgen_a057c2043ab25421 :: IO (BG.Ptr BG.CInt)
@@ -162,7 +162,7 @@ i4 = BG.unsafePerformIO hs_bindgen_a057c2043ab25421
 
 -- __unique:__ @test_attributesunexposed_attribute_Example_get_i5@
 foreign import ccall unsafe "hs_bindgen_0ba9aca4d3be16bb" hs_bindgen_0ba9aca4d3be16bb_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_attributesunexposed_attribute_Example_get_i5@
 hs_bindgen_0ba9aca4d3be16bb :: IO (PtrConst.PtrConst BG.CInt)
@@ -189,7 +189,7 @@ i5 =
 
 -- __unique:__ @test_attributesunexposed_attribute_Example_get_i6@
 foreign import ccall unsafe "hs_bindgen_94fe2c6b583b5ad1" hs_bindgen_94fe2c6b583b5ad1_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_attributesunexposed_attribute_Example_get_i6@
 hs_bindgen_94fe2c6b583b5ad1 :: IO (BG.Ptr BG.CInt)

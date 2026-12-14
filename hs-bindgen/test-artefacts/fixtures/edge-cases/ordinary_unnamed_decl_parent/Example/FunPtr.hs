@@ -26,7 +26,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_edgecasesordinary_unnamed_de_Example_get__acos@
 foreign import ccall unsafe "hs_bindgen_3e079012b2dabc0c" hs_bindgen_3e079012b2dabc0c_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_edgecasesordinary_unnamed_de_Example_get__acos@
 hs_bindgen_3e079012b2dabc0c :: IO (BG.FunPtr (BG.CDouble -> IO BG.CDouble))

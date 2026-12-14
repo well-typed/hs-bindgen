@@ -84,7 +84,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_makeToggle@
 foreign import ccall unsafe "hs_bindgen_1b7a6a61a9c0da07" hs_bindgen_1b7a6a61a9c0da07_base ::
      BG.CBool
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_makeToggle@
 hs_bindgen_1b7a6a61a9c0da07 ::
@@ -108,7 +108,7 @@ makeToggle = hs_bindgen_1b7a6a61a9c0da07
 
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_toggleNext@
 foreign import ccall unsafe "hs_bindgen_4d2d650f2c8798d6" hs_bindgen_4d2d650f2c8798d6_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO BG.CBool
 
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_toggleNext@
@@ -133,7 +133,7 @@ toggleNext = hs_bindgen_4d2d650f2c8798d6
 
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_releaseToggle@
 foreign import ccall unsafe "hs_bindgen_ddbe11e76502cbdc" hs_bindgen_ddbe11e76502cbdc_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_releaseToggle@
@@ -160,7 +160,7 @@ releaseToggle = hs_bindgen_ddbe11e76502cbdc
 foreign import ccall unsafe "hs_bindgen_2b04d558934551d2" hs_bindgen_2b04d558934551d2_base ::
      BG.CInt
   -> BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_makeCounter@
 hs_bindgen_2b04d558934551d2 ::
@@ -188,7 +188,7 @@ makeCounter = hs_bindgen_2b04d558934551d2
 
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_counterNext@
 foreign import ccall unsafe "hs_bindgen_5bba69c8bfbeedf0" hs_bindgen_5bba69c8bfbeedf0_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_counterNext@
@@ -213,7 +213,7 @@ counterNext = hs_bindgen_5bba69c8bfbeedf0
 
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_releaseCounter@
 foreign import ccall unsafe "hs_bindgen_429845bb55a5a7b5" hs_bindgen_429845bb55a5a7b5_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_releaseCounter@
@@ -239,7 +239,7 @@ releaseCounter = hs_bindgen_429845bb55a5a7b5
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_makeVarCounter@
 foreign import ccall unsafe "hs_bindgen_4421633e88fc96c4" hs_bindgen_4421633e88fc96c4_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_makeVarCounter@
 hs_bindgen_4421633e88fc96c4 ::
@@ -263,7 +263,7 @@ makeVarCounter = hs_bindgen_4421633e88fc96c4
 
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_varCounterNext@
 foreign import ccall unsafe "hs_bindgen_31edd817cb78027d" hs_bindgen_31edd817cb78027d_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> BG.CInt
   -> IO BG.CInt
 
@@ -293,7 +293,7 @@ varCounterNext = hs_bindgen_31edd817cb78027d
 
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_releaseVarCounter@
 foreign import ccall unsafe "hs_bindgen_32e5b257124f69a2" hs_bindgen_32e5b257124f69a2_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesiterator_Example_Unsafe_releaseVarCounter@

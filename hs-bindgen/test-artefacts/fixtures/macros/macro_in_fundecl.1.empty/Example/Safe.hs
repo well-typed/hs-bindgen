@@ -158,8 +158,8 @@ quux = hs_bindgen_0d589d05ef4464f1
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_wam@
 foreign import ccall safe "hs_bindgen_5e34a9a021a16ef2" hs_bindgen_5e34a9a021a16ef2_base ::
      BG.CFloat
-  -> BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+  -> BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_wam@
 hs_bindgen_5e34a9a021a16ef2 ::
@@ -188,8 +188,8 @@ wam = hs_bindgen_5e34a9a021a16ef2
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_foo1@
 foreign import ccall safe "hs_bindgen_a653f9965418fe35" hs_bindgen_a653f9965418fe35_base ::
      BG.CFloat
-  -> BG.FunPtr BG.Void
-  -> IO (BG.Ptr BG.Void)
+  -> BG.FunPtr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_foo1@
 hs_bindgen_a653f9965418fe35 ::
@@ -218,8 +218,8 @@ foo1 = hs_bindgen_a653f9965418fe35
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_foo2@
 foreign import ccall safe "hs_bindgen_27d5c3bf56ffe127" hs_bindgen_27d5c3bf56ffe127_base ::
      BG.CFloat
-  -> BG.FunPtr BG.Void
-  -> IO (BG.Ptr BG.Void)
+  -> BG.FunPtr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_foo2@
 hs_bindgen_27d5c3bf56ffe127 ::
@@ -248,8 +248,8 @@ foo2 = hs_bindgen_27d5c3bf56ffe127
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_foo3@
 foreign import ccall safe "hs_bindgen_28f84ffb010a241f" hs_bindgen_28f84ffb010a241f_base ::
      BG.CFloat
-  -> BG.FunPtr BG.Void
-  -> IO (BG.Ptr BG.Void)
+  -> BG.FunPtr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_foo3@
 hs_bindgen_28f84ffb010a241f ::
@@ -278,7 +278,7 @@ foo3 = hs_bindgen_28f84ffb010a241f
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_bar1@
 foreign import ccall safe "hs_bindgen_bd2ce04af55e7267" hs_bindgen_bd2ce04af55e7267_base ::
      BG.CLong
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_bar1@
 hs_bindgen_bd2ce04af55e7267 ::
@@ -303,7 +303,7 @@ bar1 = hs_bindgen_bd2ce04af55e7267
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_bar2@
 foreign import ccall safe "hs_bindgen_71466c42e4144c66" hs_bindgen_71466c42e4144c66_base ::
      BG.CLong
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_bar2@
 hs_bindgen_71466c42e4144c66 ::
@@ -328,7 +328,7 @@ bar2 = hs_bindgen_71466c42e4144c66
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_bar3@
 foreign import ccall safe "hs_bindgen_158e79501bca5645" hs_bindgen_158e79501bca5645_base ::
      BG.CLong
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_bar3@
 hs_bindgen_158e79501bca5645 ::
@@ -353,7 +353,7 @@ bar3 = hs_bindgen_158e79501bca5645
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_bar4@
 foreign import ccall safe "hs_bindgen_114a38b3ab9e70ba" hs_bindgen_114a38b3ab9e70ba_base ::
      BG.CLong
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_bar4@
 hs_bindgen_114a38b3ab9e70ba ::
@@ -378,7 +378,7 @@ bar4 = hs_bindgen_114a38b3ab9e70ba
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_baz1@
 foreign import ccall safe "hs_bindgen_3bbe244ce8f2af84" hs_bindgen_3bbe244ce8f2af84_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_baz1@
 hs_bindgen_3bbe244ce8f2af84 ::
@@ -403,7 +403,7 @@ baz1 = hs_bindgen_3bbe244ce8f2af84
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_baz2@
 foreign import ccall safe "hs_bindgen_1d115779ef74db4e" hs_bindgen_1d115779ef74db4e_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_baz2@
 hs_bindgen_1d115779ef74db4e ::
@@ -428,7 +428,7 @@ baz2 = hs_bindgen_1d115779ef74db4e
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_baz3@
 foreign import ccall safe "hs_bindgen_3609a59984f4f6c6" hs_bindgen_3609a59984f4f6c6_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_1_empt_Example_Safe_baz3@
 hs_bindgen_3609a59984f4f6c6 ::

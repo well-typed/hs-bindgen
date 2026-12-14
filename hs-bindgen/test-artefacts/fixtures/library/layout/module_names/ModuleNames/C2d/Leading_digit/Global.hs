@@ -24,7 +24,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarylayoutmodule_names_ModuleNames.C2d.Leading_digit_get_leading_digit_count@
 foreign import ccall unsafe "hs_bindgen_25d489c047515269" hs_bindgen_25d489c047515269_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_librarylayoutmodule_names_ModuleNames.C2d.Leading_digit_get_leading_digit_count@
 hs_bindgen_25d489c047515269 :: IO (BG.Ptr BG.CInt)

@@ -107,7 +107,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_foo@
 foreign import ccall safe "hs_bindgen_41e3579627406714" hs_bindgen_41e3579627406714_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_foo@
@@ -132,7 +132,7 @@ foo = hs_bindgen_41e3579627406714
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_fooA@
 foreign import ccall safe "hs_bindgen_ef925a32def7d5e9" hs_bindgen_ef925a32def7d5e9_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_fooA@
@@ -157,7 +157,7 @@ fooA = hs_bindgen_ef925a32def7d5e9
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_fooB@
 foreign import ccall safe "hs_bindgen_4237cee8985eb7fc" hs_bindgen_4237cee8985eb7fc_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_fooB@
@@ -182,7 +182,7 @@ fooB = hs_bindgen_4237cee8985eb7fc
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_fooC@
 foreign import ccall safe "hs_bindgen_dc3d2325cbc25f6e" hs_bindgen_dc3d2325cbc25f6e_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_fooC@
@@ -207,7 +207,7 @@ fooC = hs_bindgen_dc3d2325cbc25f6e
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_bar@
 foreign import ccall safe "hs_bindgen_0820d6c6e877663d" hs_bindgen_0820d6c6e877663d_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_bar@
@@ -232,7 +232,7 @@ bar = hs_bindgen_0820d6c6e877663d
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_barA@
 foreign import ccall safe "hs_bindgen_bb3ba1c8635c0008" hs_bindgen_bb3ba1c8635c0008_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_barA@
@@ -257,7 +257,7 @@ barA = hs_bindgen_bb3ba1c8635c0008
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_barB@
 foreign import ccall safe "hs_bindgen_63794b19284a8cd9" hs_bindgen_63794b19284a8cd9_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_barB@
@@ -282,7 +282,7 @@ barB = hs_bindgen_63794b19284a8cd9
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_barC@
 foreign import ccall safe "hs_bindgen_e936f5907d7bdf9b" hs_bindgen_e936f5907d7bdf9b_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_barC@
@@ -307,7 +307,7 @@ barC = hs_bindgen_e936f5907d7bdf9b
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_baz@
 foreign import ccall safe "hs_bindgen_e4f32da8a7d205db" hs_bindgen_e4f32da8a7d205db_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_baz@
@@ -332,7 +332,7 @@ baz = hs_bindgen_e4f32da8a7d205db
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_bazA@
 foreign import ccall safe "hs_bindgen_abced453716ffe1c" hs_bindgen_abced453716ffe1c_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_bazA@
@@ -357,7 +357,7 @@ bazA = hs_bindgen_abced453716ffe1c
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_bazB@
 foreign import ccall safe "hs_bindgen_4602d92b6dafcfa7" hs_bindgen_4602d92b6dafcfa7_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_bazB@
@@ -382,7 +382,7 @@ bazB = hs_bindgen_4602d92b6dafcfa7
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_bazC@
 foreign import ccall safe "hs_bindgen_b49b704068741c9c" hs_bindgen_b49b704068741c9c_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_arraysconst_qualifier_Example_Safe_bazC@

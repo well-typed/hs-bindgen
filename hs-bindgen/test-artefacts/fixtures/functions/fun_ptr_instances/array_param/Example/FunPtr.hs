@@ -66,7 +66,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_a@
 foreign import ccall unsafe "hs_bindgen_a00185fdfc403c08" hs_bindgen_a00185fdfc403c08_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_a@
 hs_bindgen_a00185fdfc403c08 :: IO (BG.FunPtr (BG.FunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ()) -> IO ()))
@@ -85,7 +85,7 @@ a = BG.unsafePerformIO hs_bindgen_a00185fdfc403c08
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_b@
 foreign import ccall unsafe "hs_bindgen_61aa4f4505b22331" hs_bindgen_61aa4f4505b22331_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_b@
 hs_bindgen_61aa4f4505b22331 :: IO (BG.FunPtr (BG.FunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 4 T)) -> IO ()) -> IO ()))
@@ -104,7 +104,7 @@ b = BG.unsafePerformIO hs_bindgen_61aa4f4505b22331
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_c@
 foreign import ccall unsafe "hs_bindgen_431e64c43192e792" hs_bindgen_431e64c43192e792_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_c@
 hs_bindgen_431e64c43192e792 :: IO (BG.FunPtr (BG.FunPtr (BG.Ptr (IsA.Elem (IA.IncompleteArray T)) -> IO ()) -> IO ()))
@@ -123,7 +123,7 @@ c = BG.unsafePerformIO hs_bindgen_431e64c43192e792
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_d@
 foreign import ccall unsafe "hs_bindgen_cc37245fefba4494" hs_bindgen_cc37245fefba4494_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_d@
 hs_bindgen_cc37245fefba4494 :: IO (BG.FunPtr (BG.FunPtr (BG.Ptr T -> IO ()) -> IO ()))

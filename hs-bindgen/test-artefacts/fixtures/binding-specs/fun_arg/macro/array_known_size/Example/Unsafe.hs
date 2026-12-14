@@ -62,7 +62,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_foo@
 foreign import ccall unsafe "hs_bindgen_969f916bf9590709" hs_bindgen_969f916bf9590709_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_foo@
@@ -87,7 +87,7 @@ foo = hs_bindgen_969f916bf9590709
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooA@
 foreign import ccall unsafe "hs_bindgen_fb89f30695d9a112" hs_bindgen_fb89f30695d9a112_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooA@
@@ -112,7 +112,7 @@ fooA = hs_bindgen_fb89f30695d9a112
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooB@
 foreign import ccall unsafe "hs_bindgen_6882cd6e82766148" hs_bindgen_6882cd6e82766148_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooB@
@@ -137,7 +137,7 @@ fooB = hs_bindgen_6882cd6e82766148
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooC@
 foreign import ccall unsafe "hs_bindgen_97086d4192532ee4" hs_bindgen_97086d4192532ee4_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooC@
@@ -162,7 +162,7 @@ fooC = hs_bindgen_97086d4192532ee4
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooD@
 foreign import ccall unsafe "hs_bindgen_ca769b1357fca61c" hs_bindgen_ca769b1357fca61c_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooD@
@@ -187,7 +187,7 @@ fooD = hs_bindgen_ca769b1357fca61c
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooE@
 foreign import ccall unsafe "hs_bindgen_eea5d25f5323ea60" hs_bindgen_eea5d25f5323ea60_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Unsafe_fooE@

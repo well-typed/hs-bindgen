@@ -25,7 +25,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_jmp_buf_val@
 foreign import ccall unsafe "hs_bindgen_68c2b692efbc4734" hs_bindgen_68c2b692efbc4734_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_jmp_buf_val@
 hs_bindgen_68c2b692efbc4734 :: IO (BG.Ptr HsBindgen.Runtime.LibC.CJmpBuf)

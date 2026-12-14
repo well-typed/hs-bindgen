@@ -15,12 +15,12 @@ hstypes:
   - class: HasFFIType
     associated:
     - hsmodule: HsBindgen.Runtime.Support
-      hsname: FunPtrVoid
+      hsname: FunPtrUnit
       type: FFIType
 - hsname: D
   instances:
   - class: HasFFIType
     associated:
     - hsmodule: HsBindgen.Runtime.Support
-      hsname: FunPtrVoid
+      hsname: FunPtrUnit
       type: FFIType

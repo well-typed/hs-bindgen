@@ -44,7 +44,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_macrosreparsefunctions_1_emp_Example_get_foo@
 foreign import ccall unsafe "hs_bindgen_44fe83b726d01723" hs_bindgen_44fe83b726d01723_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsefunctions_1_emp_Example_get_foo@
 hs_bindgen_44fe83b726d01723 :: IO (BG.FunPtr (BG.CInt -> IO ()))
@@ -63,7 +63,7 @@ foo = BG.unsafePerformIO hs_bindgen_44fe83b726d01723
 
 -- __unique:__ @test_macrosreparsefunctions_1_emp_Example_get_bar@
 foreign import ccall unsafe "hs_bindgen_54a28d63fc0bcff0" hs_bindgen_54a28d63fc0bcff0_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsefunctions_1_emp_Example_get_bar@
 hs_bindgen_54a28d63fc0bcff0 :: IO (BG.FunPtr (BG.CInt -> IO BG.CInt))
@@ -82,7 +82,7 @@ bar = BG.unsafePerformIO hs_bindgen_54a28d63fc0bcff0
 
 -- __unique:__ @test_macrosreparsefunctions_1_emp_Example_get_baz@
 foreign import ccall unsafe "hs_bindgen_ae839294fa23e037" hs_bindgen_ae839294fa23e037_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsefunctions_1_emp_Example_get_baz@
 hs_bindgen_ae839294fa23e037 :: IO (BG.FunPtr (BG.CInt -> IO BG.CInt))

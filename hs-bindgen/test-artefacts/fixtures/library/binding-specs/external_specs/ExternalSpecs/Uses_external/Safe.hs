@@ -30,9 +30,9 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarybindingspecsexternal_ExternalSpecs.Uses_external_Safe_uses_external_make@
 foreign import ccall safe "hs_bindgen_1938ba0dde224a97" hs_bindgen_1938ba0dde224a97_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_librarybindingspecsexternal_ExternalSpecs.Uses_external_Safe_uses_external_make@

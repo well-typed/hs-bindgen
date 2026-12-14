@@ -28,8 +28,8 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarylayoutmodule_names_ModuleNames.C2d.Leading_digit_Safe_leading_digit_fill@
 foreign import ccall safe "hs_bindgen_c4d163ef39cef37f" hs_bindgen_c4d163ef39cef37f_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_librarylayoutmodule_names_ModuleNames.C2d.Leading_digit_Safe_leading_digit_fill@

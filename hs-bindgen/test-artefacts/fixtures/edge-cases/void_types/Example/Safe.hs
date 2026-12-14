@@ -243,7 +243,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_foo@
 foreign import ccall safe "hs_bindgen_7cf43513e3726282" hs_bindgen_7cf43513e3726282_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_foo@
@@ -267,8 +267,8 @@ foo = hs_bindgen_7cf43513e3726282
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_bar@
 foreign import ccall safe "hs_bindgen_4b735a77bda34f8b" hs_bindgen_4b735a77bda34f8b_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_bar@
 hs_bindgen_4b735a77bda34f8b ::
@@ -291,7 +291,7 @@ bar = hs_bindgen_4b735a77bda34f8b
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_baz@
 foreign import ccall safe "hs_bindgen_254d28517f0a9301" hs_bindgen_254d28517f0a9301_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_baz@
@@ -315,8 +315,8 @@ baz = hs_bindgen_254d28517f0a9301
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_quux@
 foreign import ccall safe "hs_bindgen_2cbea3993941e1ce" hs_bindgen_2cbea3993941e1ce_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_quux@
 hs_bindgen_2cbea3993941e1ce ::
@@ -339,7 +339,7 @@ quux = hs_bindgen_2cbea3993941e1ce
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_a_foo@
 foreign import ccall safe "hs_bindgen_d902fed922e9f31a" hs_bindgen_d902fed922e9f31a_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_a_foo@
@@ -363,8 +363,8 @@ a_foo = hs_bindgen_d902fed922e9f31a
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_a_bar@
 foreign import ccall safe "hs_bindgen_7235449688140f86" hs_bindgen_7235449688140f86_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_a_bar@
 hs_bindgen_7235449688140f86 ::
@@ -387,7 +387,7 @@ a_bar = hs_bindgen_7235449688140f86
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_a_baz@
 foreign import ccall safe "hs_bindgen_41900f3f0feafb14" hs_bindgen_41900f3f0feafb14_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_a_baz@
@@ -411,8 +411,8 @@ a_baz = hs_bindgen_41900f3f0feafb14
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_a_quux@
 foreign import ccall safe "hs_bindgen_ffef4ca06b132a05" hs_bindgen_ffef4ca06b132a05_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_a_quux@
 hs_bindgen_ffef4ca06b132a05 ::
@@ -435,7 +435,7 @@ a_quux = hs_bindgen_ffef4ca06b132a05
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_b_foo@
 foreign import ccall safe "hs_bindgen_42c8869f6bda7bdd" hs_bindgen_42c8869f6bda7bdd_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_b_foo@
@@ -459,8 +459,8 @@ b_foo = hs_bindgen_42c8869f6bda7bdd
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_b_bar@
 foreign import ccall safe "hs_bindgen_64a89f00d6faed02" hs_bindgen_64a89f00d6faed02_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_b_bar@
 hs_bindgen_64a89f00d6faed02 ::
@@ -483,7 +483,7 @@ b_bar = hs_bindgen_64a89f00d6faed02
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_b_baz@
 foreign import ccall safe "hs_bindgen_3bff373d775d2502" hs_bindgen_3bff373d775d2502_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_b_baz@
@@ -507,8 +507,8 @@ b_baz = hs_bindgen_3bff373d775d2502
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_b_quux@
 foreign import ccall safe "hs_bindgen_1c3b4c01e4d064ff" hs_bindgen_1c3b4c01e4d064ff_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_b_quux@
 hs_bindgen_1c3b4c01e4d064ff ::
@@ -531,7 +531,7 @@ b_quux = hs_bindgen_1c3b4c01e4d064ff
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_c_foo@
 foreign import ccall safe "hs_bindgen_c1c18c7fe05ea9a6" hs_bindgen_c1c18c7fe05ea9a6_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_c_foo@
@@ -555,8 +555,8 @@ c_foo = hs_bindgen_c1c18c7fe05ea9a6
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_c_bar@
 foreign import ccall safe "hs_bindgen_48051803df673e3b" hs_bindgen_48051803df673e3b_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_c_bar@
 hs_bindgen_48051803df673e3b ::
@@ -579,7 +579,7 @@ c_bar = hs_bindgen_48051803df673e3b
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_c_baz@
 foreign import ccall safe "hs_bindgen_2fff079210c1b140" hs_bindgen_2fff079210c1b140_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_c_baz@
@@ -603,8 +603,8 @@ c_baz = hs_bindgen_2fff079210c1b140
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_c_quux@
 foreign import ccall safe "hs_bindgen_5f774874803e5353" hs_bindgen_5f774874803e5353_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_c_quux@
 hs_bindgen_5f774874803e5353 ::
@@ -627,7 +627,7 @@ c_quux = hs_bindgen_5f774874803e5353
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_d_foo@
 foreign import ccall safe "hs_bindgen_52de88c89854736d" hs_bindgen_52de88c89854736d_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_d_foo@
@@ -651,8 +651,8 @@ d_foo = hs_bindgen_52de88c89854736d
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_d_bar@
 foreign import ccall safe "hs_bindgen_3043990f12a4a1d3" hs_bindgen_3043990f12a4a1d3_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_d_bar@
 hs_bindgen_3043990f12a4a1d3 ::
@@ -675,7 +675,7 @@ d_bar = hs_bindgen_3043990f12a4a1d3
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_d_baz@
 foreign import ccall safe "hs_bindgen_1c70bda8ab8ce413" hs_bindgen_1c70bda8ab8ce413_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_d_baz@
@@ -699,8 +699,8 @@ d_baz = hs_bindgen_1c70bda8ab8ce413
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_d_quux@
 foreign import ccall safe "hs_bindgen_835eba251c84cf66" hs_bindgen_835eba251c84cf66_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_d_quux@
 hs_bindgen_835eba251c84cf66 ::
@@ -723,7 +723,7 @@ d_quux = hs_bindgen_835eba251c84cf66
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_e_foo@
 foreign import ccall safe "hs_bindgen_94c3575655efacf8" hs_bindgen_94c3575655efacf8_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_e_foo@
@@ -747,8 +747,8 @@ e_foo = hs_bindgen_94c3575655efacf8
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_e_bar@
 foreign import ccall safe "hs_bindgen_d805285e935ca17d" hs_bindgen_d805285e935ca17d_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_e_bar@
 hs_bindgen_d805285e935ca17d ::
@@ -771,7 +771,7 @@ e_bar = hs_bindgen_d805285e935ca17d
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_e_baz@
 foreign import ccall safe "hs_bindgen_c2283918c61beab5" hs_bindgen_c2283918c61beab5_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_e_baz@
@@ -795,8 +795,8 @@ e_baz = hs_bindgen_c2283918c61beab5
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_e_quux@
 foreign import ccall safe "hs_bindgen_ec21918bcf44903b" hs_bindgen_ec21918bcf44903b_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_e_quux@
 hs_bindgen_ec21918bcf44903b ::
@@ -819,7 +819,7 @@ e_quux = hs_bindgen_ec21918bcf44903b
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_f_foo@
 foreign import ccall safe "hs_bindgen_22d03ce14e3f4ac3" hs_bindgen_22d03ce14e3f4ac3_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_f_foo@
@@ -843,8 +843,8 @@ f_foo = hs_bindgen_22d03ce14e3f4ac3
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_f_bar@
 foreign import ccall safe "hs_bindgen_201a0320314311da" hs_bindgen_201a0320314311da_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_f_bar@
 hs_bindgen_201a0320314311da ::
@@ -867,7 +867,7 @@ f_bar = hs_bindgen_201a0320314311da
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_f_baz@
 foreign import ccall safe "hs_bindgen_93aa293d1e924233" hs_bindgen_93aa293d1e924233_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_f_baz@
@@ -891,8 +891,8 @@ f_baz = hs_bindgen_93aa293d1e924233
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_f_quux@
 foreign import ccall safe "hs_bindgen_59383279a6948a53" hs_bindgen_59383279a6948a53_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_f_quux@
 hs_bindgen_59383279a6948a53 ::
@@ -915,7 +915,7 @@ f_quux = hs_bindgen_59383279a6948a53
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_g_foo@
 foreign import ccall safe "hs_bindgen_22ad6d82f6426fae" hs_bindgen_22ad6d82f6426fae_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_g_foo@
@@ -939,8 +939,8 @@ g_foo = hs_bindgen_22ad6d82f6426fae
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_g_bar@
 foreign import ccall safe "hs_bindgen_1afdcd778da38f76" hs_bindgen_1afdcd778da38f76_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_g_bar@
 hs_bindgen_1afdcd778da38f76 ::
@@ -963,7 +963,7 @@ g_bar = hs_bindgen_1afdcd778da38f76
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_g_baz@
 foreign import ccall safe "hs_bindgen_86d7b6d5f170ab3e" hs_bindgen_86d7b6d5f170ab3e_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_g_baz@
@@ -987,8 +987,8 @@ g_baz = hs_bindgen_86d7b6d5f170ab3e
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_g_quux@
 foreign import ccall safe "hs_bindgen_ba77806d7ee335d5" hs_bindgen_ba77806d7ee335d5_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesvoid_types_Example_Safe_g_quux@
 hs_bindgen_ba77806d7ee335d5 ::

@@ -274,7 +274,7 @@ baz_unsafe :: CInt -> IO CInt
 baz_unsafe = hs_bindgen_69a979a1e6a18eb1
 -- __unique:__ @test_macrosreparsefunctions_Example_get_foo@
 foreign import ccall unsafe "hs_bindgen_0ee6ccf5e9065e6c" hs_bindgen_0ee6ccf5e9065e6c_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_macrosreparsefunctions_Example_get_foo@
 hs_bindgen_0ee6ccf5e9065e6c :: IO (FunPtr (CInt -> IO ()))
 -- __unique:__ @test_macrosreparsefunctions_Example_get_foo@
@@ -296,7 +296,7 @@ foo_funptr :: FunPtr (CInt -> IO ())
 foo_funptr = unsafePerformIO hs_bindgen_0ee6ccf5e9065e6c
 -- __unique:__ @test_macrosreparsefunctions_Example_get_bar@
 foreign import ccall unsafe "hs_bindgen_8ec5846013c7fa41" hs_bindgen_8ec5846013c7fa41_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_macrosreparsefunctions_Example_get_bar@
 hs_bindgen_8ec5846013c7fa41 :: IO (FunPtr (CInt -> IO CInt))
 -- __unique:__ @test_macrosreparsefunctions_Example_get_bar@
@@ -318,7 +318,7 @@ bar_funptr :: FunPtr (CInt -> IO CInt)
 bar_funptr = unsafePerformIO hs_bindgen_8ec5846013c7fa41
 -- __unique:__ @test_macrosreparsefunctions_Example_get_baz@
 foreign import ccall unsafe "hs_bindgen_740f410e15c8820e" hs_bindgen_740f410e15c8820e_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_macrosreparsefunctions_Example_get_baz@
 hs_bindgen_740f410e15c8820e :: IO (FunPtr (CInt -> IO CInt))
 -- __unique:__ @test_macrosreparsefunctions_Example_get_baz@

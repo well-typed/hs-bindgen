@@ -84,8 +84,8 @@ instance HasCField Forward_declaration "forward_declaration_f"
           offset# = \_ -> \_ -> 0
 -- __unique:__ @toFun_ptr_Aux@
 foreign import ccall safe "wrapper" hs_bindgen_5964bbadb359ee4a_base ::
-    Ptr Void -> IO ()
- -> IO (FunPtr (Ptr Void -> IO ()))
+    Ptr () -> IO ()
+ -> IO (FunPtr (Ptr () -> IO ()))
 -- __unique:__ @toFun_ptr_Aux@
 hs_bindgen_5964bbadb359ee4a :: Fun_ptr_Aux ->
                                IO (FunPtr Fun_ptr_Aux)
@@ -93,8 +93,8 @@ hs_bindgen_5964bbadb359ee4a :: Fun_ptr_Aux ->
 hs_bindgen_5964bbadb359ee4a = \fun_0 -> fmap castFunPtr (hs_bindgen_5964bbadb359ee4a_base (\x_1 -> fmap toFFIType (getField @"unwrapFun_ptr_Aux" fun_0 (fromFFIType x_1))))
 -- __unique:__ @fromFun_ptr_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_f8391e85af67fcb6_base ::
-    FunPtr (Ptr Void -> IO ())
- -> Ptr Void
+    FunPtr (Ptr () -> IO ())
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @fromFun_ptr_Aux@
 hs_bindgen_f8391e85af67fcb6 :: FunPtr Fun_ptr_Aux -> Fun_ptr_Aux

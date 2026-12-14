@@ -25,7 +25,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Acyclic_callback_Unsafe_acyclic_callback_register@
 foreign import ccall unsafe "hs_bindgen_37ccc7b4af2ff57d" hs_bindgen_37ccc7b4af2ff57d_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Acyclic_callback_Unsafe_acyclic_callback_register@

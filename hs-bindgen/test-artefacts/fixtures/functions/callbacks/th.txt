@@ -1524,8 +1524,8 @@ instance FromFunPtr DataValidator_Aux
     where fromFunPtr = hs_bindgen_c1e79a4c11ca4033
 -- __unique:__ @toMeasurementReceived_Aux@
 foreign import ccall safe "wrapper" hs_bindgen_9259654df9d40f5b_base ::
-    Ptr Void -> IO ()
- -> IO (FunPtr (Ptr Void -> IO ()))
+    Ptr () -> IO ()
+ -> IO (FunPtr (Ptr () -> IO ()))
 -- __unique:__ @toMeasurementReceived_Aux@
 hs_bindgen_9259654df9d40f5b :: MeasurementReceived_Aux ->
                                IO (FunPtr MeasurementReceived_Aux)
@@ -1533,8 +1533,8 @@ hs_bindgen_9259654df9d40f5b :: MeasurementReceived_Aux ->
 hs_bindgen_9259654df9d40f5b = \fun_0 -> fmap castFunPtr (hs_bindgen_9259654df9d40f5b_base (\x_1 -> fmap toFFIType (getField @"unwrapMeasurementReceived_Aux" fun_0 (fromFFIType x_1))))
 -- __unique:__ @fromMeasurementReceived_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_383c36bb22947621_base ::
-    FunPtr (Ptr Void -> IO ())
- -> Ptr Void
+    FunPtr (Ptr () -> IO ())
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @fromMeasurementReceived_Aux@
 hs_bindgen_383c36bb22947621 :: FunPtr MeasurementReceived_Aux ->
@@ -1547,8 +1547,8 @@ instance FromFunPtr MeasurementReceived_Aux
     where fromFunPtr = hs_bindgen_383c36bb22947621
 -- __unique:__ @toSampleBufferFull_Aux@
 foreign import ccall safe "wrapper" hs_bindgen_57d9e30494ae4453_base ::
-    Ptr Void -> IO ()
- -> IO (FunPtr (Ptr Void -> IO ()))
+    Ptr () -> IO ()
+ -> IO (FunPtr (Ptr () -> IO ()))
 -- __unique:__ @toSampleBufferFull_Aux@
 hs_bindgen_57d9e30494ae4453 :: SampleBufferFull_Aux ->
                                IO (FunPtr SampleBufferFull_Aux)
@@ -1556,8 +1556,8 @@ hs_bindgen_57d9e30494ae4453 :: SampleBufferFull_Aux ->
 hs_bindgen_57d9e30494ae4453 = \fun_0 -> fmap castFunPtr (hs_bindgen_57d9e30494ae4453_base (\x_1 -> fmap toFFIType (getField @"unwrapSampleBufferFull_Aux" fun_0 (fromFFIType x_1))))
 -- __unique:__ @fromSampleBufferFull_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_2ab7ac6bb756ba7e_base ::
-    FunPtr (Ptr Void -> IO ())
- -> Ptr Void
+    FunPtr (Ptr () -> IO ())
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @fromSampleBufferFull_Aux@
 hs_bindgen_2ab7ac6bb756ba7e :: FunPtr SampleBufferFull_Aux ->
@@ -1570,8 +1570,8 @@ instance FromFunPtr SampleBufferFull_Aux
     where fromFunPtr = hs_bindgen_2ab7ac6bb756ba7e
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> BG.FunPtr (BG.CDouble -> BG.CInt -> IO BG.CDouble) -> BG.CInt -> IO ())@
 foreign import ccall safe "wrapper" hs_bindgen_ba073f1e0ec5008b_base ::
-    Ptr Void -> FunPtr Void -> CInt -> IO ()
- -> IO (FunPtr (Ptr Void -> FunPtr Void -> CInt -> IO ()))
+    Ptr () -> FunPtr () -> CInt -> IO ()
+ -> IO (FunPtr (Ptr () -> FunPtr () -> CInt -> IO ()))
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> BG.FunPtr (BG.CDouble -> BG.CInt -> IO BG.CDouble) -> BG.CInt -> IO ())@
 hs_bindgen_ba073f1e0ec5008b :: (Ptr Measurement ->
                                 FunPtr (CDouble -> CInt -> IO CDouble) -> CInt -> IO ()) ->
@@ -1581,9 +1581,9 @@ hs_bindgen_ba073f1e0ec5008b :: (Ptr Measurement ->
 hs_bindgen_ba073f1e0ec5008b = \fun_0 -> fmap castFunPtr (hs_bindgen_ba073f1e0ec5008b_base (\x_1 -> \x_2 -> \x_3 -> fmap toFFIType (fun_0 (fromFFIType x_1) (fromFFIType x_2) (fromFFIType x_3))))
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> BG.FunPtr (BG.CDouble -> BG.CInt -> IO BG.CDouble) -> BG.CInt -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_090d079ea979a39d_base ::
-    FunPtr (Ptr Void -> FunPtr Void -> CInt -> IO ())
- -> Ptr Void
- -> FunPtr Void
+    FunPtr (Ptr () -> FunPtr () -> CInt -> IO ())
+ -> Ptr ()
+ -> FunPtr ()
  -> CInt
  -> IO ()
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> BG.FunPtr (BG.CDouble -> BG.CInt -> IO BG.CDouble) -> BG.CInt -> IO ())@
@@ -1601,8 +1601,8 @@ instance FromFunPtr (Ptr Measurement ->
     where fromFunPtr = hs_bindgen_090d079ea979a39d
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> FileOpenedNotification -> BG.CInt -> IO ())@
 foreign import ccall safe "wrapper" hs_bindgen_cbc1799daa163d3d_base ::
-    Ptr Void -> FunPtr Void -> CInt -> IO ()
- -> IO (FunPtr (Ptr Void -> FunPtr Void -> CInt -> IO ()))
+    Ptr () -> FunPtr () -> CInt -> IO ()
+ -> IO (FunPtr (Ptr () -> FunPtr () -> CInt -> IO ()))
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> FileOpenedNotification -> BG.CInt -> IO ())@
 hs_bindgen_cbc1799daa163d3d :: (Ptr Measurement ->
                                 FileOpenedNotification -> CInt -> IO ()) ->
@@ -1612,9 +1612,9 @@ hs_bindgen_cbc1799daa163d3d :: (Ptr Measurement ->
 hs_bindgen_cbc1799daa163d3d = \fun_0 -> fmap castFunPtr (hs_bindgen_cbc1799daa163d3d_base (\x_1 -> \x_2 -> \x_3 -> fmap toFFIType (fun_0 (fromFFIType x_1) (fromFFIType x_2) (fromFFIType x_3))))
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> FileOpenedNotification -> BG.CInt -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_b313881940dff0dc_base ::
-    FunPtr (Ptr Void -> FunPtr Void -> CInt -> IO ())
- -> Ptr Void
- -> FunPtr Void
+    FunPtr (Ptr () -> FunPtr () -> CInt -> IO ())
+ -> Ptr ()
+ -> FunPtr ()
  -> CInt
  -> IO ()
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> FileOpenedNotification -> BG.CInt -> IO ())@
@@ -1631,8 +1631,8 @@ instance FromFunPtr (Ptr Measurement ->
     where fromFunPtr = hs_bindgen_b313881940dff0dc
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> IO ())@
 foreign import ccall safe "wrapper" hs_bindgen_0e70e3ef331da59c_base ::
-    Ptr Void -> IO ()
- -> IO (FunPtr (Ptr Void -> IO ()))
+    Ptr () -> IO ()
+ -> IO (FunPtr (Ptr () -> IO ()))
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> IO ())@
 hs_bindgen_0e70e3ef331da59c :: (Ptr Measurement -> IO ()) ->
                                IO (FunPtr (Ptr Measurement -> IO ()))
@@ -1640,8 +1640,8 @@ hs_bindgen_0e70e3ef331da59c :: (Ptr Measurement -> IO ()) ->
 hs_bindgen_0e70e3ef331da59c = \fun_0 -> fmap castFunPtr (hs_bindgen_0e70e3ef331da59c_base (\x_1 -> fmap toFFIType (fun_0 (fromFFIType x_1))))
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_900e47c9e85104f3_base ::
-    FunPtr (Ptr Void -> IO ())
- -> Ptr Void
+    FunPtr (Ptr () -> IO ())
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> IO ())@
 hs_bindgen_900e47c9e85104f3 :: FunPtr (Ptr Measurement -> IO ()) ->
@@ -1654,8 +1654,8 @@ instance FromFunPtr (Ptr Measurement -> IO ())
     where fromFunPtr = hs_bindgen_900e47c9e85104f3
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> IO BG.CInt)@
 foreign import ccall safe "wrapper" hs_bindgen_4064610c89a52f99_base ::
-    Ptr Void -> IO CInt
- -> IO (FunPtr (Ptr Void -> IO CInt))
+    Ptr () -> IO CInt
+ -> IO (FunPtr (Ptr () -> IO CInt))
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> IO BG.CInt)@
 hs_bindgen_4064610c89a52f99 :: (Ptr Measurement -> IO CInt) ->
                                IO (FunPtr (Ptr Measurement -> IO CInt))
@@ -1663,8 +1663,8 @@ hs_bindgen_4064610c89a52f99 :: (Ptr Measurement -> IO CInt) ->
 hs_bindgen_4064610c89a52f99 = \fun_0 -> fmap castFunPtr (hs_bindgen_4064610c89a52f99_base (\x_1 -> fmap toFFIType (fun_0 (fromFFIType x_1))))
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> IO BG.CInt)@
 foreign import ccall safe "dynamic" hs_bindgen_46b04bdda1fdaafc_base ::
-    FunPtr (Ptr Void -> IO CInt)
- -> Ptr Void
+    FunPtr (Ptr () -> IO CInt)
+ -> Ptr ()
  -> IO CInt
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> IO BG.CInt)@
 hs_bindgen_46b04bdda1fdaafc :: FunPtr (Ptr Measurement ->
@@ -1678,8 +1678,8 @@ instance FromFunPtr (Ptr Measurement -> IO CInt)
     where fromFunPtr = hs_bindgen_46b04bdda1fdaafc
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> DataValidator -> IO ())@
 foreign import ccall safe "wrapper" hs_bindgen_ee5115ecd6cd3b7d_base ::
-    Ptr Void -> FunPtr Void -> IO ()
- -> IO (FunPtr (Ptr Void -> FunPtr Void -> IO ()))
+    Ptr () -> FunPtr () -> IO ()
+ -> IO (FunPtr (Ptr () -> FunPtr () -> IO ()))
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> DataValidator -> IO ())@
 hs_bindgen_ee5115ecd6cd3b7d :: (Ptr Measurement ->
                                 DataValidator -> IO ()) ->
@@ -1688,9 +1688,9 @@ hs_bindgen_ee5115ecd6cd3b7d :: (Ptr Measurement ->
 hs_bindgen_ee5115ecd6cd3b7d = \fun_0 -> fmap castFunPtr (hs_bindgen_ee5115ecd6cd3b7d_base (\x_1 -> \x_2 -> fmap toFFIType (fun_0 (fromFFIType x_1) (fromFFIType x_2))))
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> DataValidator -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_767024eb494db15e_base ::
-    FunPtr (Ptr Void -> FunPtr Void -> IO ())
- -> Ptr Void
- -> FunPtr Void
+    FunPtr (Ptr () -> FunPtr () -> IO ())
+ -> Ptr ()
+ -> FunPtr ()
  -> IO ()
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> DataValidator -> IO ())@
 hs_bindgen_767024eb494db15e :: FunPtr (Ptr Measurement ->
@@ -1704,8 +1704,8 @@ instance FromFunPtr (Ptr Measurement -> DataValidator -> IO ())
     where fromFunPtr = hs_bindgen_767024eb494db15e
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> ProgressUpdate -> IO ())@
 foreign import ccall safe "wrapper" hs_bindgen_7b1e0c518e5f0b1b_base ::
-    Ptr Void -> FunPtr Void -> IO ()
- -> IO (FunPtr (Ptr Void -> FunPtr Void -> IO ()))
+    Ptr () -> FunPtr () -> IO ()
+ -> IO (FunPtr (Ptr () -> FunPtr () -> IO ()))
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> ProgressUpdate -> IO ())@
 hs_bindgen_7b1e0c518e5f0b1b :: (Ptr Measurement ->
                                 ProgressUpdate -> IO ()) ->
@@ -1714,9 +1714,9 @@ hs_bindgen_7b1e0c518e5f0b1b :: (Ptr Measurement ->
 hs_bindgen_7b1e0c518e5f0b1b = \fun_0 -> fmap castFunPtr (hs_bindgen_7b1e0c518e5f0b1b_base (\x_1 -> \x_2 -> fmap toFFIType (fun_0 (fromFFIType x_1) (fromFFIType x_2))))
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> ProgressUpdate -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_0a3b532434d7e43c_base ::
-    FunPtr (Ptr Void -> FunPtr Void -> IO ())
- -> Ptr Void
- -> FunPtr Void
+    FunPtr (Ptr () -> FunPtr () -> IO ())
+ -> Ptr ()
+ -> FunPtr ()
  -> IO ()
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> ProgressUpdate -> IO ())@
 hs_bindgen_0a3b532434d7e43c :: FunPtr (Ptr Measurement ->
@@ -1730,8 +1730,8 @@ instance FromFunPtr (Ptr Measurement -> ProgressUpdate -> IO ())
     where fromFunPtr = hs_bindgen_0a3b532434d7e43c
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> BG.FunPtr (BG.Ptr Measurement -> DataValidator -> BG.CInt -> IO ()) -> DataValidator -> IO ())@
 foreign import ccall safe "wrapper" hs_bindgen_e1d08f76a35007c0_base ::
-    Ptr Void -> FunPtr Void -> FunPtr Void -> IO ()
- -> IO (FunPtr (Ptr Void -> FunPtr Void -> FunPtr Void -> IO ()))
+    Ptr () -> FunPtr () -> FunPtr () -> IO ()
+ -> IO (FunPtr (Ptr () -> FunPtr () -> FunPtr () -> IO ()))
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> BG.FunPtr (BG.Ptr Measurement -> DataValidator -> BG.CInt -> IO ()) -> DataValidator -> IO ())@
 hs_bindgen_e1d08f76a35007c0 :: (Ptr Measurement ->
                                 FunPtr (Ptr Measurement -> DataValidator -> CInt -> IO ()) ->
@@ -1744,10 +1744,10 @@ hs_bindgen_e1d08f76a35007c0 :: (Ptr Measurement ->
 hs_bindgen_e1d08f76a35007c0 = \fun_0 -> fmap castFunPtr (hs_bindgen_e1d08f76a35007c0_base (\x_1 -> \x_2 -> \x_3 -> fmap toFFIType (fun_0 (fromFFIType x_1) (fromFFIType x_2) (fromFFIType x_3))))
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> BG.FunPtr (BG.Ptr Measurement -> DataValidator -> BG.CInt -> IO ()) -> DataValidator -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_74f2cb0fd2d13cc1_base ::
-    FunPtr (Ptr Void -> FunPtr Void -> FunPtr Void -> IO ())
- -> Ptr Void
- -> FunPtr Void
- -> FunPtr Void
+    FunPtr (Ptr () -> FunPtr () -> FunPtr () -> IO ())
+ -> Ptr ()
+ -> FunPtr ()
+ -> FunPtr ()
  -> IO ()
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> BG.FunPtr (BG.Ptr Measurement -> DataValidator -> BG.CInt -> IO ()) -> DataValidator -> IO ())@
 hs_bindgen_74f2cb0fd2d13cc1 :: FunPtr (Ptr Measurement ->
@@ -1768,8 +1768,8 @@ instance FromFunPtr (Ptr Measurement ->
     where fromFunPtr = hs_bindgen_74f2cb0fd2d13cc1
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> DataValidator -> BG.CInt -> IO ())@
 foreign import ccall safe "wrapper" hs_bindgen_9c62e3e4c665b341_base ::
-    Ptr Void -> FunPtr Void -> CInt -> IO ()
- -> IO (FunPtr (Ptr Void -> FunPtr Void -> CInt -> IO ()))
+    Ptr () -> FunPtr () -> CInt -> IO ()
+ -> IO (FunPtr (Ptr () -> FunPtr () -> CInt -> IO ()))
 -- __unique:__ @instance ToFunPtr (BG.Ptr Measurement -> DataValidator -> BG.CInt -> IO ())@
 hs_bindgen_9c62e3e4c665b341 :: (Ptr Measurement ->
                                 DataValidator -> CInt -> IO ()) ->
@@ -1778,9 +1778,9 @@ hs_bindgen_9c62e3e4c665b341 :: (Ptr Measurement ->
 hs_bindgen_9c62e3e4c665b341 = \fun_0 -> fmap castFunPtr (hs_bindgen_9c62e3e4c665b341_base (\x_1 -> \x_2 -> \x_3 -> fmap toFFIType (fun_0 (fromFFIType x_1) (fromFFIType x_2) (fromFFIType x_3))))
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> DataValidator -> BG.CInt -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_be989dc6cfcbaa3c_base ::
-    FunPtr (Ptr Void -> FunPtr Void -> CInt -> IO ())
- -> Ptr Void
- -> FunPtr Void
+    FunPtr (Ptr () -> FunPtr () -> CInt -> IO ())
+ -> Ptr ()
+ -> FunPtr ()
  -> CInt
  -> IO ()
 -- __unique:__ @instance FromFunPtr (BG.Ptr Measurement -> DataValidator -> BG.CInt -> IO ())@
@@ -1909,16 +1909,16 @@ instance FromFunPtr (C -> IO ())
     where fromFunPtr = hs_bindgen_f9f9dcb4f8267450
 -- __unique:__ @toT@
 foreign import ccall safe "wrapper" hs_bindgen_b8534912f6256492_base ::
-    FunPtr Void -> IO ()
- -> IO (FunPtr (FunPtr Void -> IO ()))
+    FunPtr () -> IO ()
+ -> IO (FunPtr (FunPtr () -> IO ()))
 -- __unique:__ @toT@
 hs_bindgen_b8534912f6256492 :: T -> IO (FunPtr T)
 -- __unique:__ @toT@
 hs_bindgen_b8534912f6256492 = \fun_0 -> fmap castFunPtr (hs_bindgen_b8534912f6256492_base (\x_1 -> fmap toFFIType (getField @"unwrapT" fun_0 (fromFFIType x_1))))
 -- __unique:__ @fromT@
 foreign import ccall safe "dynamic" hs_bindgen_8f830eadb43a6fe4_base ::
-    FunPtr (FunPtr Void -> IO ())
- -> FunPtr Void
+    FunPtr (FunPtr () -> IO ())
+ -> FunPtr ()
  -> IO ()
 -- __unique:__ @fromT@
 hs_bindgen_8f830eadb43a6fe4 :: FunPtr T -> T
@@ -1952,7 +1952,7 @@ instance FromFunPtr (D -> IO ())
     where fromFunPtr = hs_bindgen_8eef50c371b3a153
 -- __unique:__ @test_functionscallbacks_Example_Safe_readFileWithProcessor@
 foreign import ccall safe "hs_bindgen_99bda9cd8097b0ea" hs_bindgen_99bda9cd8097b0ea_base ::
-    FunPtr Void
+    FunPtr ()
  -> CInt
  -> IO CInt
 -- __unique:__ @test_functionscallbacks_Example_Safe_readFileWithProcessor@
@@ -1977,7 +1977,7 @@ readFileWithProcessor_safe :: FunPtr (CInt -> IO ()) ->
 readFileWithProcessor_safe = hs_bindgen_99bda9cd8097b0ea
 -- __unique:__ @test_functionscallbacks_Example_Safe_watchTemperature@
 foreign import ccall safe "hs_bindgen_84b75366c836fc85" hs_bindgen_84b75366c836fc85_base ::
-    FunPtr Void
+    FunPtr ()
  -> CInt
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Safe_watchTemperature@
@@ -2001,7 +2001,7 @@ watchTemperature_safe :: FunPtr (CInt -> IO ()) -> CInt -> IO ()
 watchTemperature_safe = hs_bindgen_84b75366c836fc85
 -- __unique:__ @test_functionscallbacks_Example_Safe_onFileOpened@
 foreign import ccall safe "hs_bindgen_f2580f574faa3697" hs_bindgen_f2580f574faa3697_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Safe_onFileOpened@
 hs_bindgen_f2580f574faa3697 :: FileOpenedNotification -> IO ()
@@ -2023,7 +2023,7 @@ onFileOpened_safe :: FileOpenedNotification -> IO ()
 onFileOpened_safe = hs_bindgen_f2580f574faa3697
 -- __unique:__ @test_functionscallbacks_Example_Safe_onProgressChanged@
 foreign import ccall safe "hs_bindgen_654057b291ee37ea" hs_bindgen_654057b291ee37ea_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Safe_onProgressChanged@
 hs_bindgen_654057b291ee37ea :: ProgressUpdate -> IO ()
@@ -2045,7 +2045,7 @@ onProgressChanged_safe :: ProgressUpdate -> IO ()
 onProgressChanged_safe = hs_bindgen_654057b291ee37ea
 -- __unique:__ @test_functionscallbacks_Example_Safe_validateInput@
 foreign import ccall safe "hs_bindgen_5df7aac6996be10f" hs_bindgen_5df7aac6996be10f_base ::
-    FunPtr Void
+    FunPtr ()
  -> CInt
  -> IO CInt
 -- __unique:__ @test_functionscallbacks_Example_Safe_validateInput@
@@ -2068,7 +2068,7 @@ validateInput_safe :: DataValidator -> CInt -> IO CInt
 validateInput_safe = hs_bindgen_5df7aac6996be10f
 -- __unique:__ @test_functionscallbacks_Example_Safe_onNewMeasurement@
 foreign import ccall safe "hs_bindgen_8f1bb1c4d2b5355f" hs_bindgen_8f1bb1c4d2b5355f_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Safe_onNewMeasurement@
 hs_bindgen_8f1bb1c4d2b5355f :: MeasurementReceived -> IO ()
@@ -2090,7 +2090,7 @@ onNewMeasurement_safe :: MeasurementReceived -> IO ()
 onNewMeasurement_safe = hs_bindgen_8f1bb1c4d2b5355f
 -- __unique:__ @test_functionscallbacks_Example_Safe_onNewMeasurement2@
 foreign import ccall safe "hs_bindgen_d805e39c6cbdd620" hs_bindgen_d805e39c6cbdd620_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Safe_onNewMeasurement2@
 hs_bindgen_d805e39c6cbdd620 :: MeasurementReceived2 -> IO ()
@@ -2112,7 +2112,7 @@ onNewMeasurement2_safe :: MeasurementReceived2 -> IO ()
 onNewMeasurement2_safe = hs_bindgen_d805e39c6cbdd620
 -- __unique:__ @test_functionscallbacks_Example_Safe_onBufferReady@
 foreign import ccall safe "hs_bindgen_8d803591bcf10ba5" hs_bindgen_8d803591bcf10ba5_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Safe_onBufferReady@
 hs_bindgen_8d803591bcf10ba5 :: SampleBufferFull -> IO ()
@@ -2134,8 +2134,8 @@ onBufferReady_safe :: SampleBufferFull -> IO ()
 onBufferReady_safe = hs_bindgen_8d803591bcf10ba5
 -- __unique:__ @test_functionscallbacks_Example_Safe_transformMeasurement@
 foreign import ccall safe "hs_bindgen_16c298a15b737eb2" hs_bindgen_16c298a15b737eb2_base ::
-    Ptr Void
- -> FunPtr Void
+    Ptr ()
+ -> FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Safe_transformMeasurement@
 hs_bindgen_16c298a15b737eb2 :: Ptr Measurement ->
@@ -2163,7 +2163,7 @@ transformMeasurement_safe :: Ptr Measurement ->
 transformMeasurement_safe = hs_bindgen_16c298a15b737eb2
 -- __unique:__ @test_functionscallbacks_Example_Safe_processWithCallbacks@
 foreign import ccall safe "hs_bindgen_e6a073138e56764f" hs_bindgen_e6a073138e56764f_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Safe_processWithCallbacks@
 hs_bindgen_e6a073138e56764f :: FunPtr (Ptr Measurement ->
@@ -2189,7 +2189,7 @@ processWithCallbacks_safe :: FunPtr (Ptr Measurement ->
 processWithCallbacks_safe = hs_bindgen_e6a073138e56764f
 -- __unique:__ @test_functionscallbacks_Example_Safe_registerHandler@
 foreign import ccall safe "hs_bindgen_ece0d4f94c2319f0" hs_bindgen_ece0d4f94c2319f0_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Safe_registerHandler@
 hs_bindgen_ece0d4f94c2319f0 :: Ptr MeasurementHandler -> IO ()
@@ -2211,8 +2211,8 @@ registerHandler_safe :: Ptr MeasurementHandler -> IO ()
 registerHandler_safe = hs_bindgen_ece0d4f94c2319f0
 -- __unique:__ @test_functionscallbacks_Example_Safe_executePipeline@
 foreign import ccall safe "hs_bindgen_d66d7470a7a213b0" hs_bindgen_d66d7470a7a213b0_base ::
-    Ptr Void
- -> Ptr Void
+    Ptr ()
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Safe_executePipeline@
 hs_bindgen_d66d7470a7a213b0 :: Ptr Measurement ->
@@ -2236,8 +2236,8 @@ executePipeline_safe :: Ptr Measurement ->
 executePipeline_safe = hs_bindgen_d66d7470a7a213b0
 -- __unique:__ @test_functionscallbacks_Example_Safe_runProcessor@
 foreign import ccall safe "hs_bindgen_e925d3ce6e5fb395" hs_bindgen_e925d3ce6e5fb395_base ::
-    Ptr Void
- -> Ptr Void
+    Ptr ()
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Safe_runProcessor@
 hs_bindgen_e925d3ce6e5fb395 :: Ptr Measurement ->
@@ -2260,8 +2260,8 @@ runProcessor_safe :: Ptr Measurement -> Ptr Processor -> IO ()
 runProcessor_safe = hs_bindgen_e925d3ce6e5fb395
 -- __unique:__ @test_functionscallbacks_Example_Safe_processMeasurementWithValidation@
 foreign import ccall safe "hs_bindgen_1e432e1595a1ef55" hs_bindgen_1e432e1595a1ef55_base ::
-    Ptr Void
- -> FunPtr Void
+    Ptr ()
+ -> FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Safe_processMeasurementWithValidation@
 hs_bindgen_1e432e1595a1ef55 :: Ptr Measurement ->
@@ -2292,7 +2292,7 @@ processMeasurementWithValidation_safe :: Ptr Measurement ->
 processMeasurementWithValidation_safe = hs_bindgen_1e432e1595a1ef55
 -- __unique:__ @test_functionscallbacks_Example_Safe_f@
 foreign import ccall safe "hs_bindgen_d5cd030edf2e0364" hs_bindgen_d5cd030edf2e0364_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Safe_f@
 hs_bindgen_d5cd030edf2e0364 :: FunPtr (Foo -> IO ()) -> IO ()
@@ -2314,7 +2314,7 @@ f_safe :: FunPtr (Foo -> IO ()) -> IO ()
 f_safe = hs_bindgen_d5cd030edf2e0364
 -- __unique:__ @test_functionscallbacks_Example_Safe_f2@
 foreign import ccall safe "hs_bindgen_a10eec74074627ba" hs_bindgen_a10eec74074627ba_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Safe_f2@
 hs_bindgen_a10eec74074627ba :: FunPtr (Foo2 -> IO ()) -> IO ()
@@ -2336,7 +2336,7 @@ f2_safe :: FunPtr (Foo2 -> IO ()) -> IO ()
 f2_safe = hs_bindgen_a10eec74074627ba
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_readFileWithProcessor@
 foreign import ccall unsafe "hs_bindgen_d07f3a3e526e7017" hs_bindgen_d07f3a3e526e7017_base ::
-    FunPtr Void
+    FunPtr ()
  -> CInt
  -> IO CInt
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_readFileWithProcessor@
@@ -2361,7 +2361,7 @@ readFileWithProcessor_unsafe :: FunPtr (CInt -> IO ()) ->
 readFileWithProcessor_unsafe = hs_bindgen_d07f3a3e526e7017
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_watchTemperature@
 foreign import ccall unsafe "hs_bindgen_cb0219aedd5afed5" hs_bindgen_cb0219aedd5afed5_base ::
-    FunPtr Void
+    FunPtr ()
  -> CInt
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_watchTemperature@
@@ -2385,7 +2385,7 @@ watchTemperature_unsafe :: FunPtr (CInt -> IO ()) -> CInt -> IO ()
 watchTemperature_unsafe = hs_bindgen_cb0219aedd5afed5
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_onFileOpened@
 foreign import ccall unsafe "hs_bindgen_d96938841a039f9b" hs_bindgen_d96938841a039f9b_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_onFileOpened@
 hs_bindgen_d96938841a039f9b :: FileOpenedNotification -> IO ()
@@ -2407,7 +2407,7 @@ onFileOpened_unsafe :: FileOpenedNotification -> IO ()
 onFileOpened_unsafe = hs_bindgen_d96938841a039f9b
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_onProgressChanged@
 foreign import ccall unsafe "hs_bindgen_3cb24888fc3e1751" hs_bindgen_3cb24888fc3e1751_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_onProgressChanged@
 hs_bindgen_3cb24888fc3e1751 :: ProgressUpdate -> IO ()
@@ -2429,7 +2429,7 @@ onProgressChanged_unsafe :: ProgressUpdate -> IO ()
 onProgressChanged_unsafe = hs_bindgen_3cb24888fc3e1751
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_validateInput@
 foreign import ccall unsafe "hs_bindgen_567ea6dc040b50a1" hs_bindgen_567ea6dc040b50a1_base ::
-    FunPtr Void
+    FunPtr ()
  -> CInt
  -> IO CInt
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_validateInput@
@@ -2452,7 +2452,7 @@ validateInput_unsafe :: DataValidator -> CInt -> IO CInt
 validateInput_unsafe = hs_bindgen_567ea6dc040b50a1
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_onNewMeasurement@
 foreign import ccall unsafe "hs_bindgen_aab80c08edfa6b4b" hs_bindgen_aab80c08edfa6b4b_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_onNewMeasurement@
 hs_bindgen_aab80c08edfa6b4b :: MeasurementReceived -> IO ()
@@ -2474,7 +2474,7 @@ onNewMeasurement_unsafe :: MeasurementReceived -> IO ()
 onNewMeasurement_unsafe = hs_bindgen_aab80c08edfa6b4b
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_onNewMeasurement2@
 foreign import ccall unsafe "hs_bindgen_6c8fae51df7c46a1" hs_bindgen_6c8fae51df7c46a1_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_onNewMeasurement2@
 hs_bindgen_6c8fae51df7c46a1 :: MeasurementReceived2 -> IO ()
@@ -2496,7 +2496,7 @@ onNewMeasurement2_unsafe :: MeasurementReceived2 -> IO ()
 onNewMeasurement2_unsafe = hs_bindgen_6c8fae51df7c46a1
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_onBufferReady@
 foreign import ccall unsafe "hs_bindgen_d44afeb36d2ae523" hs_bindgen_d44afeb36d2ae523_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_onBufferReady@
 hs_bindgen_d44afeb36d2ae523 :: SampleBufferFull -> IO ()
@@ -2518,8 +2518,8 @@ onBufferReady_unsafe :: SampleBufferFull -> IO ()
 onBufferReady_unsafe = hs_bindgen_d44afeb36d2ae523
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_transformMeasurement@
 foreign import ccall unsafe "hs_bindgen_523fee13fb646cad" hs_bindgen_523fee13fb646cad_base ::
-    Ptr Void
- -> FunPtr Void
+    Ptr ()
+ -> FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_transformMeasurement@
 hs_bindgen_523fee13fb646cad :: Ptr Measurement ->
@@ -2547,7 +2547,7 @@ transformMeasurement_unsafe :: Ptr Measurement ->
 transformMeasurement_unsafe = hs_bindgen_523fee13fb646cad
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_processWithCallbacks@
 foreign import ccall unsafe "hs_bindgen_98d0c5bd1271eeb7" hs_bindgen_98d0c5bd1271eeb7_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_processWithCallbacks@
 hs_bindgen_98d0c5bd1271eeb7 :: FunPtr (Ptr Measurement ->
@@ -2573,7 +2573,7 @@ processWithCallbacks_unsafe :: FunPtr (Ptr Measurement ->
 processWithCallbacks_unsafe = hs_bindgen_98d0c5bd1271eeb7
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_registerHandler@
 foreign import ccall unsafe "hs_bindgen_b96f4d4d7893e301" hs_bindgen_b96f4d4d7893e301_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_registerHandler@
 hs_bindgen_b96f4d4d7893e301 :: Ptr MeasurementHandler -> IO ()
@@ -2595,8 +2595,8 @@ registerHandler_unsafe :: Ptr MeasurementHandler -> IO ()
 registerHandler_unsafe = hs_bindgen_b96f4d4d7893e301
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_executePipeline@
 foreign import ccall unsafe "hs_bindgen_c062ded603732aae" hs_bindgen_c062ded603732aae_base ::
-    Ptr Void
- -> Ptr Void
+    Ptr ()
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_executePipeline@
 hs_bindgen_c062ded603732aae :: Ptr Measurement ->
@@ -2620,8 +2620,8 @@ executePipeline_unsafe :: Ptr Measurement ->
 executePipeline_unsafe = hs_bindgen_c062ded603732aae
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_runProcessor@
 foreign import ccall unsafe "hs_bindgen_02d41a1f48eebff7" hs_bindgen_02d41a1f48eebff7_base ::
-    Ptr Void
- -> Ptr Void
+    Ptr ()
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_runProcessor@
 hs_bindgen_02d41a1f48eebff7 :: Ptr Measurement ->
@@ -2644,8 +2644,8 @@ runProcessor_unsafe :: Ptr Measurement -> Ptr Processor -> IO ()
 runProcessor_unsafe = hs_bindgen_02d41a1f48eebff7
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_processMeasurementWithValidation@
 foreign import ccall unsafe "hs_bindgen_39704c8b14c2ce3c" hs_bindgen_39704c8b14c2ce3c_base ::
-    Ptr Void
- -> FunPtr Void
+    Ptr ()
+ -> FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_processMeasurementWithValidation@
 hs_bindgen_39704c8b14c2ce3c :: Ptr Measurement ->
@@ -2676,7 +2676,7 @@ processMeasurementWithValidation_unsafe :: Ptr Measurement ->
 processMeasurementWithValidation_unsafe = hs_bindgen_39704c8b14c2ce3c
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_f@
 foreign import ccall unsafe "hs_bindgen_10c383cdf6eddb0d" hs_bindgen_10c383cdf6eddb0d_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_f@
 hs_bindgen_10c383cdf6eddb0d :: FunPtr (Foo -> IO ()) -> IO ()
@@ -2698,7 +2698,7 @@ f_unsafe :: FunPtr (Foo -> IO ()) -> IO ()
 f_unsafe = hs_bindgen_10c383cdf6eddb0d
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_f2@
 foreign import ccall unsafe "hs_bindgen_831d03bed0065a4e" hs_bindgen_831d03bed0065a4e_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionscallbacks_Example_Unsafe_f2@
 hs_bindgen_831d03bed0065a4e :: FunPtr (Foo2 -> IO ()) -> IO ()
@@ -2720,7 +2720,7 @@ f2_unsafe :: FunPtr (Foo2 -> IO ()) -> IO ()
 f2_unsafe = hs_bindgen_831d03bed0065a4e
 -- __unique:__ @test_functionscallbacks_Example_get_readFileWithProcessor@
 foreign import ccall unsafe "hs_bindgen_793b9ca86a272b6a" hs_bindgen_793b9ca86a272b6a_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_readFileWithProcessor@
 hs_bindgen_793b9ca86a272b6a :: IO (FunPtr (FunPtr (CInt ->
                                                    IO ()) ->
@@ -2745,7 +2745,7 @@ readFileWithProcessor_funptr :: FunPtr (FunPtr (CInt -> IO ()) ->
 readFileWithProcessor_funptr = unsafePerformIO hs_bindgen_793b9ca86a272b6a
 -- __unique:__ @test_functionscallbacks_Example_get_watchTemperature@
 foreign import ccall unsafe "hs_bindgen_a2b606291df27114" hs_bindgen_a2b606291df27114_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_watchTemperature@
 hs_bindgen_a2b606291df27114 :: IO (FunPtr (FunPtr (CInt ->
                                                    IO ()) ->
@@ -2770,7 +2770,7 @@ watchTemperature_funptr :: FunPtr (FunPtr (CInt -> IO ()) ->
 watchTemperature_funptr = unsafePerformIO hs_bindgen_a2b606291df27114
 -- __unique:__ @test_functionscallbacks_Example_get_onFileOpened@
 foreign import ccall unsafe "hs_bindgen_2c00a09a05e4c87b" hs_bindgen_2c00a09a05e4c87b_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_onFileOpened@
 hs_bindgen_2c00a09a05e4c87b :: IO (FunPtr (FileOpenedNotification ->
                                            IO ()))
@@ -2793,7 +2793,7 @@ onFileOpened_funptr :: FunPtr (FileOpenedNotification -> IO ())
 onFileOpened_funptr = unsafePerformIO hs_bindgen_2c00a09a05e4c87b
 -- __unique:__ @test_functionscallbacks_Example_get_onProgressChanged@
 foreign import ccall unsafe "hs_bindgen_84066778519d3ea8" hs_bindgen_84066778519d3ea8_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_onProgressChanged@
 hs_bindgen_84066778519d3ea8 :: IO (FunPtr (ProgressUpdate ->
                                            IO ()))
@@ -2816,7 +2816,7 @@ onProgressChanged_funptr :: FunPtr (ProgressUpdate -> IO ())
 onProgressChanged_funptr = unsafePerformIO hs_bindgen_84066778519d3ea8
 -- __unique:__ @test_functionscallbacks_Example_get_validateInput@
 foreign import ccall unsafe "hs_bindgen_4d522e3ec1eb0b9f" hs_bindgen_4d522e3ec1eb0b9f_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_validateInput@
 hs_bindgen_4d522e3ec1eb0b9f :: IO (FunPtr (DataValidator ->
                                            CInt -> IO CInt))
@@ -2839,7 +2839,7 @@ validateInput_funptr :: FunPtr (DataValidator -> CInt -> IO CInt)
 validateInput_funptr = unsafePerformIO hs_bindgen_4d522e3ec1eb0b9f
 -- __unique:__ @test_functionscallbacks_Example_get_onNewMeasurement@
 foreign import ccall unsafe "hs_bindgen_a26d6914af82ade0" hs_bindgen_a26d6914af82ade0_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_onNewMeasurement@
 hs_bindgen_a26d6914af82ade0 :: IO (FunPtr (MeasurementReceived ->
                                            IO ()))
@@ -2862,7 +2862,7 @@ onNewMeasurement_funptr :: FunPtr (MeasurementReceived -> IO ())
 onNewMeasurement_funptr = unsafePerformIO hs_bindgen_a26d6914af82ade0
 -- __unique:__ @test_functionscallbacks_Example_get_onNewMeasurement2@
 foreign import ccall unsafe "hs_bindgen_2c377b597bd80e50" hs_bindgen_2c377b597bd80e50_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_onNewMeasurement2@
 hs_bindgen_2c377b597bd80e50 :: IO (FunPtr (MeasurementReceived2 ->
                                            IO ()))
@@ -2885,7 +2885,7 @@ onNewMeasurement2_funptr :: FunPtr (MeasurementReceived2 -> IO ())
 onNewMeasurement2_funptr = unsafePerformIO hs_bindgen_2c377b597bd80e50
 -- __unique:__ @test_functionscallbacks_Example_get_onBufferReady@
 foreign import ccall unsafe "hs_bindgen_d1ce142d0c667e22" hs_bindgen_d1ce142d0c667e22_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_onBufferReady@
 hs_bindgen_d1ce142d0c667e22 :: IO (FunPtr (SampleBufferFull ->
                                            IO ()))
@@ -2908,7 +2908,7 @@ onBufferReady_funptr :: FunPtr (SampleBufferFull -> IO ())
 onBufferReady_funptr = unsafePerformIO hs_bindgen_d1ce142d0c667e22
 -- __unique:__ @test_functionscallbacks_Example_get_transformMeasurement@
 foreign import ccall unsafe "hs_bindgen_2e8d6b201521b14a" hs_bindgen_2e8d6b201521b14a_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_transformMeasurement@
 hs_bindgen_2e8d6b201521b14a :: IO (FunPtr (Ptr Measurement ->
                                            FunPtr (Ptr Measurement ->
@@ -2938,7 +2938,7 @@ transformMeasurement_funptr :: FunPtr (Ptr Measurement ->
 transformMeasurement_funptr = unsafePerformIO hs_bindgen_2e8d6b201521b14a
 -- __unique:__ @test_functionscallbacks_Example_get_processWithCallbacks@
 foreign import ccall unsafe "hs_bindgen_7f4acb7260277d86" hs_bindgen_7f4acb7260277d86_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_processWithCallbacks@
 hs_bindgen_7f4acb7260277d86 :: IO (FunPtr (FunPtr (Ptr Measurement ->
                                                    FileOpenedNotification -> CInt -> IO ()) ->
@@ -2964,7 +2964,7 @@ processWithCallbacks_funptr :: FunPtr (FunPtr (Ptr Measurement ->
 processWithCallbacks_funptr = unsafePerformIO hs_bindgen_7f4acb7260277d86
 -- __unique:__ @test_functionscallbacks_Example_get_registerHandler@
 foreign import ccall unsafe "hs_bindgen_80684ecfa6d982b7" hs_bindgen_80684ecfa6d982b7_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_registerHandler@
 hs_bindgen_80684ecfa6d982b7 :: IO (FunPtr (Ptr MeasurementHandler ->
                                            IO ()))
@@ -2987,7 +2987,7 @@ registerHandler_funptr :: FunPtr (Ptr MeasurementHandler -> IO ())
 registerHandler_funptr = unsafePerformIO hs_bindgen_80684ecfa6d982b7
 -- __unique:__ @test_functionscallbacks_Example_get_executePipeline@
 foreign import ccall unsafe "hs_bindgen_1714a267564c9f6f" hs_bindgen_1714a267564c9f6f_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_executePipeline@
 hs_bindgen_1714a267564c9f6f :: IO (FunPtr (Ptr Measurement ->
                                            Ptr DataPipeline -> IO ()))
@@ -3011,7 +3011,7 @@ executePipeline_funptr :: FunPtr (Ptr Measurement ->
 executePipeline_funptr = unsafePerformIO hs_bindgen_1714a267564c9f6f
 -- __unique:__ @test_functionscallbacks_Example_get_runProcessor@
 foreign import ccall unsafe "hs_bindgen_fedf80fe8e91dc7a" hs_bindgen_fedf80fe8e91dc7a_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_runProcessor@
 hs_bindgen_fedf80fe8e91dc7a :: IO (FunPtr (Ptr Measurement ->
                                            Ptr Processor -> IO ()))
@@ -3035,7 +3035,7 @@ runProcessor_funptr :: FunPtr (Ptr Measurement ->
 runProcessor_funptr = unsafePerformIO hs_bindgen_fedf80fe8e91dc7a
 -- __unique:__ @test_functionscallbacks_Example_get_processMeasurementWithValidation@
 foreign import ccall unsafe "hs_bindgen_443cb57c681c2cab" hs_bindgen_443cb57c681c2cab_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_processMeasurementWithValidation@
 hs_bindgen_443cb57c681c2cab :: IO (FunPtr (Ptr Measurement ->
                                            FunPtr (Ptr Measurement ->
@@ -3068,7 +3068,7 @@ processMeasurementWithValidation_funptr :: FunPtr (Ptr Measurement ->
 processMeasurementWithValidation_funptr = unsafePerformIO hs_bindgen_443cb57c681c2cab
 -- __unique:__ @test_functionscallbacks_Example_get_f@
 foreign import ccall unsafe "hs_bindgen_7cf6cffd19682c36" hs_bindgen_7cf6cffd19682c36_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_f@
 hs_bindgen_7cf6cffd19682c36 :: IO (FunPtr (FunPtr (Foo -> IO ()) ->
                                            IO ()))
@@ -3091,7 +3091,7 @@ f_funptr :: FunPtr (FunPtr (Foo -> IO ()) -> IO ())
 f_funptr = unsafePerformIO hs_bindgen_7cf6cffd19682c36
 -- __unique:__ @test_functionscallbacks_Example_get_f2@
 foreign import ccall unsafe "hs_bindgen_81fde2984e04c791" hs_bindgen_81fde2984e04c791_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionscallbacks_Example_get_f2@
 hs_bindgen_81fde2984e04c791 :: IO (FunPtr (FunPtr (Foo2 ->
                                                    IO ()) ->
@@ -3115,7 +3115,7 @@ f2_funptr :: FunPtr (FunPtr (Foo2 -> IO ()) -> IO ())
 f2_funptr = unsafePerformIO hs_bindgen_81fde2984e04c791
 -- __unique:__ @test_functionscallbacks_Example_get_globalVar@
 foreign import ccall unsafe "hs_bindgen_a370a6faf1531caa" hs_bindgen_a370a6faf1531caa_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_functionscallbacks_Example_get_globalVar@
 hs_bindgen_a370a6faf1531caa :: IO (Ptr (ConstantArray 3
                                                       (FunPtr (A -> IO ()))))

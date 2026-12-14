@@ -32,11 +32,11 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_edgecasesspec_examples_Example_Unsafe_resample@
 foreign import ccall unsafe "hs_bindgen_2311fa9c0d0d6d06" hs_bindgen_2311fa9c0d0d6d06_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> BG.CLLong
   -> BG.CLLong
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesspec_examples_Example_Unsafe_resample@

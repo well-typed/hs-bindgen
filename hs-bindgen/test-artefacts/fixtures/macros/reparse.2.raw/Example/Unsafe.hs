@@ -1340,7 +1340,7 @@ args_bool1 = hs_bindgen_689ef6ac4e916b3a
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_struct@
 foreign import ccall unsafe "hs_bindgen_3d21d6b68f84eba6" hs_bindgen_3d21d6b68f84eba6_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_struct@
@@ -1374,7 +1374,7 @@ args_struct =
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_union@
 foreign import ccall unsafe "hs_bindgen_6c2746bae9e4dab9" hs_bindgen_6c2746bae9e4dab9_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_union@
@@ -1438,7 +1438,7 @@ args_enum = hs_bindgen_6c549405e9baffcf
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_pointer1@
 foreign import ccall unsafe "hs_bindgen_34dfa5eaf97951ec" hs_bindgen_34dfa5eaf97951ec_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_pointer1@
@@ -1468,7 +1468,7 @@ args_pointer1 = hs_bindgen_34dfa5eaf97951ec
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_pointer2@
 foreign import ccall unsafe "hs_bindgen_0d71e7152a20efbd" hs_bindgen_0d71e7152a20efbd_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_pointer2@
@@ -1498,7 +1498,7 @@ args_pointer2 = hs_bindgen_0d71e7152a20efbd
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_pointer3@
 foreign import ccall unsafe "hs_bindgen_1ac8f30e6858a673" hs_bindgen_1ac8f30e6858a673_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_pointer3@
@@ -1921,7 +1921,7 @@ ret_bool1 = hs_bindgen_8f3058d29b19c7f8
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_struct@
 foreign import ccall unsafe "hs_bindgen_db41d471db80076d" hs_bindgen_db41d471db80076d_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_struct@
@@ -1952,7 +1952,7 @@ ret_struct =
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_union@
 foreign import ccall unsafe "hs_bindgen_a2761d3935650b5c" hs_bindgen_a2761d3935650b5c_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_union@
@@ -2008,7 +2008,7 @@ ret_enum = hs_bindgen_c567484984a48bdd
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_pointer1@
 foreign import ccall unsafe "hs_bindgen_a0436717a3858ec2" hs_bindgen_a0436717a3858ec2_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_pointer1@
 hs_bindgen_a0436717a3858ec2 ::
@@ -2033,7 +2033,7 @@ ret_pointer1 = hs_bindgen_a0436717a3858ec2
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_pointer2@
 foreign import ccall unsafe "hs_bindgen_92e30e7cf97b7ae8" hs_bindgen_92e30e7cf97b7ae8_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_pointer2@
 hs_bindgen_92e30e7cf97b7ae8 ::
@@ -2058,7 +2058,7 @@ ret_pointer2 = hs_bindgen_92e30e7cf97b7ae8
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_pointer3@
 foreign import ccall unsafe "hs_bindgen_cec80a82e028945d" hs_bindgen_cec80a82e028945d_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_pointer3@
 hs_bindgen_cec80a82e028945d ::
@@ -2126,7 +2126,7 @@ body2 = hs_bindgen_678c705d71b66fd0
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_complex_float@
 foreign import ccall unsafe "hs_bindgen_4a4cdf60b6a4885d" hs_bindgen_4a4cdf60b6a4885d_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_complex_float@
@@ -2160,7 +2160,7 @@ args_complex_float =
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_complex_double@
 foreign import ccall unsafe "hs_bindgen_4b113ac08bbb35bd" hs_bindgen_4b113ac08bbb35bd_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_args_complex_double@
@@ -2194,7 +2194,7 @@ args_complex_double =
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_complex_float@
 foreign import ccall unsafe "hs_bindgen_63483820a803fad0" hs_bindgen_63483820a803fad0_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_complex_float@
@@ -2225,7 +2225,7 @@ ret_complex_float =
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_complex_double@
 foreign import ccall unsafe "hs_bindgen_00dc8901b39e6dd3" hs_bindgen_00dc8901b39e6dd3_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_ret_complex_double@
@@ -2365,7 +2365,7 @@ bespoke_ret2 = hs_bindgen_06a7ca6b10b6f1c5
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_arr_args1@
 foreign import ccall unsafe "hs_bindgen_085cd2205e0daeff" hs_bindgen_085cd2205e0daeff_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_arr_args1@
@@ -2392,7 +2392,7 @@ arr_args1 = hs_bindgen_085cd2205e0daeff
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_arr_args2@
 foreign import ccall unsafe "hs_bindgen_0df3319af542c072" hs_bindgen_0df3319af542c072_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_arr_args2@
@@ -2417,7 +2417,7 @@ arr_args2 = hs_bindgen_0df3319af542c072
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_arr_args3@
 foreign import ccall unsafe "hs_bindgen_4839d1f4a2742c03" hs_bindgen_4839d1f4a2742c03_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_arr_args3@
@@ -2442,7 +2442,7 @@ arr_args3 = hs_bindgen_4839d1f4a2742c03
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_arr_args4@
 foreign import ccall unsafe "hs_bindgen_c7e68dd8759c969a" hs_bindgen_c7e68dd8759c969a_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_arr_args4@
@@ -2468,7 +2468,7 @@ arr_args4 = hs_bindgen_c7e68dd8759c969a
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args1@
 foreign import ccall unsafe "hs_bindgen_bf24f137d6217c14" hs_bindgen_bf24f137d6217c14_base ::
      BG.CInt
-  -> BG.FunPtr BG.Void
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args1@
@@ -2500,7 +2500,7 @@ funptr_args1 = hs_bindgen_bf24f137d6217c14
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args2@
 foreign import ccall unsafe "hs_bindgen_2b6cd604640b023f" hs_bindgen_2b6cd604640b023f_base ::
      BG.CInt
-  -> BG.FunPtr BG.Void
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args2@
@@ -2530,7 +2530,7 @@ funptr_args2 = hs_bindgen_2b6cd604640b023f
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args3@
 foreign import ccall unsafe "hs_bindgen_9c35d7346db373f0" hs_bindgen_9c35d7346db373f0_base ::
      BG.CInt
-  -> BG.FunPtr BG.Void
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args3@
@@ -2560,7 +2560,7 @@ funptr_args3 = hs_bindgen_9c35d7346db373f0
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args4@
 foreign import ccall unsafe "hs_bindgen_60245cd22b3cd59b" hs_bindgen_60245cd22b3cd59b_base ::
      BG.CInt
-  -> BG.FunPtr BG.Void
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args4@
@@ -2590,7 +2590,7 @@ funptr_args4 = hs_bindgen_60245cd22b3cd59b
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args5@
 foreign import ccall unsafe "hs_bindgen_bcd5e0817da0463b" hs_bindgen_bcd5e0817da0463b_base ::
      BG.CInt
-  -> BG.FunPtr BG.Void
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_args5@
@@ -2926,7 +2926,7 @@ const_withoutSign_before3 =
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before4@
 foreign import ccall unsafe "hs_bindgen_acfc6cbb94266577" hs_bindgen_acfc6cbb94266577_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before4@
@@ -2960,7 +2960,7 @@ const_withoutSign_before4 =
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before5@
 foreign import ccall unsafe "hs_bindgen_e452087578f98911" hs_bindgen_e452087578f98911_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_before5@
@@ -3180,7 +3180,7 @@ const_withoutSign_after3 =
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after4@
 foreign import ccall unsafe "hs_bindgen_b7b3fe289c724859" hs_bindgen_b7b3fe289c724859_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after4@
@@ -3214,7 +3214,7 @@ const_withoutSign_after4 =
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after5@
 foreign import ccall unsafe "hs_bindgen_55b1796019967748" hs_bindgen_55b1796019967748_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_withoutSign_after5@
@@ -3341,7 +3341,7 @@ const_withoutSign_after8 =
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args1@
 foreign import ccall unsafe "hs_bindgen_315fb7a4e52f51bb" hs_bindgen_315fb7a4e52f51bb_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args1@
@@ -3371,7 +3371,7 @@ const_pointers_args1 = hs_bindgen_315fb7a4e52f51bb
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args2@
 foreign import ccall unsafe "hs_bindgen_c8fe0d37027b1cbd" hs_bindgen_c8fe0d37027b1cbd_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args2@
@@ -3401,7 +3401,7 @@ const_pointers_args2 = hs_bindgen_c8fe0d37027b1cbd
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args3@
 foreign import ccall unsafe "hs_bindgen_585e1489b3f5af58" hs_bindgen_585e1489b3f5af58_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args3@
@@ -3431,7 +3431,7 @@ const_pointers_args3 = hs_bindgen_585e1489b3f5af58
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args4@
 foreign import ccall unsafe "hs_bindgen_b9568a159c32cefc" hs_bindgen_b9568a159c32cefc_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args4@
@@ -3461,7 +3461,7 @@ const_pointers_args4 = hs_bindgen_b9568a159c32cefc
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args5@
 foreign import ccall unsafe "hs_bindgen_85f146afc2a27268" hs_bindgen_85f146afc2a27268_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_args5@
@@ -3491,7 +3491,7 @@ const_pointers_args5 = hs_bindgen_85f146afc2a27268
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_ret1@
 foreign import ccall unsafe "hs_bindgen_ea6a7e1d0274f90d" hs_bindgen_ea6a7e1d0274f90d_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_ret1@
 hs_bindgen_ea6a7e1d0274f90d ::
@@ -3516,7 +3516,7 @@ const_pointers_ret1 = hs_bindgen_ea6a7e1d0274f90d
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_ret2@
 foreign import ccall unsafe "hs_bindgen_ae320a2e858ccc98" hs_bindgen_ae320a2e858ccc98_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_ret2@
 hs_bindgen_ae320a2e858ccc98 ::
@@ -3541,7 +3541,7 @@ const_pointers_ret2 = hs_bindgen_ae320a2e858ccc98
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_ret3@
 foreign import ccall unsafe "hs_bindgen_3ca6c6656d62db21" hs_bindgen_3ca6c6656d62db21_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_ret3@
 hs_bindgen_3ca6c6656d62db21 ::
@@ -3566,7 +3566,7 @@ const_pointers_ret3 = hs_bindgen_3ca6c6656d62db21
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_ret4@
 foreign import ccall unsafe "hs_bindgen_83d0056641627b70" hs_bindgen_83d0056641627b70_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_ret4@
 hs_bindgen_83d0056641627b70 ::
@@ -3591,7 +3591,7 @@ const_pointers_ret4 = hs_bindgen_83d0056641627b70
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_ret5@
 foreign import ccall unsafe "hs_bindgen_89f54f00e5f1ec61" hs_bindgen_89f54f00e5f1ec61_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_pointers_ret5@
 hs_bindgen_89f54f00e5f1ec61 ::
@@ -3615,7 +3615,7 @@ const_pointers_ret5 = hs_bindgen_89f54f00e5f1ec61
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_array_elem1@
 foreign import ccall unsafe "hs_bindgen_445aea27fa0b55be" hs_bindgen_445aea27fa0b55be_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_array_elem1@
@@ -3640,7 +3640,7 @@ const_array_elem1 = hs_bindgen_445aea27fa0b55be
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_array_elem2@
 foreign import ccall unsafe "hs_bindgen_2f9fd49dce178c29" hs_bindgen_2f9fd49dce178c29_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_array_elem2@
@@ -3665,7 +3665,7 @@ const_array_elem2 = hs_bindgen_2f9fd49dce178c29
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_array_elem3@
 foreign import ccall unsafe "hs_bindgen_99716bef732a1af1" hs_bindgen_99716bef732a1af1_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_const_array_elem3@
@@ -3729,7 +3729,7 @@ noParams2 = hs_bindgen_95fe913b1eec4f4e
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_noParams3@
 foreign import ccall unsafe "hs_bindgen_d15b46c7c30f29ac" hs_bindgen_d15b46c7c30f29ac_base ::
      BG.CInt
-  -> BG.FunPtr BG.Void
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_noParams3@
@@ -3759,7 +3759,7 @@ noParams3 = hs_bindgen_d15b46c7c30f29ac
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret1@
 foreign import ccall unsafe "hs_bindgen_fe09e75d56f9869e" hs_bindgen_fe09e75d56f9869e_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret1@
 hs_bindgen_fe09e75d56f9869e ::
@@ -3784,7 +3784,7 @@ funptr_ret1 = hs_bindgen_fe09e75d56f9869e
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret2@
 foreign import ccall unsafe "hs_bindgen_7f6cbcd68ce4b354" hs_bindgen_7f6cbcd68ce4b354_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret2@
 hs_bindgen_7f6cbcd68ce4b354 ::
@@ -3809,7 +3809,7 @@ funptr_ret2 = hs_bindgen_7f6cbcd68ce4b354
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret3@
 foreign import ccall unsafe "hs_bindgen_1bcf333c8e82d009" hs_bindgen_1bcf333c8e82d009_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret3@
 hs_bindgen_1bcf333c8e82d009 ::
@@ -3834,7 +3834,7 @@ funptr_ret3 = hs_bindgen_1bcf333c8e82d009
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret4@
 foreign import ccall unsafe "hs_bindgen_4793bc049c8510a4" hs_bindgen_4793bc049c8510a4_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret4@
 hs_bindgen_4793bc049c8510a4 ::
@@ -3859,7 +3859,7 @@ funptr_ret4 = hs_bindgen_4793bc049c8510a4
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret5@
 foreign import ccall unsafe "hs_bindgen_abb2d85efd4fcb3e" hs_bindgen_abb2d85efd4fcb3e_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret5@
 hs_bindgen_abb2d85efd4fcb3e ::
@@ -3884,7 +3884,7 @@ funptr_ret5 = hs_bindgen_abb2d85efd4fcb3e
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret6@
 foreign import ccall unsafe "hs_bindgen_6cf3159cf7618393" hs_bindgen_6cf3159cf7618393_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret6@
 hs_bindgen_6cf3159cf7618393 ::
@@ -3909,7 +3909,7 @@ funptr_ret6 = hs_bindgen_6cf3159cf7618393
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret7@
 foreign import ccall unsafe "hs_bindgen_ae99f146e73b6c1a" hs_bindgen_ae99f146e73b6c1a_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret7@
 hs_bindgen_ae99f146e73b6c1a ::
@@ -3934,7 +3934,7 @@ funptr_ret7 = hs_bindgen_ae99f146e73b6c1a
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret8@
 foreign import ccall unsafe "hs_bindgen_5ac0a15c42b191c7" hs_bindgen_5ac0a15c42b191c7_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret8@
 hs_bindgen_5ac0a15c42b191c7 ::
@@ -3959,7 +3959,7 @@ funptr_ret8 = hs_bindgen_5ac0a15c42b191c7
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret9@
 foreign import ccall unsafe "hs_bindgen_0dbef4dde3b3d205" hs_bindgen_0dbef4dde3b3d205_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret9@
 hs_bindgen_0dbef4dde3b3d205 ::
@@ -3984,7 +3984,7 @@ funptr_ret9 = hs_bindgen_0dbef4dde3b3d205
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret10@
 foreign import ccall unsafe "hs_bindgen_c226f0b9bbf08c49" hs_bindgen_c226f0b9bbf08c49_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Unsafe_funptr_ret10@
 hs_bindgen_c226f0b9bbf08c49 ::

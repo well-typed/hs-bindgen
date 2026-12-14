@@ -24,7 +24,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_attributesasm_Example_get_asm_labeled_variable@
 foreign import ccall unsafe "hs_bindgen_e637e98af1313f88" hs_bindgen_e637e98af1313f88_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_attributesasm_Example_get_asm_labeled_variable@
 hs_bindgen_e637e98af1313f88 :: IO (BG.Ptr BG.CInt)

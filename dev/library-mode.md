@@ -129,7 +129,7 @@ write the same file under different module names.
 The listing above also has one module that belongs to no header,
 `Geometry.Callback`. It exists because of `shape_for_each_point`, whose
 parameter is a function pointer type. Haskell code passes a callback for it
-with `toFunPtr`, which needs a `ToFunPtr` instance for `Ptr Point -> Ptr Void
+with `toFunPtr`, which needs a `ToFunPtr` instance for `Ptr Point -> Ptr ()
 -> IO ()`. Any header of the library could spell the same function type, and
 if each header's modules defined the instance, two modules would end up
 defining it twice, leading to duplicate instances. So the instances of every

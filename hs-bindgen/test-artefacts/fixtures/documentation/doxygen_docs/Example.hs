@@ -3144,8 +3144,8 @@ instance HasCField.HasCField Api_version_t "unwrapApi_version_t" where
 
 -- __unique:__ @toEvent_callback_t_Aux@
 foreign import ccall safe "wrapper" hs_bindgen_111918b0aee2a7fb_base ::
-     (BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt)
-  -> IO (BG.FunPtr (BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt))
+     (BG.CInt -> BG.Ptr () -> IO BG.CInt)
+  -> IO (BG.FunPtr (BG.CInt -> BG.Ptr () -> IO BG.CInt))
 
 -- __unique:__ @toEvent_callback_t_Aux@
 hs_bindgen_111918b0aee2a7fb ::
@@ -3159,8 +3159,8 @@ hs_bindgen_111918b0aee2a7fb =
 
 -- __unique:__ @fromEvent_callback_t_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_9e9d478c2d75628c_base ::
-     BG.FunPtr (BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt)
-  -> BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt
+     BG.FunPtr (BG.CInt -> BG.Ptr () -> IO BG.CInt)
+  -> BG.CInt -> BG.Ptr () -> IO BG.CInt
 
 -- __unique:__ @fromEvent_callback_t_Aux@
 hs_bindgen_9e9d478c2d75628c ::
@@ -3182,8 +3182,8 @@ instance BG.FromFunPtr Event_callback_t_Aux where
 
 -- __unique:__ @toProcessor_fn_t_Aux@
 foreign import ccall safe "wrapper" hs_bindgen_d4e16471c82d5df0_base ::
-     (BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt)
-  -> IO (BG.FunPtr (BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt))
+     (BG.CInt -> BG.Ptr () -> IO BG.CInt)
+  -> IO (BG.FunPtr (BG.CInt -> BG.Ptr () -> IO BG.CInt))
 
 -- __unique:__ @toProcessor_fn_t_Aux@
 hs_bindgen_d4e16471c82d5df0 ::
@@ -3197,8 +3197,8 @@ hs_bindgen_d4e16471c82d5df0 =
 
 -- __unique:__ @fromProcessor_fn_t_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_0d4b3d0461629423_base ::
-     BG.FunPtr (BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt)
-  -> BG.CInt -> BG.Ptr BG.Void -> IO BG.CInt
+     BG.FunPtr (BG.CInt -> BG.Ptr () -> IO BG.CInt)
+  -> BG.CInt -> BG.Ptr () -> IO BG.CInt
 
 -- __unique:__ @fromProcessor_fn_t_Aux@
 hs_bindgen_0d4b3d0461629423 ::

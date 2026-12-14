@@ -45,7 +45,7 @@ instance HasCField Bar "bar_x1_1"
           offset# = \_ -> \_ -> 0
 -- __unique:__ @test_typesscopingnesting_Example_get_X@
 foreign import ccall unsafe "hs_bindgen_7640032abd722ca9" hs_bindgen_7640032abd722ca9_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_typesscopingnesting_Example_get_X@
 hs_bindgen_7640032abd722ca9 :: IO (Ptr Bar)
 -- __unique:__ @test_typesscopingnesting_Example_get_X@

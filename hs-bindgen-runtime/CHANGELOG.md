@@ -13,8 +13,21 @@
   specifications to use your own type. Then, that type had to implement
   `Storable`. Now, it has to implement `StaticSize` and `WriteRaw` or `ReadRaw`
   instances instead, depending on whether the value is a function argument or
-  result, respectively. See [issue #786][is-786]. [is-786]:
-  https://github.com/well-typed/hs-bindgen/issues/786
+  result, respectively. See [issue #786][is-786].
+
+[is-786]: https://github.com/well-typed/hs-bindgen/issues/786
+
+* Replace `PtrVoid` by `PtrUnit`. See [issue #1968][is-1968].
+* Replace `FunPtrVoid` by `FunPtrUnit`. See [issue #1968][is-1968].
+* `HasFFIType` instances for (newtypes of) pointers now map to `PtrUnit`. See
+  [issue #1968][is-1968].
+* `HasFFIType` instances for (newtypes of) function pointers now map to
+  `FunPtrUnit`. See [issue #1968][is-1968].
+* The `ToFunPtr`/`FromFunPtr` classes now ship with default instances involving
+  (function) pointers to `()`, rather than (function) pointers to `Void`. See
+  [issue #1968][is-1968].
+
+[is-1968]: https://github.com/well-typed/hs-bindgen/issues/1968
 
 ### New features
 

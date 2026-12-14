@@ -61,7 +61,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionssimple_func_1_rename_Example_get_erf@
 foreign import ccall unsafe "hs_bindgen_7d72952bb141f2c8" hs_bindgen_7d72952bb141f2c8_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionssimple_func_1_rename_Example_get_erf@
 hs_bindgen_7d72952bb141f2c8 :: IO (BG.FunPtr (BG.CDouble -> IO BG.CDouble))
@@ -81,7 +81,7 @@ erf_random_user_specified_suffix =
 
 -- __unique:__ @test_functionssimple_func_1_rename_Example_get_bad_fma@
 foreign import ccall unsafe "hs_bindgen_d8b56ce4d948e996" hs_bindgen_d8b56ce4d948e996_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionssimple_func_1_rename_Example_get_bad_fma@
 hs_bindgen_d8b56ce4d948e996 :: IO (BG.FunPtr (BG.CDouble -> BG.CDouble -> BG.CDouble -> IO BG.CDouble))
@@ -101,7 +101,7 @@ bad_fma_random_user_specified_suffix =
 
 -- __unique:__ @test_functionssimple_func_1_rename_Example_get_no_args@
 foreign import ccall unsafe "hs_bindgen_b07b517c1cb304fc" hs_bindgen_b07b517c1cb304fc_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionssimple_func_1_rename_Example_get_no_args@
 hs_bindgen_b07b517c1cb304fc :: IO (BG.FunPtr (IO ()))
@@ -121,7 +121,7 @@ no_args_random_user_specified_suffix =
 
 -- __unique:__ @test_functionssimple_func_1_rename_Example_get_no_args_no_void@
 foreign import ccall unsafe "hs_bindgen_cc43ff8560009309" hs_bindgen_cc43ff8560009309_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionssimple_func_1_rename_Example_get_no_args_no_void@
 hs_bindgen_cc43ff8560009309 :: IO (BG.FunPtr (IO ()))
@@ -141,7 +141,7 @@ no_args_no_void_random_user_specified_suffix =
 
 -- __unique:__ @test_functionssimple_func_1_rename_Example_get_fun@
 foreign import ccall unsafe "hs_bindgen_14a306e8e8f0ba6c" hs_bindgen_14a306e8e8f0ba6c_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionssimple_func_1_rename_Example_get_fun@
 hs_bindgen_14a306e8e8f0ba6c :: IO (BG.FunPtr (BG.CChar -> BG.CDouble -> IO BG.CInt))

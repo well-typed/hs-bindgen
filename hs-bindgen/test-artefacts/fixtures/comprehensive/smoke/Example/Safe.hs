@@ -357,7 +357,7 @@ foo5 = hs_bindgen_65f052a80aab9141
 foreign import ccall safe "hs_bindgen_558967a64195919a" hs_bindgen_558967a64195919a_base ::
      BG.CInt
   -> BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo6@
 hs_bindgen_558967a64195919a ::
@@ -383,8 +383,8 @@ foo6 = hs_bindgen_558967a64195919a
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo7@
 foreign import ccall safe "hs_bindgen_1b78d9ead15e9f30" hs_bindgen_1b78d9ead15e9f30_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo7@
 hs_bindgen_1b78d9ead15e9f30 ::
@@ -407,8 +407,8 @@ foo7 = hs_bindgen_1b78d9ead15e9f30
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo8@
 foreign import ccall safe "hs_bindgen_e7b32da27b5f4414" hs_bindgen_e7b32da27b5f4414_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo8@
 hs_bindgen_e7b32da27b5f4414 ::
@@ -432,8 +432,8 @@ foo8 = hs_bindgen_e7b32da27b5f4414
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo9@
 foreign import ccall safe "hs_bindgen_7f4cc2802608a581" hs_bindgen_7f4cc2802608a581_base ::
-     BG.FunPtr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.FunPtr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo9@
 hs_bindgen_7f4cc2802608a581 ::
@@ -457,8 +457,8 @@ foo9 = hs_bindgen_7f4cc2802608a581
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo10@
 foreign import ccall safe "hs_bindgen_9e03d7bc759724b3" hs_bindgen_9e03d7bc759724b3_base ::
-     BG.FunPtr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.FunPtr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo10@
 hs_bindgen_9e03d7bc759724b3 ::
@@ -482,8 +482,8 @@ foo10 = hs_bindgen_9e03d7bc759724b3
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo11@
 foreign import ccall safe "hs_bindgen_3ec0b6324e11cfb1" hs_bindgen_3ec0b6324e11cfb1_base ::
-     BG.FunPtr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.FunPtr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo11@
 hs_bindgen_3ec0b6324e11cfb1 ::
@@ -507,8 +507,8 @@ foo11 = hs_bindgen_3ec0b6324e11cfb1
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo12@
 foreign import ccall safe "hs_bindgen_50dfd1970330be63" hs_bindgen_50dfd1970330be63_base ::
-     BG.FunPtr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.FunPtr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo12@
 hs_bindgen_50dfd1970330be63 ::
@@ -532,8 +532,8 @@ foo12 = hs_bindgen_50dfd1970330be63
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo13@
 foreign import ccall safe "hs_bindgen_6bee8b08c7819690" hs_bindgen_6bee8b08c7819690_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo13@
 hs_bindgen_6bee8b08c7819690 ::
@@ -556,8 +556,8 @@ foo13 = hs_bindgen_6bee8b08c7819690
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo14@
 foreign import ccall safe "hs_bindgen_a670ae425db6b59c" hs_bindgen_a670ae425db6b59c_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo14@
 hs_bindgen_a670ae425db6b59c ::
@@ -581,8 +581,8 @@ foo14 = hs_bindgen_a670ae425db6b59c
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo15@
 foreign import ccall safe "hs_bindgen_2422a51b7a32f594" hs_bindgen_2422a51b7a32f594_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo15@
 hs_bindgen_2422a51b7a32f594 ::
@@ -607,7 +607,7 @@ foo15 = hs_bindgen_2422a51b7a32f594
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo16@
 foreign import ccall safe "hs_bindgen_cd49431b0bacd0ce" hs_bindgen_cd49431b0bacd0ce_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo16@
 hs_bindgen_cd49431b0bacd0ce ::
@@ -630,7 +630,7 @@ foo16 = hs_bindgen_cd49431b0bacd0ce
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo17@
 foreign import ccall safe "hs_bindgen_fe100bb790f40421" hs_bindgen_fe100bb790f40421_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo17@
@@ -726,7 +726,7 @@ foo20 = hs_bindgen_df4b5257915de35d
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo21@
 foreign import ccall safe "hs_bindgen_d938ee9ccc99950c" hs_bindgen_d938ee9ccc99950c_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo21@
@@ -750,7 +750,7 @@ foo21 = hs_bindgen_d938ee9ccc99950c
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo22@
 foreign import ccall safe "hs_bindgen_aad643346a33f55d" hs_bindgen_aad643346a33f55d_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo22@
@@ -774,7 +774,7 @@ foo22 = hs_bindgen_aad643346a33f55d
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo23@
 foreign import ccall safe "hs_bindgen_1d8acd1d1684de0c" hs_bindgen_1d8acd1d1684de0c_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo23@
@@ -798,7 +798,7 @@ foo23 = hs_bindgen_1d8acd1d1684de0c
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo24@
 foreign import ccall safe "hs_bindgen_f754dbb729a16951" hs_bindgen_f754dbb729a16951_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo24@
@@ -823,7 +823,7 @@ foo24 = hs_bindgen_f754dbb729a16951
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo25@
 foreign import ccall safe "hs_bindgen_bc943db5b2865d6c" hs_bindgen_bc943db5b2865d6c_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo25@
 hs_bindgen_bc943db5b2865d6c ::
@@ -847,7 +847,7 @@ foo25 = hs_bindgen_bc943db5b2865d6c
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo26@
 foreign import ccall safe "hs_bindgen_51dc51cb7017f47c" hs_bindgen_51dc51cb7017f47c_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo26@
 hs_bindgen_51dc51cb7017f47c ::
@@ -871,7 +871,7 @@ foo26 = hs_bindgen_51dc51cb7017f47c
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo27@
 foreign import ccall safe "hs_bindgen_f53824a6d084bf14" hs_bindgen_f53824a6d084bf14_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo27@
 hs_bindgen_f53824a6d084bf14 ::
@@ -895,7 +895,7 @@ foo27 = hs_bindgen_f53824a6d084bf14
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo28@
 foreign import ccall safe "hs_bindgen_bbc45bfae582ebaa" hs_bindgen_bbc45bfae582ebaa_base ::
      BG.CULong
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_foo28@
 hs_bindgen_bbc45bfae582ebaa ::
@@ -919,11 +919,11 @@ foo28 = hs_bindgen_bbc45bfae582ebaa
 -- __unique:__ @test_comprehensivesmoke_Example_Safe_inline_foo@
 foreign import ccall safe "hs_bindgen_258ded5549e4ed29" hs_bindgen_258ded5549e4ed29_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> BG.CInt
-  -> BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
+  -> BG.Ptr ()
+  -> BG.Ptr ()
   -> BG.CULong
   -> IO BG.CInt
 

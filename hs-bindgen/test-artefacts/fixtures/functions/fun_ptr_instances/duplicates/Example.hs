@@ -175,8 +175,8 @@ instance BG.FromFunPtr (T -> IO ()) where
 
 -- __unique:__ @instance ToFunPtr (BG.FunPtr (T -> IO ()) -> IO ())@
 foreign import ccall safe "wrapper" hs_bindgen_86e0703874ba870d_base ::
-     (BG.FunPtr BG.Void -> IO ())
-  -> IO (BG.FunPtr (BG.FunPtr BG.Void -> IO ()))
+     (BG.FunPtr () -> IO ())
+  -> IO (BG.FunPtr (BG.FunPtr () -> IO ()))
 
 -- __unique:__ @instance ToFunPtr (BG.FunPtr (T -> IO ()) -> IO ())@
 hs_bindgen_86e0703874ba870d ::
@@ -189,8 +189,8 @@ hs_bindgen_86e0703874ba870d =
 
 -- __unique:__ @instance FromFunPtr (BG.FunPtr (T -> IO ()) -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_d1c65e3640cf4367_base ::
-     BG.FunPtr (BG.FunPtr BG.Void -> IO ())
-  -> BG.FunPtr BG.Void -> IO ()
+     BG.FunPtr (BG.FunPtr () -> IO ())
+  -> BG.FunPtr () -> IO ()
 
 -- __unique:__ @instance FromFunPtr (BG.FunPtr (T -> IO ()) -> IO ())@
 hs_bindgen_d1c65e3640cf4367 ::
@@ -211,8 +211,8 @@ instance BG.FromFunPtr (BG.FunPtr (T -> IO ()) -> IO ()) where
 
 -- __unique:__ @instance ToFunPtr (BG.Ptr S -> IO ())@
 foreign import ccall safe "wrapper" hs_bindgen_3a11d92b7d8961e6_base ::
-     (BG.Ptr BG.Void -> IO ())
-  -> IO (BG.FunPtr (BG.Ptr BG.Void -> IO ()))
+     (BG.Ptr () -> IO ())
+  -> IO (BG.FunPtr (BG.Ptr () -> IO ()))
 
 -- __unique:__ @instance ToFunPtr (BG.Ptr S -> IO ())@
 hs_bindgen_3a11d92b7d8961e6 ::
@@ -225,8 +225,8 @@ hs_bindgen_3a11d92b7d8961e6 =
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr S -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_16b157993d4d5b48_base ::
-     BG.FunPtr (BG.Ptr BG.Void -> IO ())
-  -> BG.Ptr BG.Void -> IO ()
+     BG.FunPtr (BG.Ptr () -> IO ())
+  -> BG.Ptr () -> IO ()
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr S -> IO ())@
 hs_bindgen_16b157993d4d5b48 ::

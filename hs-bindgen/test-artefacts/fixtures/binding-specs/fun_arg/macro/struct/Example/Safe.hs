@@ -62,7 +62,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_bindingspecsfun_argmacrost_Example_Safe_foo@
 foreign import ccall safe "hs_bindgen_f2a9c7d0ba1aaa3b" hs_bindgen_f2a9c7d0ba1aaa3b_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrost_Example_Safe_foo@
@@ -90,7 +90,7 @@ foo =
 
 -- __unique:__ @test_bindingspecsfun_argmacrost_Example_Safe_fooA@
 foreign import ccall safe "hs_bindgen_d7efef1db7e6b005" hs_bindgen_d7efef1db7e6b005_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrost_Example_Safe_fooA@
@@ -118,7 +118,7 @@ fooA =
 
 -- __unique:__ @test_bindingspecsfun_argmacrost_Example_Safe_fooB@
 foreign import ccall safe "hs_bindgen_e49c2e985e471c99" hs_bindgen_e49c2e985e471c99_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrost_Example_Safe_fooB@
@@ -146,7 +146,7 @@ fooB =
 
 -- __unique:__ @test_bindingspecsfun_argmacrost_Example_Safe_fooC@
 foreign import ccall safe "hs_bindgen_584b4871ddfb93d1" hs_bindgen_584b4871ddfb93d1_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrost_Example_Safe_fooC@
@@ -174,7 +174,7 @@ fooC =
 
 -- __unique:__ @test_bindingspecsfun_argmacrost_Example_Safe_fooD@
 foreign import ccall safe "hs_bindgen_6ff72b6fa11fd038" hs_bindgen_6ff72b6fa11fd038_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrost_Example_Safe_fooD@
@@ -202,7 +202,7 @@ fooD =
 
 -- __unique:__ @test_bindingspecsfun_argmacrost_Example_Safe_fooE@
 foreign import ccall safe "hs_bindgen_9c23f536b3698c65" hs_bindgen_9c23f536b3698c65_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrost_Example_Safe_fooE@

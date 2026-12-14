@@ -71,8 +71,8 @@ instance HasCField.HasCField T "unwrapT" where
 
 -- __unique:__ @instance ToFunPtr (BG.Ptr T -> IO ())@
 foreign import ccall safe "wrapper" hs_bindgen_cd9938955d8254da_base ::
-     (BG.Ptr BG.Void -> IO ())
-  -> IO (BG.FunPtr (BG.Ptr BG.Void -> IO ()))
+     (BG.Ptr () -> IO ())
+  -> IO (BG.FunPtr (BG.Ptr () -> IO ()))
 
 -- __unique:__ @instance ToFunPtr (BG.Ptr T -> IO ())@
 hs_bindgen_cd9938955d8254da ::
@@ -85,8 +85,8 @@ hs_bindgen_cd9938955d8254da =
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr T -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_a30df0ed4fa7cc2a_base ::
-     BG.FunPtr (BG.Ptr BG.Void -> IO ())
-  -> BG.Ptr BG.Void -> IO ()
+     BG.FunPtr (BG.Ptr () -> IO ())
+  -> BG.Ptr () -> IO ()
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr T -> IO ())@
 hs_bindgen_a30df0ed4fa7cc2a ::

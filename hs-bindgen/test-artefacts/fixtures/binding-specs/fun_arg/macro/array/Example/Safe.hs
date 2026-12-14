@@ -62,7 +62,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_foo@
 foreign import ccall safe "hs_bindgen_2a6ef3a515232132" hs_bindgen_2a6ef3a515232132_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_foo@
@@ -87,7 +87,7 @@ foo = hs_bindgen_2a6ef3a515232132
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooA@
 foreign import ccall safe "hs_bindgen_4449a68917cbc499" hs_bindgen_4449a68917cbc499_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooA@
@@ -112,7 +112,7 @@ fooA = hs_bindgen_4449a68917cbc499
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooB@
 foreign import ccall safe "hs_bindgen_05766199d1b077bb" hs_bindgen_05766199d1b077bb_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooB@
@@ -137,7 +137,7 @@ fooB = hs_bindgen_05766199d1b077bb
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooC@
 foreign import ccall safe "hs_bindgen_adeb3a183d6676ee" hs_bindgen_adeb3a183d6676ee_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooC@
@@ -162,7 +162,7 @@ fooC = hs_bindgen_adeb3a183d6676ee
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooD@
 foreign import ccall safe "hs_bindgen_e9321a5f27f4381e" hs_bindgen_e9321a5f27f4381e_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooD@
@@ -187,7 +187,7 @@ fooD = hs_bindgen_e9321a5f27f4381e
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooE@
 foreign import ccall safe "hs_bindgen_257d56ad8cb31970" hs_bindgen_257d56ad8cb31970_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacroar_Example_Safe_fooE@

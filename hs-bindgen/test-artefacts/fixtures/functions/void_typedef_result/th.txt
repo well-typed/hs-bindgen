@@ -80,7 +80,7 @@ f_unsafe :: IO V
 f_unsafe = hs_bindgen_ea411330f31410d7
 -- __unique:__ @test_functionsvoid_typedef_result_Example_get_f@
 foreign import ccall unsafe "hs_bindgen_31ab0c21ef6cc220" hs_bindgen_31ab0c21ef6cc220_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionsvoid_typedef_result_Example_get_f@
 hs_bindgen_31ab0c21ef6cc220 :: IO (FunPtr (IO V))
 -- __unique:__ @test_functionsvoid_typedef_result_Example_get_f@

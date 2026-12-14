@@ -11,8 +11,8 @@ import Prelude (IO, fmap)
 
 -- __unique:__ @instance ToFunPtr (BG.Ptr TypedefAndRawCallbacks.Raw_callbacks.Loop -> IO ())@
 foreign import ccall safe "wrapper" hs_bindgen_fd8d2d55a19ca20c_base ::
-     (BG.Ptr BG.Void -> IO ())
-  -> IO (BG.FunPtr (BG.Ptr BG.Void -> IO ()))
+     (BG.Ptr () -> IO ())
+  -> IO (BG.FunPtr (BG.Ptr () -> IO ()))
 
 -- __unique:__ @instance ToFunPtr (BG.Ptr TypedefAndRawCallbacks.Raw_callbacks.Loop -> IO ())@
 hs_bindgen_fd8d2d55a19ca20c ::
@@ -25,8 +25,8 @@ hs_bindgen_fd8d2d55a19ca20c =
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr TypedefAndRawCallbacks.Raw_callbacks.Loop -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_04d461784ab83850_base ::
-     BG.FunPtr (BG.Ptr BG.Void -> IO ())
-  -> BG.Ptr BG.Void -> IO ()
+     BG.FunPtr (BG.Ptr () -> IO ())
+  -> BG.Ptr () -> IO ()
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr TypedefAndRawCallbacks.Raw_callbacks.Loop -> IO ())@
 hs_bindgen_04d461784ab83850 ::
@@ -47,8 +47,8 @@ instance BG.FromFunPtr (BG.Ptr TypedefAndRawCallbacks.Raw_callbacks.Loop -> IO (
 
 -- __unique:__ @instance ToFunPtr (BG.Ptr TypedefAndRawCallbacks.Raw_callbacks.Loop -> BG.CInt -> IO ())@
 foreign import ccall safe "wrapper" hs_bindgen_0ca8c047b5b7c8af_base ::
-     (BG.Ptr BG.Void -> BG.CInt -> IO ())
-  -> IO (BG.FunPtr (BG.Ptr BG.Void -> BG.CInt -> IO ()))
+     (BG.Ptr () -> BG.CInt -> IO ())
+  -> IO (BG.FunPtr (BG.Ptr () -> BG.CInt -> IO ()))
 
 -- __unique:__ @instance ToFunPtr (BG.Ptr TypedefAndRawCallbacks.Raw_callbacks.Loop -> BG.CInt -> IO ())@
 hs_bindgen_0ca8c047b5b7c8af ::
@@ -62,8 +62,8 @@ hs_bindgen_0ca8c047b5b7c8af =
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr TypedefAndRawCallbacks.Raw_callbacks.Loop -> BG.CInt -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_fa15f17bed42a445_base ::
-     BG.FunPtr (BG.Ptr BG.Void -> BG.CInt -> IO ())
-  -> BG.Ptr BG.Void -> BG.CInt -> IO ()
+     BG.FunPtr (BG.Ptr () -> BG.CInt -> IO ())
+  -> BG.Ptr () -> BG.CInt -> IO ()
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr TypedefAndRawCallbacks.Raw_callbacks.Loop -> BG.CInt -> IO ())@
 hs_bindgen_fa15f17bed42a445 ::

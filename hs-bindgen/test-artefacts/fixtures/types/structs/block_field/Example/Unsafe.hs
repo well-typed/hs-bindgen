@@ -33,7 +33,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_typesstructsblock_field_Example_Unsafe_f@
 foreign import ccall unsafe "hs_bindgen_07befec05d3e59de" hs_bindgen_07befec05d3e59de_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_typesstructsblock_field_Example_Unsafe_f@
@@ -61,7 +61,7 @@ f =
 
 -- __unique:__ @test_typesstructsblock_field_Example_Unsafe_g@
 foreign import ccall unsafe "hs_bindgen_aa787416b5571adf" hs_bindgen_aa787416b5571adf_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_typesstructsblock_field_Example_Unsafe_g@

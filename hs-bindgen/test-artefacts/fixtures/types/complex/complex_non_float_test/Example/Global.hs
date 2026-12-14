@@ -52,7 +52,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_typescomplexcomplex_non_floa_Example_get_global_complex_unsigned_short@
 foreign import ccall unsafe "hs_bindgen_f3018b1e87470bdd" hs_bindgen_f3018b1e87470bdd_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexcomplex_non_floa_Example_get_global_complex_unsigned_short@
 hs_bindgen_f3018b1e87470bdd :: IO (BG.Ptr (BG.Complex BG.CUShort))
@@ -72,7 +72,7 @@ global_complex_unsigned_short =
 
 -- __unique:__ @test_typescomplexcomplex_non_floa_Example_get_global_complex_short@
 foreign import ccall unsafe "hs_bindgen_a553be84170a3efa" hs_bindgen_a553be84170a3efa_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexcomplex_non_floa_Example_get_global_complex_short@
 hs_bindgen_a553be84170a3efa :: IO (BG.Ptr (BG.Complex BG.CShort))
@@ -92,7 +92,7 @@ global_complex_short =
 
 -- __unique:__ @test_typescomplexcomplex_non_floa_Example_get_global_complex_unsigned_int@
 foreign import ccall unsafe "hs_bindgen_072fc08ef6d9395a" hs_bindgen_072fc08ef6d9395a_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexcomplex_non_floa_Example_get_global_complex_unsigned_int@
 hs_bindgen_072fc08ef6d9395a :: IO (BG.Ptr (BG.Complex BG.CUInt))
@@ -112,7 +112,7 @@ global_complex_unsigned_int =
 
 -- __unique:__ @test_typescomplexcomplex_non_floa_Example_get_global_complex_int@
 foreign import ccall unsafe "hs_bindgen_1199a9d54fe334cb" hs_bindgen_1199a9d54fe334cb_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexcomplex_non_floa_Example_get_global_complex_int@
 hs_bindgen_1199a9d54fe334cb :: IO (BG.Ptr (BG.Complex BG.CInt))
@@ -132,7 +132,7 @@ global_complex_int =
 
 -- __unique:__ @test_typescomplexcomplex_non_floa_Example_get_global_complex_char@
 foreign import ccall unsafe "hs_bindgen_7c8cb41a7febc6fc" hs_bindgen_7c8cb41a7febc6fc_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexcomplex_non_floa_Example_get_global_complex_char@
 hs_bindgen_7c8cb41a7febc6fc :: IO (BG.Ptr (BG.Complex BG.CChar))

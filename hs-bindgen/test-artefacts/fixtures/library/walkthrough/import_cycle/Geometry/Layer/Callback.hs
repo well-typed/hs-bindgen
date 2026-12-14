@@ -12,8 +12,8 @@ import Prelude (IO, fmap)
 
 -- __unique:__ @toLayer_paint_Aux@
 foreign import ccall safe "wrapper" hs_bindgen_eb567b1411a08567_base ::
-     (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ())
-  -> IO (BG.FunPtr (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ()))
+     (BG.Ptr () -> BG.Ptr () -> IO ())
+  -> IO (BG.FunPtr (BG.Ptr () -> BG.Ptr () -> IO ()))
 
 -- __unique:__ @toLayer_paint_Aux@
 hs_bindgen_eb567b1411a08567 ::
@@ -27,8 +27,8 @@ hs_bindgen_eb567b1411a08567 =
 
 -- __unique:__ @fromLayer_paint_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_b7034f4693363b6d_base ::
-     BG.FunPtr (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ())
-  -> BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ()
+     BG.FunPtr (BG.Ptr () -> BG.Ptr () -> IO ())
+  -> BG.Ptr () -> BG.Ptr () -> IO ()
 
 -- __unique:__ @fromLayer_paint_Aux@
 hs_bindgen_b7034f4693363b6d ::

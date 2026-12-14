@@ -49,9 +49,9 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarycallbackstypedef_and__TypedefAndRawCallbacks.Raw_callbacks_Safe_takes_typedef_callback@
 foreign import ccall safe "hs_bindgen_68aa85ebc1990c7d" hs_bindgen_68aa85ebc1990c7d_base ::
-     BG.Ptr BG.Void
-  -> BG.FunPtr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.FunPtr ()
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_librarycallbackstypedef_and__TypedefAndRawCallbacks.Raw_callbacks_Safe_takes_typedef_callback@
@@ -84,8 +84,8 @@ takes_typedef_callback = hs_bindgen_68aa85ebc1990c7d
 
 -- __unique:__ @test_librarycallbackstypedef_and__TypedefAndRawCallbacks.Raw_callbacks_Safe_takes_raw_callback@
 foreign import ccall safe "hs_bindgen_b240da91b7e68e87" hs_bindgen_b240da91b7e68e87_base ::
-     BG.Ptr BG.Void
-  -> BG.FunPtr BG.Void
+     BG.Ptr ()
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_librarycallbackstypedef_and__TypedefAndRawCallbacks.Raw_callbacks_Safe_takes_raw_callback@
@@ -114,7 +114,7 @@ takes_raw_callback = hs_bindgen_b240da91b7e68e87
 
 -- __unique:__ @test_librarycallbackstypedef_and__TypedefAndRawCallbacks.Raw_callbacks_Safe_takes_primitive_raw_callback@
 foreign import ccall safe "hs_bindgen_b7a9bbf3c8eb0a40" hs_bindgen_b7a9bbf3c8eb0a40_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_librarycallbackstypedef_and__TypedefAndRawCallbacks.Raw_callbacks_Safe_takes_primitive_raw_callback@

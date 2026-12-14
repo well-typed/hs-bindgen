@@ -161,7 +161,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_globalsglobals_Example_get_simpleGlobal@
 foreign import ccall unsafe "hs_bindgen_4f8e7b3d91414aa8" hs_bindgen_4f8e7b3d91414aa8_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_simpleGlobal@
 hs_bindgen_4f8e7b3d91414aa8 :: IO (BG.Ptr BG.CInt)
@@ -181,7 +181,7 @@ simpleGlobal =
 
 -- __unique:__ @test_globalsglobals_Example_get_compoundGlobal1@
 foreign import ccall unsafe "hs_bindgen_7f4cd619c55119dd" hs_bindgen_7f4cd619c55119dd_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_compoundGlobal1@
 hs_bindgen_7f4cd619c55119dd :: IO (BG.Ptr Config)
@@ -201,7 +201,7 @@ compoundGlobal1 =
 
 -- __unique:__ @test_globalsglobals_Example_get_compoundGlobal2@
 foreign import ccall unsafe "hs_bindgen_ed5c7196c3291592" hs_bindgen_ed5c7196c3291592_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_compoundGlobal2@
 hs_bindgen_ed5c7196c3291592 :: IO (BG.Ptr Inline_struct)
@@ -221,7 +221,7 @@ compoundGlobal2 =
 
 -- __unique:__ @test_globalsglobals_Example_get_nesInteger@
 foreign import ccall unsafe "hs_bindgen_0be07820afb78239" hs_bindgen_0be07820afb78239_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_nesInteger@
 hs_bindgen_0be07820afb78239 :: IO (BG.Ptr BG.CInt)
@@ -247,7 +247,7 @@ nesInteger =
 
 -- __unique:__ @test_globalsglobals_Example_get_nesFloating@
 foreign import ccall unsafe "hs_bindgen_e3497c0a80a77750" hs_bindgen_e3497c0a80a77750_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_nesFloating@
 hs_bindgen_e3497c0a80a77750 :: IO (BG.Ptr BG.CFloat)
@@ -267,7 +267,7 @@ nesFloating =
 
 -- __unique:__ @test_globalsglobals_Example_get_nesImaginary@
 foreign import ccall unsafe "hs_bindgen_e958634c96270349" hs_bindgen_e958634c96270349_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_nesImaginary@
 hs_bindgen_e958634c96270349 :: IO (BG.Ptr (BG.Complex BG.CDouble))
@@ -287,7 +287,7 @@ nesImaginary =
 
 -- __unique:__ @test_globalsglobals_Example_get_nesString1@
 foreign import ccall unsafe "hs_bindgen_78918168bc760476" hs_bindgen_78918168bc760476_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_nesString1@
 hs_bindgen_78918168bc760476 :: IO (BG.Ptr (BG.Ptr BG.CChar))
@@ -307,7 +307,7 @@ nesString1 =
 
 -- __unique:__ @test_globalsglobals_Example_get_nesString2@
 foreign import ccall unsafe "hs_bindgen_c6c52463f890e752" hs_bindgen_c6c52463f890e752_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_nesString2@
 hs_bindgen_c6c52463f890e752 :: IO (BG.Ptr (CA.ConstantArray 3 BG.CChar))
@@ -327,7 +327,7 @@ nesString2 =
 
 -- __unique:__ @test_globalsglobals_Example_get_nesCharacter@
 foreign import ccall unsafe "hs_bindgen_9b33d990c25069a0" hs_bindgen_9b33d990c25069a0_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_nesCharacter@
 hs_bindgen_9b33d990c25069a0 :: IO (BG.Ptr BG.CChar)
@@ -347,7 +347,7 @@ nesCharacter =
 
 -- __unique:__ @test_globalsglobals_Example_get_nesParen@
 foreign import ccall unsafe "hs_bindgen_561a1d5a05307329" hs_bindgen_561a1d5a05307329_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_nesParen@
 hs_bindgen_561a1d5a05307329 :: IO (BG.Ptr BG.CInt)
@@ -367,7 +367,7 @@ nesParen =
 
 -- __unique:__ @test_globalsglobals_Example_get_nesUnary@
 foreign import ccall unsafe "hs_bindgen_4d3d64def4cf943f" hs_bindgen_4d3d64def4cf943f_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_nesUnary@
 hs_bindgen_4d3d64def4cf943f :: IO (BG.Ptr BG.CInt)
@@ -387,7 +387,7 @@ nesUnary =
 
 -- __unique:__ @test_globalsglobals_Example_get_nesBinary@
 foreign import ccall unsafe "hs_bindgen_dcb8301e1cb444b7" hs_bindgen_dcb8301e1cb444b7_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_nesBinary@
 hs_bindgen_dcb8301e1cb444b7 :: IO (BG.Ptr BG.CInt)
@@ -407,7 +407,7 @@ nesBinary =
 
 -- __unique:__ @test_globalsglobals_Example_get_nesConditional@
 foreign import ccall unsafe "hs_bindgen_798d6b9c7136a5d0" hs_bindgen_798d6b9c7136a5d0_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_nesConditional@
 hs_bindgen_798d6b9c7136a5d0 :: IO (BG.Ptr BG.CInt)
@@ -427,7 +427,7 @@ nesConditional =
 
 -- __unique:__ @test_globalsglobals_Example_get_nesCast@
 foreign import ccall unsafe "hs_bindgen_9c15dc9805f8abb8" hs_bindgen_9c15dc9805f8abb8_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_nesCast@
 hs_bindgen_9c15dc9805f8abb8 :: IO (BG.Ptr BG.CFloat)
@@ -447,7 +447,7 @@ nesCast =
 
 -- __unique:__ @test_globalsglobals_Example_get_nesCompound@
 foreign import ccall unsafe "hs_bindgen_089dfddcc6667ac2" hs_bindgen_089dfddcc6667ac2_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_nesCompound@
 hs_bindgen_089dfddcc6667ac2 :: IO (BG.Ptr (BG.Ptr BG.CInt))
@@ -467,7 +467,7 @@ nesCompound =
 
 -- __unique:__ @test_globalsglobals_Example_get_nesInitList@
 foreign import ccall unsafe "hs_bindgen_798af9a98bfc3030" hs_bindgen_798af9a98bfc3030_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_nesInitList@
 hs_bindgen_798af9a98bfc3030 :: IO (BG.Ptr (CA.ConstantArray 4 HsBindgen.Runtime.LibC.Word8))
@@ -487,7 +487,7 @@ nesInitList =
 
 -- __unique:__ @test_globalsglobals_Example_get_nesBool@
 foreign import ccall unsafe "hs_bindgen_846b0fde4d102012" hs_bindgen_846b0fde4d102012_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_nesBool@
 hs_bindgen_846b0fde4d102012 :: IO (BG.Ptr BG.CBool)
@@ -507,7 +507,7 @@ nesBool =
 
 -- __unique:__ @test_globalsglobals_Example_get_streamBinary@
 foreign import ccall unsafe "hs_bindgen_b243f9b292f8b883" hs_bindgen_b243f9b292f8b883_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_streamBinary@
 hs_bindgen_b243f9b292f8b883 :: IO (BG.Ptr (CA.ConstantArray 4096 HsBindgen.Runtime.LibC.Word8))
@@ -531,7 +531,7 @@ streamBinary =
 
 -- __unique:__ @test_globalsglobals_Example_get_streamBinary_len@
 foreign import ccall unsafe "hs_bindgen_60adad2a6178e6cc" hs_bindgen_60adad2a6178e6cc_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_streamBinary_len@
 hs_bindgen_60adad2a6178e6cc :: IO (BG.Ptr HsBindgen.Runtime.LibC.Word32)
@@ -551,7 +551,7 @@ streamBinary_len =
 
 -- __unique:__ @test_globalsglobals_Example_get_some_global_struct@
 foreign import ccall unsafe "hs_bindgen_fe50ca9a4fea641c" hs_bindgen_fe50ca9a4fea641c_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsglobals_Example_get_some_global_struct@
 hs_bindgen_fe50ca9a4fea641c :: IO (BG.Ptr Struct2_t)

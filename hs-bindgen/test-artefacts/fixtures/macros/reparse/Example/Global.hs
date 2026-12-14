@@ -61,7 +61,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_macrosreparse_Example_get_global1@
 foreign import ccall unsafe "hs_bindgen_feda7c77651645fe" hs_bindgen_feda7c77651645fe_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_Example_get_global1@
 hs_bindgen_feda7c77651645fe :: IO (BG.Ptr A)
@@ -83,7 +83,7 @@ global1 =
 
 -- __unique:__ @test_macrosreparse_Example_get_global2@
 foreign import ccall unsafe "hs_bindgen_61b4abc5e1afa043" hs_bindgen_61b4abc5e1afa043_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_Example_get_global2@
 hs_bindgen_61b4abc5e1afa043 :: IO (BG.Ptr (BG.Ptr A))
@@ -103,7 +103,7 @@ global2 =
 
 -- __unique:__ @test_macrosreparse_Example_get_global3@
 foreign import ccall unsafe "hs_bindgen_f9bcb9580741dbc1" hs_bindgen_f9bcb9580741dbc1_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_Example_get_global3@
 hs_bindgen_f9bcb9580741dbc1 :: IO (BG.Ptr (BG.Ptr (BG.Ptr A)))
@@ -123,7 +123,7 @@ global3 =
 
 -- __unique:__ @test_macrosreparse_Example_get_const1@
 foreign import ccall unsafe "hs_bindgen_044004234e2019f6" hs_bindgen_044004234e2019f6_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_Example_get_const1@
 hs_bindgen_044004234e2019f6 :: IO (PtrConst.PtrConst A)
@@ -150,7 +150,7 @@ const1 =
 
 -- __unique:__ @test_macrosreparse_Example_get_const2@
 foreign import ccall unsafe "hs_bindgen_6c69b6e35fe122c5" hs_bindgen_6c69b6e35fe122c5_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_Example_get_const2@
 hs_bindgen_6c69b6e35fe122c5 :: IO (PtrConst.PtrConst (BG.Ptr A))
@@ -177,7 +177,7 @@ const2 =
 
 -- __unique:__ @test_macrosreparse_Example_get_const3@
 foreign import ccall unsafe "hs_bindgen_da21ad94b09d46ae" hs_bindgen_da21ad94b09d46ae_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_Example_get_const3@
 hs_bindgen_da21ad94b09d46ae :: IO (PtrConst.PtrConst (BG.Ptr (BG.Ptr A)))

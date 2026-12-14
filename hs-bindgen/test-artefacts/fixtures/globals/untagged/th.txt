@@ -397,7 +397,7 @@ instance HasCField C "c_x"
           offset# = \_ -> \_ -> 0
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedPoint@
 foreign import ccall unsafe "hs_bindgen_d77490b2fc5f4d07" hs_bindgen_d77490b2fc5f4d07_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedPoint@
 hs_bindgen_d77490b2fc5f4d07 :: IO (Ptr UntaggedPoint)
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedPoint@
@@ -419,7 +419,7 @@ untaggedPoint :: Ptr UntaggedPoint
 untaggedPoint = unsafePerformIO hs_bindgen_d77490b2fc5f4d07
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedPair@
 foreign import ccall unsafe "hs_bindgen_0c5d4010212a5c60" hs_bindgen_0c5d4010212a5c60_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedPair@
 hs_bindgen_0c5d4010212a5c60 :: IO (Ptr UntaggedPair)
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedPair@
@@ -441,7 +441,7 @@ untaggedPair :: Ptr UntaggedPair
 untaggedPair = unsafePerformIO hs_bindgen_0c5d4010212a5c60
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedEnum@
 foreign import ccall unsafe "hs_bindgen_6913d0b9652bbf6f" hs_bindgen_6913d0b9652bbf6f_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedEnum@
 hs_bindgen_6913d0b9652bbf6f :: IO (Ptr UntaggedEnum)
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedEnum@
@@ -463,7 +463,7 @@ untaggedEnum :: Ptr UntaggedEnum
 untaggedEnum = unsafePerformIO hs_bindgen_6913d0b9652bbf6f
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedEnumCoords@
 foreign import ccall unsafe "hs_bindgen_d7232446972b888a" hs_bindgen_d7232446972b888a_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedEnumCoords@
 hs_bindgen_d7232446972b888a :: IO (Ptr UntaggedEnumCoords)
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedEnumCoords@
@@ -485,7 +485,7 @@ untaggedEnumCoords :: Ptr UntaggedEnumCoords
 untaggedEnumCoords = unsafePerformIO hs_bindgen_d7232446972b888a
 -- __unique:__ @test_globalsuntagged_Example_get_A@
 foreign import ccall unsafe "hs_bindgen_9d7d1fc84d6966f1" hs_bindgen_9d7d1fc84d6966f1_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_globalsuntagged_Example_get_A@
 hs_bindgen_9d7d1fc84d6966f1 :: IO (Ptr (ConstantArray 17 A))
 -- __unique:__ @test_globalsuntagged_Example_get_A@
@@ -507,7 +507,7 @@ a :: Ptr (ConstantArray 17 A)
 a = unsafePerformIO hs_bindgen_9d7d1fc84d6966f1
 -- __unique:__ @test_globalsuntagged_Example_get_B@
 foreign import ccall unsafe "hs_bindgen_38f1407628b3330b" hs_bindgen_38f1407628b3330b_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_globalsuntagged_Example_get_B@
 hs_bindgen_38f1407628b3330b :: IO (PtrConst B)
 -- __unique:__ @test_globalsuntagged_Example_get_B@
@@ -536,7 +536,7 @@ b :: B
 b = unsafePerformIO (peek hs_bindgen_c84e7bea962cf7bc)
 -- __unique:__ @test_globalsuntagged_Example_get_C@
 foreign import ccall unsafe "hs_bindgen_492f8d9f3437df29" hs_bindgen_492f8d9f3437df29_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_globalsuntagged_Example_get_C@
 hs_bindgen_492f8d9f3437df29 :: IO (Ptr (PtrConst (IncompleteArray (Ptr C))))
 -- __unique:__ @test_globalsuntagged_Example_get_C@

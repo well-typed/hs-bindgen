@@ -29,7 +29,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarylayoutmodule_names_ModuleNames.C2d.Leading_digit_get_leading_digit_fill@
 foreign import ccall unsafe "hs_bindgen_e9b63da656be0c05" hs_bindgen_e9b63da656be0c05_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_librarylayoutmodule_names_ModuleNames.C2d.Leading_digit_get_leading_digit_fill@
 hs_bindgen_e9b63da656be0c05 :: IO (BG.FunPtr (ModuleNames.Same_basename.Same_basename -> ModuleNames.Dash_name.Dash_name -> IO ()))

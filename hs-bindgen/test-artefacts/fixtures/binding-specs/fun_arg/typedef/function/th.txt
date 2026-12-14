@@ -321,7 +321,7 @@ instance FromFunPtr A
     where fromFunPtr = hs_bindgen_0cf9a6d50f563441
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_foo@
 foreign import ccall safe "hs_bindgen_99bb90e6d7637d2c" hs_bindgen_99bb90e6d7637d2c_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_foo@
 hs_bindgen_99bb90e6d7637d2c :: FunPtr (CInt -> IO CInt) -> IO ()
@@ -343,7 +343,7 @@ foo_safe :: FunPtr (CInt -> IO CInt) -> IO ()
 foo_safe = hs_bindgen_99bb90e6d7637d2c
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_fooA@
 foreign import ccall safe "hs_bindgen_392e3092a2681c13" hs_bindgen_392e3092a2681c13_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_fooA@
 hs_bindgen_392e3092a2681c13 :: FunPtr A -> IO ()
@@ -365,7 +365,7 @@ fooA_safe :: FunPtr A -> IO ()
 fooA_safe = hs_bindgen_392e3092a2681c13
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_fooB@
 foreign import ccall safe "hs_bindgen_6011faf8531be4fa" hs_bindgen_6011faf8531be4fa_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_fooB@
 hs_bindgen_6011faf8531be4fa :: FunPtr B -> IO ()
@@ -387,7 +387,7 @@ fooB_safe :: FunPtr B -> IO ()
 fooB_safe = hs_bindgen_6011faf8531be4fa
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_fooC@
 foreign import ccall safe "hs_bindgen_40a50b8e6ac3b09d" hs_bindgen_40a50b8e6ac3b09d_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_fooC@
 hs_bindgen_40a50b8e6ac3b09d :: FunPtr M.C -> IO ()
@@ -409,7 +409,7 @@ fooC_safe :: FunPtr M.C -> IO ()
 fooC_safe = hs_bindgen_40a50b8e6ac3b09d
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_fooD@
 foreign import ccall safe "hs_bindgen_32b4f35bf27a4bf8" hs_bindgen_32b4f35bf27a4bf8_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_fooD@
 hs_bindgen_32b4f35bf27a4bf8 :: FunPtr M.D -> IO ()
@@ -431,7 +431,7 @@ fooD_safe :: FunPtr M.D -> IO ()
 fooD_safe = hs_bindgen_32b4f35bf27a4bf8
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_fooE@
 foreign import ccall safe "hs_bindgen_6e59183c0a861d01" hs_bindgen_6e59183c0a861d01_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_fooE@
 hs_bindgen_6e59183c0a861d01 :: FunPtr E -> IO ()
@@ -453,7 +453,7 @@ fooE_safe :: FunPtr E -> IO ()
 fooE_safe = hs_bindgen_6e59183c0a861d01
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_bar@
 foreign import ccall safe "hs_bindgen_b80066b7dbab19ae" hs_bindgen_b80066b7dbab19ae_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_bar@
 hs_bindgen_b80066b7dbab19ae :: FunPtr (CInt -> IO CInt) -> IO ()
@@ -475,7 +475,7 @@ bar_safe :: FunPtr (CInt -> IO CInt) -> IO ()
 bar_safe = hs_bindgen_b80066b7dbab19ae
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_barA@
 foreign import ccall safe "hs_bindgen_3e2a7974766f255b" hs_bindgen_3e2a7974766f255b_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_barA@
 hs_bindgen_3e2a7974766f255b :: FunPtr A -> IO ()
@@ -497,7 +497,7 @@ barA_safe :: FunPtr A -> IO ()
 barA_safe = hs_bindgen_3e2a7974766f255b
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_barB@
 foreign import ccall safe "hs_bindgen_2e70e27c91ce1929" hs_bindgen_2e70e27c91ce1929_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_barB@
 hs_bindgen_2e70e27c91ce1929 :: FunPtr B -> IO ()
@@ -519,7 +519,7 @@ barB_safe :: FunPtr B -> IO ()
 barB_safe = hs_bindgen_2e70e27c91ce1929
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_barC@
 foreign import ccall safe "hs_bindgen_4014a425c2b8c6e7" hs_bindgen_4014a425c2b8c6e7_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_barC@
 hs_bindgen_4014a425c2b8c6e7 :: FunPtr M.C -> IO ()
@@ -541,7 +541,7 @@ barC_safe :: FunPtr M.C -> IO ()
 barC_safe = hs_bindgen_4014a425c2b8c6e7
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_barD@
 foreign import ccall safe "hs_bindgen_c0263fea7e0285b6" hs_bindgen_c0263fea7e0285b6_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_barD@
 hs_bindgen_c0263fea7e0285b6 :: FunPtr M.D -> IO ()
@@ -563,7 +563,7 @@ barD_safe :: FunPtr M.D -> IO ()
 barD_safe = hs_bindgen_c0263fea7e0285b6
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_barE@
 foreign import ccall safe "hs_bindgen_431be79cc08aeb21" hs_bindgen_431be79cc08aeb21_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Safe_barE@
 hs_bindgen_431be79cc08aeb21 :: FunPtr E -> IO ()
@@ -585,7 +585,7 @@ barE_safe :: FunPtr E -> IO ()
 barE_safe = hs_bindgen_431be79cc08aeb21
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_foo@
 foreign import ccall unsafe "hs_bindgen_51195acecf6b880e" hs_bindgen_51195acecf6b880e_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_foo@
 hs_bindgen_51195acecf6b880e :: FunPtr (CInt -> IO CInt) -> IO ()
@@ -607,7 +607,7 @@ foo_unsafe :: FunPtr (CInt -> IO CInt) -> IO ()
 foo_unsafe = hs_bindgen_51195acecf6b880e
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_fooA@
 foreign import ccall unsafe "hs_bindgen_eb4a794c10ca94f9" hs_bindgen_eb4a794c10ca94f9_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_fooA@
 hs_bindgen_eb4a794c10ca94f9 :: FunPtr A -> IO ()
@@ -629,7 +629,7 @@ fooA_unsafe :: FunPtr A -> IO ()
 fooA_unsafe = hs_bindgen_eb4a794c10ca94f9
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_fooB@
 foreign import ccall unsafe "hs_bindgen_a11eb4471a953b64" hs_bindgen_a11eb4471a953b64_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_fooB@
 hs_bindgen_a11eb4471a953b64 :: FunPtr B -> IO ()
@@ -651,7 +651,7 @@ fooB_unsafe :: FunPtr B -> IO ()
 fooB_unsafe = hs_bindgen_a11eb4471a953b64
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_fooC@
 foreign import ccall unsafe "hs_bindgen_1dea92b3f3346311" hs_bindgen_1dea92b3f3346311_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_fooC@
 hs_bindgen_1dea92b3f3346311 :: FunPtr M.C -> IO ()
@@ -673,7 +673,7 @@ fooC_unsafe :: FunPtr M.C -> IO ()
 fooC_unsafe = hs_bindgen_1dea92b3f3346311
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_fooD@
 foreign import ccall unsafe "hs_bindgen_dba6d56e1a316e2d" hs_bindgen_dba6d56e1a316e2d_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_fooD@
 hs_bindgen_dba6d56e1a316e2d :: FunPtr M.D -> IO ()
@@ -695,7 +695,7 @@ fooD_unsafe :: FunPtr M.D -> IO ()
 fooD_unsafe = hs_bindgen_dba6d56e1a316e2d
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_fooE@
 foreign import ccall unsafe "hs_bindgen_23b6f403a534aeae" hs_bindgen_23b6f403a534aeae_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_fooE@
 hs_bindgen_23b6f403a534aeae :: FunPtr E -> IO ()
@@ -717,7 +717,7 @@ fooE_unsafe :: FunPtr E -> IO ()
 fooE_unsafe = hs_bindgen_23b6f403a534aeae
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_bar@
 foreign import ccall unsafe "hs_bindgen_44994e62548d5196" hs_bindgen_44994e62548d5196_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_bar@
 hs_bindgen_44994e62548d5196 :: FunPtr (CInt -> IO CInt) -> IO ()
@@ -739,7 +739,7 @@ bar_unsafe :: FunPtr (CInt -> IO CInt) -> IO ()
 bar_unsafe = hs_bindgen_44994e62548d5196
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_barA@
 foreign import ccall unsafe "hs_bindgen_012af7936cfc5b63" hs_bindgen_012af7936cfc5b63_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_barA@
 hs_bindgen_012af7936cfc5b63 :: FunPtr A -> IO ()
@@ -761,7 +761,7 @@ barA_unsafe :: FunPtr A -> IO ()
 barA_unsafe = hs_bindgen_012af7936cfc5b63
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_barB@
 foreign import ccall unsafe "hs_bindgen_67ecffff9d788c07" hs_bindgen_67ecffff9d788c07_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_barB@
 hs_bindgen_67ecffff9d788c07 :: FunPtr B -> IO ()
@@ -783,7 +783,7 @@ barB_unsafe :: FunPtr B -> IO ()
 barB_unsafe = hs_bindgen_67ecffff9d788c07
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_barC@
 foreign import ccall unsafe "hs_bindgen_e8b5ec0471fff356" hs_bindgen_e8b5ec0471fff356_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_barC@
 hs_bindgen_e8b5ec0471fff356 :: FunPtr M.C -> IO ()
@@ -805,7 +805,7 @@ barC_unsafe :: FunPtr M.C -> IO ()
 barC_unsafe = hs_bindgen_e8b5ec0471fff356
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_barD@
 foreign import ccall unsafe "hs_bindgen_98ea214fd1feaaca" hs_bindgen_98ea214fd1feaaca_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_barD@
 hs_bindgen_98ea214fd1feaaca :: FunPtr M.D -> IO ()
@@ -827,7 +827,7 @@ barD_unsafe :: FunPtr M.D -> IO ()
 barD_unsafe = hs_bindgen_98ea214fd1feaaca
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_barE@
 foreign import ccall unsafe "hs_bindgen_f145043f481aed3c" hs_bindgen_f145043f481aed3c_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_Unsafe_barE@
 hs_bindgen_f145043f481aed3c :: FunPtr E -> IO ()
@@ -849,7 +849,7 @@ barE_unsafe :: FunPtr E -> IO ()
 barE_unsafe = hs_bindgen_f145043f481aed3c
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_foo@
 foreign import ccall unsafe "hs_bindgen_2020929269c10652" hs_bindgen_2020929269c10652_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_foo@
 hs_bindgen_2020929269c10652 :: IO (FunPtr (FunPtr (CInt ->
                                                    IO CInt) ->
@@ -873,7 +873,7 @@ foo_funptr :: FunPtr (FunPtr (CInt -> IO CInt) -> IO ())
 foo_funptr = unsafePerformIO hs_bindgen_2020929269c10652
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_fooA@
 foreign import ccall unsafe "hs_bindgen_3fbd7681308a7575" hs_bindgen_3fbd7681308a7575_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_fooA@
 hs_bindgen_3fbd7681308a7575 :: IO (FunPtr (FunPtr A -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_fooA@
@@ -895,7 +895,7 @@ fooA_funptr :: FunPtr (FunPtr A -> IO ())
 fooA_funptr = unsafePerformIO hs_bindgen_3fbd7681308a7575
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_fooB@
 foreign import ccall unsafe "hs_bindgen_118f9a485493ca2d" hs_bindgen_118f9a485493ca2d_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_fooB@
 hs_bindgen_118f9a485493ca2d :: IO (FunPtr (FunPtr B -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_fooB@
@@ -917,7 +917,7 @@ fooB_funptr :: FunPtr (FunPtr B -> IO ())
 fooB_funptr = unsafePerformIO hs_bindgen_118f9a485493ca2d
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_fooC@
 foreign import ccall unsafe "hs_bindgen_dbe89d4787aae78a" hs_bindgen_dbe89d4787aae78a_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_fooC@
 hs_bindgen_dbe89d4787aae78a :: IO (FunPtr (FunPtr M.C -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_fooC@
@@ -939,7 +939,7 @@ fooC_funptr :: FunPtr (FunPtr M.C -> IO ())
 fooC_funptr = unsafePerformIO hs_bindgen_dbe89d4787aae78a
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_fooD@
 foreign import ccall unsafe "hs_bindgen_cf5702eef5ab2ac4" hs_bindgen_cf5702eef5ab2ac4_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_fooD@
 hs_bindgen_cf5702eef5ab2ac4 :: IO (FunPtr (FunPtr M.D -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_fooD@
@@ -961,7 +961,7 @@ fooD_funptr :: FunPtr (FunPtr M.D -> IO ())
 fooD_funptr = unsafePerformIO hs_bindgen_cf5702eef5ab2ac4
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_fooE@
 foreign import ccall unsafe "hs_bindgen_dc10cdc4b07670d1" hs_bindgen_dc10cdc4b07670d1_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_fooE@
 hs_bindgen_dc10cdc4b07670d1 :: IO (FunPtr (FunPtr E -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_fooE@
@@ -983,7 +983,7 @@ fooE_funptr :: FunPtr (FunPtr E -> IO ())
 fooE_funptr = unsafePerformIO hs_bindgen_dc10cdc4b07670d1
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_bar@
 foreign import ccall unsafe "hs_bindgen_d07fcdceb06f5a2c" hs_bindgen_d07fcdceb06f5a2c_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_bar@
 hs_bindgen_d07fcdceb06f5a2c :: IO (FunPtr (FunPtr (CInt ->
                                                    IO CInt) ->
@@ -1007,7 +1007,7 @@ bar_funptr :: FunPtr (FunPtr (CInt -> IO CInt) -> IO ())
 bar_funptr = unsafePerformIO hs_bindgen_d07fcdceb06f5a2c
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_barA@
 foreign import ccall unsafe "hs_bindgen_807763d49e9b12a2" hs_bindgen_807763d49e9b12a2_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_barA@
 hs_bindgen_807763d49e9b12a2 :: IO (FunPtr (FunPtr A -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_barA@
@@ -1029,7 +1029,7 @@ barA_funptr :: FunPtr (FunPtr A -> IO ())
 barA_funptr = unsafePerformIO hs_bindgen_807763d49e9b12a2
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_barB@
 foreign import ccall unsafe "hs_bindgen_978114a8cf46bc2b" hs_bindgen_978114a8cf46bc2b_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_barB@
 hs_bindgen_978114a8cf46bc2b :: IO (FunPtr (FunPtr B -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_barB@
@@ -1051,7 +1051,7 @@ barB_funptr :: FunPtr (FunPtr B -> IO ())
 barB_funptr = unsafePerformIO hs_bindgen_978114a8cf46bc2b
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_barC@
 foreign import ccall unsafe "hs_bindgen_8db1266f28c7b15e" hs_bindgen_8db1266f28c7b15e_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_barC@
 hs_bindgen_8db1266f28c7b15e :: IO (FunPtr (FunPtr M.C -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_barC@
@@ -1073,7 +1073,7 @@ barC_funptr :: FunPtr (FunPtr M.C -> IO ())
 barC_funptr = unsafePerformIO hs_bindgen_8db1266f28c7b15e
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_barD@
 foreign import ccall unsafe "hs_bindgen_643d72e5cfddafd7" hs_bindgen_643d72e5cfddafd7_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_barD@
 hs_bindgen_643d72e5cfddafd7 :: IO (FunPtr (FunPtr M.D -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_barD@
@@ -1095,7 +1095,7 @@ barD_funptr :: FunPtr (FunPtr M.D -> IO ())
 barD_funptr = unsafePerformIO hs_bindgen_643d72e5cfddafd7
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_barE@
 foreign import ccall unsafe "hs_bindgen_659e6f20e0c4f384" hs_bindgen_659e6f20e0c4f384_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_barE@
 hs_bindgen_659e6f20e0c4f384 :: IO (FunPtr (FunPtr E -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argtypedef_Example_get_barE@

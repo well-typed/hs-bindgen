@@ -11,8 +11,8 @@ import Prelude (IO, fmap)
 
 -- __unique:__ @instance ToFunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr () -> IO ())@
 foreign import ccall safe "wrapper" hs_bindgen_8a16639c3f80210d_base ::
-     (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ())
-  -> IO (BG.FunPtr (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ()))
+     (BG.Ptr () -> BG.Ptr () -> IO ())
+  -> IO (BG.FunPtr (BG.Ptr () -> BG.Ptr () -> IO ()))
 
 -- __unique:__ @instance ToFunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr () -> IO ())@
 hs_bindgen_8a16639c3f80210d ::
@@ -26,8 +26,8 @@ hs_bindgen_8a16639c3f80210d =
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr () -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_af2f31bd19080456_base ::
-     BG.FunPtr (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ())
-  -> BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO ()
+     BG.FunPtr (BG.Ptr () -> BG.Ptr () -> IO ())
+  -> BG.Ptr () -> BG.Ptr () -> IO ()
 
 -- __unique:__ @instance FromFunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr () -> IO ())@
 hs_bindgen_af2f31bd19080456 ::

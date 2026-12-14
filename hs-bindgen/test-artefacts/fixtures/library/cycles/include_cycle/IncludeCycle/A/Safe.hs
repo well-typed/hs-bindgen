@@ -25,7 +25,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarycyclesinclude_cycle_IncludeCycle.A_Safe_a_takes_b@
 foreign import ccall safe "hs_bindgen_405d5fd401f145e5" hs_bindgen_405d5fd401f145e5_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_librarycyclesinclude_cycle_IncludeCycle.A_Safe_a_takes_b@

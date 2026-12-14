@@ -30,7 +30,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarywalkthroughuses_witho_Geometry.Canvas_get_canvas_draw@
 foreign import ccall unsafe "hs_bindgen_bf3210ce0319fe6c" hs_bindgen_bf3210ce0319fe6c_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_librarywalkthroughuses_witho_Geometry.Canvas_get_canvas_draw@
 hs_bindgen_bf3210ce0319fe6c :: IO (BG.FunPtr (BG.Ptr Canvas -> PtrConst.PtrConst Geometry.Shape.Shape -> IO ()))

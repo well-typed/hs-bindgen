@@ -36,7 +36,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionsfun_ptr_instancesvo_Example_Safe_g@
 foreign import ccall safe "hs_bindgen_740066311785f776" hs_bindgen_740066311785f776_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionsfun_ptr_instancesvo_Example_Safe_g@
@@ -61,7 +61,7 @@ g = hs_bindgen_740066311785f776
 
 -- __unique:__ @test_functionsfun_ptr_instancesvo_Example_Safe_k@
 foreign import ccall safe "hs_bindgen_f0890062cbfca39e" hs_bindgen_f0890062cbfca39e_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionsfun_ptr_instancesvo_Example_Safe_k@

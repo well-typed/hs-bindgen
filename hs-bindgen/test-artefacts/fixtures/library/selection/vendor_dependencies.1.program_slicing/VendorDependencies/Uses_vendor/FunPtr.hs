@@ -39,7 +39,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_libraryselectionvendor_depen_VendorDependencies.Uses_vendor_get_uses_vendor_take@
 foreign import ccall unsafe "hs_bindgen_c0843eceab67c54d" hs_bindgen_c0843eceab67c54d_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_libraryselectionvendor_depen_VendorDependencies.Uses_vendor_get_uses_vendor_take@
 hs_bindgen_c0843eceab67c54d :: IO (BG.FunPtr (PtrConst.PtrConst VendorDependencies.No_vendor.No_vendor -> IO Uses_vendor))
@@ -59,7 +59,7 @@ uses_vendor_take =
 
 -- __unique:__ @test_libraryselectionvendor_depen_VendorDependencies.Uses_vendor_get_uses_vendor_age@
 foreign import ccall unsafe "hs_bindgen_f4a618264fab0f1d" hs_bindgen_f4a618264fab0f1d_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_libraryselectionvendor_depen_VendorDependencies.Uses_vendor_get_uses_vendor_age@
 hs_bindgen_f4a618264fab0f1d :: IO (BG.FunPtr (PtrConst.PtrConst Uses_vendor -> IO VendorDependencies.Vendor.Vendor_typedef))

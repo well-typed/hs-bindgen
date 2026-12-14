@@ -157,7 +157,7 @@ banner_double_unsafe :: CInt -> IO CInt
 banner_double_unsafe = hs_bindgen_3d6508e65f7dad3c
 -- __unique:__ @test_documentationjavadoc_banner_Example_get_banner_double@
 foreign import ccall unsafe "hs_bindgen_57ce95431493ea3f" hs_bindgen_57ce95431493ea3f_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_documentationjavadoc_banner_Example_get_banner_double@
 hs_bindgen_57ce95431493ea3f :: IO (FunPtr (CInt -> IO CInt))
 -- __unique:__ @test_documentationjavadoc_banner_Example_get_banner_double@

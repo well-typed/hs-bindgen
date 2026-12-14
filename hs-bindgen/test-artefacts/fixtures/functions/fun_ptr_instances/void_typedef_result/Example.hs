@@ -202,8 +202,8 @@ instance BG.FromFunPtr F where
 
 -- __unique:__ @instance ToFunPtr (BG.FunPtr (T -> IO ()) -> IO V)@
 foreign import ccall safe "wrapper" hs_bindgen_ad56b44ca65b5dd5_base ::
-     (BG.FunPtr BG.Void -> IO ())
-  -> IO (BG.FunPtr (BG.FunPtr BG.Void -> IO ()))
+     (BG.FunPtr () -> IO ())
+  -> IO (BG.FunPtr (BG.FunPtr () -> IO ()))
 
 -- __unique:__ @instance ToFunPtr (BG.FunPtr (T -> IO ()) -> IO V)@
 hs_bindgen_ad56b44ca65b5dd5 ::
@@ -216,8 +216,8 @@ hs_bindgen_ad56b44ca65b5dd5 =
 
 -- __unique:__ @instance FromFunPtr (BG.FunPtr (T -> IO ()) -> IO V)@
 foreign import ccall safe "dynamic" hs_bindgen_b97db218da5273c8_base ::
-     BG.FunPtr (BG.FunPtr BG.Void -> IO ())
-  -> BG.FunPtr BG.Void -> IO ()
+     BG.FunPtr (BG.FunPtr () -> IO ())
+  -> BG.FunPtr () -> IO ()
 
 -- __unique:__ @instance FromFunPtr (BG.FunPtr (T -> IO ()) -> IO V)@
 hs_bindgen_b97db218da5273c8 ::

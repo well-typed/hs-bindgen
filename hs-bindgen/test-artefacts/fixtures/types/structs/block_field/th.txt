@@ -207,7 +207,7 @@ instance FromFunPtr B_Aux
     where fromFunPtr = hs_bindgen_d974ccffb3d4d0d5
 -- __unique:__ @test_typesstructsblock_field_Example_Safe_f@
 foreign import ccall safe "hs_bindgen_2ee1fe0358f8da7d" hs_bindgen_2ee1fe0358f8da7d_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_typesstructsblock_field_Example_Safe_f@
 hs_bindgen_2ee1fe0358f8da7d :: Ptr S -> IO ()
@@ -229,7 +229,7 @@ f_safe :: S -> IO ()
 f_safe = \s_0 -> with s_0 (\s_1 -> hs_bindgen_2ee1fe0358f8da7d s_1)
 -- __unique:__ @test_typesstructsblock_field_Example_Safe_g@
 foreign import ccall safe "hs_bindgen_6534033203a30ddd" hs_bindgen_6534033203a30ddd_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_typesstructsblock_field_Example_Safe_g@
 hs_bindgen_6534033203a30ddd :: Ptr T -> IO ()
@@ -251,7 +251,7 @@ g_safe :: IO T
 g_safe = allocaAndReadRaw (\res_0 -> hs_bindgen_6534033203a30ddd res_0)
 -- __unique:__ @test_typesstructsblock_field_Example_Unsafe_f@
 foreign import ccall unsafe "hs_bindgen_07befec05d3e59de" hs_bindgen_07befec05d3e59de_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_typesstructsblock_field_Example_Unsafe_f@
 hs_bindgen_07befec05d3e59de :: Ptr S -> IO ()
@@ -273,7 +273,7 @@ f_unsafe :: S -> IO ()
 f_unsafe = \s_0 -> with s_0 (\s_1 -> hs_bindgen_07befec05d3e59de s_1)
 -- __unique:__ @test_typesstructsblock_field_Example_Unsafe_g@
 foreign import ccall unsafe "hs_bindgen_aa787416b5571adf" hs_bindgen_aa787416b5571adf_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_typesstructsblock_field_Example_Unsafe_g@
 hs_bindgen_aa787416b5571adf :: Ptr T -> IO ()
@@ -295,7 +295,7 @@ g_unsafe :: IO T
 g_unsafe = allocaAndReadRaw (\res_0 -> hs_bindgen_aa787416b5571adf res_0)
 -- __unique:__ @test_typesstructsblock_field_Example_get_f@
 foreign import ccall unsafe "hs_bindgen_93b7af1dda738c1e" hs_bindgen_93b7af1dda738c1e_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_typesstructsblock_field_Example_get_f@
 hs_bindgen_93b7af1dda738c1e :: IO (FunPtr (S -> IO ()))
 -- __unique:__ @test_typesstructsblock_field_Example_get_f@
@@ -317,7 +317,7 @@ f_funptr :: FunPtr (S -> IO ())
 f_funptr = unsafePerformIO hs_bindgen_93b7af1dda738c1e
 -- __unique:__ @test_typesstructsblock_field_Example_get_g@
 foreign import ccall unsafe "hs_bindgen_25fc1bdf542b1847" hs_bindgen_25fc1bdf542b1847_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_typesstructsblock_field_Example_get_g@
 hs_bindgen_25fc1bdf542b1847 :: IO (FunPtr (IO T))
 -- __unique:__ @test_typesstructsblock_field_Example_get_g@

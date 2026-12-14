@@ -64,7 +64,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_get_d@
 foreign import ccall unsafe "hs_bindgen_d46a8eccbac18ea2" hs_bindgen_d46a8eccbac18ea2_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_get_d@
 hs_bindgen_d46a8eccbac18ea2 :: IO (BG.FunPtr (BG.FunPtr (T -> IO ()) -> BG.FunPtr (T -> IO ()) -> IO ()))
@@ -83,7 +83,7 @@ d = BG.unsafePerformIO hs_bindgen_d46a8eccbac18ea2
 
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_get_e@
 foreign import ccall unsafe "hs_bindgen_128acdbed0ef8810" hs_bindgen_128acdbed0ef8810_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_get_e@
 hs_bindgen_128acdbed0ef8810 :: IO (BG.FunPtr (BG.FunPtr (BG.FunPtr (T -> IO ()) -> IO ()) -> BG.FunPtr (BG.FunPtr (T -> IO ()) -> IO ()) -> IO ()))
@@ -102,7 +102,7 @@ e = BG.unsafePerformIO hs_bindgen_128acdbed0ef8810
 
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_get_f@
 foreign import ccall unsafe "hs_bindgen_bbd8dae792a07698" hs_bindgen_bbd8dae792a07698_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_get_f@
 hs_bindgen_bbd8dae792a07698 :: IO (BG.FunPtr (BG.FunPtr (BG.Ptr S -> IO ()) -> BG.FunPtr (BG.Ptr S -> IO ()) -> IO ()))

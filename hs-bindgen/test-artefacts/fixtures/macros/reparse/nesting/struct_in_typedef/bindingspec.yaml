@@ -93,7 +93,7 @@ hstypes:
     associated:
     - type: FFIType
       hsmodule: HsBindgen.Runtime.Support
-      hsname: PtrVoid
+      hsname: PtrUnit
   - HasField
   - HasFieldCompat
   - HasFieldPtr
@@ -136,7 +136,7 @@ hstypes:
     associated:
     - type: FFIType
       hsmodule: HsBindgen.Runtime.Support
-      hsname: PtrVoid
+      hsname: PtrUnit
   - HasField
   - HasFieldCompat
   - HasFieldPtr

@@ -844,9 +844,9 @@ instance HasCField Callback_t "unwrapCallback_t"
           offset# = \_ -> \_ -> 0
 -- __unique:__ @toCallback_t_Aux@
 foreign import ccall safe "wrapper" hs_bindgen_b6b6922e35047658_base ::
-    Ptr Void ->
+    Ptr () ->
     HsBindgen.Runtime.LibC.Word32 -> IO HsBindgen.Runtime.LibC.Word32
- -> IO (FunPtr (Ptr Void ->
+ -> IO (FunPtr (Ptr () ->
                 HsBindgen.Runtime.LibC.Word32 -> IO HsBindgen.Runtime.LibC.Word32))
 -- __unique:__ @toCallback_t_Aux@
 hs_bindgen_b6b6922e35047658 :: Callback_t_Aux ->
@@ -855,9 +855,9 @@ hs_bindgen_b6b6922e35047658 :: Callback_t_Aux ->
 hs_bindgen_b6b6922e35047658 = \fun_0 -> fmap castFunPtr (hs_bindgen_b6b6922e35047658_base (\x_1 -> \x_2 -> fmap toFFIType (getField @"unwrapCallback_t_Aux" fun_0 (fromFFIType x_1) (fromFFIType x_2))))
 -- __unique:__ @fromCallback_t_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_d6debb4b8d5bb869_base ::
-    FunPtr (Ptr Void ->
+    FunPtr (Ptr () ->
             HsBindgen.Runtime.LibC.Word32 -> IO HsBindgen.Runtime.LibC.Word32)
- -> Ptr Void
+ -> Ptr ()
  -> HsBindgen.Runtime.LibC.Word32
  -> IO HsBindgen.Runtime.LibC.Word32
 -- __unique:__ @fromCallback_t_Aux@
@@ -871,9 +871,9 @@ instance FromFunPtr Callback_t_Aux
     where fromFunPtr = hs_bindgen_d6debb4b8d5bb869
 -- __unique:__ @test_edgecasesdistilled_lib_1_Example_Safe_some_fun@
 foreign import ccall safe "hs_bindgen_57cb99ed92c001ad" hs_bindgen_57cb99ed92c001ad_base ::
-    Ptr Void
+    Ptr ()
  -> HsBindgen.Runtime.LibC.Word32
- -> Ptr Void
+ -> Ptr ()
  -> IO HsBindgen.Runtime.LibC.Int32
 -- __unique:__ @test_edgecasesdistilled_lib_1_Example_Safe_some_fun@
 hs_bindgen_57cb99ed92c001ad :: Ptr A_type_t ->
@@ -901,9 +901,9 @@ some_fun_safe :: Ptr A_type_t ->
 some_fun_safe = hs_bindgen_57cb99ed92c001ad
 -- __unique:__ @test_edgecasesdistilled_lib_1_Example_Unsafe_some_fun@
 foreign import ccall unsafe "hs_bindgen_2a91c367a9380a63" hs_bindgen_2a91c367a9380a63_base ::
-    Ptr Void
+    Ptr ()
  -> HsBindgen.Runtime.LibC.Word32
- -> Ptr Void
+ -> Ptr ()
  -> IO HsBindgen.Runtime.LibC.Int32
 -- __unique:__ @test_edgecasesdistilled_lib_1_Example_Unsafe_some_fun@
 hs_bindgen_2a91c367a9380a63 :: Ptr A_type_t ->
@@ -931,7 +931,7 @@ some_fun_unsafe :: Ptr A_type_t ->
 some_fun_unsafe = hs_bindgen_2a91c367a9380a63
 -- __unique:__ @test_edgecasesdistilled_lib_1_Example_get_some_fun@
 foreign import ccall unsafe "hs_bindgen_1ade3cfc18679577" hs_bindgen_1ade3cfc18679577_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesdistilled_lib_1_Example_get_some_fun@
 hs_bindgen_1ade3cfc18679577 :: IO (FunPtr (Ptr A_type_t ->
                                            HsBindgen.Runtime.LibC.Word32 ->
@@ -959,7 +959,7 @@ some_fun_funptr :: FunPtr (Ptr A_type_t ->
 some_fun_funptr = unsafePerformIO hs_bindgen_1ade3cfc18679577
 -- __unique:__ @test_edgecasesdistilled_lib_1_Example_get_v@
 foreign import ccall unsafe "hs_bindgen_226b16768d8906f3" hs_bindgen_226b16768d8906f3_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_edgecasesdistilled_lib_1_Example_get_v@
 hs_bindgen_226b16768d8906f3 :: IO (Ptr Var_t)
 -- __unique:__ @test_edgecasesdistilled_lib_1_Example_get_v@

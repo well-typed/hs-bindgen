@@ -28,8 +28,8 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Canvas_Unsafe_canvas_draw@
 foreign import ccall unsafe "hs_bindgen_45bc0ea1b8e70c0e" hs_bindgen_45bc0ea1b8e70c0e_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Canvas_Unsafe_canvas_draw@

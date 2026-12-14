@@ -46,8 +46,8 @@ instance HasCField T "t_x"
           offset# = \_ -> \_ -> 0
 -- __unique:__ @test_functionsheap_typesunion_con_Example_Safe_fun@
 foreign import ccall safe "hs_bindgen_8a303cd5b4f7787b" hs_bindgen_8a303cd5b4f7787b_base ::
-    Ptr Void
- -> Ptr Void
+    Ptr ()
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @test_functionsheap_typesunion_con_Example_Safe_fun@
 hs_bindgen_8a303cd5b4f7787b :: PtrConst T -> PtrConst T -> IO ()
@@ -69,8 +69,8 @@ fun_safe :: T -> IO T
 fun_safe = \x_0 -> with x_0 (\x_1 -> allocaAndReadRaw (\res_2 -> hs_bindgen_8a303cd5b4f7787b (unsafeFromPtr x_1) res_2))
 -- __unique:__ @test_functionsheap_typesunion_con_Example_Unsafe_fun@
 foreign import ccall unsafe "hs_bindgen_4e22c71ca196dc5e" hs_bindgen_4e22c71ca196dc5e_base ::
-    Ptr Void
- -> Ptr Void
+    Ptr ()
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @test_functionsheap_typesunion_con_Example_Unsafe_fun@
 hs_bindgen_4e22c71ca196dc5e :: PtrConst T -> PtrConst T -> IO ()
@@ -92,7 +92,7 @@ fun_unsafe :: T -> IO T
 fun_unsafe = \x_0 -> with x_0 (\x_1 -> allocaAndReadRaw (\res_2 -> hs_bindgen_4e22c71ca196dc5e (unsafeFromPtr x_1) res_2))
 -- __unique:__ @test_functionsheap_typesunion_con_Example_get_fun@
 foreign import ccall unsafe "hs_bindgen_7e6af500caa71b85" hs_bindgen_7e6af500caa71b85_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionsheap_typesunion_con_Example_get_fun@
 hs_bindgen_7e6af500caa71b85 :: IO (FunPtr (T -> IO T))
 -- __unique:__ @test_functionsheap_typesunion_con_Example_get_fun@

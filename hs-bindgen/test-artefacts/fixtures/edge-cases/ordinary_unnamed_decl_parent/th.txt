@@ -67,7 +67,7 @@ _acos_unsafe :: CDouble -> IO CDouble
 _acos_unsafe = hs_bindgen_751dc472004ee482
 -- __unique:__ @test_edgecasesordinary_unnamed_de_Example_get__acos@
 foreign import ccall unsafe "hs_bindgen_3e079012b2dabc0c" hs_bindgen_3e079012b2dabc0c_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesordinary_unnamed_de_Example_get__acos@
 hs_bindgen_3e079012b2dabc0c :: IO (FunPtr (CDouble -> IO CDouble))
 -- __unique:__ @test_edgecasesordinary_unnamed_de_Example_get__acos@

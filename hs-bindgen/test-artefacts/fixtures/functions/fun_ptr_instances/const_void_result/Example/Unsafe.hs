@@ -50,7 +50,7 @@ f = hs_bindgen_57fb81768400f2fc
 
 -- __unique:__ @test_functionsfun_ptr_instancesco_Example_Unsafe_n@
 foreign import ccall unsafe "hs_bindgen_bbfba49ff2be7d3f" hs_bindgen_bbfba49ff2be7d3f_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionsfun_ptr_instancesco_Example_Unsafe_n@

@@ -118,7 +118,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_float@
 foreign import ccall unsafe "hs_bindgen_209e61216da37381" hs_bindgen_209e61216da37381_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_float@
 hs_bindgen_209e61216da37381 :: IO (BG.Ptr (BG.Complex BG.CFloat))
@@ -138,7 +138,7 @@ global_complex_float =
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_double@
 foreign import ccall unsafe "hs_bindgen_4d0950cebe4897a7" hs_bindgen_4d0950cebe4897a7_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_double@
 hs_bindgen_4d0950cebe4897a7 :: IO (BG.Ptr (BG.Complex BG.CDouble))
@@ -158,7 +158,7 @@ global_complex_double =
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_float_flipped@
 foreign import ccall unsafe "hs_bindgen_7e9edc1d187b0799" hs_bindgen_7e9edc1d187b0799_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_float_flipped@
 hs_bindgen_7e9edc1d187b0799 :: IO (BG.Ptr (BG.Complex BG.CFloat))
@@ -178,7 +178,7 @@ global_complex_float_flipped =
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_double_flipped@
 foreign import ccall unsafe "hs_bindgen_fe8783b71a4e1d3c" hs_bindgen_fe8783b71a4e1d3c_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_double_flipped@
 hs_bindgen_fe8783b71a4e1d3c :: IO (BG.Ptr (BG.Complex BG.CDouble))
@@ -198,7 +198,7 @@ global_complex_double_flipped =
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_float@
 foreign import ccall unsafe "hs_bindgen_0aa0098565c13195" hs_bindgen_0aa0098565c13195_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_float@
 hs_bindgen_0aa0098565c13195 :: IO (BG.Ptr (BG.Complex BG.CFloat))
@@ -218,7 +218,7 @@ global_Complex_float =
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_double@
 foreign import ccall unsafe "hs_bindgen_5f43cb32dc9ef6af" hs_bindgen_5f43cb32dc9ef6af_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_double@
 hs_bindgen_5f43cb32dc9ef6af :: IO (BG.Ptr (BG.Complex BG.CDouble))
@@ -238,7 +238,7 @@ global_Complex_double =
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_float_flipped@
 foreign import ccall unsafe "hs_bindgen_40d5347e1c2ae46a" hs_bindgen_40d5347e1c2ae46a_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_float_flipped@
 hs_bindgen_40d5347e1c2ae46a :: IO (BG.Ptr (BG.Complex BG.CFloat))
@@ -258,7 +258,7 @@ global_Complex_float_flipped =
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_double_flipped@
 foreign import ccall unsafe "hs_bindgen_0e377cedb96a3ba4" hs_bindgen_0e377cedb96a3ba4_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_double_flipped@
 hs_bindgen_0e377cedb96a3ba4 :: IO (BG.Ptr (BG.Complex BG.CDouble))
@@ -278,7 +278,7 @@ global_Complex_double_flipped =
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_const_complex_float@
 foreign import ccall unsafe "hs_bindgen_d94307879b0a380f" hs_bindgen_d94307879b0a380f_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_const_complex_float@
 hs_bindgen_d94307879b0a380f :: IO (PtrConst.PtrConst (BG.Complex BG.CFloat))
@@ -305,7 +305,7 @@ const_complex_float =
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_const_complex_double@
 foreign import ccall unsafe "hs_bindgen_de1422a11860ada5" hs_bindgen_de1422a11860ada5_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_const_complex_double@
 hs_bindgen_de1422a11860ada5 :: IO (PtrConst.PtrConst (BG.Complex BG.CDouble))
@@ -332,7 +332,7 @@ const_complex_double =
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_volatile_complex_float@
 foreign import ccall unsafe "hs_bindgen_569a907813a0dadd" hs_bindgen_569a907813a0dadd_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_volatile_complex_float@
 hs_bindgen_569a907813a0dadd :: IO (BG.Ptr (BG.Complex BG.CFloat))
@@ -352,7 +352,7 @@ volatile_complex_float =
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_volatile_complex_double@
 foreign import ccall unsafe "hs_bindgen_e86c9014eb507c96" hs_bindgen_e86c9014eb507c96_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_volatile_complex_double@
 hs_bindgen_e86c9014eb507c96 :: IO (BG.Ptr (BG.Complex BG.CDouble))
@@ -372,7 +372,7 @@ volatile_complex_double =
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_complex_float_array@
 foreign import ccall unsafe "hs_bindgen_b548dda6b5993793" hs_bindgen_b548dda6b5993793_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_complex_float_array@
 hs_bindgen_b548dda6b5993793 :: IO (BG.Ptr (CA.ConstantArray 10 (BG.Complex BG.CFloat)))
@@ -392,7 +392,7 @@ complex_float_array =
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_complex_double_array@
 foreign import ccall unsafe "hs_bindgen_c56913da40952669" hs_bindgen_c56913da40952669_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_complex_double_array@
 hs_bindgen_c56913da40952669 :: IO (BG.Ptr (CA.ConstantArray 10 (BG.Complex BG.CDouble)))

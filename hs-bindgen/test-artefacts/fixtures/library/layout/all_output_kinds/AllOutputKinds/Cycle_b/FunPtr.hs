@@ -30,7 +30,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Cycle_b_get_cycle_b_new@
 foreign import ccall unsafe "hs_bindgen_d2f4826a11286e8c" hs_bindgen_d2f4826a11286e8c_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Cycle_b_get_cycle_b_new@
 hs_bindgen_d2f4826a11286e8c :: IO (BG.FunPtr (BG.Ptr AllOutputKinds.Cycle_a.Cycle_a -> AllOutputKinds.Nested.By_value.By_value -> IO (BG.Ptr Cycle_b)))

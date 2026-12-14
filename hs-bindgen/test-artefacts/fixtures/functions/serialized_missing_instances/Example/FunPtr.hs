@@ -42,7 +42,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionsserialized_missing_i_Example_get_tm_res@
 foreign import ccall unsafe "hs_bindgen_4ac8d71870d1a8f8" hs_bindgen_4ac8d71870d1a8f8_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsserialized_missing_i_Example_get_tm_res@
 hs_bindgen_4ac8d71870d1a8f8 :: IO (BG.FunPtr (IO HsBindgen.Runtime.LibC.CTm))
@@ -62,7 +62,7 @@ tm_res =
 
 -- __unique:__ @test_functionsserialized_missing_i_Example_get_complete_res@
 foreign import ccall unsafe "hs_bindgen_21e17ddf7ac37623" hs_bindgen_21e17ddf7ac37623_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsserialized_missing_i_Example_get_complete_res@
 hs_bindgen_21e17ddf7ac37623 :: IO (BG.FunPtr (IO Complete))
@@ -82,7 +82,7 @@ complete_res =
 
 -- __unique:__ @test_functionsserialized_missing_i_Example_get_complete_arg@
 foreign import ccall unsafe "hs_bindgen_e9b07d06d5ec1a88" hs_bindgen_e9b07d06d5ec1a88_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsserialized_missing_i_Example_get_complete_arg@
 hs_bindgen_e9b07d06d5ec1a88 :: IO (BG.FunPtr (Complete -> IO ()))

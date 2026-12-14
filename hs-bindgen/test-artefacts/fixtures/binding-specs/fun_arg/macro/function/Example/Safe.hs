@@ -105,7 +105,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_foo@
 foreign import ccall safe "hs_bindgen_40e15e86e5db36ce" hs_bindgen_40e15e86e5db36ce_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_foo@
@@ -130,7 +130,7 @@ foo = hs_bindgen_40e15e86e5db36ce
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_fooA@
 foreign import ccall safe "hs_bindgen_e13a57fd1d27f6e6" hs_bindgen_e13a57fd1d27f6e6_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_fooA@
@@ -155,7 +155,7 @@ fooA = hs_bindgen_e13a57fd1d27f6e6
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_fooB@
 foreign import ccall safe "hs_bindgen_fd490df5087893ae" hs_bindgen_fd490df5087893ae_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_fooB@
@@ -180,7 +180,7 @@ fooB = hs_bindgen_fd490df5087893ae
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_fooC@
 foreign import ccall safe "hs_bindgen_c552a862db9ba6eb" hs_bindgen_c552a862db9ba6eb_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_fooC@
@@ -205,7 +205,7 @@ fooC = hs_bindgen_c552a862db9ba6eb
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_fooD@
 foreign import ccall safe "hs_bindgen_b08ba864cf83a382" hs_bindgen_b08ba864cf83a382_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_fooD@
@@ -230,7 +230,7 @@ fooD = hs_bindgen_b08ba864cf83a382
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_fooE@
 foreign import ccall safe "hs_bindgen_ca717b3afd1e43f5" hs_bindgen_ca717b3afd1e43f5_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_fooE@
@@ -255,7 +255,7 @@ fooE = hs_bindgen_ca717b3afd1e43f5
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_bar@
 foreign import ccall safe "hs_bindgen_a708e95f35bff290" hs_bindgen_a708e95f35bff290_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_bar@
@@ -280,7 +280,7 @@ bar = hs_bindgen_a708e95f35bff290
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_barA@
 foreign import ccall safe "hs_bindgen_2991dd76f4337b78" hs_bindgen_2991dd76f4337b78_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_barA@
@@ -305,7 +305,7 @@ barA = hs_bindgen_2991dd76f4337b78
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_barB@
 foreign import ccall safe "hs_bindgen_104de3f97206bd1d" hs_bindgen_104de3f97206bd1d_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_barB@
@@ -330,7 +330,7 @@ barB = hs_bindgen_104de3f97206bd1d
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_barC@
 foreign import ccall safe "hs_bindgen_963bcd9e5467fd8f" hs_bindgen_963bcd9e5467fd8f_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_barC@
@@ -355,7 +355,7 @@ barC = hs_bindgen_963bcd9e5467fd8f
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_barD@
 foreign import ccall safe "hs_bindgen_57f4aab65f2a1232" hs_bindgen_57f4aab65f2a1232_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_barD@
@@ -380,7 +380,7 @@ barD = hs_bindgen_57f4aab65f2a1232
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_barE@
 foreign import ccall safe "hs_bindgen_6479d953f4c6848f" hs_bindgen_6479d953f4c6848f_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argmacrofu_Example_Safe_barE@

@@ -27,8 +27,8 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarywalkthroughfollows_in_Geometry.Point_Unsafe_point_distance@
 foreign import ccall unsafe "hs_bindgen_e4a20b4ecfe84163" hs_bindgen_e4a20b4ecfe84163_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> IO BG.CDouble
 
 -- __unique:__ @test_librarywalkthroughfollows_in_Geometry.Point_Unsafe_point_distance@

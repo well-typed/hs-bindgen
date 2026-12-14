@@ -102,7 +102,7 @@ f_unsafe :: A -> IO ()
 f_unsafe = hs_bindgen_93ed1628a0edf6b0
 -- __unique:__ @test_declarationsdeclarations_requ_Example_get_f@
 foreign import ccall unsafe "hs_bindgen_0d4da37880af2263" hs_bindgen_0d4da37880af2263_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_declarationsdeclarations_requ_Example_get_f@
 hs_bindgen_0d4da37880af2263 :: IO (FunPtr (A -> IO ()))
 -- __unique:__ @test_declarationsdeclarations_requ_Example_get_f@

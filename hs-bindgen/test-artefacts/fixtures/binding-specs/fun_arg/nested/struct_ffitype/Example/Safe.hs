@@ -27,7 +27,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_bindingspecsfun_argnesteds_Example_Safe_f@
 foreign import ccall safe "hs_bindgen_3b493f531c63c4d3" hs_bindgen_3b493f531c63c4d3_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecsfun_argnesteds_Example_Safe_f@

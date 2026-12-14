@@ -271,8 +271,8 @@ instance HasCField Point3b "unwrapPoint3b"
           offset# = \_ -> \_ -> 0
 -- __unique:__ @test_edgecasesunnamed_type_multip_Example_Safe_test@
 foreign import ccall safe "hs_bindgen_f01f9e6bbeae9e46" hs_bindgen_f01f9e6bbeae9e46_base ::
-    Ptr Void
- -> Ptr Void
+    Ptr ()
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @test_edgecasesunnamed_type_multip_Example_Safe_test@
 hs_bindgen_f01f9e6bbeae9e46 :: Ptr Point2a -> Point2b -> IO ()
@@ -294,8 +294,8 @@ test_safe :: Point2a -> Point2b -> IO ()
 test_safe = \x_0 -> \y_1 -> with x_0 (\x_2 -> hs_bindgen_f01f9e6bbeae9e46 x_2 y_1)
 -- __unique:__ @test_edgecasesunnamed_type_multip_Example_Unsafe_test@
 foreign import ccall unsafe "hs_bindgen_8c745f70a3e4e4af" hs_bindgen_8c745f70a3e4e4af_base ::
-    Ptr Void
- -> Ptr Void
+    Ptr ()
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @test_edgecasesunnamed_type_multip_Example_Unsafe_test@
 hs_bindgen_8c745f70a3e4e4af :: Ptr Point2a -> Point2b -> IO ()
@@ -317,7 +317,7 @@ test_unsafe :: Point2a -> Point2b -> IO ()
 test_unsafe = \x_0 -> \y_1 -> with x_0 (\x_2 -> hs_bindgen_8c745f70a3e4e4af x_2 y_1)
 -- __unique:__ @test_edgecasesunnamed_type_multip_Example_get_test@
 foreign import ccall unsafe "hs_bindgen_bf2645b646fa0825" hs_bindgen_bf2645b646fa0825_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesunnamed_type_multip_Example_get_test@
 hs_bindgen_bf2645b646fa0825 :: IO (FunPtr (Point2a ->
                                            Point2b -> IO ()))

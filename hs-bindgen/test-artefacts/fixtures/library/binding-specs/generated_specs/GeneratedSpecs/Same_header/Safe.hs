@@ -26,7 +26,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarybindingspecsgenerate_GeneratedSpecs.Same_header_Safe_same_header_get@
 foreign import ccall safe "hs_bindgen_10e267b555bbb621" hs_bindgen_10e267b555bbb621_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO BG.CDouble
 
 -- __unique:__ @test_librarybindingspecsgenerate_GeneratedSpecs.Same_header_Safe_same_header_get@

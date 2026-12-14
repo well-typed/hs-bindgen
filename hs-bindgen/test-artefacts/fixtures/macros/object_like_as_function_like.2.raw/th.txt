@@ -36,7 +36,7 @@ g :: Raw String
 g = objectLike "G" ["(", "x", ",", "y", ")", "x", "+", "y"]
 -- __unique:__ @test_macrosobject_like_as_function_Example_get_a@
 foreign import ccall unsafe "hs_bindgen_06ace787c069879f" hs_bindgen_06ace787c069879f_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_macrosobject_like_as_function_Example_get_a@
 hs_bindgen_06ace787c069879f :: IO (Ptr CInt)
 -- __unique:__ @test_macrosobject_like_as_function_Example_get_a@

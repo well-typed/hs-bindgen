@@ -73,7 +73,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_foo@
 foreign import ccall unsafe "hs_bindgen_cda902505d180c3d" hs_bindgen_cda902505d180c3d_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_foo@
 hs_bindgen_cda902505d180c3d :: IO (BG.FunPtr (MyUnion -> IO ()))
@@ -92,7 +92,7 @@ foo = BG.unsafePerformIO hs_bindgen_cda902505d180c3d
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooA@
 foreign import ccall unsafe "hs_bindgen_d2d25b201a07a90e" hs_bindgen_d2d25b201a07a90e_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooA@
 hs_bindgen_d2d25b201a07a90e :: IO (BG.FunPtr (A -> IO ()))
@@ -111,7 +111,7 @@ fooA = BG.unsafePerformIO hs_bindgen_d2d25b201a07a90e
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooB@
 foreign import ccall unsafe "hs_bindgen_4f49b9aa9b0c125d" hs_bindgen_4f49b9aa9b0c125d_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooB@
 hs_bindgen_4f49b9aa9b0c125d :: IO (BG.FunPtr (B -> IO ()))
@@ -130,7 +130,7 @@ fooB = BG.unsafePerformIO hs_bindgen_4f49b9aa9b0c125d
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooC@
 foreign import ccall unsafe "hs_bindgen_669f2d7e801db0d0" hs_bindgen_669f2d7e801db0d0_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooC@
 hs_bindgen_669f2d7e801db0d0 :: IO (BG.FunPtr (M.C -> IO ()))
@@ -149,7 +149,7 @@ fooC = BG.unsafePerformIO hs_bindgen_669f2d7e801db0d0
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooD@
 foreign import ccall unsafe "hs_bindgen_6504f8cec55c35ff" hs_bindgen_6504f8cec55c35ff_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooD@
 hs_bindgen_6504f8cec55c35ff :: IO (BG.FunPtr (M.D -> IO ()))
@@ -168,7 +168,7 @@ fooD = BG.unsafePerformIO hs_bindgen_6504f8cec55c35ff
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooE@
 foreign import ccall unsafe "hs_bindgen_ae8e5c504bcf0849" hs_bindgen_ae8e5c504bcf0849_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooE@
 hs_bindgen_ae8e5c504bcf0849 :: IO (BG.FunPtr (E -> IO ()))

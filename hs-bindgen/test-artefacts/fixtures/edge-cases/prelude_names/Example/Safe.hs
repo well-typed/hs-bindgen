@@ -88,8 +88,8 @@ reverse = hs_bindgen_cb71068e35beb37d
 
 -- __unique:__ @test_edgecasesprelude_names_Example_Safe_identity@
 foreign import ccall safe "hs_bindgen_0de5f98d74dd3b0b" hs_bindgen_0de5f98d74dd3b0b_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesprelude_names_Example_Safe_identity@
 hs_bindgen_0de5f98d74dd3b0b ::

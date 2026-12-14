@@ -40,7 +40,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 -- __unique:__ @test_edgecasesflam_functions_Example_Unsafe_vector_alloc@
 foreign import ccall unsafe "hs_bindgen_66fe57793f0712c2" hs_bindgen_66fe57793f0712c2_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_edgecasesflam_functions_Example_Unsafe_vector_alloc@
 hs_bindgen_66fe57793f0712c2 ::
@@ -64,7 +64,7 @@ vector_alloc = hs_bindgen_66fe57793f0712c2
 
 -- __unique:__ @test_edgecasesflam_functions_Example_Unsafe_vector_free@
 foreign import ccall unsafe "hs_bindgen_2fb197c3fb9a75a3" hs_bindgen_2fb197c3fb9a75a3_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesflam_functions_Example_Unsafe_vector_free@
@@ -89,7 +89,7 @@ vector_free = hs_bindgen_2fb197c3fb9a75a3
 
 -- __unique:__ @test_edgecasesflam_functions_Example_Unsafe_vector_reverse@
 foreign import ccall unsafe "hs_bindgen_c3965610d4826d1a" hs_bindgen_c3965610d4826d1a_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesflam_functions_Example_Unsafe_vector_reverse@

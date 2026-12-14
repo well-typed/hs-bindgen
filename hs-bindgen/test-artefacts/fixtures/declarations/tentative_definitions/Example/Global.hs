@@ -38,7 +38,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_declarationstentative_definit_Example_get_i1@
 foreign import ccall unsafe "hs_bindgen_3a9fc2bb34e15eb6" hs_bindgen_3a9fc2bb34e15eb6_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_declarationstentative_definit_Example_get_i1@
 hs_bindgen_3a9fc2bb34e15eb6 :: IO (BG.Ptr BG.CInt)
@@ -57,7 +57,7 @@ i1 = BG.unsafePerformIO hs_bindgen_3a9fc2bb34e15eb6
 
 -- __unique:__ @test_declarationstentative_definit_Example_get_i2@
 foreign import ccall unsafe "hs_bindgen_831c291120790ea6" hs_bindgen_831c291120790ea6_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_declarationstentative_definit_Example_get_i2@
 hs_bindgen_831c291120790ea6 :: IO (BG.Ptr BG.CInt)
@@ -76,7 +76,7 @@ i2 = BG.unsafePerformIO hs_bindgen_831c291120790ea6
 
 -- __unique:__ @test_declarationstentative_definit_Example_get_i3@
 foreign import ccall unsafe "hs_bindgen_6c7d3ba4369a4d65" hs_bindgen_6c7d3ba4369a4d65_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_declarationstentative_definit_Example_get_i3@
 hs_bindgen_6c7d3ba4369a4d65 :: IO (BG.Ptr BG.CInt)

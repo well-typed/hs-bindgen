@@ -36,7 +36,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionsfun_ptr_instancesco_Example_get_f@
 foreign import ccall unsafe "hs_bindgen_6f2316673467ed12" hs_bindgen_6f2316673467ed12_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsfun_ptr_instancesco_Example_get_f@
 hs_bindgen_6f2316673467ed12 :: IO (BG.FunPtr (IO ()))
@@ -55,7 +55,7 @@ f = BG.unsafePerformIO hs_bindgen_6f2316673467ed12
 
 -- __unique:__ @test_functionsfun_ptr_instancesco_Example_get_n@
 foreign import ccall unsafe "hs_bindgen_fff74c063dfee06f" hs_bindgen_fff74c063dfee06f_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsfun_ptr_instancesco_Example_get_n@
 hs_bindgen_fff74c063dfee06f :: IO (BG.FunPtr (BG.FunPtr (T -> IO ()) -> IO ()))

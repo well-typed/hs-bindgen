@@ -66,7 +66,7 @@ foo_unsafe :: CInt -> IO ()
 foo_unsafe = hs_bindgen_e7a8db67218e71f8
 -- __unique:__ @test_macrosundef_1_empty_Example_get_foo@
 foreign import ccall unsafe "hs_bindgen_517f6ccac933b5bc" hs_bindgen_517f6ccac933b5bc_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_macrosundef_1_empty_Example_get_foo@
 hs_bindgen_517f6ccac933b5bc :: IO (FunPtr (CInt -> IO ()))
 -- __unique:__ @test_macrosundef_1_empty_Example_get_foo@

@@ -164,7 +164,7 @@ hash_defines_empty_unsafe :: IO CInt
 hash_defines_empty_unsafe = hs_bindgen_ba61b6fc716692e4
 -- __unique:__ @test_functionshash_defines_Example_get_hash_defines_feature@
 foreign import ccall unsafe "hs_bindgen_ebc7bd37f43918fa" hs_bindgen_ebc7bd37f43918fa_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionshash_defines_Example_get_hash_defines_feature@
 hs_bindgen_ebc7bd37f43918fa :: IO (FunPtr (CInt -> IO CInt))
 -- __unique:__ @test_functionshash_defines_Example_get_hash_defines_feature@
@@ -186,7 +186,7 @@ hash_defines_feature_funptr :: FunPtr (CInt -> IO CInt)
 hash_defines_feature_funptr = unsafePerformIO hs_bindgen_ebc7bd37f43918fa
 -- __unique:__ @test_functionshash_defines_Example_get_hash_defines_empty@
 foreign import ccall unsafe "hs_bindgen_11624d9d43a105dc" hs_bindgen_11624d9d43a105dc_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionshash_defines_Example_get_hash_defines_empty@
 hs_bindgen_11624d9d43a105dc :: IO (FunPtr (IO CInt))
 -- __unique:__ @test_functionshash_defines_Example_get_hash_defines_empty@

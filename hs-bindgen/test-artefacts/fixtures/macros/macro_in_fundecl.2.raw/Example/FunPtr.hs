@@ -153,7 +153,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_quux@
 foreign import ccall unsafe "hs_bindgen_74169d8db55aee29" hs_bindgen_74169d8db55aee29_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_quux@
 hs_bindgen_74169d8db55aee29 :: IO (BG.FunPtr (BG.CFloat -> BG.CChar -> IO BG.CChar))
@@ -172,7 +172,7 @@ quux = BG.unsafePerformIO hs_bindgen_74169d8db55aee29
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_wam@
 foreign import ccall unsafe "hs_bindgen_5181a3906e0dbcd0" hs_bindgen_5181a3906e0dbcd0_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_wam@
 hs_bindgen_5181a3906e0dbcd0 :: IO (BG.FunPtr (BG.CFloat -> BG.Ptr BG.CChar -> IO (BG.Ptr BG.CChar)))
@@ -191,7 +191,7 @@ wam = BG.unsafePerformIO hs_bindgen_5181a3906e0dbcd0
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_foo1@
 foreign import ccall unsafe "hs_bindgen_a36f322a391d1892" hs_bindgen_a36f322a391d1892_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_foo1@
 hs_bindgen_a36f322a391d1892 :: IO (BG.FunPtr (BG.CFloat -> BG.FunPtr (BG.CInt -> IO BG.CInt) -> IO (BG.Ptr BG.CChar)))
@@ -210,7 +210,7 @@ foo1 = BG.unsafePerformIO hs_bindgen_a36f322a391d1892
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_foo2@
 foreign import ccall unsafe "hs_bindgen_d4a2d20bdafd587c" hs_bindgen_d4a2d20bdafd587c_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_foo2@
 hs_bindgen_d4a2d20bdafd587c :: IO (BG.FunPtr (BG.CFloat -> BG.FunPtr (BG.CInt -> IO BG.CInt) -> IO (BG.Ptr BG.CChar)))
@@ -229,7 +229,7 @@ foo2 = BG.unsafePerformIO hs_bindgen_d4a2d20bdafd587c
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_foo3@
 foreign import ccall unsafe "hs_bindgen_e12635d17ba76dbe" hs_bindgen_e12635d17ba76dbe_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_foo3@
 hs_bindgen_e12635d17ba76dbe :: IO (BG.FunPtr (BG.CFloat -> BG.FunPtr (BG.CInt -> IO BG.CInt) -> IO (BG.Ptr BG.CChar)))
@@ -248,7 +248,7 @@ foo3 = BG.unsafePerformIO hs_bindgen_e12635d17ba76dbe
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_bar1@
 foreign import ccall unsafe "hs_bindgen_0d4abdd006893d05" hs_bindgen_0d4abdd006893d05_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_bar1@
 hs_bindgen_0d4abdd006893d05 :: IO (BG.FunPtr (BG.CLong -> IO (BG.FunPtr (BG.CShort -> IO BG.CInt))))
@@ -267,7 +267,7 @@ bar1 = BG.unsafePerformIO hs_bindgen_0d4abdd006893d05
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_bar2@
 foreign import ccall unsafe "hs_bindgen_48eea819ab113ebd" hs_bindgen_48eea819ab113ebd_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_bar2@
 hs_bindgen_48eea819ab113ebd :: IO (BG.FunPtr (BG.CLong -> IO (BG.FunPtr (BG.CShort -> IO BG.CInt))))
@@ -286,7 +286,7 @@ bar2 = BG.unsafePerformIO hs_bindgen_48eea819ab113ebd
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_bar3@
 foreign import ccall unsafe "hs_bindgen_14e5e584697348b2" hs_bindgen_14e5e584697348b2_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_bar3@
 hs_bindgen_14e5e584697348b2 :: IO (BG.FunPtr (BG.CLong -> IO (BG.FunPtr (BG.CShort -> IO BG.CInt))))
@@ -305,7 +305,7 @@ bar3 = BG.unsafePerformIO hs_bindgen_14e5e584697348b2
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_bar4@
 foreign import ccall unsafe "hs_bindgen_84c4ab01f92c9531" hs_bindgen_84c4ab01f92c9531_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_bar4@
 hs_bindgen_84c4ab01f92c9531 :: IO (BG.FunPtr (BG.CLong -> IO (BG.FunPtr (BG.CShort -> IO BG.CInt))))
@@ -324,7 +324,7 @@ bar4 = BG.unsafePerformIO hs_bindgen_84c4ab01f92c9531
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_baz1@
 foreign import ccall unsafe "hs_bindgen_735e74a32eb70545" hs_bindgen_735e74a32eb70545_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_baz1@
 hs_bindgen_735e74a32eb70545 :: IO (BG.FunPtr (BG.CInt -> IO (BG.Ptr (CA.ConstantArray 2 (CA.ConstantArray 3 BG.CInt)))))
@@ -343,7 +343,7 @@ baz1 = BG.unsafePerformIO hs_bindgen_735e74a32eb70545
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_baz2@
 foreign import ccall unsafe "hs_bindgen_e99b238adefb8ed5" hs_bindgen_e99b238adefb8ed5_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_baz2@
 hs_bindgen_e99b238adefb8ed5 :: IO (BG.FunPtr (BG.CInt -> IO (BG.Ptr (CA.ConstantArray 2 (CA.ConstantArray 3 BG.CInt)))))
@@ -362,7 +362,7 @@ baz2 = BG.unsafePerformIO hs_bindgen_e99b238adefb8ed5
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_baz3@
 foreign import ccall unsafe "hs_bindgen_b00b767b92358e5e" hs_bindgen_b00b767b92358e5e_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_baz3@
 hs_bindgen_b00b767b92358e5e :: IO (BG.FunPtr (BG.CInt -> IO (BG.Ptr (CA.ConstantArray 2 (CA.ConstantArray 3 BG.CInt)))))
@@ -381,7 +381,7 @@ baz3 = BG.unsafePerformIO hs_bindgen_b00b767b92358e5e
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_no_args_no_void@
 foreign import ccall unsafe "hs_bindgen_d6825192c2bff8ef" hs_bindgen_d6825192c2bff8ef_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_2_raw_Example_get_no_args_no_void@
 hs_bindgen_d6825192c2bff8ef :: IO (BG.FunPtr (IO BG.CInt))

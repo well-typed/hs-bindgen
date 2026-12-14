@@ -159,7 +159,7 @@ bar_unsafe :: Foreign.C.Types.CULong -> Uint32_t -> IO CInt
 bar_unsafe = hs_bindgen_fe855d53295ba8ab
 -- __unique:__ @test_programanalysisprogram_slici_Example_get_bar@
 foreign import ccall unsafe "hs_bindgen_993162e0dadfa2c9" hs_bindgen_993162e0dadfa2c9_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_programanalysisprogram_slici_Example_get_bar@
 hs_bindgen_993162e0dadfa2c9 :: IO (FunPtr (Foreign.C.Types.CULong ->
                                            Uint32_t -> IO CInt))

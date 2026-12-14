@@ -95,7 +95,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_foo@
 foreign import ccall unsafe "hs_bindgen_02d97ecc46bbc8e0" hs_bindgen_02d97ecc46bbc8e0_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_foo@
 hs_bindgen_02d97ecc46bbc8e0 :: IO (BG.FunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 (CA.ConstantArray 4 BG.CInt))) -> IO BG.CInt))
@@ -114,7 +114,7 @@ foo = BG.unsafePerformIO hs_bindgen_02d97ecc46bbc8e0
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_foo_const@
 foreign import ccall unsafe "hs_bindgen_8baaa4bee7bf2bf7" hs_bindgen_8baaa4bee7bf2bf7_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_foo_const@
 hs_bindgen_8baaa4bee7bf2bf7 :: IO (BG.FunPtr (PtrConst.PtrConst (IsA.Elem (CA.ConstantArray 3 (CA.ConstantArray 4 BG.CInt))) -> IO BG.CInt))
@@ -134,7 +134,7 @@ foo_const =
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_bar@
 foreign import ccall unsafe "hs_bindgen_27d306f03bbe4aeb" hs_bindgen_27d306f03bbe4aeb_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_bar@
 hs_bindgen_27d306f03bbe4aeb :: IO (BG.FunPtr (BG.Ptr (IsA.Elem (IA.IncompleteArray (CA.ConstantArray 2 BG.CInt))) -> IO BG.CInt))
@@ -153,7 +153,7 @@ bar = BG.unsafePerformIO hs_bindgen_27d306f03bbe4aeb
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_bar_const@
 foreign import ccall unsafe "hs_bindgen_dedcf308a5d44f1d" hs_bindgen_dedcf308a5d44f1d_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_bar_const@
 hs_bindgen_dedcf308a5d44f1d :: IO (BG.FunPtr (PtrConst.PtrConst (IsA.Elem (IA.IncompleteArray (CA.ConstantArray 2 BG.CInt))) -> IO BG.CInt))
@@ -173,7 +173,7 @@ bar_const =
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_baz@
 foreign import ccall unsafe "hs_bindgen_f8c450c8715a6834" hs_bindgen_f8c450c8715a6834_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_baz@
 hs_bindgen_f8c450c8715a6834 :: IO (BG.FunPtr (BG.Ptr (IsA.Elem Matrix) -> IO BG.CInt))
@@ -192,7 +192,7 @@ baz = BG.unsafePerformIO hs_bindgen_f8c450c8715a6834
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_baz_const@
 foreign import ccall unsafe "hs_bindgen_520d9475875f88b2" hs_bindgen_520d9475875f88b2_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_baz_const@
 hs_bindgen_520d9475875f88b2 :: IO (BG.FunPtr (PtrConst.PtrConst (IsA.Elem Matrix) -> IO BG.CInt))
@@ -212,7 +212,7 @@ baz_const =
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_quuz@
 foreign import ccall unsafe "hs_bindgen_cb1714c714867d37" hs_bindgen_cb1714c714867d37_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_quuz@
 hs_bindgen_cb1714c714867d37 :: IO (BG.FunPtr (BG.Ptr (IsA.Elem Triplets) -> IO BG.CInt))
@@ -231,7 +231,7 @@ quuz = BG.unsafePerformIO hs_bindgen_cb1714c714867d37
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_quuz_const@
 foreign import ccall unsafe "hs_bindgen_b4e5ee141d4c7703" hs_bindgen_b4e5ee141d4c7703_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_arraysmulti_dim_Example_get_quuz_const@
 hs_bindgen_b4e5ee141d4c7703 :: IO (BG.FunPtr (PtrConst.PtrConst (IsA.Elem Triplets) -> IO BG.CInt))

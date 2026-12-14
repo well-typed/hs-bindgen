@@ -27,7 +27,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionsfun_ptr_instancesst_Example_get_h@
 foreign import ccall unsafe "hs_bindgen_a7286809c160d51a" hs_bindgen_a7286809c160d51a_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionsfun_ptr_instancesst_Example_get_h@
 hs_bindgen_a7286809c160d51a :: IO (BG.FunPtr (BG.FunPtr (IO T) -> IO ()))

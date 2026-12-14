@@ -162,7 +162,7 @@ bar_unsafe :: T -> IO ()
 bar_unsafe = hs_bindgen_2632531a6cf7b27b
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_foo@
 foreign import ccall unsafe "hs_bindgen_fc7124f8eebd4f71" hs_bindgen_fc7124f8eebd4f71_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_foo@
 hs_bindgen_fc7124f8eebd4f71 :: IO (FunPtr (T -> IO ()))
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_foo@
@@ -184,7 +184,7 @@ foo_funptr :: FunPtr (T -> IO ())
 foo_funptr = unsafePerformIO hs_bindgen_fc7124f8eebd4f71
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_bar@
 foreign import ccall unsafe "hs_bindgen_db2438acd02d3aa3" hs_bindgen_db2438acd02d3aa3_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_bar@
 hs_bindgen_db2438acd02d3aa3 :: IO (FunPtr (T -> IO ()))
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_get_bar@

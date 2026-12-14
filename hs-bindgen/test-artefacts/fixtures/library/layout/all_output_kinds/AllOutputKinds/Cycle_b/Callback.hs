@@ -12,8 +12,8 @@ import Prelude (IO, fmap)
 
 -- __unique:__ @toCycle_b_callback_Aux@
 foreign import ccall safe "wrapper" hs_bindgen_de4eb1352549bb6f_base ::
-     (BG.Ptr BG.Void -> BG.CFloat -> IO ())
-  -> IO (BG.FunPtr (BG.Ptr BG.Void -> BG.CFloat -> IO ()))
+     (BG.Ptr () -> BG.CFloat -> IO ())
+  -> IO (BG.FunPtr (BG.Ptr () -> BG.CFloat -> IO ()))
 
 -- __unique:__ @toCycle_b_callback_Aux@
 hs_bindgen_de4eb1352549bb6f ::
@@ -27,8 +27,8 @@ hs_bindgen_de4eb1352549bb6f =
 
 -- __unique:__ @fromCycle_b_callback_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_94e56c76f3a3c6d1_base ::
-     BG.FunPtr (BG.Ptr BG.Void -> BG.CFloat -> IO ())
-  -> BG.Ptr BG.Void -> BG.CFloat -> IO ()
+     BG.FunPtr (BG.Ptr () -> BG.CFloat -> IO ())
+  -> BG.Ptr () -> BG.CFloat -> IO ()
 
 -- __unique:__ @fromCycle_b_callback_Aux@
 hs_bindgen_94e56c76f3a3c6d1 ::

@@ -27,7 +27,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarycyclesboot_files_BootFiles.A_get_a_new@
 foreign import ccall unsafe "hs_bindgen_3e550c71085e10ec" hs_bindgen_3e550c71085e10ec_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_librarycyclesboot_files_BootFiles.A_get_a_new@
 hs_bindgen_3e550c71085e10ec :: IO (BG.FunPtr (A_enum -> IO (BG.Ptr A)))
