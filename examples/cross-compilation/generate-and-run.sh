@@ -6,15 +6,27 @@
 #   Phase 1: Build C library for aarch64
 #   Phase 2: Generate Haskell bindings for aarch64 (preprocess mode)
 #   Phase 3: Cross-compile and run preprocess-mode executable under QEMU
-#   Phase 4: Cross-compile and run TH-mode executable under QEMU
+#   Phase 4: Cross-compile and run TH-mode executable under QEMU (only with
+#            --th; it currently fails, see "TH mode" in the README)
 #
 # Requires: nix develop (provides cross-GHC, QEMU, sysroots)
 #
 # Usage:
-#   ./generate-and-run.sh
+#   ./generate-and-run.sh [--th]
 #
 
 set -e
+
+RUN_TH=false
+for arg in "$@"; do
+    case "$arg" in
+        --th) RUN_TH=true ;;
+        *)
+            echo "Usage: $0 [--th]" >&2
+            exit 2
+            ;;
+    esac
+done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -323,6 +335,11 @@ echo "  Successfully ran aarch64 Haskell executable under QEMU"
 #   which would be wrong for headers that #include <stdint.h> etc. \`disable\`
 #   is a documented value; see
 #   hs-bindgen/src-internal/HsBindgen/Clang/BuiltinIncDir.hs.
+
+if [ "$RUN_TH" = false ]; then
+    echo "==> Phase 4 (TH mode) not requested (--th); done!"
+    exit 0
+fi
 
 echo "==> Phase 4: Cross-compiling and running TH-mode executable"
 

@@ -655,10 +655,11 @@ would be architecturally wrong if the header started using `<stdint.h>` etc.
 ### Working example
 
 The [cross-compilation example][example:cross-compilation] ships both modes
-side-by-side. Phase 4 of `generate-and-run.sh` cross-builds and runs the TH
-executable under QEMU; on success the output reports the target struct sizes
+side-by-side. Phase 4 of `generate-and-run.sh --th` cross-builds and runs the
+TH executable under QEMU; on success the output reports the target struct sizes
 from the TH splice next to the same values measured by `hsc2hs`, and the two
-columns match.
+columns match. Phase 4 does not currently build; "TH mode" in the example's
+README says why.
 
 ### Troubleshooting
 
