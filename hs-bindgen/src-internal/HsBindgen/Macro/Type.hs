@@ -23,8 +23,9 @@ import HsBindgen.Imports
 
 -- | Types for parsing and typechecking macros
 --
--- Initially, we store the 'ParsedMacro' in the AST. The 'ParsedMacro'
--- is parameterized by an annotation:
+-- Initially, we store the 'ParsedMacro' in the AST. Macros may reference other
+-- declarations by name, and these references are annotated. The 'ParsedMacro'
+-- is parameterized by that annotation type:
 --
 -- 1. After parse, the annotation is @()@ (see 'Macro.Unresolved').
 --
@@ -50,8 +51,8 @@ class (
   , forall var. (Show var, Eq var) => ValidTypecheckedValue l var
   ) => HasTypes (l :: Star) where
 
-  -- | Parsed (not yet typechecked) macro. Parameterized by the
-  --   annotation type.
+  -- | Parsed (not yet typechecked) macro. Parameterized by the reference
+  -- annotation type.
   type Parsed l :: Star -> Star
 
   -- | Typechecked type macro. Parameterized by the variable type.

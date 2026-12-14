@@ -53,6 +53,10 @@ data Lang (l :: Star) = Lang {
          Runtime.Macro.Raw (Token SourcePath TokenSpelling)
       -> Either MacroParseError (Unresolved l)
 
+    -- | Resolve names in a single macro
+    --
+    -- Macro resolution checks that each name in a macro references a
+    -- declaration that is in scope.
   , resolve ::
          Set C.DeclId
          -- ^ Set of declaration IDs in scope.
