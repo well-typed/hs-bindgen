@@ -29,6 +29,8 @@
 
 [is-1968]: https://github.com/well-typed/hs-bindgen/issues/1968
 
+* Remove the re-export of `Void` from `HsBindgen.Runtime.Support`.
+
 ### New features
 
 * `HsBindgen.Runtime.CEnum` exports `showsWrapped` and `readPrecWrapped`,

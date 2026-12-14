@@ -95,7 +95,6 @@ module HsBindgen.Runtime.Support (
   , Complex
 
     -- C types
-  , Void
   , Int8,  Int16,  Int32,  Int64
   , Word8, Word16, Word32, Word64
   , CChar(CChar), CSChar(CSChar), CUChar(CUChar)
@@ -118,7 +117,6 @@ import Data.Ix (Ix)
 import Data.List.NonEmpty (NonEmpty ((:|)), singleton)
 import Data.Primitive.Types (Prim (alignment#, indexByteArray#, indexOffAddr#, readByteArray#, readOffAddr#, sizeOf#, writeByteArray#, writeOffAddr#))
 import Data.Proxy (Proxy (Proxy))
-import Data.Void (Void)
 import Data.Word (Word16, Word32, Word64, Word8)
 import Foreign (Storable (alignment, peek, peekByteOff, poke, pokeByteOff, sizeOf),
                 castFunPtr)
