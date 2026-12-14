@@ -6,6 +6,9 @@ module HsBindgen.Frontend.Pass.MangleNames.IsPass (
   , NewtypeNames(..)
   , AuxNames(..)
   , auxIdentifier
+  , TypedefNewtype(..)
+  , typedefNewtypeIdent
+  , typedefNewtypeType
   , IndirectFieldNames(..)
     -- * Trace messages
   , MangleNamesMsg(..)
@@ -134,6 +137,25 @@ auxIdentifier typedef names = Hs.Identifier{
       baseModule = typedef.baseModule
     , name       = Hs.demoteNs names.typeConstr
     }
+
+-- | The newtype of a typedef, or its auxiliary newtype
+data TypedefNewtype =
+    -- | The newtype of the typedef itself
+    NewtypeOwn DeclIdPair
+    -- | The auxiliary newtype of a typedef of a pointer to a function type
+    -- (e.g., @F_Aux@ for @typedef void (*F)(T)@; see 'auxIdentifier')
+  | NewtypeAux Hs.Identifier
+  deriving stock (Show, Eq, Ord)
+
+typedefNewtypeIdent :: TypedefNewtype -> Hs.Identifier
+typedefNewtypeIdent = \case
+    NewtypeOwn pair  -> pair.hsIdent
+    NewtypeAux ident -> ident
+
+typedefNewtypeType :: TypedefNewtype -> Hs.Type
+typedefNewtypeType = \case
+    NewtypeOwn pair  -> Hs.TypRef pair
+    NewtypeAux ident -> Hs.TypAux ident
 
 -- | Names for Haskell code generation for indirect fields
 --

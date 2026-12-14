@@ -100,6 +100,7 @@ import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
 import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.Final (Final)
+import HsBindgen.Frontend.Pass.MangleNames.IsPass (typedefNewtypeIdent)
 import HsBindgen.Frontend.Predicate (findLibraryDir)
 import HsBindgen.Frontend.TranslationUnit qualified as C
 import HsBindgen.IR.C qualified as C
@@ -455,7 +456,7 @@ planLibrary config placement tu insts = do
             unitInstances = [
                 inst
               | inst@FunPtrInstance{head = HeadNewtype nt _} <- insts
-              , (funPtrNewtypeIdent nt).baseModule == base
+              , (typedefNewtypeIdent nt).baseModule == base
               ]
 
             squashedIn :: Map C.DeclId (RealPath, Hs.Name Hs.NsTypeConstr)

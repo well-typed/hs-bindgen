@@ -32,7 +32,9 @@ import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.FunPtrInstances.IsPass
 import HsBindgen.Frontend.Pass.FunPtrInstances.IsPass.Msg
-import HsBindgen.Frontend.Pass.MangleNames.IsPass (AuxNames (..), auxIdentifier)
+import HsBindgen.Frontend.Pass.MangleNames.IsPass (AuxNames (..),
+                                                   TypedefNewtype (..),
+                                                   auxIdentifier)
 import HsBindgen.Frontend.Pass.Select.IsPass
 import HsBindgen.Frontend.Pass.TranslateTypes.Error (FunPositionError)
 import HsBindgen.Frontend.Pass.TranslateTypes.FFIType qualified as FFIType
@@ -156,7 +158,7 @@ processImplicitField field =
 processTypedef :: C.Decl l Select -> C.Typedef Select -> M l ()
 processTypedef decl typedef = case typedef.typ of
     C.TypedefFun sig _hs ->
-      processOwn (HeadNewtype (NewtypeTypedef decl.id) typedef.ann) sig
+      processOwn (HeadNewtype (NewtypeOwn decl.id) typedef.ann) sig
     C.TypedefFunIndirect _indirections sig _insts (auxNames, _auxTypes) ->
       processOwn
         (HeadNewtype
@@ -206,9 +208,10 @@ processFunType ::
   -> C.TypeFunSig Select
   -> M l ()
 processFunType hd loc sig = do
-    db <- asks (.db)
+    db        <- asks (.db)
+    useTarget <- askUseTarget
     let funType :: FunType
-        funType = translateFunType (`DeclDB.useTarget` db) sig
+        funType = translateFunType useTarget sig
 
         key :: Hs.Type
         key = funTypeHs funType
@@ -277,8 +280,9 @@ classifyCached loc key funType = do
 
 classify :: FunTypeLocation -> FunType -> M l (Maybe (FunSig FunPtrArg FunPtrRes))
 classify loc funType = do
-    args <- zipWithM classifyArg [1..] funType.args
-    res  <- classifyRes funType.res
+    useTarget <- askUseTarget
+    args <- zipWithM (classifyArg useTarget) [1..] funType.args
+    res  <- classifyRes useTarget funType.res
     case collectLefts FunSig{args = args, res = res} of
       Left errs -> do
         addMessage $ FunPtrInstancesPositionErrors loc errs
@@ -291,14 +295,14 @@ classify loc funType = do
           pure $ Just sigDirect
   where
     classifyArg ::
-         Int
+         Translation.UseTarget
+      -> Int
       -> TranslatedTypeFunArg Select
       -> M l (Either FunPositionError (Either FunPosition FunPtrArg))
-    classifyArg i arg = do
-        db <- asks (.db)
+    classifyArg useTarget i arg =
         fmap direct <$>
           classified loc pos
-            (classifyArgPassingMethod (`DeclDB.useTarget` db) pos arg.c.typ arg.hs)
+            (classifyArgPassingMethod useTarget pos arg.c.typ arg.hs)
       where
         pos :: FunPosition
         pos = argPosition i
@@ -309,19 +313,23 @@ classify loc funType = do
           PassSerialized{} -> Left pos
 
     classifyRes ::
-         TranslatedTypes Select
+         Translation.UseTarget
+      -> TranslatedTypes Select
       -> M l (Either FunPositionError (Either FunPosition FunPtrRes))
-    classifyRes res = do
-        db <- asks (.db)
+    classifyRes useTarget res =
         fmap direct <$>
           classified loc FunPositionRes
-            (classifyResPassingMethod (`DeclDB.useTarget` db) res.c res.hs)
+            (classifyResPassingMethod useTarget res.c res.hs)
       where
         direct :: ResPassingMethod Select -> Either FunPosition FunPtrRes
         direct = \case
           PassResVoid                     -> Right FunPtrRes{hs = res.hs, ffi = Hs.FFIResIOUnit}
           PassResNonVoid (PassDirect t)   -> Right FunPtrRes{hs = res.hs, ffi = Hs.FFIResIO t}
           PassResNonVoid PassSerialized{} -> Left FunPositionRes
+
+-- | The declaration users of a declaration refer to (see 'Translation.UseTarget')
+askUseTarget :: M l Translation.UseTarget
+askUseTarget = asks $ \env -> (`DeclDB.useTarget` env.db)
 
 -- | Run a classification, reporting its messages
 classified ::

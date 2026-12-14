@@ -124,12 +124,12 @@ generateDeclarations' uniqueId baseModuleName sugars callbackCat insts decs =
 
     funPtrNewtypes :: FunPtrNewtypes
     funPtrNewtypes = Set.fromList [
-          funPtrNewtypeIdent nt
+          nt
         | FunPtrInstance{head = HeadNewtype nt _} <- insts
         ]
 
 -- | The newtypes with @ToFunPtr@ and @FromFunPtr@ instances
-type FunPtrNewtypes = Set Hs.Identifier
+type FunPtrNewtypes = Set TypedefNewtype
 
 {-------------------------------------------------------------------------------
   Declarations
@@ -155,18 +155,7 @@ generateDecs uniqueId baseModuleName sugars funPtrNewtypes decl =
       C.DeclUntaggedEnumConstant enumConst -> withCategory CType $
         untaggedEnumConstantDecs decl enumConst
       C.DeclTypedef typedef -> withCategory CType $
-        case typedef.typ of
-          C.TypedefFun _sig hs ->
-            typedefDecs sugars funPtrNewtypes (NewtypeTypedef decl.id)
-              (typedefOrigin decl typedef spec) (mkHaddocks decl)
-              typedef.names typedef.instances hs
-          C.TypedefFunIndirect _indirections _sig auxInsts (auxNames, auxTypes) ->
-            typedefFunTypeIndirectionDecs sugars funPtrNewtypes decl typedef
-              auxNames auxTypes auxInsts spec
-          C.TypedefOther typ ->
-            typedefDecs sugars funPtrNewtypes (NewtypeTypedef decl.id)
-              (typedefOrigin decl typedef spec) (mkHaddocks decl)
-              typedef.names typedef.instances typ.hs
+        typedefDecs sugars funPtrNewtypes decl typedef spec
       C.DeclOpaque opaque -> withCategory CType $
         opaqueDecs decl spec opaque
       C.DeclFunction function ->
@@ -462,80 +451,8 @@ enumDecs sugars decl enum spec =
   Typedef
 -------------------------------------------------------------------------------}
 
-typedefOrigin ::
-     C.Decl l Final
-  -> C.Typedef Final
-  -> PrescriptiveDeclSpec
-  -> Origin.Decl Origin.Newtype
-typedefOrigin decl typedef spec = Origin.Decl{
-      info = decl.info
-    , id   = decl.id
-    , kind = Origin.Typedef typedef
-    , spec = spec
-    }
-
--- | Newtype for a typedef, or for the auxiliary type of a typedef
-typedefDecs ::
-     SugarInfos
-  -> FunPtrNewtypes
-  -> FunPtrNewtype      -- ^ The newtype to generate
-  -> Origin.Decl Origin.Newtype
-  -> Maybe HsDoc.Comment
-  -> NewtypeNames
-  -> Set Inst.TypeClass -- ^ Instances computed by @ResolveInstances@
-  -> Hs.Type            -- ^ The type the newtype wraps
-  -> [Hs.Decl l]
-typedefDecs sugars funPtrNewtypes self origin comment names annotation hsType =
-    aux newtypeDec
-  where
-    newtypeDec :: Hs.Newtype
-    newtypeDec =
-        Hs.newtypeDec sugars newtypeName newtypeConstr newtypeField Hs.NoOverride
-          origin comment insts
-      where
-        newtypeConstr :: Hs.Name Hs.NsConstr
-        newtypeConstr = names.dataConstr
-
-        newtypeField :: Hs.Field
-        newtypeField = Hs.Field {
-              name    = names.field
-            , typ     = hsType
-            , origin  = Origin.GeneratedField
-            , comment = Nothing
-            }
-
-    -- The @ToFunPtr@ and @FromFunPtr@ instances are decided by @FunPtrInstances@
-    insts :: Set Inst.TypeClass
-    insts
-      | hasFunPtrInstances =
-          annotation <> Set.fromList [Inst.FromFunPtr, Inst.ToFunPtr]
-      | otherwise =
-          annotation
-
-    newtypeName :: Hs.Name Hs.NsTypeConstr
-    newtypeName = Hs.assertNs (Proxy @Hs.NsTypeConstr) newtypeIdent.name
-
-    newtypeIdent :: Hs.Identifier
-    newtypeIdent = funPtrNewtypeIdent self
-
-    newtypeType :: Hs.Type
-    newtypeType = funPtrNewtypeType self
-
-    -- The instances themselves are generated at the end of the module
-    hasFunPtrInstances :: Bool
-    hasFunPtrInstances = newtypeIdent `Set.member` funPtrNewtypes
-
-    aux :: Hs.Newtype -> [Hs.Decl l]
-    aux nt =
-        Hs.DeclNewtype nt
-        : optDecls
-        ++ Hs.hasFieldCompatDecs newtypeType nt
-        ++ Hs.hasFieldPtrDecs newtypeType nt
-      where
-        optDecls :: [Hs.Decl l]
-        optDecls = Hs.deriveDecls Inst.supportedInstances.typedef nt.instances nt.name
-
--- | Typedef around function type indirection
+-- | The newtype of a typedef, and the auxiliary newtype of a typedef of a
+-- pointer to a function type
 --
 -- For example, given
 --
@@ -547,42 +464,100 @@ typedefDecs sugars funPtrNewtypes self origin comment names annotation hsType =
 -- > newtype F     = F (Ptr.FunPtr F_Aux)
 --
 -- so that @F_Aux@ can be given @ToFunPtr@/@FromFunPtr@ instances.
-typedefFunTypeIndirectionDecs ::
+typedefDecs ::
      SugarInfos
   -> FunPtrNewtypes
   -> C.Decl l Final
   -> C.Typedef Final
-  -> AuxNames
-  -> AuxTypes
-  -> Set Inst.TypeClass -- ^ Instances of the auxiliary newtype
   -> PrescriptiveDeclSpec
   -> [Hs.Decl l]
-typedefFunTypeIndirectionDecs
-  sugars funPtrNewtypes origDecl origTypedef auxNames auxTypes auxInsts origSpec =
-       typedefDecs sugars funPtrNewtypes
-         (NewtypeAux $ auxIdentifier origDecl.id.hsIdent auxNames) auxOrigin
-         (mkHaddocksAux origDecl) auxNames.newtypeNames auxInsts
-         auxTypes.funType
-    ++ typedefDecs sugars funPtrNewtypes (NewtypeTypedef origDecl.id)
-         (typedefOrigin origDecl origTypedef origSpec)
-         (mkHaddocks origDecl) origTypedef.names origTypedef.instances
-         auxTypes.mainType
+typedefDecs sugars funPtrNewtypes decl typedef spec = case typedef.typ of
+    C.TypedefFun _sig hs ->
+      own hs
+    C.TypedefFunIndirect _indirections _sig auxInsts (auxNames, auxTypes) ->
+         newtypeDecs
+           (NewtypeAux $ auxIdentifier decl.id.hsIdent auxNames)
+           auxNames.newtypeNames auxInsts auxTypes.funType
+      ++ own auxTypes.mainType
+    C.TypedefOther typ ->
+      own typ.hs
   where
-    auxOrigin :: Origin.Decl Origin.Newtype
-    auxOrigin = Origin.Decl{
-          info = origDecl.info
-        , id   = origDecl.id
-        , kind = Origin.Aux
-        , spec = auxSpec
-        }
+    own :: Hs.Type -> [Hs.Decl l]
+    own = newtypeDecs (NewtypeOwn decl.id) typedef.names typedef.instances
 
-    -- TODO <https://github.com/well-typed/hs-bindgen/issues/1379>
-    -- We should think about prescriptive binding specs for _Aux types.
-    auxSpec :: PrescriptiveDeclSpec
-    auxSpec = PrescriptiveDeclSpec{
-          cSpec  = Nothing
-        , hsSpec = Nothing
-        }
+    newtypeDecs ::
+         TypedefNewtype
+      -> NewtypeNames
+      -> Set Inst.TypeClass -- ^ Instances computed by @ResolveInstances@
+      -> Hs.Type            -- ^ The type the newtype wraps
+      -> [Hs.Decl l]
+    newtypeDecs self names annotation hsType =
+        Hs.DeclNewtype newtypeDec
+        : optDecls
+        ++ Hs.hasFieldCompatDecs newtypeType newtypeDec
+        ++ Hs.hasFieldPtrDecs newtypeType newtypeDec
+      where
+        newtypeDec :: Hs.Newtype
+        newtypeDec =
+            Hs.newtypeDec sugars newtypeName names.dataConstr newtypeField
+              Hs.NoOverride origin comment insts
+
+        newtypeField :: Hs.Field
+        newtypeField = Hs.Field {
+              name    = names.field
+            , typ     = hsType
+            , origin  = Origin.GeneratedField
+            , comment = Nothing
+            }
+
+        optDecls :: [Hs.Decl l]
+        optDecls =
+            Hs.deriveDecls Inst.supportedInstances.typedef
+              newtypeDec.instances newtypeDec.name
+
+        -- The @ToFunPtr@ and @FromFunPtr@ instances are decided by
+        -- @FunPtrInstances@, and generated at the end of the module
+        insts :: Set Inst.TypeClass
+        insts
+          | self `Set.member` funPtrNewtypes =
+              annotation <> Set.fromList [Inst.FromFunPtr, Inst.ToFunPtr]
+          | otherwise =
+              annotation
+
+        newtypeName :: Hs.Name Hs.NsTypeConstr
+        newtypeName =
+            Hs.assertNs (Proxy @Hs.NsTypeConstr) (typedefNewtypeIdent self).name
+
+        newtypeType :: Hs.Type
+        newtypeType = typedefNewtypeType self
+
+        origin :: Origin.Decl Origin.Newtype
+        comment :: Maybe HsDoc.Comment
+        (origin, comment) = case self of
+          NewtypeOwn{} -> (
+              Origin.Decl{
+                  info = decl.info
+                , id   = decl.id
+                , kind = Origin.Typedef typedef
+                , spec = spec
+                }
+            , mkHaddocks decl
+            )
+          NewtypeAux{} -> (
+              Origin.Decl{
+                  info = decl.info
+                , id   = decl.id
+                , kind = Origin.Aux
+                  -- TODO <https://github.com/well-typed/hs-bindgen/issues/1379>
+                  -- We should think about prescriptive binding specs for _Aux
+                  -- types.
+                , spec = PrescriptiveDeclSpec{
+                      cSpec  = Nothing
+                    , hsSpec = Nothing
+                    }
+                }
+            , mkHaddocksAux decl
+            )
 
 {-------------------------------------------------------------------------------
   Macros
