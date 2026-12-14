@@ -75,7 +75,7 @@ updateParseResult chosenNames result =
                 decl = C.Decl{
                     info      = success.decl.info
                   , id        = declId'
-                  , comment   = NoComment
+                  , comment   = CommentNotAttached
                   , enclosing = enclosing'
                   , kind      = declKind'
                   , ann       = NoAnn
@@ -191,7 +191,7 @@ instance UpdateUseSites C.Struct where
           , flam      = flam'
           , sizeof    = struct.sizeof
           , alignment = struct.alignment
-          , instances = NoInstances
+          , instances = InstancesNotResolved
           , ann       = NoAnn
           }
 
@@ -204,7 +204,7 @@ instance UpdateUseSites C.Union where
             fields    = fields'
           , sizeof    = union.sizeof
           , alignment = union.alignment
-          , instances = NoInstances
+          , instances = InstancesNotResolved
           , ann       = NoAnn
           }
 
@@ -213,7 +213,7 @@ instance UpdateUseSites C.Field where
 
 instance UpdateUseSites C.FieldInfo where
   updateUseSites info = pure C.FieldInfo{
-        comment = NoComment
+        comment = CommentNotAttached
       , name    = info.name
       , loc     = info.loc
       }
@@ -233,7 +233,7 @@ instance UpdateUseSites C.RegularField where
           , typ       = typ'
           , offset    = field.offset
           , width     = field.width
-          , instances = NoInstances
+          , instances = InstancesNotResolved
           , ann       = field.ann
           }
 
@@ -254,7 +254,7 @@ instance UpdateUseSites C.ImplicitField where
           , typRef    = typRef'
           , offset    = field.offset
           , indirect  = indirect'
-          , instances = NoInstances
+          , instances = InstancesNotResolved
           , ann       = NoAnn
           }
 
@@ -280,7 +280,7 @@ instance UpdateUseSites C.IndirectField where
           , offset = field.offset
           , width = Nothing
           , path = path'
-          , instances = NoInstances
+          , instances = InstancesNotResolved
           , ann = field.ann
           }
 
@@ -292,7 +292,7 @@ instance UpdateUseSites C.Typedef where
       reconstruct :: C.TypedefType FillUnnamedIds -> C.Typedef FillUnnamedIds
       reconstruct typedefType' = C.Typedef {
           typ = typedefType'
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann = typedef.ann
         }
 
@@ -303,7 +303,7 @@ instance UpdateUseSites C.Global where
       reconstruct :: C.Type FillUnnamedIds -> C.Global FillUnnamedIds
       reconstruct globalType' = C.Global {
           typ = globalType'
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann = global.ann
         }
 
@@ -322,7 +322,7 @@ instance UpdateUseSites C.Enum where
           , constants = enumConstants'
           , sizeof    = enum.sizeof
           , alignment = enum.alignment
-          , instances = NoInstances
+          , instances = InstancesNotResolved
           , ann       = enum.ann
           }
 

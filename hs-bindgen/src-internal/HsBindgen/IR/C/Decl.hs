@@ -310,14 +310,15 @@ data TypedefType (p :: Pass) =
 -- | Classify the type of a typedef
 classifyTypedef ::
      ( Types p ~ C.Type p
-     , Instances p ~ NoInstances
+     , Instances p ~ InstancesNotResolved
      , Ann "TypedefFun" p ~ NoAnn
      , Ann "TypedefFunIndirect" p ~ NoAnn
      )
   => C.Type p -> TypedefType p
 classifyTypedef ty = case C.splitOutermostFunType ty of
     Just ([]    , sig) -> TypedefFun sig NoAnn
-    Just (i : is, sig) -> TypedefFunIndirect (i :| is) sig NoInstances NoAnn
+    Just (i : is, sig) ->
+      TypedefFunIndirect (i :| is) sig InstancesNotResolved NoAnn
     Nothing            -> TypedefOther ty
 
 -- | The type of a typedef

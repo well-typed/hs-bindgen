@@ -379,7 +379,7 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
                 , C.enclosing = decl.enclosing
                 , C.kind      = C.DeclOpaque C.Opaque{
                                     size      = mSize
-                                  , instances = NoInstances
+                                  , instances = InstancesNotResolved
                                   }
                 , C.ann       = decl.ann
                 }
@@ -486,7 +486,7 @@ instance Resolve C.Struct l where
           , flam      = structFlam'
           , sizeof    = struct.sizeof
           , alignment = struct.alignment
-          , instances = NoInstances
+          , instances = InstancesNotResolved
           , ann       = struct.ann
           }
 
@@ -501,7 +501,7 @@ instance Resolve C.Union l where
           fields    = unionFields'
         , sizeof    = union.sizeof
         , alignment = union.alignment
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann       = union.ann
         }
 
@@ -522,7 +522,7 @@ instance Resolve C.RegularField l where
         , info      = coercePass field.info
         , offset    = field.offset
         , width     = field.width
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann       = field.ann
         }
 
@@ -541,7 +541,7 @@ instance Resolve C.ImplicitField l where
         , info      = coercePass field.info
         , offset    = field.offset
         , indirect  = indirect'
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann       = field.ann
         }
 
@@ -585,7 +585,7 @@ resolveIndirectField ctx field = do
       , offset    = field.offset
       , width     = field.width
       , path      = path'
-      , instances = NoInstances
+      , instances = InstancesNotResolved
       , ann       = field.ann
       }
 
@@ -599,7 +599,7 @@ instance Resolve C.Enum l where
         , constants = map coercePass enum.constants
         , sizeof    = enum.sizeof
         , alignment = enum.alignment
-        , instances = NoInstances
+        , instances = InstancesNotResolved
         , ann       = enum.ann
         }
 
@@ -625,7 +625,7 @@ instance Resolve C.Typedef l where
         -> C.Typedef ResolveBindingSpecs
       reconstruct typedefType' = C.Typedef {
             typ = typedefType'
-          , instances = NoInstances
+          , instances = InstancesNotResolved
           , ann = typedef.ann
           }
 
@@ -652,7 +652,7 @@ instance Resolve C.Global l where
       reconstruct :: C.Type ResolveBindingSpecs -> C.Global ResolveBindingSpecs
       reconstruct globalType' = C.Global{
             typ = globalType'
-          , instances = NoInstances
+          , instances = InstancesNotResolved
           , ann = global.ann
           }
 

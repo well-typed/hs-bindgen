@@ -12,7 +12,7 @@ module HsBindgen.IR.Pass.CommentDecl (
     -- * Coercion
   , CoercePassCommentDecl(..)
     -- * Defaults
-  , NoComment(..)
+  , CommentNotAttached(..)
   ) where
 
 import HsBindgen.Imports
@@ -31,11 +31,11 @@ class (
   -- | Type of comments attached to declarations
   --
   -- 1. Before 'HsBindgen.Frontend.Pass.EnrichComments.IsPass.EnrichComments',
-  --   this is 'NoComment'.
+  --   this is 'CommentNotAttached'.
   -- 2. After 'HsBindgen.Frontend.Pass.EnrichComments.IsPass.EnrichComments',
   --   this is @'Maybe' ('HsBindgen.IR.C.Decl.Comment' p)@.
   type CommentDecl p :: Star
-  type CommentDecl p = NoComment
+  type CommentDecl p = CommentNotAttached
 
 {-------------------------------------------------------------------------------
   Coercion
@@ -53,6 +53,6 @@ class CoercePassCommentDecl (p :: Pass) (p' :: Pass) where
   Defaults
 -------------------------------------------------------------------------------}
 
--- | Comments cannot exist yet
-data NoComment = NoComment
+-- | Comments are not attached yet
+data CommentNotAttached = CommentNotAttached
   deriving stock (Eq, Ord, Show)

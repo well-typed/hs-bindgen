@@ -82,7 +82,7 @@ instance PassCommentDecl ResolveInstances where
 -- the future, we implement instances with constraints, this data type has to
 -- be generalized accordingly.
 instance PassInstances ResolveInstances where
-  -- This change from 'NoInstances' (which is the default) to @Set
+  -- This change from 'InstancesNotResolved' (which is the default) to @Set
   -- 'Inst.TypeClass'@ defines this pass.
   type Instances ResolveInstances = Set Inst.TypeClass
 
