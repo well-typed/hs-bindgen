@@ -50,32 +50,23 @@ module HsBindgen.Library (
   , planLibrary
   ) where
 
+import Data.Foldable (toList)
 import Data.List.NonEmpty (NonEmpty)
 import Data.List.NonEmpty qualified as NonEmpty
-import Data.Map.Strict (Map)
-import Data.Map.Strict qualified as Map
-import Data.Maybe (fromMaybe, mapMaybe)
+import Data.Maybe (catMaybes)
 import Data.Set (Set)
 import Data.Set qualified as Set
 
-import Clang.HighLevel.Types (singleLocPath)
-import Clang.Paths (RealPath)
-
 import HsBindgen.Backend.Category (ByCategory (..), Category (..), Choice (..),
                                    TermCategory (..))
-import HsBindgen.Backend.Hs.Translation (callbackCategory, declCategories)
-import HsBindgen.Backend.Plan (findSourcePeers)
+import HsBindgen.Backend.Hs.Translation (declCategories)
+import HsBindgen.Backend.Plan (BindingPlan (..), planBindings)
 import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.Config.Prelims (BaseModuleName (..), fromBaseModuleName)
-import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.Final (Final)
-import HsBindgen.Frontend.Pass.MangleNames.IsPass (TypedefNewtype (..))
 import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.TranslationUnit qualified as C
-import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.FunPtrInstance
-import HsBindgen.IR.Hs qualified as Hs
-import HsBindgen.IR.Translation (DeclIdPair (..))
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Output
 
@@ -132,104 +123,36 @@ planLibrary ::
   -> [FunPtrInstance] -- ^ In output order
   -> Either PlanError (Plan l)
 planLibrary config placement tu insts = do
-    -- 1. The active declarations, in output order
-    --
-    -- A vendor declaration is active when the selection keeps it and no
-    -- external binding specification covers it.
-    let activeDecls :: [C.Decl l Final]
-        activeDecls =
-          DeclDB.active (DeclDB.outputOrder tu.includeGraph) tu.db
+    let plans = planBindings config.categoryChoice placement tu insts
 
-    -- 2. The SOURCE imports between the types modules of each import cycle
-    let sourcePeers :: Map BaseModuleName (Set BaseModuleName)
-        sourcePeers = findSourcePeers tu.db activeDecls
-
-    -- 3. One unit per library header and one for the vendor declarations,
-    -- without the units that write no file
-    let declsByUnit :: Map (Unit Library) [C.Decl l Final]
-        declsByUnit = Map.map reverse $ Map.fromListWith (++)
-                    [ (unitOf placement decl.info, [decl])
-                    | decl <- activeDecls
-                    ]
-
-        -- 'DeclDB.getOmitted' gives a typedef squashed into an omitted
-        -- declaration the header of that declaration, which decides the unit.
-        -- The entry keeps the header that declares the typedef, unless the
-        -- typedef is in no header.
-        omittedByHeader :: Map RealPath (Map C.DeclId RealPath)
-        omittedByHeader = Map.fromListWith Map.union [
-            (header, Map.singleton declId ownHeader)
-          | (declId, header) <- Map.toList (DeclDB.getOmitted tu.db)
-          , let ownHeader = fromMaybe header (declaringHeader declId)
-          ]
-
-        declaringHeader :: C.DeclId -> Maybe RealPath
-        declaringHeader declId = do
-          locs <- DeclDB.lookupLoc declId tu.db
-          C.declPathRealPath (singleLocPath (C.declLocsMin locs))
-
-        planUnit :: Unit Library -> BaseModuleName -> Maybe (UnitPlan l)
-        planUnit unit base = do
+        planUnit :: Unit Library -> BindingPlan l -> Maybe (UnitPlan l)
+        planUnit unit plan = do
             outputs <- NonEmpty.nonEmpty $
               unitOutputs
                 config.bindingSpecFormat
-                base
+                plan.baseModule
                 unit
-                unitSourcePeers
+                plan.sourcePeers
                 categories
-                squashedIn
+                plan.squashedIn
             pure UnitPlan {
-                baseModule   = base
-              , unit         = unit
-              , decls        = unitDecls
-              , instances    = unitInstances
-              , squashedIn   = squashedIn
-              , omitted      = unitOmitted
-              , sourcePeers  = unitSourcePeers
-              , categories   = categories
-              , outputs      = outputs
+                unit     = unit
+              , bindings = plan
+              , outputs  = outputs
               }
           where
-            unitDecls :: [C.Decl l Final]
-            unitDecls = Map.findWithDefault [] unit declsByUnit
-
-            -- A newtype is defined in the unit of the base module that its
-            -- identifier names
-            unitInstances :: [FunPtrInstance]
-            unitInstances = [
-                inst
-              | inst@FunPtrInstance{head = HeadNewtype nt _} <- insts
-              , (Hs.typeRefIdent nt.ref).baseModule == base
-              ]
-
-            squashedIn :: Map C.DeclId (RealPath, Hs.Name Hs.NsTypeConstr)
-            squashedIn =
-              DeclDB.getSquashed tu.db $
-                Set.fromList (map (.id.declId) unitDecls)
-
-            unitOmitted :: Map C.DeclId RealPath
-            unitOmitted = case unit of
-              LibraryUnit header ->
-                Map.findWithDefault Map.empty header omittedByHeader
-              VendorUnit ->
-                Map.empty
-
-            unitSourcePeers :: Set BaseModuleName
-            unitSourcePeers = Map.findWithDefault Set.empty base sourcePeers
-
             categories :: Set Category
-            categories = Set.filter (categoryIncluded config.categoryChoice)
-                       $ foldMap declCategories unitDecls
+            categories = Set.filter (categoryIncluded plan.categoryChoice)
+                       $ foldMap declCategories plan.decls
                       <> Set.fromList [
-                             callbackCategory unitSourcePeers
-                           | not (null unitInstances)
+                             plan.callbackCategory
+                           | not (null plan.instances)
                            ]
 
         units :: [UnitPlan l]
-        units = case baseModules placement of
-          LibraryUnits bases -> mapMaybe (uncurry planUnit) (Map.toList bases)
+        units = catMaybes (toList (mapWithUnit planUnit plans))
 
-    -- 4. The global callback module, written when a raw function type needs
+    -- The global callback module, written when a raw function type needs
     -- callback instances
     let globalCallback :: Maybe (Hs.ModuleName, NonEmpty FunPtrInstance)
         globalCallback = do
@@ -247,7 +170,7 @@ planLibrary config placement tu insts = do
           , globalCallback = globalCallback
           }
 
-    -- 5. No two units with the same base module, and no two files with the
+    -- No two units with the same base module, and no two files with the
     -- same path
     checkModuleNames units
     checkOutputPaths (planOutputs plan)

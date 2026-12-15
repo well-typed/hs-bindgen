@@ -40,6 +40,7 @@ import HsBindgen.Backend.HsModule.Translation (translateModuleMultiple,
                                                withModuleDoc)
 import HsBindgen.Backend.HsModule.Translation.Doxygen (computeExportTags,
                                                        resolveExports)
+import HsBindgen.Backend.Plan (BindingPlan (..))
 import HsBindgen.Backend.SHs.Simplify (simplifySHs)
 import HsBindgen.Backend.SHs.Translation qualified as SHs
 import HsBindgen.BindingSpec.Gen qualified as BindingSpec
@@ -258,18 +259,18 @@ runLibrary
     generate includeDirs placement tuFinal sugars plan = do
         -- Inform the user when cycles are present and boot files will be
         -- generated for the affected modules.
-        unless (all (Set.null . (.sourcePeers)) plan.units) $
+        unless (all (Set.null . (.bindings.sourcePeers)) plan.units) $
           traceWith tracer $ withCallStack LibraryAutoBootFiles
 
         -- Report what the vendor module holds: the count at the default
         -- verbosity, the declarations at a lower level.
         sequence_
           [ do traceWith tracer $ withCallStack $
-                 LibraryVendorModule unitPlan.baseModule (length decls)
+                 LibraryVendorModule unitPlan.bindings.baseModule (length decls)
                traceWith tracer $ withCallStack $
-                 LibraryVendorDecls unitPlan.baseModule (fmap (.id.declId) decls)
+                 LibraryVendorDecls unitPlan.bindings.baseModule (fmap (.id.declId) decls)
           | unitPlan@Output.UnitPlan{unit = VendorUnit} <- plan.units
-          , Just decls <- [NonEmpty.nonEmpty unitPlan.decls]
+          , Just decls <- [NonEmpty.nonEmpty unitPlan.bindings.decls]
           ]
 
         -- Trace the headers whose units write nothing.
@@ -298,15 +299,15 @@ runLibrary
                  Output.UnitPlan l -> [HsAST.Decl l] -> Maybe ByteString
             encodeBindingSpec unitPlan ctypeDecls = do
               (format, parseMeta) <- mSpecInputs
-              guard $ not (null ctypeDecls && Map.null unitPlan.squashedIn)
+              guard $ not (null ctypeDecls && Map.null unitPlan.bindings.squashedIn)
               pure $ BindingSpec.genBindingSpec
                 format
-                (fromBaseModuleName unitPlan.baseModule (Just CType))
+                (fromBaseModuleName unitPlan.bindings.baseModule (Just CType))
                 tuFinal.includeGraph
                 tuFinal.db
                 (specHeaders parseMeta.getMainHeaders)
-                (Map.toList unitPlan.omitted)
-                (Map.toList unitPlan.squashedIn)
+                (Map.toList unitPlan.bindings.omitted)
+                (Map.toList unitPlan.bindings.squashedIn)
                 ctypeDecls
 
             specHeaders :: GetMainHeaders -> GetMainHeaders
@@ -358,7 +359,7 @@ runLibrary
                 units          = unitOutputs
               , modules        = [
                     moduleHeaders includeDirs tuFinal.db
-                      unitPlan.baseModule unitPlan.decls
+                      unitPlan.bindings.baseModule unitPlan.bindings.decls
                   | unitPlan <- plan.units
                   ]
               , globalCallback = globalCallbackFile
@@ -404,27 +405,27 @@ runLibrary
         hsDecls =
           Hs.generateDeclarations
             config.backend.uniqueId
-            unitPlan.baseModule
+            unitPlan.bindings.baseModule
             sugars
-            unitPlan.sourcePeers
-            unitPlan.instances
-            unitPlan.decls
+            unitPlan.bindings.callbackCategory
+            unitPlan.bindings.instances
+            unitPlan.bindings.decls
 
         filteredDecls =
           applyBindingCategoryChoice config.backend.categoryChoice hsDecls
 
         sHsDecls   = SHs.translateDecls
-          macroLang unitPlan.baseModule filteredDecls
+          macroLang unitPlan.bindings.baseModule filteredDecls
         finalDecls = simplifySHs sHsDecls
 
-        exportTags = computeExportTags doxygen unitPlan.decls
+        exportTags = computeExportTags doxygen unitPlan.bindings.decls
 
         modulesByCategory = documentVendorModule $ translateModuleMultiple
           fns
           mrc
           rootDirs
-          unitPlan.baseModule
-          unitPlan.sourcePeers
+          unitPlan.bindings.baseModule
+          unitPlan.bindings.sourcePeers
           (resolveExports exportTags)
           finalDecls
 
@@ -437,7 +438,7 @@ runLibrary
         -- The boot file of the types module of a unit in an import cycle,
         -- which the SOURCE imports of its peers read
         typesBoot = do
-          guard $ not (Set.null unitPlan.sourcePeers)
+          guard $ not (Set.null unitPlan.bindings.sourcePeers)
           translateHsBoot <$> view (lensForCategory CType) modulesByCategory
 
         renderedModules = fmap render <$> modulesByCategory

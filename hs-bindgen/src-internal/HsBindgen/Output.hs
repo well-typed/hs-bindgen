@@ -29,9 +29,9 @@ import Text.SimplePrettyPrint qualified as PP
 import Clang.Paths (RealPath, getRealPath)
 
 import HsBindgen.Backend.Category
+import HsBindgen.Backend.Plan
 import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.Config.Prelims
-import HsBindgen.Frontend.Pass.Final (Final)
 import HsBindgen.Frontend.Placement
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
@@ -53,45 +53,8 @@ data Plan l = Plan {
 
 -- | The plan for one unit (see the module header)
 data UnitPlan l = UnitPlan {
-      -- | The base module of the unit: the name of its family of modules, and
-      -- the scope in which its Haskell names must not clash
-      baseModule   :: BaseModuleName
-    , unit         :: Unit Library
-      -- | The active declarations of the unit, in output order
-    , decls        :: [C.Decl l Final]
-      -- | The @ToFunPtr@ and @FromFunPtr@ instances for the newtypes of the
-      -- unit ('HeadNewtype'), in output order
-    , instances    :: [FunPtrInstance]
-      -- | The typedefs squashed into a declaration of this unit, for the unit's
-      -- binding specification
-    , squashedIn   :: Map C.DeclId (RealPath, Hs.Name Hs.NsTypeConstr)
-      -- | The declarations of the header that a prescriptive binding
-      -- specification omits, each with the header that declares it, for the
-      -- unit's binding specification
-      --
-      -- The map also holds each typedef squashed into one of those omitted
-      -- declarations (see 'DeclDB.getOmitted'), with its own header. If the
-      -- prescriptive specification omits @struct S@ from @b.h@, and @a.h@ has
-      -- @typedef struct S S;@, both are in the map of @b.h@'s unit: @struct S@
-      -- with @b.h@, and the typedef with @a.h@. The unit's binding
-      -- specification has an @omit@ entry for each.
-      --
-      -- Empty for the unit of the vendor declarations. The placement knows only
-      -- the library headers with active declarations, so the plan cannot tell
-      -- the header of an omitted vendor declaration from a library header
-      -- without them.
-    , omitted      :: Map C.DeclId RealPath
-      -- | The base modules of the other units in this unit's import cycle that
-      -- its types refer to directly. Empty outside a cycle.
-      --
-      -- The types module imports the boot file of the types module of each of
-      -- them with a @{-\# SOURCE \#-}@ import. A unit with source peers is in
-      -- an import cycle, so its types module gets a boot file, and its
-      -- callback code goes to its callback module.
-    , sourcePeers  :: Set BaseModuleName
-      -- | The binding categories that get a module, after the user's category
-      -- choice
-    , categories   :: Set Category
+      unit         :: Unit Library
+    , bindings     :: BindingPlan l
       -- | Every file the unit writes (see 'unitOutputs')
     , outputs      :: NonEmpty OutputFile
     }
@@ -190,14 +153,14 @@ checkModuleNames units =
     case [ (u1, u2) | u1 : u2 : _ <- Map.elems byBaseModule ] of
       []           -> Right ()
       (u1, u2) : _ ->
-        Left $ ModuleNameCollision u1.baseModule
+        Left $ ModuleNameCollision u1.bindings.baseModule
           (u1.unit, u1.outputs)
           (u2.unit, u2.outputs)
   where
     byBaseModule :: Map BaseModuleName [UnitPlan l]
     byBaseModule = Map.map reverse
                  $ Map.fromListWith (++)
-                 [ (unitPlan.baseModule, [unitPlan])
+                 [ (unitPlan.bindings.baseModule, [unitPlan])
                  | unitPlan <- units
                  ]
 
