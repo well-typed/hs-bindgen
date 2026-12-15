@@ -30,12 +30,12 @@ import Text.SimplePrettyPrint (hsep, nest, string, text, vcat, ($$))
 
 import Clang.Paths (RealPath, getRealPath)
 
+import HsBindgen.Artefact.Bindings (vendorModuleDoc)
 import HsBindgen.ArtefactM (FileContent (..))
 import HsBindgen.Backend.Category (Category (..), TermCategory (..),
                                    lensForCategory, mapWithCategory_)
 import HsBindgen.Backend.Category.ApplyChoice (applyBindingCategoryChoice)
 import HsBindgen.Backend.Hs.AST qualified as HsAST
-import HsBindgen.Backend.Hs.Haddock.Documentation qualified as HsDoc
 import HsBindgen.Backend.Hs.Translation qualified as Hs
 import HsBindgen.Backend.Hs.Translation.ToFromFunPtr qualified as ToFromFunPtr
 import HsBindgen.Backend.HsBoot.Translation (translateHsBoot)
@@ -571,25 +571,3 @@ runLibrary
     categoryContent _    _   Nothing       = []
     categoryContent unit cat (Just source) =
         [(Library.UnitModule unit cat, StringContent source)]
-
--- | The Haddock of the vendor module (see "HsBindgen.Library")
---
--- Its declarations keep the usual Haddocks, as in single-header mode.
-vendorModuleDoc :: HsDoc.Comment
-vendorModuleDoc = mconcat [
-      HsDoc.title [
-          HsDoc.TextContent "Copies of declarations from outside the"
-        , HsDoc.monospace "--library"
-        , HsDoc.TextContent "directories"
-        ]
-    , HsDoc.paragraph [
-          HsDoc.TextContent
-            "The selection keeps them, usually because program slicing pulls in what the library uses."
-        ]
-    , HsDoc.paragraph [
-          HsDoc.TextContent
-            "To share them between libraries, generate their bindings once, and pass that binding specification with"
-        , HsDoc.monospace "--external-binding-spec"
-        , HsDoc.TextContent "to each library run."
-        ]
-    ]

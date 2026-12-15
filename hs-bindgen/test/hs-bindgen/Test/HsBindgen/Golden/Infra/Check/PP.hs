@@ -10,8 +10,7 @@ import System.FilePath ((</>))
 import Test.Tasty
 import Test.Tasty.HUnit (assertFailure)
 
-import HsBindgen (getBindingsMultiple)
-import HsBindgen hiding (getBindingsMultiple)
+import HsBindgen
 import HsBindgen.Backend.Category
 import HsBindgen.Config
 import HsBindgen.Config.Internal

@@ -101,6 +101,7 @@ library internal
     Data.Digraph
     HsBindgen
     HsBindgen.Artefact
+    HsBindgen.Artefact.Bindings
     HsBindgen.ArtefactM
     HsBindgen.Backend
     HsBindgen.Backend.Category
