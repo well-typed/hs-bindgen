@@ -333,6 +333,7 @@ library internal
     HsBindgen.Macro.UniqueExpansion.Types
     HsBindgen.NameHint
     HsBindgen.Orphans
+    HsBindgen.Output
     HsBindgen.Resolve
     HsBindgen.Test
     HsBindgen.Test.C

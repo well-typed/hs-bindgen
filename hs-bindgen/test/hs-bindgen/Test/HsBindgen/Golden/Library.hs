@@ -14,7 +14,7 @@ import HsBindgen.Frontend.Predicate
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.Language.Haskell qualified as Hs
-import HsBindgen.Library (PlanError (..))
+import HsBindgen.Output (PlanError (..))
 import HsBindgen.TraceMsg
 import HsBindgen.Util.Tracer (Level)
 

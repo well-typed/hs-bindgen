@@ -27,7 +27,7 @@ import Test.Tasty.HUnit (assertBool, assertFailure, testCase)
 
 import HsBindgen
 import HsBindgen.Imports
-import HsBindgen.Library (PlanError)
+import HsBindgen.Output (PlanError)
 
 import Test.Common.Util.AnsiDiff (ansidiff)
 import Test.Common.Util.Tasty.Golden

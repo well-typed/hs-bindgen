@@ -83,12 +83,12 @@ import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Translation
 import HsBindgen.Language.Haskell qualified as Hs
-import HsBindgen.Library (OutputFile (..), OutputOrigin (..), OutputRoot (..),
-                          PlanError)
 import HsBindgen.Library.Runner (GeneratedFile (..), LibraryResult (..),
                                  resultFiles, runLibrary)
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
+import HsBindgen.Output (OutputFile (..), OutputOrigin (..), OutputRoot (..),
+                         PlanError)
 import HsBindgen.TraceMsg
 import HsBindgen.Util.Tracer
 

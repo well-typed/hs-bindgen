@@ -11,7 +11,6 @@ module HsBindgen.Library.Runner (
   , LibraryUnitOutput(..)
   , GeneratedFile(..)
   , resultFiles
-  , LibraryMsg(..)
   ) where
 
 import Control.Monad (forM, guard, unless, when)
@@ -26,9 +25,6 @@ import Data.Maybe (maybeToList)
 import Data.Set qualified as Set
 import Optics.Core (over, view)
 import System.Directory (canonicalizePath)
-import Text.SimplePrettyPrint (hsep, nest, string, text, vcat, ($$))
-
-import Clang.Paths (RealPath, getRealPath)
 
 import HsBindgen.Artefact.Bindings (vendorModuleDoc)
 import HsBindgen.ArtefactM (FileContent (..))
@@ -54,7 +50,7 @@ import HsBindgen.Config.ClangArgs (ClangArgsConfig (..))
 import HsBindgen.Config.Internal (BackendConfig (..), BindgenConfig (..),
                                   BootConfig (..), FrontendConfig (..))
 import HsBindgen.Config.Prelims (BaseModuleName, ModuleRenderConfig,
-                                 baseModuleNameToString, fromBaseModuleName)
+                                 fromBaseModuleName)
 import HsBindgen.DryRun (ModuleHeaders, headerIncludeArgs, moduleHeaders)
 import HsBindgen.Frontend (FrontendArtefact (..), FrontendMsg (..),
                            ParseInfo (..))
@@ -76,87 +72,11 @@ import HsBindgen.IR.Translation (DeclIdPair (..))
 import HsBindgen.Library qualified as Library
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
+import HsBindgen.Output (LibraryMsg (..))
+import HsBindgen.Output qualified as Output
 import HsBindgen.Util.Tracer
 
 import Doxygen.Parser (Doxygen)
-
-{-------------------------------------------------------------------------------
-  Trace messages
--------------------------------------------------------------------------------}
-
--- | Trace messages emitted by the library runner.
-data LibraryMsg =
-    -- | A library header whose unit writes no file: the selection kept none of
-    -- its declarations, or they only have bindings in categories the user
-    -- excluded. Carries the base module of the unit.
-    LibraryEmptyUnit BaseModuleName RealPath
-    -- | Some types modules form an import cycle, so they get boot files.
-    -- Emitted once per @hs-bindgen@ run in library mode.
-  | LibraryAutoBootFiles
-    -- | The vendor module holds this many declarations (see
-    -- "HsBindgen.Library"). Emitted once per @hs-bindgen@ run in library
-    -- mode, when the module is written. Carries the base module of the vendor
-    -- unit.
-  | LibraryVendorModule BaseModuleName Int
-    -- | The declarations of the vendor module, at a lower level than
-    -- 'LibraryVendorModule', since there can be hundreds of them
-  | LibraryVendorDecls BaseModuleName (NonEmpty C.DeclId)
-    -- | The files the @hs-bindgen@ run writes differ from the files the plan
-    -- predicted.
-    -- Carries the planned paths and the written paths. This is a bug in
-    -- @hs-bindgen@: the plan decides output path collisions, so it must predict
-    -- the files that are written.
-  | LibraryOutputMismatch [FilePath] [FilePath]
-  deriving stock (Show)
-
-instance PrettyForTrace LibraryMsg where
-  prettyForTrace = \case
-    LibraryEmptyUnit base path -> hsep [
-        "Library module"
-      , string (baseModuleNameToString base)
-      , "for header"
-      , string (getRealPath path)
-      , "has no declarations after filtering"
-      ]
-    LibraryAutoBootFiles -> hsep [
-        "Some types modules form an import cycle."
-      , "Generating boot files for them automatically"
-      ]
-    LibraryVendorModule base count -> hsep [
-        "Library module"
-      , string (baseModuleNameToString base)
-      , "holds"
-      , string (show count)
-      , if count == 1 then "declaration" else "declarations"
-      , "from outside the --library directories"
-      ]
-    LibraryVendorDecls base declIds ->
-      hsep [
-          "Library module"
-        , string (baseModuleNameToString base)
-        , "holds:"
-        ]
-      $$ nest 2 (vcat (map (text . C.renderDeclId) (NonEmpty.toList declIds)))
-    LibraryOutputMismatch planned written ->
-      "The files written differ from the library plan"
-      $$ nest 2 (vcat [
-          title $$ nest 2 (vcat (map string paths))
-        | (title, paths) <- [
-              ("planned, not written:", planned List.\\ written)
-            , ("written, not planned:", written List.\\ planned)
-            ]
-        , not (null paths)
-        ])
-
-instance IsTrace Level LibraryMsg where
-  getDefaultLogLevel = \case
-    LibraryEmptyUnit{}              -> Notice
-    LibraryAutoBootFiles            -> Info
-    LibraryVendorModule{}           -> Notice
-    LibraryVendorDecls{}            -> Info
-    LibraryOutputMismatch{}         -> Bug
-  getSource = const HsBindgen
-  getTraceId = const "library"
 
 {-------------------------------------------------------------------------------
   Output
@@ -182,7 +102,7 @@ data LibraryUnitOutput = LibraryUnitOutput {
 
 -- | A planned output file paired with its rendered content
 data GeneratedFile = GeneratedFile {
-      file    :: Library.OutputFile
+      file    :: Output.OutputFile
     , content :: FileContent
     }
 
@@ -219,7 +139,7 @@ runLibrary ::
   -> ModuleRenderConfig
   -> NonEmpty FilePath
   -> Maybe Format
-  -> IO (Either Library.PlanError LibraryResult)
+  -> IO (Either Output.PlanError LibraryResult)
 runLibrary
   tracer
   tracerFrontend
@@ -253,7 +173,7 @@ runLibrary
           forM_ sorted  $ traceWith tracer'
 
     case placeDecls (LibraryMode canonicalLibraryDirs) baseModule tuResolveBindingSpecs.db of
-      Left err        -> pure (Left (Library.PlacementFailed err))
+      Left err        -> pure (Left (Output.PlacementFailed err))
       Right placement -> do
         -- mangleNames with the placement.
         --
@@ -335,7 +255,7 @@ runLibrary
       -> Placement Library
       -> TranslationUnit l Final
       -> SugarInfos
-      -> Library.Plan l
+      -> Output.Plan l
       -> IO LibraryResult
     generate includeDirs placement tuFinal sugars plan = do
         -- Inform the user when cycles are present and boot files will be
@@ -350,7 +270,7 @@ runLibrary
                  LibraryVendorModule unitPlan.baseModule (length decls)
                traceWith tracer $ withCallStack $
                  LibraryVendorDecls unitPlan.baseModule (fmap (.id.declId) decls)
-          | unitPlan@Library.UnitPlan{unit = VendorUnit} <- plan.units
+          | unitPlan@Output.UnitPlan{unit = VendorUnit} <- plan.units
           , Just decls <- [NonEmpty.nonEmpty unitPlan.decls]
           ]
 
@@ -377,7 +297,7 @@ runLibrary
             -- it has at least one CType declaration or squashed typedef;
             -- omitted types alone do not get one.
             encodeBindingSpec ::
-                 Library.UnitPlan l -> [HsAST.Decl l] -> Maybe ByteString
+                 Output.UnitPlan l -> [HsAST.Decl l] -> Maybe ByteString
             encodeBindingSpec unitPlan ctypeDecls = do
               (format, parseMeta) <- mSpecInputs
               guard $ not (null ctypeDecls && Map.null unitPlan.squashedIn)
@@ -410,7 +330,7 @@ runLibrary
         let globalCallbackFile :: Maybe GeneratedFile
             globalCallbackFile = do
               (_callbackModName, callbackInsts) <- plan.globalCallback
-              outputFile <- Library.globalCallbackOutput plan
+              outputFile <- Output.globalCallbackOutput plan
               let -- Put the callback declarations in the CCallback slot
                   -- so they land in a Callback sub-module.
                   globalCallbackDecls =
@@ -450,7 +370,7 @@ runLibrary
         -- the files the @hs-bindgen@ run generates. Compare the generated file
         -- paths with the planned ones.
         let plannedPaths = List.sort
-              [ file.path | file <- Library.planOutputs plan ]
+              [ file.path | file <- Output.planOutputs plan ]
             generatedPaths = List.sort
               [ gf.file.path | gf <- resultFiles result ]
 
@@ -467,7 +387,7 @@ runLibrary
     -- imports of its peers read. The binding specification comes from the
     -- unit's types, after the user's category choice.
     --
-    -- Each rendered output is paired with its planned 'Library.OutputFile' by
+    -- Each rendered output is paired with its planned 'Output.OutputFile' by
     -- matching origin keys. A planned file whose origin has no content is
     -- dropped; 'generate' detects this through the mismatch check. Content
     -- whose origin has no planned file is silently discarded.
@@ -476,9 +396,9 @@ runLibrary
       -> [C.RootDirective C.HashIncludeArg]
       -> Doxygen
       -> SugarInfos
-      -> (Library.UnitPlan l -> [HsAST.Decl l] -> Maybe ByteString)
+      -> (Output.UnitPlan l -> [HsAST.Decl l] -> Maybe ByteString)
          -- ^ Encode the binding specification of a unit, given its types
-      -> Library.UnitPlan l
+      -> Output.UnitPlan l
       -> LibraryUnitOutput
     processUnit
       macroLang rootDirs doxygen sugars encodeBindingSpec unitPlan =
@@ -531,16 +451,16 @@ runLibrary
         -- Build a map from each output origin to its rendered content.
         -- Module files come from the rendered categories. The boot file comes
         -- from the types module, and binding spec files from the encoding.
-        contentByOrigin :: Map.Map Library.OutputOrigin FileContent
+        contentByOrigin :: Map.Map Output.OutputOrigin FileContent
         contentByOrigin = Map.fromList $ concat $
             Foldable.toList (mapWithCategory_ (categoryContent unitPlan.unit) renderedModules)
-            ++ [ [ ( Library.UnitBootFile unitPlan.unit
+            ++ [ [ ( Output.UnitBootFile unitPlan.unit
                    , StringContent (renderHsBoot hsBoot)
                    )
                  ]
                | Just hsBoot <- [typesBoot]
                ]
-            ++ [ [ ( Library.BindingSpecFile unitPlan.unit
+            ++ [ [ ( Output.BindingSpecFile unitPlan.unit
                    , ByteStringContent bs
                    )
                  ]
@@ -566,7 +486,7 @@ runLibrary
          Unit Library
       -> Category
       -> Maybe String
-      -> [(Library.OutputOrigin, FileContent)]
+      -> [(Output.OutputOrigin, FileContent)]
     categoryContent _    _   Nothing       = []
     categoryContent unit cat (Just source) =
-        [(Library.UnitModule unit cat, StringContent source)]
+        [(Output.UnitModule unit cat, StringContent source)]

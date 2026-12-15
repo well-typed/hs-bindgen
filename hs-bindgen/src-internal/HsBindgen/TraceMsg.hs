@@ -43,7 +43,7 @@ import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass (ResolveBindingSpecsMs
 import HsBindgen.Frontend.Pass.Select.IsPass (SelectMsg (..))
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
-import HsBindgen.Library.Runner (LibraryMsg (..))
+import HsBindgen.Output (LibraryMsg (..))
 import HsBindgen.Resolve (ResolveHeaderMsg (..))
 import HsBindgen.Util.Tracer
 
