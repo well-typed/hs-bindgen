@@ -61,15 +61,12 @@ data Type =
     -- "HsBindgen.Frontend.Pass.ResolveInstances" looks up its instances by the
     -- t'HsBindgen.IR.C.DeclId', and the backend prints the 'Hs.Identifier'.
   | TypRef DeclIdPair
-    -- | An auxiliary type generated for a declaration, which has no
-    -- t'HsBindgen.IR.C.DeclId' of its own: the newtype of the function type of
-    -- a typedef (e.g., @F_Aux@ for @typedef void (*F)(int)@), or the struct
-    -- without its flexible array member (e.g., @S_Aux@)
+    -- | A reference to an auxiliary type, by identifier: it has no
+    -- t'HsBindgen.IR.C.DeclId' of its own
     --
-    -- In the types the frontend translates, it occurs only directly under
-    -- 'FunPtr' or 'Block' (in the type of a typedef of a pointer to a function
-    -- type), so instance resolution never looks it up. The backend also uses
-    -- it for the auxiliary type itself, e.g., in its instance heads.
+    -- The auxiliary newtype of a typedef
+    -- ('HsBindgen.Frontend.Pass.MangleNames.IsPass.NewtypeAux'), or the struct
+    -- without its flexible array member ('WithFlam').
   | TypAux Hs.Identifier
   | ConstArray Natural Type
   | IncompleteArray Type

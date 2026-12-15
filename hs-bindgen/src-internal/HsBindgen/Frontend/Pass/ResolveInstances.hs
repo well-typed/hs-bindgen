@@ -117,7 +117,9 @@ lookupRef lookupUse ref = case lookupUse ref.cName of
     failWith :: RefError -> M a
     failWith = Left . ResolveInstancesError ref.hsIdent
 
--- | An auxiliary type is never contained by value (see 'Hs.TypAux')
+-- | The frontend generates a reference to an auxiliary type only under
+-- 'Hs.FunPtr' or 'Hs.Block' (in a typedef of a pointer to a function type),
+-- never by value
 lookupAux :: Hs.Identifier -> M (Set Inst.TypeClass)
 lookupAux ident = Left $ ResolveInstancesError ident RefAux
 
