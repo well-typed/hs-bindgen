@@ -1,8 +1,8 @@
--- | A declaration identifier paired with its Haskell identifier
+-- | Declaration identifiers from name mangling on
 --
--- Below "HsBindgen.IR.Hs.Type", whose references carry a 'DeclIdPair'. From
--- outside the @HsBindgen.IR@ hierarchy, use "HsBindgen.IR.Translation", which
--- re-exports it.
+-- This module should only be used within the @HsBindgen.IR@ hierarchy. From
+-- outside the @HsBindgen.IR@ hierarchy, "HsBindgen.IR.Translation" should be
+-- used.
 --
 -- Intended for unqualified import.
 module HsBindgen.IR.DeclIdPair (
@@ -12,13 +12,9 @@ module HsBindgen.IR.DeclIdPair (
 import HsBindgen.IR.C.Naming qualified as C
 import HsBindgen.IR.Hs.Naming qualified as Hs
 
--- | A t'C.DeclId' paired with its Haskell identifier: its Haskell name, and the
--- base module that defines it
---
--- Only a declaration without an external binding has one. A declaration that
--- an external binding replaces gets no Haskell name in this @hs-bindgen@ run:
--- a reference to it holds the binding instead
--- ('HsBindgen.IR.Pass.ExtBinding.RefExt').
+-- | The identifier of a declaration from
+-- 'HsBindgen.Frontend.Pass.MangleNames.IsPass.MangleNames' on, which assigns the
+-- Haskell identifier
 data DeclIdPair = DeclIdPair {
       cName   :: C.DeclId
     , hsIdent :: Hs.Identifier
