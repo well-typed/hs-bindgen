@@ -1,5 +1,6 @@
 module HsBindgen.Output (
-    Plan(..)
+    BindingOutput(..)
+  , Plan(..)
   , UnitPlan(..)
   , unitOutputs
   , categoryIncluded
@@ -39,6 +40,17 @@ import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.FunPtrInstance
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Util.Tracer
+
+-- | How to group bindings into modules and where to write them.
+data BindingOutput (m :: Mode) where
+  -- | Write a single module to the path supplied by the literate preprocessor.
+  LiterateFile  :: FilePath -> BindingOutput Single
+  -- | Combine all selected binding categories into a single module.
+  CombinedFile  :: FilePath -> Maybe FilePath -> BindingOutput Single
+  -- | Generate a separate module for each nonempty binding category.
+  CategoryFiles :: FilePath -> Maybe FilePath -> BindingOutput Single
+  -- | Split each library unit into category modules with an optional spec.
+  LibraryFiles  :: FilePath -> Maybe FilePath -> BindingOutput Library
 
 -- | The units of a library
 --

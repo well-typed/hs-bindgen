@@ -19,6 +19,7 @@ module HsBindgen (
   , getFinalDecls
   , getBindingSpec
   , getBindingsMultiple
+  , BindingOutput(..)
   , writeBindings
   , writeBindingsSingle
   , writeBindingsMultiple
@@ -81,8 +82,8 @@ import HsBindgen.Library.Runner (GeneratedFile (..), LibraryResult (..),
                                  resultFiles, runLibrary)
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
-import HsBindgen.Output (OutputFile (..), OutputOrigin (..), OutputRoot (..),
-                         PlanError)
+import HsBindgen.Output (BindingOutput (..), OutputFile (..), OutputOrigin (..),
+                         OutputRoot (..), PlanError)
 import HsBindgen.TraceMsg
 import HsBindgen.Util.Tracer
 
