@@ -9,6 +9,7 @@ import System.FilePath ((</>))
 
 import HsBindgen.Config.Internal
 import HsBindgen.Frontend.Pass.Select.IsPass
+import HsBindgen.Frontend.Placement (PlacementError (..))
 import HsBindgen.Frontend.Predicate
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
@@ -382,8 +383,8 @@ test_errors_no_headers_found :: LibraryTest
 test_errors_no_headers_found =
     libraryTest "errors" "no_headers_found"
       & #outcome .~ RejectedByPlan (\case
-            NoHeadersFound{} -> True
-            _otherwise       -> False
+            PlacementFailed NoHeadersFound{} -> True
+            _otherwise                       -> False
           )
 
 {-------------------------------------------------------------------------------

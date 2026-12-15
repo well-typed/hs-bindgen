@@ -98,6 +98,7 @@ import HsBindgen.Errors (panicPure)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.Final (Final)
 import HsBindgen.Frontend.Pass.MangleNames.IsPass (TypedefNewtype (..))
+import HsBindgen.Frontend.Placement (PlacementError (..))
 import HsBindgen.Frontend.Predicate (findLibraryDir)
 import HsBindgen.Frontend.TranslationUnit qualified as C
 import HsBindgen.IR.C qualified as C
@@ -227,7 +228,7 @@ placeDecls ::
   => NonEmpty FilePath -- ^ Library directories (canonicalized)
   -> BaseModuleName -- ^ Base module of the @hs-bindgen@ run (e.g. @\"Lib\"@)
   -> [C.Decl l p]
-  -> Either PlanError Placement
+  -> Either PlacementError Placement
 placeDecls libraryDirs baseModule decls
     -- Report an @hs-bindgen@ run without library declarations rather than
     -- silently generating nothing.
@@ -715,7 +716,7 @@ data PlanError =
     -- The @hs-bindgen@ run does not scan the directories. A header under them
     -- counts only if the @hs-bindgen@ run parses it, as a root header or
     -- through an @#include@, and it declares something.
-  | NoHeadersFound (NonEmpty FilePath)
+  | PlacementFailed PlacementError
     -- | Two output files have the same path within their root, ignoring case
     -- (see 'checkOutputPaths')
   | OutputPathCollision OutputFile OutputFile
@@ -743,7 +744,7 @@ instance PrettyForTrace PlanError where
             | (h, files) <- [(h1, files1), (h2, files2)]
             ]
         ]
-    NoHeadersFound dirs ->
+    PlacementFailed (NoHeadersFound dirs) ->
       PP.hsep [
           "No C headers found under library"
         , if length dirs == 1 then "directory:" else "directories:"

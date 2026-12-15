@@ -17,6 +17,7 @@ import HsBindgen.Config.ClangArgs (ClangArgsConfig (..))
 import HsBindgen.Config.Internal (BaseModuleName (..), BootConfig (..),
                                   FrontendConfig (..), ModuleRenderConfig (..))
 import HsBindgen.Frontend.Pass.Select.IsPass (ProgramSlicing (..))
+import HsBindgen.Frontend.Placement (PlacementError (..))
 import HsBindgen.Frontend.Predicate (Boolean (..), HeaderPathPredicate (..),
                                      SelectionPredicate (..))
 import HsBindgen.Imports
@@ -101,7 +102,7 @@ generateLibrary env = do
     result <- runTestHsBindgenLibrary
       env.report env.getTestResources libTest (env.libDir :| []) outputDir Nothing
     case result of
-      Left (BindgenPlanError (Library.NoHeadersFound _)) -> pure Map.empty
+      Left (BindgenPlanError (Library.PlacementFailed (NoHeadersFound _))) -> pure Map.empty
       Left err -> assertFailure ("Library mode failed: " ++ show err)
       Right _planned -> do
         exists <- doesDirectoryExist outputDir
