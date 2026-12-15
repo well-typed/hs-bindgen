@@ -129,7 +129,7 @@ exec opts = do
             qualifiedStyle = lit.qualifiedStyle
           }
 
-        artefact :: Artefact CExpr ()
+        artefact :: Artefact Single CExpr ()
         artefact = writeBindings mrc filePolicy DoNotCreateOutputDirs opts.output
 
     hsBindgen

@@ -343,11 +343,11 @@ withTestTraceConfig report test action =
 -- A successful run also checks the declaration databases of the frontend
 -- ('DeclDB.checkFrontend').
 runTestHsBindgen ::
-     forall a.
+     forall m a.
      (String -> IO ())
   -> IO TestResources
   -> TestCase
-  -> (forall l. Macro.HasTypes l => Artefact l a)
+  -> (forall l. Macro.HasTypes l => Artefact m l a)
   -> IO (Either BindgenError a)
 runTestHsBindgen report getTestResources test artefacts = do
     bootConfig <- getTestBootConfig test <$> getTestResources
@@ -376,7 +376,7 @@ runTestHsBindgenSuccess ::
      (String -> IO ())
   -> IO TestResources
   -> TestCase
-  -> (forall l. Macro.HasTypes l => Artefact l b)
+  -> (forall l. Macro.HasTypes l => Artefact Single l b)
   -> IO b
 runTestHsBindgenSuccess report getTestResources test artefacts = do
     eRes <- runTestHsBindgen report getTestResources test artefacts

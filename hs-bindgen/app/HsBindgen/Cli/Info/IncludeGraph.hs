@@ -119,7 +119,7 @@ exec global opts =
       opts.inputs
       artefact
   where
-    artefact :: Artefact CExpr ()
+    artefact :: Artefact Single CExpr ()
     artefact =
       writeIncludeGraph
         opts.predicate

@@ -137,7 +137,7 @@ exec global opts
             listing <- run DryRun $ artefact *> getDryRunListing includeDirs
             mapM_ putStrLn $ renderDryRunListing listing
       where
-        run :: ExecutionMode -> Artefact CExpr a -> IO a
+        run :: ExecutionMode -> Artefact Single CExpr a -> IO a
         run mode =
           hsBindgen
             global.unsafe
@@ -146,7 +146,7 @@ exec global opts
             mode
             opts.configCLI.inputs
 
-        artefact :: Artefact CExpr ()
+        artefact :: Artefact Single CExpr ()
         artefact = do
           case opts.configCLI.outputOptions of
             OutputOptions (SingleFile _) ->

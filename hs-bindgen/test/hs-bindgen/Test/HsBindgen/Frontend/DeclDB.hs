@@ -166,7 +166,7 @@ checkKeys key db = [
 --
 -- @applyMacroFallback@ to @reparseMacroExpansions@ spans @PrepareReparse@.
 -- Allowed transitions compose.
-checkFrontend :: Artefact l [String]
+checkFrontend :: Artefact m l [String]
 checkFrontend = do
     constructTranslationUnit <- FrontendPassA ConstructTranslationUnitPass
     typecheckMacros          <- FrontendPassA TypecheckMacrosPass

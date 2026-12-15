@@ -14,10 +14,11 @@ import HsBindgen.Backend.HsModule.Translation
 import HsBindgen.Backend.HsModule.Translation.Doxygen
 import HsBindgen.Config.Internal
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
+import HsBindgen.Frontend.Placement (Mode (..))
 import HsBindgen.Imports
 
 -- | Get bindings (single module).
-getBindings :: ModuleRenderConfig -> Artefact l String
+getBindings :: ModuleRenderConfig -> Artefact Single l String
 getBindings mrc = do
     name   <- ModuleBaseName
     dirs   <- RootDirectives
@@ -30,7 +31,7 @@ getBindings mrc = do
       translateModuleSingle fns mrc dirs name (resolveExports tags) decls
 
 -- | Get bindings (one module per binding category).
-getBindingsMultiple :: ModuleRenderConfig -> Artefact l (ByCategory_ (Maybe String))
+getBindingsMultiple :: ModuleRenderConfig -> Artefact Single l (ByCategory_ (Maybe String))
 getBindingsMultiple mrc = do
     name   <- ModuleBaseName
     dirs   <- RootDirectives
@@ -58,7 +59,7 @@ nullDecls (xs, ys) = null xs && null ys
 -------------------------------------------------------------------------------}
 
 -- | Fetch doxygen data and final C declarations, then precompute export tags.
-getExportTags :: Artefact l ExportTags
+getExportTags :: Artefact m l ExportTags
 getExportTags = do
     doxy   <- DoxygenA
     declDB <- getDeclDB
