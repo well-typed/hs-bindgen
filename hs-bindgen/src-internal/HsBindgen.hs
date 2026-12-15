@@ -177,8 +177,9 @@ hsBindgenEMacroLang
         tracerConfigDelayedIO = contramap SafeDelayedIOMsg tracerConfigSafe
     runExceptT $ withTracerSafe tracerConfigDelayedIO $ \tracerSafe ->
       case eRes of
-        Left er       -> throwError $ BindgenErrorReported er
-        Right (r, as) -> do
+        Left er               -> throwError $ BindgenErrorReported er
+        Right (Left err)      -> throwError $ BindgenPlanError err
+        Right (Right (r, as)) -> do
           -- Before creating directories or writing output files, we verify
           -- adherence to the provided policies.
           withExceptT BindgenDelayedIOError $ mapM_ checkPolicy as
