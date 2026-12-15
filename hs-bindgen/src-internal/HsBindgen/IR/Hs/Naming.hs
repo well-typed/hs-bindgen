@@ -40,7 +40,7 @@ import HsBindgen.Util.Tracer
 -- its other modules import its types module whole. Names of different base
 -- modules may coincide. Single-header mode has one base module, given by
 -- @--module@. Library mode gives each unit a base module of its own, with
--- @--module@ as its prefix (see "HsBindgen.Library").
+-- @--module@ as its prefix (see "HsBindgen.Frontend.Placement").
 newtype BaseModuleName = BaseModuleName { text :: Text }
   deriving stock (Eq, Generic)
   deriving newtype (IsString, Ord, Show)

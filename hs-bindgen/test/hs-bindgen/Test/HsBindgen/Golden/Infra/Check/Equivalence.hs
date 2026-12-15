@@ -17,7 +17,7 @@ import HsBindgen.Config.ClangArgs (ClangArgsConfig (..))
 import HsBindgen.Config.Internal (BaseModuleName (..), BootConfig (..),
                                   FrontendConfig (..), ModuleRenderConfig (..))
 import HsBindgen.Frontend.Pass.Select.IsPass (ProgramSlicing (..))
-import HsBindgen.Frontend.Placement (PlacementError (..))
+import HsBindgen.Frontend.Placement (PlacementError (..), baseModuleFromPath)
 import HsBindgen.Frontend.Predicate (Boolean (..), HeaderPathPredicate (..),
                                      SelectionPredicate (..))
 import HsBindgen.Imports
@@ -168,7 +168,7 @@ computeUnitBaseModule :: FilePath -> FilePath -> IO BaseModuleName
 computeUnitBaseModule libDir inputHeader = do
     canonicalLibDir <- canonicalizePath libDir
     canonicalHeader <- canonicalizePath (libDir </> inputHeader)
-    pure $ Library.baseModuleFromPath
+    pure $ baseModuleFromPath
       (BaseModuleName "Lib") canonicalLibDir
       (RealPath (Text.pack canonicalHeader))
 

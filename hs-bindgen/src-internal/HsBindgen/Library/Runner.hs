@@ -69,7 +69,7 @@ import HsBindgen.Frontend.Pass.Select (selectDecls)
 import HsBindgen.Frontend.Pass.Select.IsPass (SelectConfig (..))
 import HsBindgen.Frontend.Pass.TranslateTypes (translateTypes)
 import HsBindgen.Frontend.Pass.TranslateTypes.SugarInfo (SugarInfos)
-import HsBindgen.Frontend.Placement (Mode (..))
+import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.ProcessIncludes (GetMainHeaders)
 import HsBindgen.Frontend.SortMsgs (sortMsgs)
 import HsBindgen.Frontend.TranslationUnit (TranslationUnit (..))
@@ -177,7 +177,7 @@ data LibraryResult = LibraryResult {
 
 -- | The generated files of one unit (see "HsBindgen.Library")
 data LibraryUnitOutput = LibraryUnitOutput {
-      unit  :: Library.Unit
+      unit  :: Unit
       -- | Each planned output file paired with its rendered content
     , files :: [GeneratedFile]
     }
@@ -254,7 +254,7 @@ runLibrary
           forM_ bugMsgs $ traceWith (contramap FrontendSortMsgs tracerFrontend)
           forM_ sorted  $ traceWith tracer'
 
-    case Library.placeDecls canonicalLibraryDirs baseModule (DeclDB.active AnyOrder tuResolveBindingSpecs.db) of
+    case placeDecls canonicalLibraryDirs baseModule (DeclDB.active AnyOrder tuResolveBindingSpecs.db) of
       Left err        -> pure (Left (Library.PlacementFailed err))
       Right placement -> do
         -- mangleNames with the placement.
@@ -264,10 +264,10 @@ runLibrary
         -- module of the vendor unit.
         --
         -- Two units with the same base module do share it here, so their
-        -- names can still clash (known limitation, see 'Library.Placement').
+        -- names can still clash (known limitation, see 'Placement').
         let (tuMangleNames, mangleMsgs) =
               mangleNames
-                (Library.lookupBaseModule placement)
+                (lookupBaseModule placement)
                 fns
                 tuResolveBindingSpecs
 
@@ -334,7 +334,7 @@ runLibrary
     generate ::
          [FilePath]
          -- ^ Include directories of the @hs-bindgen@ run (canonicalized)
-      -> Library.Placement
+      -> Placement
       -> TranslationUnit l Final
       -> SugarInfos
       -> Library.Plan l
@@ -352,7 +352,7 @@ runLibrary
                  LibraryVendorModule unitPlan.baseModule (length decls)
                traceWith tracer $ withCallStack $
                  LibraryVendorDecls unitPlan.baseModule (fmap (.id.declId) decls)
-          | unitPlan@Library.UnitPlan{unit = Library.VendorUnit} <- plan.units
+          | unitPlan@Library.UnitPlan{unit = VendorUnit} <- plan.units
           , Just decls <- [NonEmpty.nonEmpty unitPlan.decls]
           ]
 
@@ -360,8 +360,8 @@ runLibrary
         let plannedUnits = Set.fromList (map (.unit) plan.units)
         sequence_
           [ traceWith tracer $ withCallStack $ LibraryEmptyUnit base header
-          | unit@(Library.LibraryUnit header base)
-              <- Set.toList (Library.placedUnits placement)
+          | unit@(LibraryUnit header base)
+              <- Set.toList (placedUnits placement)
           , not (Set.member unit plannedUnits)
           ]
 
@@ -514,8 +514,8 @@ runLibrary
 
         -- The types module of the vendor declarations explains what they are
         documentVendorModule = case unitPlan.unit of
-          Library.LibraryUnit _ _ -> id
-          Library.VendorUnit      ->
+          LibraryUnit _ _ -> id
+          VendorUnit      ->
             over (lensForCategory CType) (fmap (withModuleDoc vendorModuleDoc))
 
         -- The boot file of the types module of a unit in an import cycle,
@@ -565,7 +565,7 @@ runLibrary
 
     -- | The rendered content for one binding category of a unit
     categoryContent ::
-         Library.Unit
+         Unit
       -> Category
       -> Maybe String
       -> [(Library.OutputOrigin, FileContent)]

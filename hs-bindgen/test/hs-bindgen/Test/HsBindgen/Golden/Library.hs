@@ -9,12 +9,12 @@ import System.FilePath ((</>))
 
 import HsBindgen.Config.Internal
 import HsBindgen.Frontend.Pass.Select.IsPass
-import HsBindgen.Frontend.Placement (PlacementError (..))
+import HsBindgen.Frontend.Placement (PlacementError (..), Unit (..))
 import HsBindgen.Frontend.Predicate
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.Language.Haskell qualified as Hs
-import HsBindgen.Library (PlanError (..), Unit (..))
+import HsBindgen.Library (PlanError (..))
 import HsBindgen.TraceMsg
 import HsBindgen.Util.Tracer (Level)
 

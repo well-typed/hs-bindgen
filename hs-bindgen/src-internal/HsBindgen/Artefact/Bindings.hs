@@ -65,7 +65,7 @@ getExportTags = do
     declDB <- getDeclDB
     pure $ computeExportTags doxy $ DeclDB.active DeclDB.AnyOrder declDB
 
--- | The Haddock of the vendor module (see "HsBindgen.Library")
+-- | The Haddock of the vendor module (see "HsBindgen.Frontend.Placement")
 --
 -- Its declarations keep the usual Haddocks, as in single-header mode.
 vendorModuleDoc :: HsDoc.Comment
