@@ -372,7 +372,7 @@ test_errors_vendor_module_collision =
     libraryTest "errors" "vendor_module_collision"
       & #test % #onFrontend %~ (( #programSlicing .~ EnableProgramSlicing ) .)
       & #outcome .~ RejectedByPlan (\case
-            ModuleNameCollision _ (LibraryUnit _ _, _) (VendorUnit, _) ->
+            ModuleNameCollision _ (LibraryUnit _, _) (VendorUnit, _) ->
               True
             _otherwise ->
               False

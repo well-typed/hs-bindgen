@@ -59,8 +59,6 @@ import HsBindgen.DryRun (ModuleHeaders, headerIncludeArgs, moduleHeaders)
 import HsBindgen.Frontend (FrontendArtefact (..), FrontendMsg (..),
                            ParseInfo (..))
 import HsBindgen.Frontend.Analysis.IncludeGraph qualified as IncludeGraph
-import HsBindgen.Frontend.DeclDB
-import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.Final (Final)
 import HsBindgen.Frontend.Pass.FunPtrInstances qualified as FunPtrInstances
 import HsBindgen.Frontend.Pass.MangleNames (mangleNames)
@@ -177,7 +175,7 @@ data LibraryResult = LibraryResult {
 
 -- | The generated files of one unit (see "HsBindgen.Library")
 data LibraryUnitOutput = LibraryUnitOutput {
-      unit  :: Unit
+      unit  :: Unit Library
       -- | Each planned output file paired with its rendered content
     , files :: [GeneratedFile]
     }
@@ -254,7 +252,7 @@ runLibrary
           forM_ bugMsgs $ traceWith (contramap FrontendSortMsgs tracerFrontend)
           forM_ sorted  $ traceWith tracer'
 
-    case placeDecls canonicalLibraryDirs baseModule (DeclDB.active AnyOrder tuResolveBindingSpecs.db) of
+    case placeDecls (LibraryMode canonicalLibraryDirs) baseModule tuResolveBindingSpecs.db of
       Left err        -> pure (Left (Library.PlacementFailed err))
       Right placement -> do
         -- mangleNames with the placement.
@@ -267,7 +265,7 @@ runLibrary
         -- names can still clash (known limitation, see 'Placement').
         let (tuMangleNames, mangleMsgs) =
               mangleNames
-                (lookupBaseModule placement)
+                (lookupBaseModule placement tuResolveBindingSpecs.db)
                 fns
                 tuResolveBindingSpecs
 
@@ -334,7 +332,7 @@ runLibrary
     generate ::
          [FilePath]
          -- ^ Include directories of the @hs-bindgen@ run (canonicalized)
-      -> Placement
+      -> Placement Library
       -> TranslationUnit l Final
       -> SugarInfos
       -> Library.Plan l
@@ -360,8 +358,8 @@ runLibrary
         let plannedUnits = Set.fromList (map (.unit) plan.units)
         sequence_
           [ traceWith tracer $ withCallStack $ LibraryEmptyUnit base header
-          | unit@(LibraryUnit header base)
-              <- Set.toList (placedUnits placement)
+          | LibraryUnits bases <- [baseModules placement]
+          , (unit@(LibraryUnit header), base) <- Map.toList bases
           , not (Set.member unit plannedUnits)
           ]
 
@@ -514,7 +512,7 @@ runLibrary
 
         -- The types module of the vendor declarations explains what they are
         documentVendorModule = case unitPlan.unit of
-          LibraryUnit _ _ -> id
+          LibraryUnit _ -> id
           VendorUnit      ->
             over (lensForCategory CType) (fmap (withModuleDoc vendorModuleDoc))
 
@@ -565,7 +563,7 @@ runLibrary
 
     -- | The rendered content for one binding category of a unit
     categoryContent ::
-         Unit
+         Unit Library
       -> Category
       -> Maybe String
       -> [(Library.OutputOrigin, FileContent)]
