@@ -15,6 +15,8 @@ module HsBindgen.Artefact (
 where
 
 import Control.Monad (liftM)
+import Control.Monad.Except (ExceptT (..), runExceptT, throwError)
+import Control.Monad.Trans.Class (lift)
 import Text.SimplePrettyPrint ((<+>), (><))
 import Text.SimplePrettyPrint qualified as PP
 
@@ -27,6 +29,7 @@ import HsBindgen.Backend.Hs.AST qualified as Hs
 import HsBindgen.Backend.Hs.CallConv (CWrapper)
 import HsBindgen.Backend.SHs.AST qualified as SHs
 import HsBindgen.Boot
+import HsBindgen.Cache (Cached)
 import HsBindgen.Config.Internal
 import HsBindgen.Frontend
 import HsBindgen.Frontend.Analysis.DeclUseGraph (DeclUseGraph, UseDeclGraph)
@@ -53,6 +56,7 @@ import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.TranslationUnit qualified as C
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
+import HsBindgen.Output (PlanError (..))
 import HsBindgen.Util.Tracer
 
 import Doxygen.Parser (Doxygen)
@@ -115,6 +119,7 @@ data Artefact (m :: Mode) l a where
   FinalDecls     :: Artefact Single l (ByCategory_ ([CWrapper], [SHs.SDecl]))
   -- * Control flow
   EmitTrace      :: ArtefactMsg -> Artefact m l ()
+  RejectPlan     :: PlanError -> Artefact m l a
   Lift           :: ArtefactM a -> Artefact m l a
   Bind           :: Artefact m l b -> (b -> Artefact m l a) -> Artefact m l a
 
@@ -137,10 +142,9 @@ instance Monad (Artefact m l) where
   Run artefacts
 -------------------------------------------------------------------------------}
 
--- | Compute the results of a list of artefacts.
---
--- All top-level artefacts will be cached (this is not true for computed
--- artefacts, using, for example, the 'Functor' interface, or 'Lift').
+-- | Interpret requests against the caches of one run. We cache primitive
+-- pipeline results. Computations built with 'fmap' or 'Lift' run each time
+-- the caller requests them.
 runArtefacts :: forall a m l.
      Tracer ArtefactMsg
   -> BindgenConfig
@@ -148,43 +152,48 @@ runArtefacts :: forall a m l.
   -> FrontendArtefact m l
   -> BackendArtefact l
   -> Artefact m l a
-  -> IO (a, [DelayedIO])
-runArtefacts tracer config boot frontend backend artefact =
-    second reverse <$> (runArtefactM (runArtefact artefact) config)
+  -> IO (Either PlanError (a, [DelayedIO]))
+runArtefacts tracer config boot frontend backend artefact = do
+    (result, actions) <- runArtefactM (runExceptT (runArtefact artefact)) config
+    pure $ (, reverse actions) <$> result
   where
-    runArtefact :: forall x. Artefact m l x -> ArtefactM x
-    runArtefact = \case
-        --Boot.
-        RootDirectives  -> runCached boot.rootDirectives
-        ModuleBaseName  -> pure boot.baseModule
-        -- Frontend.
-        ParseInfoA      -> runCached frontend.parseMeta
-        DoxygenA        -> runCached frontend.doxygen
-        FrontendPassA p -> runFrontendPass p
-        -- Backend.
-        HsDecls         -> runCached backend.hsDecls
-        FinalDecls      -> runCached backend.finalDecls
-        -- Control flow
-        (EmitTrace x)   -> emitTrace tracer x
-        (Lift   f)      -> f
-        (Bind x f)      -> runArtefact x >>= runArtefact . f
+    cached :: Cached x -> ExceptT PlanError ArtefactM x
+    cached = lift . runCached
 
-    runFrontendPass :: FrontendPass l result -> ArtefactM result
+    runArtefact :: Artefact m l x -> ExceptT PlanError ArtefactM x
+    runArtefact = \case
+        -- Boot
+        RootDirectives  -> cached boot.rootDirectives
+        ModuleBaseName  -> pure boot.baseModule
+        -- Frontend
+        ParseInfoA      -> cached frontend.parseMeta
+        DoxygenA        -> cached frontend.doxygen
+        FrontendPassA p -> runFrontendPass p
+        -- Backend
+        HsDecls         -> cached backend.hsDecls
+        FinalDecls      -> cached backend.finalDecls
+        -- Control flow
+        EmitTrace x     -> lift $ emitTrace tracer x
+        RejectPlan err  -> throwError err
+        Lift f          -> lift f
+        Bind x f        -> runArtefact x >>= runArtefact . f
+
+    runFrontendPass :: FrontendPass l x -> ExceptT PlanError ArtefactM x
     runFrontendPass = \case
-        ParsePass                    -> runCached frontend.parse
-        SimplifyASTPass              -> runCached frontend.simplifyAST
-        FillUnnamedIdsPass           -> runCached frontend.fillUnnamedIds
-        EnrichCommentsPass           -> runCached frontend.enrichComments
-        ConstructTranslationUnitPass -> runCached frontend.constructTranslationUnit
-        TypecheckMacrosPass          -> runCached frontend.typecheckMacros
-        ApplyMacroFallbackPass       -> runCached frontend.applyMacroFallback
-        ReparseMacroExpansionsPass   -> runCached frontend.reparseMacroExpansions
-        ResolveBindingSpecsPass      -> runCached frontend.resolveBindingSpecs
-        MangleNamesPass              -> runCached frontend.mangleNames
-        TranslateTypesPass           -> runCached frontend.translateTypes
-        ResolveInstancesPass         -> runCached frontend.resolveInstances
-        SelectPass                   -> runCached frontend.select
-        FinalPass                    -> runCached frontend.final
+        ParsePass                    -> cached frontend.parse
+        SimplifyASTPass              -> cached frontend.simplifyAST
+        FillUnnamedIdsPass           -> cached frontend.fillUnnamedIds
+        EnrichCommentsPass           -> cached frontend.enrichComments
+        ConstructTranslationUnitPass -> cached frontend.constructTranslationUnit
+        TypecheckMacrosPass          -> cached frontend.typecheckMacros
+        ApplyMacroFallbackPass       -> cached frontend.applyMacroFallback
+        ReparseMacroExpansionsPass   -> cached frontend.reparseMacroExpansions
+        ResolveBindingSpecsPass      -> cached frontend.resolveBindingSpecs
+        MangleNamesPass              -> cached frontend.mangleNames
+        TranslateTypesPass           -> cached frontend.translateTypes
+        ResolveInstancesPass         -> cached frontend.resolveInstances
+        SelectPass                   -> cached frontend.select
+        FinalPass                    -> cached frontend.final
 
 getConfig :: Artefact m l BindgenConfig
 getConfig = Lift askConfig
