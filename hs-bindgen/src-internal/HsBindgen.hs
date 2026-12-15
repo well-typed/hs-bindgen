@@ -57,14 +57,10 @@ import Clang.CStandard
 import Clang.Paths
 
 import HsBindgen.Artefact
+import HsBindgen.Artefact.Bindings
 import HsBindgen.ArtefactM
 import HsBindgen.Backend
 import HsBindgen.Backend.Category
-import HsBindgen.Backend.HsModule.Render
-import HsBindgen.Backend.HsModule.Translation
-import HsBindgen.Backend.HsModule.Translation.Doxygen (ExportTags,
-                                                       computeExportTags,
-                                                       resolveExports)
 import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.BindingSpec.Gen
 import HsBindgen.Boot
@@ -374,19 +370,6 @@ writeDoxygen filePolicy dirPolicy mPath = do
       Just path ->
         write filePolicy dirPolicy "doxygen" (UserSpecified path) rendered
 
--- | Get bindings (single module).
-getBindings :: ModuleRenderConfig -> Artefact l String
-getBindings mrc = do
-    name   <- ModuleBaseName
-    dirs   <- RootDirectives
-    decls  <- FinalDecls
-    tags   <- getExportTags
-    when (all nullDecls decls) $ EmitTrace $ NoBindingsSingleModule name
-    config <- getConfig
-    let fns = config.frontend.fieldNamingStrategy
-    pure $ render $
-      translateModuleSingle fns mrc dirs name (resolveExports tags) decls
-
 -- | Write bindings to file.
 writeBindings ::
      ModuleRenderConfig
@@ -423,27 +406,6 @@ writeBindingsSingle mrc filePolicy dirPolicy hsOutputDir = do
             }
 
     write filePolicy dirPolicy "bindings" location bindings
-
--- | Get bindings (one module per binding category).
-getBindingsMultiple :: ModuleRenderConfig -> Artefact l (ByCategory_ (Maybe String))
-getBindingsMultiple mrc = do
-    name   <- ModuleBaseName
-    dirs   <- RootDirectives
-    decls  <- FinalDecls
-    tags   <- getExportTags
-    when (all nullDecls decls) $
-      EmitTrace $ NoBindingsMultipleModules name
-    config <- getConfig
-    let fns = config.frontend.fieldNamingStrategy
-    pure $ fmap render <$>
-      translateModuleMultiple
-        fns
-        mrc
-        dirs
-        name
-        Set.empty
-        (resolveExports tags)
-        decls
 
 -- | Write bindings to files in provided output directory.
 --
@@ -606,20 +568,6 @@ writeByCategory filePolicy dirPolicy what dir moduleBaseName =
               outputDir = dir
             , localPath = localPath
             }
-
-nullDecls :: ([a], [b]) -> Bool
-nullDecls (xs, ys) = null xs && null ys
-
-{-------------------------------------------------------------------------------
-  Export tags
--------------------------------------------------------------------------------}
-
--- | Fetch doxygen data and final C declarations, then precompute export tags.
-getExportTags :: Artefact l ExportTags
-getExportTags = do
-    doxy   <- DoxygenA
-    declDB <- getDeclDB
-    pure $ computeExportTags doxy $ DeclDB.active DeclDB.AnyOrder declDB
 
 {-------------------------------------------------------------------------------
   Errors
