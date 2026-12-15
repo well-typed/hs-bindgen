@@ -57,15 +57,14 @@ import Data.Maybe (catMaybes)
 import Data.Set (Set)
 import Data.Set qualified as Set
 
-import HsBindgen.Backend.Category (ByCategory (..), Category (..), Choice (..),
+import HsBindgen.Backend (Bindings (..))
+import HsBindgen.Backend.Category (Category (..),
                                    TermCategory (..))
 import HsBindgen.Backend.Hs.Translation (declCategories)
-import HsBindgen.Backend.Plan (BindingPlan (..), planBindings)
+import HsBindgen.Backend.Plan (BindingPlan (..))
 import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.Config.Prelims (BaseModuleName (..), fromBaseModuleName)
-import HsBindgen.Frontend.Pass.Final (Final)
 import HsBindgen.Frontend.Placement
-import HsBindgen.Frontend.TranslationUnit qualified as C
 import HsBindgen.IR.FunPtrInstance
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Output
@@ -78,7 +77,6 @@ import HsBindgen.Output
 data PlanConfig = PlanConfig {
       -- | The base module of the @hs-bindgen@ run, @--module@, such as @Lib@
       baseModule        :: BaseModuleName
-    , categoryChoice    :: ByCategory Choice
       -- | The format of the binding specification files, if the
       -- @hs-bindgen@ run writes them
     , bindingSpecFormat :: Maybe BindingSpec.Format
@@ -118,15 +116,12 @@ data PlanConfig = PlanConfig {
 planLibrary ::
      forall l.
      PlanConfig
-  -> Placement Library
-  -> C.TranslationUnit l Final
+  -> ByUnit Library (Bindings l)
   -> [FunPtrInstance] -- ^ In output order
   -> Either PlanError (Plan l)
-planLibrary config placement tu insts = do
-    let plans = planBindings config.categoryChoice placement tu insts
-
-        planUnit :: Unit Library -> BindingPlan l -> Maybe (UnitPlan l)
-        planUnit unit plan = do
+planLibrary config bindings insts = do
+    let planUnit :: Unit Library -> Bindings l -> Maybe (UnitPlan l)
+        planUnit unit unitBindings = do
             outputs <- NonEmpty.nonEmpty $
               unitOutputs
                 config.bindingSpecFormat
@@ -137,10 +132,11 @@ planLibrary config placement tu insts = do
                 plan.squashedIn
             pure UnitPlan {
                 unit     = unit
-              , bindings = plan
+              , bindings = unitBindings
               , outputs  = outputs
               }
           where
+            plan = unitBindings.plan
             categories :: Set Category
             categories = Set.filter (categoryIncluded plan.categoryChoice)
                        $ foldMap declCategories plan.decls
@@ -150,7 +146,7 @@ planLibrary config placement tu insts = do
                            ]
 
         units :: [UnitPlan l]
-        units = catMaybes (toList (mapWithUnit planUnit plans))
+        units = catMaybes (toList (mapWithUnit planUnit bindings))
 
     -- The global callback module, written when a raw function type needs
     -- callback instances

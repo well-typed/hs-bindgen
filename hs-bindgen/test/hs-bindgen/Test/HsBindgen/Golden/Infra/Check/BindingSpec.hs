@@ -7,7 +7,6 @@ import Test.Tasty (TestTree)
 
 import HsBindgen
 import HsBindgen.BindingSpec qualified as BindingSpec
-import HsBindgen.BindingSpec.Gen qualified as BindingSpec
 
 import Test.Common.Util.Tasty
 import Test.Common.Util.Tasty.Golden
@@ -21,29 +20,9 @@ import Test.HsBindgen.Resources
 check :: IO TestResources -> TestCase -> TestTree
 check getTestResources test =
     goldenAnsiDiff "bindingspec" fixture $ \report -> do
-      -- We compute the binding specification inside the artefact so that the
-      -- result does not mention the macro-language tag @l@ (which appears in
-      -- 'getDeclDB' and 'HsDecls'); this keeps 'runTestHsBindgenSuccess'
-      -- polymorphic over the macro language.
-      output <-
-        runTestHsBindgenSuccess report getTestResources test $ do
-          includeGraph   <- getIncludeGraph
-          declDB         <- getDeclDB
-          getMainHeaders <- getGetMainHeaders
-          omitTypes      <- getOmittedTypes
-          squashedTypes  <- getSquashedTypes
-          hsDecls        <- HsDecls
-          pure $ UTF8.toString $
-            BindingSpec.genBindingSpec
-              BindingSpec.FormatYAML
-              "Example"
-              includeGraph
-              declDB
-              getMainHeaders
-              omitTypes
-              squashedTypes
-              (concat hsDecls)
-      return $ ActualValue output
+      output <- runTestHsBindgenSuccess report getTestResources test $
+        getBindingSpec BindingSpec.FormatYAML
+      pure $ ActualValue (UTF8.toString output)
   where
     fixture :: FilePath
     fixture = test.outputDir </> "bindingspec" <.> "yaml"

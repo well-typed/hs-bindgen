@@ -174,7 +174,7 @@ withHsBindgenMacroLang mkMacroLang config configTH hashIncludes = do
             )
         artefact = (,)
           <$> getDependencies
-          <*> ((,) <$> RootDirectives <*> (Foldable.fold <$> FinalDecls))
+          <*> ((,) <$> RootDirectives <*> (Foldable.fold <$> getFinalDecls))
 
     (deps, (rootDirectives, decls)) <- liftIO $ do
         hsBindgenMacroLang

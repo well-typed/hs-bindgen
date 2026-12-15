@@ -14,25 +14,22 @@ module HsBindgen.Library.Runner (
   ) where
 
 import Control.Monad (forM, guard, unless, when)
+import Control.Monad.Except (runExceptT)
 import Data.ByteString (ByteString)
-import Data.Foldable (forM_)
 import Data.Foldable qualified as Foldable
 import Data.List qualified as List
-import Data.List.NonEmpty (NonEmpty)
 import Data.List.NonEmpty qualified as NonEmpty
 import Data.Map.Strict qualified as Map
 import Data.Maybe (maybeToList)
 import Data.Set qualified as Set
 import Optics.Core (over, view)
-import System.Directory (canonicalizePath)
 
 import HsBindgen.Artefact.Bindings (vendorModuleDoc)
 import HsBindgen.ArtefactM (FileContent (..))
+import HsBindgen.Backend (BackendArtefact (..), Bindings (..))
 import HsBindgen.Backend.Category (Category (..), TermCategory (..),
                                    lensForCategory, mapWithCategory_)
-import HsBindgen.Backend.Category.ApplyChoice (applyBindingCategoryChoice)
 import HsBindgen.Backend.Hs.AST qualified as HsAST
-import HsBindgen.Backend.Hs.Translation qualified as Hs
 import HsBindgen.Backend.Hs.Translation.ToFromFunPtr qualified as ToFromFunPtr
 import HsBindgen.Backend.HsBoot.Translation (translateHsBoot)
 import HsBindgen.Backend.HsModule.Render (render, renderHsBoot)
@@ -47,30 +44,20 @@ import HsBindgen.BindingSpec.Gen qualified as BindingSpec
 import HsBindgen.BindingSpec.Private.Common (Format)
 import HsBindgen.Boot (BootArtefact (..))
 import HsBindgen.Cache (getCached)
-import HsBindgen.Config.Internal (BackendConfig (..), BindgenConfig (..),
+import HsBindgen.Config.Internal (BindgenConfig (..),
                                   FrontendConfig (..))
 import HsBindgen.Config.Prelims (BaseModuleName, ModuleRenderConfig,
                                  fromBaseModuleName)
 import HsBindgen.DryRun (ModuleHeaders, headerIncludeArgs, moduleHeaders)
-import HsBindgen.Frontend (FrontendArtefact (..), FrontendMsg (..),
-                           ParseInfo (..))
-import HsBindgen.Frontend.Analysis.IncludeGraph qualified as IncludeGraph
+import HsBindgen.Frontend (FrontendArtefact (..), ParseInfo (..))
 import HsBindgen.Frontend.Pass.Final (Final)
 import HsBindgen.Frontend.Pass.FunPtrInstances qualified as FunPtrInstances
-import HsBindgen.Frontend.Pass.MangleNames (mangleNames)
-import HsBindgen.Frontend.Pass.ResolveInstances (resolveInstances)
-import HsBindgen.Frontend.Pass.Select (selectDecls)
-import HsBindgen.Frontend.Pass.Select.IsPass (SelectConfig (..))
-import HsBindgen.Frontend.Pass.TranslateTypes (translateTypes)
-import HsBindgen.Frontend.Pass.TranslateTypes.SugarInfo (SugarInfos)
 import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.ProcessIncludes (GetMainHeaders)
-import HsBindgen.Frontend.SortMsgs (sortMsgs)
 import HsBindgen.Frontend.TranslationUnit (TranslationUnit (..))
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Translation (DeclIdPair (..))
 import HsBindgen.Library qualified as Library
-import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
 import HsBindgen.Output (LibraryMsg (..))
 import HsBindgen.Output qualified as Output
@@ -117,129 +104,43 @@ resultFiles result =
   Runner
 -------------------------------------------------------------------------------}
 
--- | Run the full library-mode pipeline.
---
--- The caller is responsible for running @runFrontend@ and @runBoot@ and
--- passing their results here. The runner forces the @resolveBindingSpecs@
--- result from the frontend artefact, then takes over from @mangleNames@
--- through the backend.
---
--- The caller passes the same library directories to @runFrontend@ and here.
--- The frontend builds the @FromLibraryHeaders@ check from them. The selection,
--- the macro fallback and the choice of headers for Doxygen all use that check.
--- The runner places declarations by its own copy of the directories. If the
--- two copies differed, @FromLibraryHeaders@ would disagree with the placement.
 runLibrary ::
      forall l. Macro.HasTypes l
   => Tracer LibraryMsg
-  -> Tracer FrontendMsg
   -> BindgenConfig
   -> BootArtefact l
   -> FrontendArtefact Library l
+  -> BackendArtefact Library l
   -> ModuleRenderConfig
-  -> NonEmpty FilePath
   -> Maybe Format
   -> IO (Either Output.PlanError LibraryResult)
 runLibrary
   tracer
-  tracerFrontend
   config
   boot
   frontend
+  backend
   mrc
-  libraryDirs
   mBindingSpecFormat
   = do
-    canonicalLibraryDirs <- mapM canonicalizePath libraryDirs
     canonicalIncludeDirs <- getCached boot.includeDirs
-
-    tuResolveBindingSpecs <- getCached frontend.resolveBindingSpecs
-
-    -- The include order sorts trace messages so that their order matches the
-    -- order runFrontend uses. Without it, traces from the runner appear in
-    -- processing order, which can differ from include order.
-    parseMeta <- getCached frontend.parseMeta
-    let includeOrder = IncludeGraph.toIncludeOrder parseMeta.includeGraph
-
-        -- Sorted trace emission, matching runFrontend's traceSorted.
-        traceSorted ::
-             Tracer (C.WithLocationInfo msg)
-          -> [WithCallStack (C.WithLocationInfo msg)]
-          -> IO ()
-        traceSorted tracer' msgs = do
-          let (bugMsgs, sorted) = sortMsgs includeOrder msgs
-          forM_ bugMsgs $ traceWith (contramap FrontendSortMsgs tracerFrontend)
-          forM_ sorted  $ traceWith tracer'
-
-    case placeDecls (LibraryMode canonicalLibraryDirs) baseModule tuResolveBindingSpecs.db of
-      Left err        -> pure (Left (Output.PlacementFailed err))
-      Right placement -> do
-        -- mangleNames with the placement.
-        --
-        -- The TU still contains every vendor declaration, also those that the
-        -- selection drops later. For name mangling they all share the base
-        -- module of the vendor unit.
-        --
-        -- Two units with the same base module do share it here, so their
-        -- names can still clash (known limitation, see 'Placement').
-        let (tuMangleNames, mangleMsgs) =
-              mangleNames
-                (lookupBaseModule placement tuResolveBindingSpecs.db)
-                fns
-                tuResolveBindingSpecs
-
-        traceSorted (contramap FrontendMangleNames tracerFrontend) mangleMsgs
-
-        -- translateTypes, resolveInstances, selectDecls on the mangled TU.
-        --
-        -- Selection uses the same header predicates as single-header mode:
-        -- the CLI headers are the main headers, and isLibraryHeader checks
-        -- whether a header is under a --library directory. The user opts
-        -- into whole-library selection with --select-from-library-headers.
-        macroLang <- getCached boot.macroLang
-        headerPreds <- getCached frontend.headerPredicates
-        let (tuTranslateTypes, sugars) = translateTypes macroLang tuMangleNames
-            tuResolveInstances = resolveInstances sugars tuTranslateTypes
-
-            selectCfg = SelectConfig {
-                programSlicing     = config.frontend.programSlicing
-              , selectionPredicate = config.frontend.selectionPredicate
-              }
-            -- Selection and placement are independent: the header predicates
-            -- and selectionPredicate control which declarations are roots for
-            -- program slicing, while the placement covers all library
-            -- headers. If a user excludes header H via selectionPredicate,
-            -- H's declarations can still be pulled in as transitive
-            -- dependencies of another library header's roots, and they land
-            -- in H's unit. Every vendor declaration that the selection keeps
-            -- lands in the vendor module, as in single-header mode, which
-            -- generates whatever the selection keeps.
-            (tuSelect, selectMsgs) =
-              selectDecls headerPreds selectCfg tuResolveInstances
-
-        traceSorted (contramap FrontendSelect tracerFrontend) selectMsgs
-
-        -- The ToFunPtr and FromFunPtr instances of the whole library. The plan
-        -- decides the module of each.
-        let (funPtrResult, funPtrMsgs) = FunPtrInstances.funPtrInstances sugars tuSelect
-            tuFinal = funPtrResult.unit
-            insts   = funPtrResult.instances
-
-        traceSorted (contramap FrontendFunPtrInstances tracerFrontend) funPtrMsgs
-
+    result <- getCached $ runExceptT $
+      (,) <$> backend.bindings <*> frontend.funPtrInstances
+    case result of
+      Left err -> pure (Left (Output.PlacementFailed err))
+      Right (bindings, funPtrResult) -> do
         let planConfig = Library.PlanConfig {
                 baseModule        = baseModule
-              , categoryChoice    = config.backend.categoryChoice
               , bindingSpecFormat = mBindingSpecFormat
               }
 
         -- Planning rejects name and path collisions before the backend runs,
         -- so a rejected @hs-bindgen@ run writes nothing.
-        case Library.planLibrary planConfig placement tuFinal insts of
+        case Library.planLibrary planConfig bindings funPtrResult.instances of
           Left err   -> pure (Left err)
           Right plan ->
             Right <$>
-              generate canonicalIncludeDirs placement tuFinal sugars plan
+              generate canonicalIncludeDirs bindings funPtrResult.unit plan
   where
     fns = config.frontend.fieldNamingStrategy
 
@@ -247,38 +148,36 @@ runLibrary
     baseModule :: BaseModuleName
     baseModule = boot.baseModule
 
-    -- | Run the backend on the plan.
     generate ::
          [FilePath]
          -- ^ Include directories of the @hs-bindgen@ run (canonicalized)
-      -> Placement Library
+      -> ByUnit Library (Bindings l)
       -> TranslationUnit l Final
-      -> SugarInfos
       -> Output.Plan l
       -> IO LibraryResult
-    generate includeDirs placement tuFinal sugars plan = do
+    generate includeDirs bindings tuFinal plan = do
         -- Inform the user when cycles are present and boot files will be
         -- generated for the affected modules.
-        unless (all (Set.null . (.bindings.sourcePeers)) plan.units) $
+        unless (all (Set.null . (.bindings.plan.sourcePeers)) plan.units) $
           traceWith tracer $ withCallStack LibraryAutoBootFiles
 
         -- Report what the vendor module holds: the count at the default
         -- verbosity, the declarations at a lower level.
         sequence_
           [ do traceWith tracer $ withCallStack $
-                 LibraryVendorModule unitPlan.bindings.baseModule (length decls)
+                 LibraryVendorModule unitPlan.bindings.plan.baseModule (length decls)
                traceWith tracer $ withCallStack $
-                 LibraryVendorDecls unitPlan.bindings.baseModule (fmap (.id.declId) decls)
+                 LibraryVendorDecls unitPlan.bindings.plan.baseModule (fmap (.id.declId) decls)
           | unitPlan@Output.UnitPlan{unit = VendorUnit} <- plan.units
-          , Just decls <- [NonEmpty.nonEmpty unitPlan.bindings.decls]
+          , Just decls <- [NonEmpty.nonEmpty unitPlan.bindings.plan.decls]
           ]
 
         -- Trace the headers whose units write nothing.
         let plannedUnits = Set.fromList (map (.unit) plan.units)
         sequence_
-          [ traceWith tracer $ withCallStack $ LibraryEmptyUnit base header
-          | LibraryUnits bases <- [baseModules placement]
-          , (unit@(LibraryUnit header), base) <- Map.toList bases
+          [ traceWith tracer $ withCallStack $ LibraryEmptyUnit binding.plan.baseModule header
+          | LibraryUnits bases <- [bindings]
+          , (unit@(LibraryUnit header), binding) <- Map.toList bases
           , not (Set.member unit plannedUnits)
           ]
 
@@ -299,15 +198,15 @@ runLibrary
                  Output.UnitPlan l -> [HsAST.Decl l] -> Maybe ByteString
             encodeBindingSpec unitPlan ctypeDecls = do
               (format, parseMeta) <- mSpecInputs
-              guard $ not (null ctypeDecls && Map.null unitPlan.bindings.squashedIn)
+              guard $ not (null ctypeDecls && Map.null unitPlan.bindings.plan.squashedIn)
               pure $ BindingSpec.genBindingSpec
                 format
-                (fromBaseModuleName unitPlan.bindings.baseModule (Just CType))
+                (fromBaseModuleName unitPlan.bindings.plan.baseModule (Just CType))
                 tuFinal.includeGraph
                 tuFinal.db
                 (specHeaders parseMeta.getMainHeaders)
-                (Map.toList unitPlan.bindings.omitted)
-                (Map.toList unitPlan.bindings.squashedIn)
+                (Map.toList unitPlan.bindings.plan.omitted)
+                (Map.toList unitPlan.bindings.plan.squashedIn)
                 ctypeDecls
 
             specHeaders :: GetMainHeaders -> GetMainHeaders
@@ -316,11 +215,8 @@ runLibrary
                 name : names -> Right (name NonEmpty.:| names)
                 []           -> getMainHeaders header
 
-            unitOutputs =
-              [ processUnit
-                  macroLang rootDirs doxygen sugars encodeBindingSpec unitPlan
-              | unitPlan <- plan.units
-              ]
+        unitOutputs <- forM plan.units $
+          processUnit rootDirs doxygen encodeBindingSpec
 
         -- Render the global callback module when the plan has one. This module
         -- collects ToFunPtr/FromFunPtr instances for raw function-pointer
@@ -359,7 +255,7 @@ runLibrary
                 units          = unitOutputs
               , modules        = [
                     moduleHeaders includeDirs tuFinal.db
-                      unitPlan.bindings.baseModule unitPlan.bindings.decls
+                      unitPlan.bindings.plan.baseModule unitPlan.bindings.plan.decls
                   | unitPlan <- plan.units
                   ]
               , globalCallback = globalCallbackFile
@@ -379,9 +275,7 @@ runLibrary
 
         pure result
 
-    -- | Run the backend pipeline for a single unit.
-    --
-    -- A unit in an import cycle has source peers in the plan. Its types module
+    -- | A unit in an import cycle has source peers in the plan. Its types module
     -- imports them with @SOURCE@, and gets a boot file, which the @SOURCE@
     -- imports of its peers read. The binding specification comes from the
     -- unit's types, after the user's category choice.
@@ -391,41 +285,24 @@ runLibrary
     -- dropped; 'generate' detects this through the mismatch check. Content
     -- whose origin has no planned file is silently discarded.
     processUnit ::
-         Macro.Lang l
-      -> [C.RootDirective C.HashIncludeArg]
+         [C.RootDirective C.HashIncludeArg]
       -> Doxygen
-      -> SugarInfos
       -> (Output.UnitPlan l -> [HsAST.Decl l] -> Maybe ByteString)
          -- ^ Encode the binding specification of a unit, given its types
       -> Output.UnitPlan l
-      -> LibraryUnitOutput
-    processUnit
-      macroLang rootDirs doxygen sugars encodeBindingSpec unitPlan =
+      -> IO LibraryUnitOutput
+    processUnit rootDirs doxygen encodeBindingSpec unitPlan = do
+      filteredDecls <- getCached unitPlan.bindings.hsDecls
+      finalDecls <- getCached unitPlan.bindings.finalDecls
       let
-        hsDecls =
-          Hs.generateDeclarations
-            config.backend.uniqueId
-            unitPlan.bindings.baseModule
-            sugars
-            unitPlan.bindings.callbackCategory
-            unitPlan.bindings.instances
-            unitPlan.bindings.decls
-
-        filteredDecls =
-          applyBindingCategoryChoice config.backend.categoryChoice hsDecls
-
-        sHsDecls   = SHs.translateDecls
-          macroLang unitPlan.bindings.baseModule filteredDecls
-        finalDecls = simplifySHs sHsDecls
-
-        exportTags = computeExportTags doxygen unitPlan.bindings.decls
+        exportTags = computeExportTags doxygen unitPlan.bindings.plan.decls
 
         modulesByCategory = documentVendorModule $ translateModuleMultiple
           fns
           mrc
           rootDirs
-          unitPlan.bindings.baseModule
-          unitPlan.bindings.sourcePeers
+          unitPlan.bindings.plan.baseModule
+          unitPlan.bindings.plan.sourcePeers
           (resolveExports exportTags)
           finalDecls
 
@@ -438,7 +315,7 @@ runLibrary
         -- The boot file of the types module of a unit in an import cycle,
         -- which the SOURCE imports of its peers read
         typesBoot = do
-          guard $ not (Set.null unitPlan.bindings.sourcePeers)
+          guard $ not (Set.null unitPlan.bindings.plan.sourcePeers)
           translateHsBoot <$> view (lensForCategory CType) modulesByCategory
 
         renderedModules = fmap render <$> modulesByCategory
@@ -475,7 +352,7 @@ runLibrary
           , Just c <- [Map.lookup outputFile.origin contentByOrigin]
           ]
 
-      in LibraryUnitOutput {
+      pure LibraryUnitOutput {
              unit  = unitPlan.unit
            , files = pairedFiles
            }

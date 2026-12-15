@@ -16,6 +16,8 @@ module HsBindgen (
   , writeUseDeclGraph
   , writeDoxygen
   , getBindings
+  , getFinalDecls
+  , getBindingSpec
   , getBindingsMultiple
   , writeBindings
   , writeBindingsSingle
@@ -29,11 +31,8 @@ module HsBindgen (
   , getDeclDB
   , getUseDeclGraph
   , getDeclUseGraph
-  , getOmittedTypes
   , getReifiedC
-  , getSquashedTypes
   , getDependencies
-  , getGetMainHeaders
 
     -- * Errors
   , BindgenError(..)
@@ -49,8 +48,6 @@ module HsBindgen (
 import Control.Exception (Exception (..), catch)
 import Control.Monad.Except (MonadError (..), withExceptT)
 import Control.Monad.Trans.Except (runExceptT)
-import Data.Map qualified as Map
-import Data.Set qualified as Set
 import System.Exit (ExitCode (..), exitWith)
 import Text.SimplePrettyPrint qualified as PP
 
@@ -63,7 +60,6 @@ import HsBindgen.ArtefactM
 import HsBindgen.Backend
 import HsBindgen.Backend.Category
 import HsBindgen.BindingSpec qualified as BindingSpec
-import HsBindgen.BindingSpec.Gen
 import HsBindgen.Boot
 import HsBindgen.Clang
 import HsBindgen.Config.Internal
@@ -76,11 +72,9 @@ import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.Final
 import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.Predicate
-import HsBindgen.Frontend.ProcessIncludes qualified as ProcessIncludes
 import HsBindgen.Frontend.TranslationUnit qualified as C
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
-import HsBindgen.IR.Translation
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Library.Runner (GeneratedFile (..), LibraryResult (..),
                                  resultFiles, runLibrary)
@@ -158,8 +152,8 @@ hsBindgenEMacroLang
       let tracerConfigBackend :: TracerConfig SafeLevel BackendMsg
           tracerConfigBackend = contramap SafeBackendMsg tracerConfigSafe
       backendArtefact <-
-        withTracerSafe tracerConfigBackend  $ \tracerSafe ->
-          runBackend tracerSafe config bootArtefact frontendArtefact
+        withTracerSafe tracerConfigBackend $ \tracerSafe ->
+          runBackend tracerSafe config.backend bootArtefact frontendArtefact
       -- 4. Artefacts.
       let tracerConfigArtefact :: TracerConfig SafeLevel ArtefactMsg
           tracerConfigArtefact = contramap SafeArtefactMsg tracerConfigSafe
@@ -265,12 +259,18 @@ hsBindgenLibraryEMacroLang
           tracerFrontend = contramap TraceFrontend tracerUnsafe
       frontendArtefact <-
         runFrontend tracerFrontend config.frontend (LibraryMode libraryDirs) bootArtefact
+      -- 3. Backend.
+      let tracerConfigBackend :: TracerConfig SafeLevel BackendMsg
+          tracerConfigBackend = contramap SafeBackendMsg tracerConfigSafe
+      backendArtefact <-
+        withTracerSafe tracerConfigBackend $ \tracerSafe ->
+          runBackend tracerSafe config.backend bootArtefact frontendArtefact
       -- Library.
       let tracerLibrary :: Tracer LibraryMsg
           tracerLibrary = contramap TraceLibrary tracerUnsafe
       eOutputs <-
-        runLibrary tracerLibrary tracerFrontend config bootArtefact
-                   frontendArtefact mrc libraryDirs
+        runLibrary tracerLibrary config bootArtefact
+                   frontendArtefact backendArtefact mrc
                    (BindingSpec.getFormat <$> mBindingSpecDir)
       case eOutputs of
         Left planErr ->
@@ -443,25 +443,8 @@ writeBindingSpec ::
   -> FilePath
   -> Artefact Single l ()
 writeBindingSpec filePolicy dirPolicy path = do
-    moduleBaseName <- ModuleBaseName
-    includeGraph   <- getIncludeGraph
-    declDB         <- getDeclDB
-    getMainHeaders <- getGetMainHeaders
-    omittedTypes   <- getOmittedTypes
-    squashedTypes  <- getSquashedTypes
-    hsDecls        <- HsDecls
-    -- Binding specifications only specify types.
-    let bs =
-          genBindingSpec
-            (BindingSpec.getFormat path)
-            (fromBaseModuleName moduleBaseName (Just CType))
-            includeGraph
-            declDB
-            getMainHeaders
-            omittedTypes
-            squashedTypes
-            (view (lensForCategory CType) hsDecls)
-        fileDescription = FileDescription {
+    bs <- getBindingSpec (BindingSpec.getFormat path)
+    let fileDescription = FileDescription {
               description = "Binding specifications"
             , location    = UserSpecified path
             , filePolicy  = filePolicy
@@ -497,28 +480,12 @@ getDryRunListing = do
   Low-level artefacts
 -------------------------------------------------------------------------------}
 
-getGetMainHeaders :: Artefact m l ProcessIncludes.GetMainHeaders
-getGetMainHeaders = (.getMainHeaders) <$> ParseInfoA
-
-getOmittedTypes :: Artefact m l [(C.DeclId, RealPath)]
-getOmittedTypes =
-    Map.toList . DeclDB.getOmitted <$> getDeclDB
-
 -- | In the order of the generated bindings (see 'HsBindgen.Backend.runBackend')
 getReifiedC :: Artefact m l [C.Decl l Final]
 getReifiedC = do
     final <- FrontendPassA FinalPass
     pure $
       DeclDB.active (DeclDB.outputOrder final.includeGraph) final.db
-
--- TODO <https://github.com/well-typed/hs-bindgen/issues/1549>
--- When we properly record aliases, we may not need this anymore.
-getSquashedTypes :: Artefact m l [(C.DeclId, (RealPath, Hs.Name Hs.NsTypeConstr))]
-getSquashedTypes = do
-  declDB <- getDeclDB
-  let translatedDeclIds =
-        Set.fromList $ map (.id.declId) $ DeclDB.active DeclDB.AnyOrder declDB
-  pure $ Map.toList $ DeclDB.getSquashed declDB translatedDeclIds
 
 {-------------------------------------------------------------------------------
   Helpers
