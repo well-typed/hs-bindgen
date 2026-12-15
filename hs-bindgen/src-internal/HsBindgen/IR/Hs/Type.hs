@@ -57,8 +57,8 @@ data Type =
     PrimType PrimType
     -- | A type generated for a declaration
     --
-    -- The t'HsBindgen.IR.C.DeclId' is that of the declaration that generates
-    -- the type: for a reference to a squashed typedef, its squash target (see
+    -- The pair is that of the declaration that generates the type: for a
+    -- reference to a squashed typedef, its squash target (see
     -- 'HsBindgen.Frontend.DeclDB.useTarget'). Two references to the same
     -- Haskell type are therefore equal;
     -- "HsBindgen.Frontend.Pass.FunPtrInstances" deduplicates instance heads by

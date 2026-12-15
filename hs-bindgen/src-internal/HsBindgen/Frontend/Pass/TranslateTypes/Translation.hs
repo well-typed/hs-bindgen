@@ -59,7 +59,7 @@ type IsPassCompat p = (
 
 -- | The declaration that generates the Haskell type users of a declaration
 -- refer to ('HsBindgen.Frontend.DeclDB.useTarget'), which a 'Hs.TypRef' names
-type UseTarget = C.DeclId -> C.DeclId
+type UseTarget = DeclIdPair -> DeclIdPair
 
 class InContext a where
   inContext :: HasCallStack => UseTarget -> TypeContext -> a -> Hs.Type
@@ -140,10 +140,7 @@ refType ::
      -- ^ A reference from a C type, from name mangling on (see 'IsPassCompat')
   -> Hs.Type
 refType useTarget = \case
-    RefLocal declIdPair -> Hs.TypRef DeclIdPair{
-        cName   = useTarget declIdPair.cName
-      , hsIdent = declIdPair.hsIdent
-      }
+    RefLocal declIdPair -> Hs.TypRef (useTarget declIdPair)
     RefExt   ext        -> Hs.ExtBinding ext.hsName ext.cSpec ext.hsSpec
 
 {-------------------------------------------------------------------------------

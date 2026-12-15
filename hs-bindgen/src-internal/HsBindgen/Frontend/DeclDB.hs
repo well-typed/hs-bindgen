@@ -88,8 +88,9 @@ import HsBindgen.Frontend.Pass.TranslateTypes.Error
 import HsBindgen.Frontend.Predicate (IsMainHeader)
 import HsBindgen.Imports hiding (toList)
 import HsBindgen.IR.C qualified as C
-import HsBindgen.IR.Pass (IsPass, PassIdNamed (idDeclId), PassMacro, PassTypes,
-                          coercePass)
+import HsBindgen.IR.Pass (IsPass, PassId (Id), PassIdNamed (idDeclId),
+                          PassMacro, PassTypes, coercePass)
+import HsBindgen.IR.Translation (DeclIdPair (..))
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Macro.Error
 import HsBindgen.Macro.Interface qualified as Macro
@@ -1023,12 +1024,17 @@ lookupUse declId db = lookupEntry declId db >>= \case
     Squashed _ target -> lookupEntry target.c db >>= useOf target.c
     entry             -> useOf declId entry
 
--- | The declaration users of a declaration refer to: the squash target of a
--- squashed typedef, the declaration itself otherwise
-useTarget :: C.DeclId -> DeclDB l p -> C.DeclId
-useTarget declId db = case lookupEntry declId db of
-    Just (Squashed _ target) -> target.c
-    _otherwise               -> declId
+-- | The declaration users of a declaration refer to: the active squash target
+-- of a squashed typedef, the declaration itself otherwise
+--
+-- The pair is that of one declaration: the squash target's own identifier, or
+-- the reference unchanged. A squashed typedef whose target is not active has no
+-- Haskell type, and its users fail (see 'lookupUse').
+useTarget :: Id p ~ DeclIdPair => DeclIdPair -> DeclDB l p -> DeclIdPair
+useTarget ref db = case lookupEntry ref.cName db of
+    Just (Squashed _ target)
+      | Just (Active decl) <- lookupEntry target.c db -> decl.id
+    _otherwise                                        -> ref
 
 -- | What users of a declaration with this entry refer to, if not squashed
 useOf :: C.DeclId -> Entry l p -> Maybe (Use l p)
