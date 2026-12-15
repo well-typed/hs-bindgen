@@ -387,13 +387,7 @@ planLibrary config placement tu insts = do
 
     -- 2. The SOURCE imports between the types modules of each import cycle
     let sourcePeers :: Map BaseModuleName (Set BaseModuleName)
-        sourcePeers = findSourcePeers tu.db
-                    [ ( unitBaseModule placement.vendorBaseModule
-                          (unitOf placement decl.id.declId)
-                      , decl
-                      )
-                    | decl <- activeDecls
-                    ]
+        sourcePeers = findSourcePeers tu.db activeDecls
 
     -- 3. One unit per library header and one for the vendor declarations,
     -- without the units that write no file
