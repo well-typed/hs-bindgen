@@ -24,10 +24,6 @@ import Clang.Paths (RealPath)
 
 import HsBindgen.ArtefactM
 import HsBindgen.Backend
-import HsBindgen.Backend.Category
-import HsBindgen.Backend.Hs.AST qualified as Hs
-import HsBindgen.Backend.Hs.CallConv (CWrapper)
-import HsBindgen.Backend.SHs.AST qualified as SHs
 import HsBindgen.Boot
 import HsBindgen.Cache (Cached)
 import HsBindgen.Config.Internal
@@ -116,8 +112,7 @@ data Artefact (m :: Mode) l a where
   DoxygenA       :: Artefact m l Doxygen
   FrontendPassA  :: FrontendPass l a -> Artefact m l a
   -- * Backend
-  HsDecls        :: Artefact Single l (ByCategory_ [Hs.Decl l])
-  FinalDecls     :: Artefact Single l (ByCategory_ ([CWrapper], [SHs.SDecl]))
+  BindingsA      :: Artefact m l (ByUnit m (Bindings l))
   -- * Control flow
   EmitTrace      :: ArtefactMsg -> Artefact m l ()
   RejectPlan     :: PlanError -> Artefact m l a
@@ -151,7 +146,7 @@ runArtefacts :: forall a m l.
   -> BindgenConfig
   -> BootArtefact l
   -> FrontendArtefact m l
-  -> BackendArtefact l
+  -> BackendArtefact m l
   -> Artefact m l a
   -> IO (Either PlanError (a, [DelayedIO]))
 runArtefacts tracer config boot frontend backend artefact = do
@@ -160,6 +155,11 @@ runArtefacts tracer config boot frontend backend artefact = do
   where
     cached :: Cached x -> ExceptT PlanError ArtefactM x
     cached = lift . runCached
+
+    -- Only passes from name mangling onwards depend on placement. An
+    -- earlier query can succeed even when the library has no headers.
+    placed :: ExceptT PlacementError Cached x -> ExceptT PlanError ArtefactM x
+    placed action = ExceptT $ first PlacementFailed <$> runCached (runExceptT action)
 
     runArtefact :: Artefact m l x -> ExceptT PlanError ArtefactM x
     runArtefact = \case
@@ -172,8 +172,7 @@ runArtefacts tracer config boot frontend backend artefact = do
         DoxygenA        -> cached frontend.doxygen
         FrontendPassA p -> runFrontendPass p
         -- Backend
-        HsDecls         -> cached backend.hsDecls
-        FinalDecls      -> cached backend.finalDecls
+        BindingsA       -> placed backend.bindings
         -- Control flow
         EmitTrace x     -> lift $ emitTrace tracer x
         RejectPlan err  -> throwError err
@@ -191,11 +190,11 @@ runArtefacts tracer config boot frontend backend artefact = do
         ApplyMacroFallbackPass       -> cached frontend.applyMacroFallback
         ReparseMacroExpansionsPass   -> cached frontend.reparseMacroExpansions
         ResolveBindingSpecsPass      -> cached frontend.resolveBindingSpecs
-        MangleNamesPass              -> cached frontend.mangleNames
-        TranslateTypesPass           -> cached frontend.translateTypes
-        ResolveInstancesPass         -> cached frontend.resolveInstances
-        SelectPass                   -> cached frontend.select
-        FinalPass                    -> cached frontend.final
+        MangleNamesPass              -> placed frontend.mangleNames
+        TranslateTypesPass           -> placed frontend.translateTypes
+        ResolveInstancesPass         -> placed frontend.resolveInstances
+        SelectPass                   -> placed frontend.select
+        FinalPass                    -> placed frontend.final
 
 getConfig :: Artefact m l BindgenConfig
 getConfig = Lift askConfig

@@ -28,6 +28,7 @@ import Text.SimplePrettyPrint qualified as PP
 
 import Clang.Paths (RealPath, getRealPath)
 
+import HsBindgen.Backend (Bindings (..))
 import HsBindgen.Backend.Category
 import HsBindgen.Backend.Plan
 import HsBindgen.BindingSpec qualified as BindingSpec
@@ -54,7 +55,7 @@ data Plan l = Plan {
 -- | The plan for one unit (see the module header)
 data UnitPlan l = UnitPlan {
       unit         :: Unit Library
-    , bindings     :: BindingPlan l
+    , bindings     :: Bindings l
       -- | Every file the unit writes (see 'unitOutputs')
     , outputs      :: NonEmpty OutputFile
     }
@@ -153,14 +154,14 @@ checkModuleNames units =
     case [ (u1, u2) | u1 : u2 : _ <- Map.elems byBaseModule ] of
       []           -> Right ()
       (u1, u2) : _ ->
-        Left $ ModuleNameCollision u1.bindings.baseModule
+        Left $ ModuleNameCollision u1.bindings.plan.baseModule
           (u1.unit, u1.outputs)
           (u2.unit, u2.outputs)
   where
     byBaseModule :: Map BaseModuleName [UnitPlan l]
     byBaseModule = Map.map reverse
                  $ Map.fromListWith (++)
-                 [ (unitPlan.bindings.baseModule, [unitPlan])
+                 [ (unitPlan.bindings.plan.baseModule, [unitPlan])
                  | unitPlan <- units
                  ]
 

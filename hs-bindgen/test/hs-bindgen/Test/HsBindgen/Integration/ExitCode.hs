@@ -35,7 +35,7 @@ testSuccessCase getTestResources = testCase "success does not throw" $ do
         defaultTest "functions/simple_func"
           & #cStandard .~ c99
       noReport = const $ pure ()
-  void $ runTestHsBindgenSuccess noReport getTestResources test FinalDecls
+  void $ runTestHsBindgenSuccess noReport getTestResources test getFinalDecls
 
 -- | Test unresolved #include (issue #1197 scenario)
 --
@@ -62,7 +62,7 @@ testUnresolvedInclude getTestResources = testCase "unresolved include throws exc
 
     handle expectLibclangException $ do
       eRes <- runTestHsBindgen noReport getTestResources test
-        SingleHeaderMode RealRun FinalDecls
+        SingleHeaderMode RealRun getFinalDecls
       assertFailure $ mconcat [
           "expected hs-bindgen to fail early, "
         , "but it finished with the following result:\n"

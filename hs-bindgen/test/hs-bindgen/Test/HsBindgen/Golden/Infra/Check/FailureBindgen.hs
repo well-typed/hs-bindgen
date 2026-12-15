@@ -25,7 +25,7 @@ check getTestResources test =
             True  -> putStrLn
       testCase test.name $ do
         eRes <- runTestHsBindgen report getTestResources test
-          SingleHeaderMode RealRun FinalDecls
+          SingleHeaderMode RealRun getFinalDecls
         case eRes of
           Left  _ -> pure ()
           Right r -> assertFailure (msgWith r)
