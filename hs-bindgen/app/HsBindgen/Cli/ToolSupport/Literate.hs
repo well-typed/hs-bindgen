@@ -136,6 +136,7 @@ exec opts = do
       lit.globalOpts.unsafe
       lit.globalOpts.safe
       bindgenConfig
+      SingleHeaderMode
       RealRun
       lit.inputs
       artefact

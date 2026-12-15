@@ -136,6 +136,7 @@ exec global opts = do
           global.unsafe
           global.safe
           bindgenConfig
+          SingleHeaderMode
           RealRun
           opts.inputs
           (artefact pass)

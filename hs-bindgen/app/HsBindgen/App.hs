@@ -38,6 +38,7 @@ module HsBindgen.App (
 import Data.Char qualified as Char
 import Data.Default (Default (..))
 import Data.Either (partitionEithers)
+import Data.List.NonEmpty (NonEmpty)
 import Data.Maybe (catMaybes)
 import Options.Applicative
 import Options.Applicative.Extra (helperWith)
@@ -61,9 +62,10 @@ import HsBindgen.Util.Tracer
 
 -- | Convenience entry point using the default C macro language.
 hsBindgen ::
-     TracerConfig Level     TraceMsg
+     TracerConfig Level TraceMsg
   -> TracerConfig SafeLevel SafeTraceMsg
   -> BindgenConfig
+  -> ModeConfig m
   -> ExecutionMode
   -> [C.UncheckedRootDirective]
   -> Artefact m CExpr a
@@ -81,7 +83,7 @@ hsBindgenLibrary ::
   -> BindgenConfig
   -> ExecutionMode
   -> [C.UncheckedRootDirective]
-  -> [FilePath]
+  -> NonEmpty FilePath
   -> ModuleRenderConfig
   -> FilePolicy
   -> DirPolicy

@@ -66,7 +66,7 @@ import Test.HsBindgen.Resources
 data Outcome =
       -- | We expect the test to succeed (with or without output).
       Success
-      -- | We expect the test to fail with 'hsBindgenE' returning a 'BindgenError'.
+      -- | We expect the test to fail with 'hsBindgenEMacroLang' returning a 'BindgenError'.
     | FailureBindgen
       -- | We expect the test to fail right after invoking `libclang`.
     | FailureLibclang
@@ -335,7 +335,7 @@ withTestTraceConfig report test action =
       let traceConfig' = traceConfig
       in  action traceConfig'
 
--- | Run 'hsBindgen'.
+-- | Run the requested artefacts in either mode.
 --
 -- The artefact is polymorphic in the macro-language tag @l@, so that the same
 -- artefact can be run with whichever macro language 'test' selects.
@@ -347,9 +347,11 @@ runTestHsBindgen ::
      (String -> IO ())
   -> IO TestResources
   -> TestCase
+  -> ModeConfig m
+  -> ExecutionMode
   -> (forall l. Macro.HasTypes l => Artefact m l a)
   -> IO (Either BindgenError a)
-runTestHsBindgen report getTestResources test artefacts = do
+runTestHsBindgen report getTestResources test mode executionMode artefacts = do
     bootConfig <- getTestBootConfig test <$> getTestResources
     let frontendConfig = getTestFrontendConfig test
         backendConfig  = getTestBackendConfig test
@@ -362,7 +364,8 @@ runTestHsBindgen report getTestResources test artefacts = do
             traceConfigUnsafe
             quietTracerConfig
             bindgenConfig
-            RealRun
+            mode
+            executionMode
             (testInputDirectives test)
             ((,) <$> artefacts <*> DeclDB.checkFrontend)
     case eRes of
@@ -379,7 +382,8 @@ runTestHsBindgenSuccess ::
   -> (forall l. Macro.HasTypes l => Artefact Single l b)
   -> IO b
 runTestHsBindgenSuccess report getTestResources test artefacts = do
-    eRes <- runTestHsBindgen report getTestResources test artefacts
+    eRes <- runTestHsBindgen report getTestResources test
+      SingleHeaderMode RealRun artefacts
     case eRes of
       Left er -> assertFailure (msgWith er)
       Right r -> pure r
@@ -397,9 +401,9 @@ runTestHsBindgenLibrary ::
      (String -> IO ())
   -> IO TestResources
   -> TestCase
-  -> [FilePath]     -- ^ Library directories, relative to the package root
-  -> FilePath       -- ^ Haskell output directory
-  -> Maybe FilePath -- ^ Binding specification directory
+  -> NonEmpty FilePath -- ^ Library directories, relative to the package root
+  -> FilePath          -- ^ Haskell output directory
+  -> Maybe FilePath    -- ^ Binding specification directory
   -> IO (Either BindgenError DryRunListing)
 runTestHsBindgenLibrary
   report
@@ -424,7 +428,7 @@ runTestHsBindgenLibrary
             bindgenConfig
             RealRun
             (testInputDirectives test)
-            (map (testResources.packageRoot </>) libraryDirs)
+            (fmap (testResources.packageRoot </>) libraryDirs)
             mrc
             AllowFileOverwrite
             CreateOutputDirs

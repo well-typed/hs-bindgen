@@ -33,11 +33,11 @@ import HsBindgen.Util.Tracer
 --
 -- The backend is pure and should not emit warnings or errors.
 runBackend ::
-     forall l. Macro.HasTypes l
+     forall m l. Macro.HasTypes l
   => Tracer BackendMsg
   -> BindgenConfig
   -> BootArtefact l
-  -> FrontendArtefact l
+  -> FrontendArtefact m l
   -> IO (BackendArtefact l)
 runBackend tracer config boot frontend = do
     -- 1. Reified C declarations to @Hs@ declarations.

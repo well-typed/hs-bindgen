@@ -14,6 +14,7 @@ module HsBindgen.Cli.Preprocess (
   , exec
   ) where
 
+import Data.List.NonEmpty qualified as NonEmpty
 import GHC.Exception (Exception (..))
 import Options.Applicative hiding (info)
 import System.Directory (canonicalizePath, doesDirectoryExist, doesFileExist)
@@ -105,9 +106,10 @@ parseLibraryDirs = many $ strOption $ mconcat [
 -------------------------------------------------------------------------------}
 
 exec :: GlobalOpts -> Opts -> IO ()
-exec global opts
-  | not (null opts.configCLI.libraryDirs) = execLibrary
-  | otherwise                             = execSingle
+exec global opts =
+    case NonEmpty.nonEmpty opts.configCLI.libraryDirs of
+      Nothing   -> execSingle
+      Just dirs -> execLibrary dirs
   where
     bindgenConfig :: BindgenConfig
     bindgenConfig =
@@ -143,6 +145,7 @@ exec global opts
             global.unsafe
             global.safe
             bindgenConfig
+            SingleHeaderMode
             mode
             opts.configCLI.inputs
 
@@ -170,8 +173,8 @@ exec global opts
 
     -- | Library mode: a set of modules for each header under the @--library@
     -- directories that the @hs-bindgen@ run parses (see "HsBindgen.Library")
-    execLibrary :: IO ()
-    execLibrary = do
+    execLibrary :: NonEmpty FilePath -> IO ()
+    execLibrary dirs = do
         case opts.configCLI.outputOptions of
           OutputOptions (SingleFile _) ->
             throwIO LibraryWithSingleFile
@@ -179,7 +182,7 @@ exec global opts
             pure ()
         forM_ opts.configCLI.outputBindingSpec $ \_ ->
           throwIO GenBindingSpecWithLibrary
-        forM_ opts.configCLI.libraryDirs $ \dir -> do
+        forM_ dirs $ \dir -> do
           isDir <- doesDirectoryExist dir
           unless isDir $ do
             isFile <- doesFileExist dir
@@ -203,7 +206,7 @@ exec global opts
             bindgenConfig
             mode
             opts.configCLI.inputs
-            opts.configCLI.libraryDirs
+            dirs
             mrc
             opts.configCLI.filePolicy
             opts.configCLI.dirPolicy

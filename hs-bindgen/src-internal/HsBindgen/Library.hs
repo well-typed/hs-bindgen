@@ -224,7 +224,7 @@ notPlaced declId =
 placeDecls ::
      forall l p.
      (Id p ~ C.DeclId)
-  => [FilePath]     -- ^ Library directories (canonicalized)
+  => NonEmpty FilePath -- ^ Library directories (canonicalized)
   -> BaseModuleName -- ^ Base module of the @hs-bindgen@ run (e.g. @\"Lib\"@)
   -> [C.Decl l p]
   -> Either PlanError Placement
@@ -264,7 +264,7 @@ placeDecls libraryDirs baseModule decls
     libraryHeader :: C.Decl l p -> Maybe (RealPath, FilePath)
     libraryHeader decl = do
         header <- C.declPathRealPath (singleLocPath decl.info.loc)
-        libDir <- findLibraryDir libraryDirs header
+        libDir <- findLibraryDir (NonEmpty.toList libraryDirs) header
         pure (header, libDir)
 
 {-------------------------------------------------------------------------------
@@ -715,7 +715,7 @@ data PlanError =
     -- The @hs-bindgen@ run does not scan the directories. A header under them
     -- counts only if the @hs-bindgen@ run parses it, as a root header or
     -- through an @#include@, and it declares something.
-  | NoHeadersFound [FilePath]
+  | NoHeadersFound (NonEmpty FilePath)
     -- | Two output files have the same path within their root, ignoring case
     -- (see 'checkOutputPaths')
   | OutputPathCollision OutputFile OutputFile
@@ -747,7 +747,7 @@ instance PrettyForTrace PlanError where
       PP.hsep [
           "No C headers found under library"
         , if length dirs == 1 then "directory:" else "directories:"
-        , PP.string (List.intercalate ", " dirs)
+        , PP.string (List.intercalate ", " (NonEmpty.toList dirs))
         ]
     OutputPathCollision f1 f2 ->
       PP.hsep [

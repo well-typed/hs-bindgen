@@ -1,6 +1,7 @@
 module HsBindgen (
     hsBindgenMacroLang
   , Mode(..)
+  , ModeConfig(..)
   , hsBindgenLibraryMacroLang
   , ExecutionMode(..)
   , DryRunListing(..)
@@ -73,7 +74,7 @@ import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
 import HsBindgen.Frontend.Analysis.IncludeGraph qualified as IncludeGraph
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.Final
-import HsBindgen.Frontend.Placement (Mode (..))
+import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.Predicate
 import HsBindgen.Frontend.ProcessIncludes qualified as ProcessIncludes
 import HsBindgen.Frontend.TranslationUnit qualified as C
@@ -97,15 +98,17 @@ import HsBindgen.Util.Tracer
 hsBindgenMacroLang ::
      Macro.HasTypes l
   => (ClangCStandard -> IO (Macro.Lang l))
-  -> TracerConfig Level     TraceMsg
+  -> TracerConfig Level TraceMsg
   -> TracerConfig SafeLevel SafeTraceMsg
   -> BindgenConfig
+  -> ModeConfig m
   -> ExecutionMode
   -> [C.UncheckedRootDirective]
   -> Artefact m l a
   -> IO a
-hsBindgenMacroLang mkMacroLang tu ts b m i a = do
-    eRes <- hsBindgenEMacroLang mkMacroLang tu ts b m i a
+hsBindgenMacroLang mkMacroLang tu ts config mode executionMode inputs req = do
+    eRes <- hsBindgenEMacroLang mkMacroLang tu ts config
+              mode executionMode inputs req
       `catch` \(LibclangException msg) -> do
         print $ PP.string msg
         -- We specifically use exit code 3 here; it means that the call to
@@ -121,11 +124,12 @@ hsBindgenMacroLang mkMacroLang tu ts b m i a = do
 
 -- | Like 'hsBindgen' but does not exit with failure when an error has occurred.
 hsBindgenEMacroLang ::
-     forall a m l. Macro.HasTypes l
+     Macro.HasTypes l
   => (ClangCStandard -> IO (Macro.Lang l))
-  -> TracerConfig Level     TraceMsg
+  -> TracerConfig Level TraceMsg
   -> TracerConfig SafeLevel SafeTraceMsg
   -> BindgenConfig
+  -> ModeConfig m
   -> ExecutionMode
   -> [C.UncheckedRootDirective]
   -> Artefact m l a
@@ -135,6 +139,7 @@ hsBindgenEMacroLang
   tracerConfigUnsafe
   tracerConfigSafe
   config
+  mode
   executionMode
   uncheckedRootDirectives
   artefacts = do
@@ -144,11 +149,11 @@ hsBindgenEMacroLang
           tracerBoot = contramap TraceBoot tracerUnsafe
       bootArtefact <-
         runBoot tracerBoot mkMacroLang config uncheckedRootDirectives
-      -- 2. Frontend. Single-header mode has no library directories.
+      -- 2. Frontend.
       let tracerFrontend :: Tracer FrontendMsg
           tracerFrontend = contramap TraceFrontend tracerUnsafe
       frontendArtefact <-
-        runFrontend tracerFrontend config.frontend [] bootArtefact
+        runFrontend tracerFrontend config.frontend mode bootArtefact
       -- 3. Backend.
       let tracerConfigBackend :: TracerConfig SafeLevel BackendMsg
           tracerConfigBackend = contramap SafeBackendMsg tracerConfigSafe
@@ -197,7 +202,7 @@ hsBindgenLibraryMacroLang ::
   -> BindgenConfig
   -> ExecutionMode
   -> [C.UncheckedRootDirective]
-  -> [FilePath]
+  -> NonEmpty FilePath
   -> ModuleRenderConfig
   -> FilePolicy
   -> DirPolicy
@@ -227,7 +232,7 @@ hsBindgenLibraryEMacroLang ::
   -> BindgenConfig
   -> ExecutionMode
   -> [C.UncheckedRootDirective]
-  -> [FilePath]
+  -> NonEmpty FilePath
   -> ModuleRenderConfig
   -> FilePolicy
   -> DirPolicy
@@ -258,7 +263,7 @@ hsBindgenLibraryEMacroLang
       let tracerFrontend :: Tracer FrontendMsg
           tracerFrontend = contramap TraceFrontend tracerUnsafe
       frontendArtefact <-
-        runFrontend tracerFrontend config.frontend libraryDirs bootArtefact
+        runFrontend tracerFrontend config.frontend (LibraryMode libraryDirs) bootArtefact
       -- Library.
       let tracerLibrary :: Tracer LibraryMsg
           tracerLibrary = contramap TraceLibrary tracerUnsafe

@@ -69,6 +69,7 @@ import HsBindgen.Frontend.Pass.Select (selectDecls)
 import HsBindgen.Frontend.Pass.Select.IsPass (SelectConfig (..))
 import HsBindgen.Frontend.Pass.TranslateTypes (translateTypes)
 import HsBindgen.Frontend.Pass.TranslateTypes.SugarInfo (SugarInfos)
+import HsBindgen.Frontend.Placement (Mode (..))
 import HsBindgen.Frontend.ProcessIncludes (GetMainHeaders)
 import HsBindgen.Frontend.SortMsgs (sortMsgs)
 import HsBindgen.Frontend.TranslationUnit (TranslationUnit (..))
@@ -216,9 +217,9 @@ runLibrary ::
   -> Tracer FrontendMsg
   -> BindgenConfig
   -> BootArtefact l
-  -> FrontendArtefact l
+  -> FrontendArtefact Library l
   -> ModuleRenderConfig
-  -> [FilePath]
+  -> NonEmpty FilePath
   -> Maybe Format
   -> IO (Either Library.PlanError LibraryResult)
 runLibrary
