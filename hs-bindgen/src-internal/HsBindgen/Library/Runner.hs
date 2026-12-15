@@ -46,9 +46,8 @@ import HsBindgen.BindingSpec.Gen qualified as BindingSpec
 import HsBindgen.BindingSpec.Private.Common (Format)
 import HsBindgen.Boot (BootArtefact (..))
 import HsBindgen.Cache (getCached)
-import HsBindgen.Config.ClangArgs (ClangArgsConfig (..))
 import HsBindgen.Config.Internal (BackendConfig (..), BindgenConfig (..),
-                                  BootConfig (..), FrontendConfig (..))
+                                  FrontendConfig (..))
 import HsBindgen.Config.Prelims (BaseModuleName, ModuleRenderConfig,
                                  fromBaseModuleName)
 import HsBindgen.DryRun (ModuleHeaders, headerIncludeArgs, moduleHeaders)
@@ -151,8 +150,7 @@ runLibrary
   mBindingSpecFormat
   = do
     canonicalLibraryDirs <- mapM canonicalizePath libraryDirs
-    canonicalIncludeDirs <-
-      mapM canonicalizePath config.boot.clangArgs.extraIncludeDirs
+    canonicalIncludeDirs <- getCached boot.includeDirs
 
     tuResolveBindingSpecs <- getCached frontend.resolveBindingSpecs
 

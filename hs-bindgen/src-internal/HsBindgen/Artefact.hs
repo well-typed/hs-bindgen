@@ -110,6 +110,7 @@ data Artefact (m :: Mode) l a where
   -- * Boot
   RootDirectives :: Artefact m l [C.RootDirective C.HashIncludeArg]
   ModuleBaseName :: Artefact m l BaseModuleName
+  IncludeDirs    :: Artefact m l [FilePath]
   -- * Frontend
   ParseInfoA     :: Artefact m l ParseInfo
   DoxygenA       :: Artefact m l Doxygen
@@ -165,6 +166,7 @@ runArtefacts tracer config boot frontend backend artefact = do
         -- Boot
         RootDirectives  -> cached boot.rootDirectives
         ModuleBaseName  -> pure boot.baseModule
+        IncludeDirs     -> cached boot.includeDirs
         -- Frontend
         ParseInfoA      -> cached frontend.parseMeta
         DoxygenA        -> cached frontend.doxygen

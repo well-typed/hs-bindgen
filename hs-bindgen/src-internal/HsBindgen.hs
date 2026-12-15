@@ -478,10 +478,9 @@ writeBindingSpec filePolicy dirPolicy path = do
 -- binding for every kind of declaration. There is no base module if there is
 -- nothing to bind. The files are those that earlier artefacts have delayed, so
 -- this artefact comes last.
-getDryRunListing ::
-     [FilePath] -- ^ The @-I@ directories, canonicalized
-  -> Artefact m l DryRunListing
-getDryRunListing includeDirs = do
+getDryRunListing :: Artefact m l DryRunListing
+getDryRunListing = do
+    includeDirs <- IncludeDirs
     name   <- ModuleBaseName
     declDB <- getDeclDB
     decls  <- getReifiedC
