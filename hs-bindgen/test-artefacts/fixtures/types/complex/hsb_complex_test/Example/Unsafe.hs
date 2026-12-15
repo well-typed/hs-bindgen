@@ -9,6 +9,7 @@ module Example.Unsafe
     )
   where
 
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Prelude (IO)
@@ -67,10 +68,10 @@ multiply_complex_f ::
 multiply_complex_f =
   \a0 ->
     \b1 ->
-      BG.with a0 (\a2 ->
-                    BG.with b1 (\b3 ->
-                                  BG.allocaAndPeek (\res4 ->
-                                                      hs_bindgen_e5e3172c2163672b a2 b3 res4)))
+      Marshal.with a0 (\a2 ->
+                         Marshal.with b1 (\b3 ->
+                                            BG.allocaAndReadRaw (\res4 ->
+                                                                   hs_bindgen_e5e3172c2163672b a2 b3 res4)))
 
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_Unsafe_add_complex@
 foreign import ccall unsafe "hs_bindgen_28f2705e917973ab" hs_bindgen_28f2705e917973ab_base ::
@@ -106,7 +107,7 @@ add_complex ::
 add_complex =
   \a0 ->
     \b1 ->
-      BG.with a0 (\a2 ->
-                    BG.with b1 (\b3 ->
-                                  BG.allocaAndPeek (\res4 ->
-                                                      hs_bindgen_28f2705e917973ab a2 b3 res4)))
+      Marshal.with a0 (\a2 ->
+                         Marshal.with b1 (\b3 ->
+                                            BG.allocaAndReadRaw (\res4 ->
+                                                                   hs_bindgen_28f2705e917973ab a2 b3 res4)))

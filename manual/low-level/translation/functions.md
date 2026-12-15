@@ -475,16 +475,22 @@ foreign import ccall safe "hs_bindgen_example_9a8b7c6d5e4f3210"
 ```
 
 Finally, we generate a Haskell wrapper function that recovers the original
-by-value semantics using `with`, `alloca`, and `peek`:
+by-value semantics: `with` writes the argument to a buffer, and
+`allocaAndReadRaw` reads the result from one:
 
 ```haskell
 byval :: Point → IO Point
 byval p =
   with p $ \ arg →
-  alloca $ \ res → do
+  allocaAndReadRaw $ \ res →
     byval_wrapper arg res
-    peek res
 ```
+
+Writing an argument needs `StaticSize` and `WriteRaw` instances of its type,
+and reading a result `StaticSize` and `ReadRaw`. If the type lacks them (for
+example, an opaque `struct`, or a `struct` with a flexible array member),
+`hs-bindgen` does not generate a binding for the function, and issues a
+warning.
 
 ### Static inline functions
 

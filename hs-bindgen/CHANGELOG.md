@@ -137,6 +137,18 @@
 
 ### Bug fixes
 
+* A function that passes an argument or returns a result by value whose type
+  lacks the instances its serialisation needs is no longer bound, with a
+  warning ("Cannot serialise function arguments or result"). Previously, the
+  generated code did not compile; for example, for an opaque `struct`, or a
+  `struct` with a flexible array member. Serialising an argument now needs
+  `StaticSize` and `WriteRaw`, and a result `StaticSize` and `ReadRaw`, instead
+  of `Storable`; hence, functions returning the read-only `struct tm` of the
+  standard library binding specification are now bound. See [issue
+  #786][is-786].
+
+[is-786]: https://github.com/well-typed/hs-bindgen/issues/786
+
 * An untagged `enum` whose underlying type is a `typedef` (C23, e.g.,
   `enum : uint8_t { A, B };`) no longer panics ("Expected TypePrim"). Its
   constants are pattern synonyms of the `typedef`'s Haskell type, and they

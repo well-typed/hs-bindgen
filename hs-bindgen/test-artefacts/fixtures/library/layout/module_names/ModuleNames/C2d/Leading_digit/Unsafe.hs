@@ -8,6 +8,7 @@ module ModuleNames.C2d.Leading_digit.Unsafe
     )
   where
 
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import qualified ModuleNames.Dash_name
@@ -56,5 +57,5 @@ leading_digit_fill ::
 leading_digit_fill =
   \s0 ->
     \value1 ->
-      BG.with value1 (\value2 ->
-                        hs_bindgen_f4df2a1e9a895fb6 s0 value2)
+      Marshal.with value1 (\value2 ->
+                             hs_bindgen_f4df2a1e9a895fb6 s0 value2)

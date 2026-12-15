@@ -3,12 +3,20 @@
 -- This module is intended to be imported unqualified.
 module HsBindgen.Frontend.Pass.ResolveInstances.Error (
     ResolveInstancesError(..)
+  , UnresolvedRef(..)
   , RefError(..)
+  , NotSerializable(..)
   ) where
 
+import Data.Foldable (toList)
+import Data.List (intersperse)
+import Data.List.NonEmpty (NonEmpty)
+import Data.Text (Text)
 import GHC.Generics (Generic)
 import Text.SimplePrettyPrint qualified as PP
 
+import HsBindgen.Frontend.Pass.TranslateTypes.Position (FunPosition)
+import HsBindgen.Instances qualified as Inst
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.Util.Tracer
@@ -18,7 +26,15 @@ import HsBindgen.Util.Tracer
 -------------------------------------------------------------------------------}
 
 -- | Why we cannot resolve the instances of a declaration
-data ResolveInstancesError = ResolveInstancesError{
+data ResolveInstancesError =
+    ResolveInstancesUnresolvedRef UnresolvedRef
+    -- | The arguments and the result of a function whose values we cannot
+    -- serialise, in signature order
+  | ResolveInstancesNotSerializable (NonEmpty NotSerializable)
+  deriving stock (Show, Generic)
+
+-- | A reference we cannot resolve
+data UnresolvedRef = UnresolvedRef{
       -- | The Haskell name a Haskell type of the declaration refers to
       ref    :: Hs.Identifier
     , reason :: RefError
@@ -44,7 +60,34 @@ data RefError =
   | RefAux
   deriving stock (Show, Generic)
 
+-- | A function argument or result passed by value, whose type lacks the
+-- instances its serialisation needs
+data NotSerializable = NotSerializable{
+      position :: FunPosition
+      -- | Rendered in C syntax
+    , cType    :: Text
+    , missing  :: NonEmpty Inst.TypeClass
+    }
+  deriving stock (Show, Generic)
+
 instance PrettyForTrace ResolveInstancesError where
+  prettyForTrace = \case
+      ResolveInstancesUnresolvedRef err -> prettyForTrace err
+      ResolveInstancesNotSerializable xs ->
+        PP.hang "Cannot serialise function arguments or result:" 2 $
+          PP.vcat $ map prettyForTrace (toList xs)
+
+instance PrettyForTrace NotSerializable where
+  prettyForTrace x = PP.hsep [
+        prettyForTrace x.position
+      , "of C type"
+      , PP.singleQuotes (PP.text x.cType)
+      , "has no instance of"
+      , PP.hcat $ intersperse ", " $
+          map prettyForTrace (toList x.missing)
+      ]
+
+instance PrettyForTrace UnresolvedRef where
   prettyForTrace err = case err.reason of
       RefUnavailable declId -> PP.hsep [
           intro
@@ -88,13 +131,18 @@ instance PrettyForTrace ResolveInstancesError where
         ]
 
 instance IsTrace Level ResolveInstancesError where
-  getDefaultLogLevel err = case err.reason of
-      -- The dependency is traced at its own level
-      RefUnavailable{} -> Info
-      RefNoEntry{}     -> Bug
-      RefExternal{}    -> Bug
-      RefNotAType{}    -> Bug
-      RefNotVisited{}  -> Bug
-      RefAux{}         -> Bug
+  getDefaultLogLevel = \case
+      ResolveInstancesUnresolvedRef err -> refLevel err.reason
+      ResolveInstancesNotSerializable{} -> Warning
   getSource  = const HsBindgen
   getTraceId = const "resolve-instances"
+
+refLevel :: RefError -> Level
+refLevel = \case
+    -- The dependency is traced at its own level
+    RefUnavailable{} -> Info
+    RefNoEntry{}     -> Bug
+    RefExternal{}    -> Bug
+    RefNotAType{}    -> Bug
+    RefNotVisited{}  -> Bug
+    RefAux{}         -> Bug

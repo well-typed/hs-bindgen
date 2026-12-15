@@ -8,6 +8,7 @@ module Example.Safe
     )
   where
 
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
@@ -52,6 +53,6 @@ fun ::
   -> IO T
 fun =
   \x0 ->
-    BG.with x0 (\x1 ->
-                  BG.allocaAndPeek (\res2 ->
-                                      hs_bindgen_67465eb5641985dc x1 res2))
+    Marshal.with x0 (\x1 ->
+                       BG.allocaAndReadRaw (\res2 ->
+                                              hs_bindgen_67465eb5641985dc x1 res2))

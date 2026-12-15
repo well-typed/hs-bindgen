@@ -62,8 +62,8 @@ uses_vendor_take ::
   -> IO Uses_vendor
 uses_vendor_take =
   \s0 ->
-    BG.allocaAndPeek (\res1 ->
-                        hs_bindgen_dbca94f2b90b57e9 s0 res1)
+    BG.allocaAndReadRaw (\res1 ->
+                           hs_bindgen_dbca94f2b90b57e9 s0 res1)
 
 -- __unique:__ @test_libraryselectionvendor_depen_VendorDependencies.Uses_vendor_Safe_uses_vendor_age@
 foreign import ccall safe "hs_bindgen_fafe524586df0c60" hs_bindgen_fafe524586df0c60_base ::

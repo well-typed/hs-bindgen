@@ -174,6 +174,7 @@ newtype E = E
   { unwrapE :: M.C
   }
   deriving stock (BG.Generic)
+  deriving newtype (Marshal.ReadRaw, Marshal.StaticSize, Marshal.WriteRaw)
 
 instance (ty ~ M.C) => BG.CompatHasField.HasField "unwrapE" E ty where
 

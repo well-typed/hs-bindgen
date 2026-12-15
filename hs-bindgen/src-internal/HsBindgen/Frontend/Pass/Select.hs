@@ -25,7 +25,8 @@ import HsBindgen.Frontend.Pass.MangleNames.Error (MangleNamesError (..),
                                                   MangleNamesResolutionError (..))
 import HsBindgen.Frontend.Pass.Parse.Msg
 import HsBindgen.Frontend.Pass.ResolveInstances.Error (RefError (..),
-                                                       ResolveInstancesError (..))
+                                                       ResolveInstancesError (..),
+                                                       UnresolvedRef (..))
 import HsBindgen.Frontend.Pass.ResolveInstances.IsPass (ResolveInstances)
 import HsBindgen.Frontend.Pass.Select.IsPass
 import HsBindgen.Frontend.Pass.TranslateTypes.TranslatedMacro (TranslatedMacro (TMacroRaw))
@@ -549,9 +550,8 @@ getDelayedMsgsSelectionRoots getTransitiveSelectability declDB roots =
       PassFailed (MangleNamesFailed (MangleNamesResolutionError
         (ResolveNamesUnderlyingDeclNotMangled dep _))) ->
           isTransitivelyUnselectableBy dep
-      PassFailed (ResolveInstancesFailed ResolveInstancesError{
-          reason = RefUnavailable dep
-        }) ->
+      PassFailed (ResolveInstancesFailed (ResolveInstancesUnresolvedRef
+        UnresolvedRef{reason = RefUnavailable dep})) ->
           isTransitivelyUnselectableBy dep
       _otherReason ->
         False

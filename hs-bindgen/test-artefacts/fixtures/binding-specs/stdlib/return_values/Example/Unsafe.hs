@@ -30,6 +30,7 @@ module Example.Unsafe
     , Example.Unsafe.char32_t_fun
     , Example.Unsafe.time_t_fun
     , Example.Unsafe.clock_t_fun
+    , Example.Unsafe.struct_tm_fun
     , Example.Unsafe.fILE_fun
     , Example.Unsafe.fpos_t_fun
     , Example.Unsafe.sig_atomic_t_fun
@@ -146,6 +147,12 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "clock_t hs_bindgen_ac7afd479db138db (void)"
   , "{"
   , "  return (clock_t_fun)();"
+  , "}"
+  , "void hs_bindgen_fbfc721bb17fe060 ("
+  , "  struct tm *arg1"
+  , ")"
+  , "{"
+  , "  *arg1 = (struct_tm_fun)();"
   , "}"
   , "FILE *hs_bindgen_51b6e01d56713f95 (void)"
   , "{"
@@ -629,6 +636,30 @@ hs_bindgen_ac7afd479db138db =
 clock_t_fun :: IO HsBindgen.Runtime.LibC.CClock
 clock_t_fun = hs_bindgen_ac7afd479db138db
 
+-- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_struct_tm_fun@
+foreign import ccall unsafe "hs_bindgen_fbfc721bb17fe060" hs_bindgen_fbfc721bb17fe060_base ::
+     BG.Ptr BG.Void
+  -> IO ()
+
+-- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_struct_tm_fun@
+hs_bindgen_fbfc721bb17fe060 ::
+     BG.Ptr HsBindgen.Runtime.LibC.CTm
+  -> IO ()
+hs_bindgen_fbfc721bb17fe060 =
+  \x0 ->
+    hs_bindgen_fbfc721bb17fe060_base (BG.toFFIType x0)
+
+{-| __C declaration:__ @struct_tm_fun@
+
+    __defined at:__ @binding-specs\/stdlib\/return_values.h 60:11@
+
+    __exported by:__ @binding-specs\/stdlib\/return_values.h@
+-}
+struct_tm_fun :: IO HsBindgen.Runtime.LibC.CTm
+struct_tm_fun =
+  BG.allocaAndReadRaw (\res0 ->
+                         hs_bindgen_fbfc721bb17fe060 res0)
+
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_FILE_fun@
 foreign import ccall unsafe "hs_bindgen_51b6e01d56713f95" hs_bindgen_51b6e01d56713f95_base ::
      IO (BG.Ptr BG.Void)
@@ -640,7 +671,7 @@ hs_bindgen_51b6e01d56713f95 =
 
 {-| __C declaration:__ @FILE_fun@
 
-    __defined at:__ @binding-specs\/stdlib\/return_values.h 64:9@
+    __defined at:__ @binding-specs\/stdlib\/return_values.h 63:9@
 
     __exported by:__ @binding-specs\/stdlib\/return_values.h@
 -}
@@ -658,7 +689,7 @@ hs_bindgen_e9ed5e9a298e9a7e =
 
 {-| __C declaration:__ @fpos_t_fun@
 
-    __defined at:__ @binding-specs\/stdlib\/return_values.h 65:9@
+    __defined at:__ @binding-specs\/stdlib\/return_values.h 64:9@
 
     __exported by:__ @binding-specs\/stdlib\/return_values.h@
 -}
@@ -676,7 +707,7 @@ hs_bindgen_1aecb4fb9faabcf5 =
 
 {-| __C declaration:__ @sig_atomic_t_fun@
 
-    __defined at:__ @binding-specs\/stdlib\/return_values.h 68:14@
+    __defined at:__ @binding-specs\/stdlib\/return_values.h 67:14@
 
     __exported by:__ @binding-specs\/stdlib\/return_values.h@
 -}

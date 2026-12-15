@@ -9,6 +9,7 @@ module AllOutputKinds.Nested.By_value.Unsafe
     )
   where
 
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import AllOutputKinds.Nested.By_value
@@ -57,7 +58,8 @@ by_value_sum ::
   -> IO BG.CFloat
 by_value_sum =
   \v0 ->
-    BG.with v0 (\v1 -> hs_bindgen_8207a0188de1ef92 v1)
+    Marshal.with v0 (\v1 ->
+                       hs_bindgen_8207a0188de1ef92 v1)
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Nested.By_value_Unsafe_by_value_add@
 foreign import ccall unsafe "hs_bindgen_e30a08896a4de68e" hs_bindgen_e30a08896a4de68e_base ::
@@ -93,7 +95,7 @@ by_value_add ::
 by_value_add =
   \a0 ->
     \b1 ->
-      BG.with a0 (\a2 ->
-                    BG.with b1 (\b3 ->
-                                  BG.allocaAndPeek (\res4 ->
-                                                      hs_bindgen_e30a08896a4de68e a2 b3 res4)))
+      Marshal.with a0 (\a2 ->
+                         Marshal.with b1 (\b3 ->
+                                            BG.allocaAndReadRaw (\res4 ->
+                                                                   hs_bindgen_e30a08896a4de68e a2 b3 res4)))

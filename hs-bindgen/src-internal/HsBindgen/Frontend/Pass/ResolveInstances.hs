@@ -29,13 +29,21 @@
 -- declaration with a dangling reference; "HsBindgen.Frontend.Pass.Select"
 -- computes the consequences. A reference to a declaration that is not selected
 -- or unusable is expected (e.g., a declaration that an earlier pass failed);
--- any other is a bug. We fail only declarations whose instances depend on
--- references: functions, value macros, untagged enum constants and opaque types
+-- any other is a bug. Value macros, untagged enum constants and opaque types
 -- resolve nothing.
+--
+-- A function has no instances, but its binding serialises the arguments and the
+-- result it passes by value (see "HsBindgen.IR.PassingMethod"), and the
+-- serialisation needs instances of their types. We fail a function whose
+-- serialised types lack them. A function needs the names of its types only
+-- ('HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsNameOnly'), so the
+-- dependency order does not put these types first; we visit the functions last
+-- instead.
 module HsBindgen.Frontend.Pass.ResolveInstances (
     resolveInstances
   ) where
 
+import Data.List.NonEmpty (nonEmpty)
 import Data.Set qualified as Set
 
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
@@ -45,14 +53,18 @@ import HsBindgen.Frontend.Pass.ResolveInstances.Resolve qualified as Resolve
 import HsBindgen.Frontend.Pass.TranslateTypes.FFIType qualified as FFIType
 import HsBindgen.Frontend.Pass.TranslateTypes.IsPass (AuxTypes (..),
                                                       TranslateTypes)
+import HsBindgen.Frontend.Pass.TranslateTypes.PassingMethod (renderCType)
+import HsBindgen.Frontend.Pass.TranslateTypes.Position
 import HsBindgen.Frontend.Pass.TranslateTypes.SugarInfo (SugarInfos)
 import HsBindgen.Frontend.Pass.TranslateTypes.TranslatedMacro
 import HsBindgen.Frontend.TranslationUnit qualified as C
 import HsBindgen.Imports
 import HsBindgen.Instances qualified as Inst
 import HsBindgen.IR.C qualified as C
+import HsBindgen.IR.FunSig (FunSig (..))
 import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.IR.Pass
+import HsBindgen.IR.PassingMethod
 import HsBindgen.IR.Translation
 
 {-------------------------------------------------------------------------------
@@ -70,11 +82,18 @@ resolveInstances :: forall l.
 resolveInstances sugars unit = unit{
       C.db = runIdentity $
         DeclDB.traverseActiveWithDeps
-          (DeclDB.DependencyOrder DeclDB.ShapeEdges (const ()))
+          (DeclDB.DependencyOrder DeclDB.ShapeEdges isFunction)
           (\lookupUse -> pure . step lookupUse)
           unit.db
     }
   where
+    -- No declaration needs the shape of a function, so the functions come
+    -- after every other declaration (see 'processFunction').
+    isFunction :: C.Decl l In -> Bool
+    isFunction decl = case decl.kind of
+      C.DeclFunction{} -> True
+      _otherwise       -> False
+
     step :: LookupUse l -> C.Decl l In -> DeclDB.PassResult l Out
     step lookupUse decl = case processDecl sugars lookupUse decl of
       Left  err   -> DeclDB.Fail $ DeclDB.ResolveInstancesFailed err
@@ -101,7 +120,9 @@ type LookupRef = Hs.TypeRef -> M (Set Inst.TypeClass)
 --
 -- The walk of "HsBindgen.Frontend.Pass.ResolveInstances.Resolve" looks up the
 -- 'NeedsShape' dependencies of the declaration, and so, the visit order
--- resolves them first.
+-- resolves them first. For a function, it looks up 'NeedsNameOnly'
+-- dependencies, resolved only because we visit the functions last (see the
+-- module header).
 --
 -- The frontend generates a reference to an auxiliary type only under
 -- 'Hs.FunPtr' or 'Hs.Block' (in a typedef of a pointer to a function type),
@@ -109,7 +130,7 @@ type LookupRef = Hs.TypeRef -> M (Set Inst.TypeClass)
 lookupRef :: LookupUse l -> LookupRef
 lookupRef lookupUse = \case
     Hs.TypeRefDecl ref   -> lookupDecl ref
-    Hs.TypeRefAux  ident -> Left $ ResolveInstancesError ident RefAux
+    Hs.TypeRefAux  ident -> Left $ ResolveInstancesUnresolvedRef $ UnresolvedRef ident RefAux
   where
     lookupDecl :: DeclIdPair -> M (Set Inst.TypeClass)
     lookupDecl ref = case lookupUse ref.declId of
@@ -126,7 +147,7 @@ lookupRef lookupUse = \case
         Nothing                   -> failWith $ RefNoEntry ref.declId
       where
         failWith :: RefError -> M a
-        failWith = Left . ResolveInstancesError ref.hsIdent
+        failWith = Left . ResolveInstancesUnresolvedRef . UnresolvedRef ref.hsIdent
 
 -- | The instances users of a resolved declaration see
 --
@@ -167,7 +188,8 @@ processDecl sugars lookupUse decl = do
     kind' <- processDeclKind sugars (lookupRef lookupUse) decl.kind
     pure $ C.coercePassDeclWith kind' decl.ann decl
 
--- | Only the declarations whose instances depend on references resolve them
+-- | Only the declarations whose instances depend on references, and the
+-- functions, whose serialised types need instances, resolve them
 processDeclKind ::
      SugarInfos
   -> LookupRef
@@ -181,7 +203,7 @@ processDeclKind sugars lookupRef' = \case
     C.DeclUntaggedEnumConstant cnst     -> pure $ C.DeclUntaggedEnumConstant $ coercePass cnst
     C.DeclOpaque               opaque   -> pure $ C.DeclOpaque $ processOpaque opaque
     C.DeclMacro                macro    -> C.DeclMacro    <$> processMacro            lookupRef' macro
-    C.DeclFunction             function -> pure $ C.DeclFunction $ coercePass function
+    C.DeclFunction             function -> C.DeclFunction <$> processFunction         lookupRef' function
     C.DeclGlobal               global   -> C.DeclGlobal   <$> processGlobal           lookupRef' global
 
 {-------------------------------------------------------------------------------
@@ -504,6 +526,69 @@ processMacro lookupRef' = \case
         }
     TMacroValue val -> pure $ TMacroValue $ coercePass val
     TMacroRaw   raw -> pure $ TMacroRaw raw
+
+{-------------------------------------------------------------------------------
+  Functions
+-------------------------------------------------------------------------------}
+
+-- | A function argument or result passed by value
+data Serialized = Serialized{
+      position :: FunPosition
+    , cType    :: C.Type In
+    , hsType   :: Hs.Type
+      -- | The instances its serialisation needs
+    , needs    :: Set Inst.TypeClass
+    }
+
+-- | Fail a function with an argument or result we cannot serialise
+--
+-- The types it passes by value come before the function (see
+-- 'resolveInstances'), and so, we can resolve their references.
+processFunction :: LookupRef -> C.Function In -> M (C.Function Out)
+processFunction lookupRef' function = do
+    errs <- catMaybes <$> mapM check serialized
+    case nonEmpty errs of
+      Nothing    -> pure $ coercePass function
+      Just errs' -> Left $ ResolveInstancesNotSerializable errs'
+  where
+    serialized :: [Serialized]
+    serialized = catMaybes $
+         zipWith serializedArg [1..] function.sig.args
+      ++ [serializedRes function.sig.res]
+
+    serializedArg :: Int -> C.FunctionArg In -> Maybe Serialized
+    serializedArg i arg = case arg.ann of
+      PassDirect{}     -> Nothing
+      PassSerialized{} -> Just Serialized{
+          position = FunPositionArg FunArgPosition{
+              index = i
+            , name  = (.cName) <$> arg.name
+            }
+        , cType    = arg.typ.c.typ
+        , hsType   = arg.typ.hs
+        , needs    = serializedArgInstances
+        }
+
+    serializedRes :: C.FunctionRes In -> Maybe Serialized
+    serializedRes res = case res.ann of
+      PassResNonVoid PassSerialized{} -> Just Serialized{
+          position = FunPositionRes
+        , cType    = res.typ.c
+        , hsType   = res.typ.hs
+        , needs    = serializedResInstances
+        }
+      _direct -> Nothing
+
+    check :: Serialized -> M (Maybe NotSerializable)
+    check x = do
+      insts <- resolve lookupRef' x.needs [x.hsType]
+      pure $ do
+        missing <- nonEmpty $ Set.toList $ x.needs `Set.difference` insts
+        pure NotSerializable{
+            position = x.position
+          , cType    = renderCType x.cType
+          , missing  = missing
+          }
 
 {-------------------------------------------------------------------------------
   Globals

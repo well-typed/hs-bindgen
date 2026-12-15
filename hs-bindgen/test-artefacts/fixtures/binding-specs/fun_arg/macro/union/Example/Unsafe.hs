@@ -13,6 +13,7 @@ module Example.Unsafe
     )
   where
 
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import qualified M
@@ -84,7 +85,8 @@ foo ::
   -> IO ()
 foo =
   \x0 ->
-    BG.with x0 (\x1 -> hs_bindgen_f784f3292d76f05c x1)
+    Marshal.with x0 (\x1 ->
+                       hs_bindgen_f784f3292d76f05c x1)
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooA@
 foreign import ccall unsafe "hs_bindgen_317131bf91a541b2" hs_bindgen_317131bf91a541b2_base ::
@@ -111,7 +113,8 @@ fooA ::
   -> IO ()
 fooA =
   \x0 ->
-    BG.with x0 (\x1 -> hs_bindgen_317131bf91a541b2 x1)
+    Marshal.with x0 (\x1 ->
+                       hs_bindgen_317131bf91a541b2 x1)
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooB@
 foreign import ccall unsafe "hs_bindgen_d2ce062db2e5b039" hs_bindgen_d2ce062db2e5b039_base ::
@@ -138,7 +141,8 @@ fooB ::
   -> IO ()
 fooB =
   \x0 ->
-    BG.with x0 (\x1 -> hs_bindgen_d2ce062db2e5b039 x1)
+    Marshal.with x0 (\x1 ->
+                       hs_bindgen_d2ce062db2e5b039 x1)
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooC@
 foreign import ccall unsafe "hs_bindgen_6984f6c3dda0005c" hs_bindgen_6984f6c3dda0005c_base ::
@@ -165,7 +169,8 @@ fooC ::
   -> IO ()
 fooC =
   \x0 ->
-    BG.with x0 (\x1 -> hs_bindgen_6984f6c3dda0005c x1)
+    Marshal.with x0 (\x1 ->
+                       hs_bindgen_6984f6c3dda0005c x1)
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooD@
 foreign import ccall unsafe "hs_bindgen_5431738e4ccf9ce9" hs_bindgen_5431738e4ccf9ce9_base ::
@@ -192,7 +197,8 @@ fooD ::
   -> IO ()
 fooD =
   \x0 ->
-    BG.with x0 (\x1 -> hs_bindgen_5431738e4ccf9ce9 x1)
+    Marshal.with x0 (\x1 ->
+                       hs_bindgen_5431738e4ccf9ce9 x1)
 
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooE@
 foreign import ccall unsafe "hs_bindgen_1032f2cabeb8faaa" hs_bindgen_1032f2cabeb8faaa_base ::
@@ -219,4 +225,5 @@ fooE ::
   -> IO ()
 fooE =
   \x0 ->
-    BG.with x0 (\x1 -> hs_bindgen_1032f2cabeb8faaa x1)
+    Marshal.with x0 (\x1 ->
+                       hs_bindgen_1032f2cabeb8faaa x1)

@@ -11,6 +11,7 @@ module AllOutputKinds.Cycle_a.Safe
 
 import qualified AllOutputKinds.Cycle_b
 import qualified AllOutputKinds.Nested.By_value
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import AllOutputKinds.Cycle_a
@@ -61,8 +62,8 @@ cycle_a_new ::
   -> IO (BG.Ptr Cycle_a)
 cycle_a_new =
   \position0 ->
-    BG.with position0 (\position1 ->
-                         hs_bindgen_03bad74569291868 position1)
+    Marshal.with position0 (\position1 ->
+                              hs_bindgen_03bad74569291868 position1)
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Cycle_a_Safe_cycle_a_on_pair@
 foreign import ccall safe "hs_bindgen_95dccb88d8a65388" hs_bindgen_95dccb88d8a65388_base ::

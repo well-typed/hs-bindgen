@@ -186,7 +186,10 @@ instance HasCField B "unwrapB"
 
     __exported by:__ @binding-specs\/fun_arg\/macro\/union.h@
 -}
-newtype E = E {unwrapE :: M.C} deriving stock Generic
+newtype E
+    = E {unwrapE :: M.C}
+    deriving stock Generic
+    deriving newtype (ReadRaw, StaticSize, WriteRaw)
 instance (~) ty M.C => HasField "unwrapE" E ty
     where hasField = \x_0 -> (\y_1 -> E{unwrapE = y_1},
                               getField @"unwrapE" x_0)

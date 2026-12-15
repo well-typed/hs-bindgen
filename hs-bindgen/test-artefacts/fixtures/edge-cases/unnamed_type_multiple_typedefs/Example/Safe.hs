@@ -8,6 +8,7 @@ module Example.Safe
     )
   where
 
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
@@ -55,4 +56,5 @@ test ::
 test =
   \x0 ->
     \y1 ->
-      BG.with x0 (\x2 -> hs_bindgen_f01f9e6bbeae9e46 x2 y1)
+      Marshal.with x0 (\x2 ->
+                         hs_bindgen_f01f9e6bbeae9e46 x2 y1)

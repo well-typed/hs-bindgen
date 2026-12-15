@@ -16,9 +16,17 @@ hstypes:
       constructor: C
       fields:
       - unwrapC
+  instances:
+  - ReadRaw
+  - StaticSize
+  - WriteRaw
 - hsname: D
   representation:
     newtype:
       constructor: D
       fields:
       - unwrapD
+  instances:
+  - ReadRaw
+  - StaticSize
+  - WriteRaw

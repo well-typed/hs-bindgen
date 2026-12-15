@@ -11,6 +11,7 @@ module Example.Safe
     )
   where
 
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
@@ -75,7 +76,8 @@ thing_fun_1 ::
   -> IO BG.CInt
 thing_fun_1 =
   \x0 ->
-    BG.with x0 (\x1 -> hs_bindgen_4ad25504590fdd2b x1)
+    Marshal.with x0 (\x1 ->
+                       hs_bindgen_4ad25504590fdd2b x1)
 
 -- __unique:__ @test_typesstructsstruct_arg_Example_Safe_thing_fun_2@
 foreign import ccall safe "hs_bindgen_04a435522bf64978" hs_bindgen_04a435522bf64978_base ::
@@ -105,8 +107,8 @@ thing_fun_2 ::
   -> IO Thing
 thing_fun_2 =
   \x0 ->
-    BG.allocaAndPeek (\res1 ->
-                        hs_bindgen_04a435522bf64978 x0 res1)
+    BG.allocaAndReadRaw (\res1 ->
+                           hs_bindgen_04a435522bf64978 x0 res1)
 
 -- __unique:__ @test_typesstructsstruct_arg_Example_Safe_thing_fun_3a@
 foreign import ccall safe "hs_bindgen_5e3271324df7ced2" hs_bindgen_5e3271324df7ced2_base ::
@@ -148,9 +150,9 @@ thing_fun_3a =
   \x0 ->
     \y1 ->
       \z2 ->
-        BG.with y1 (\y3 ->
-                      BG.allocaAndPeek (\res4 ->
-                                          hs_bindgen_5e3271324df7ced2 x0 y3 z2 res4))
+        Marshal.with y1 (\y3 ->
+                           BG.allocaAndReadRaw (\res4 ->
+                                                  hs_bindgen_5e3271324df7ced2 x0 y3 z2 res4))
 
 -- __unique:__ @test_typesstructsstruct_arg_Example_Safe_thing_fun_3b@
 foreign import ccall safe "hs_bindgen_3525c7d1c72f2fae" hs_bindgen_3525c7d1c72f2fae_base ::
@@ -189,5 +191,5 @@ thing_fun_3b =
   \x0 ->
     \y1 ->
       \z2 ->
-        BG.with y1 (\y3 ->
-                      hs_bindgen_3525c7d1c72f2fae x0 y3 z2)
+        Marshal.with y1 (\y3 ->
+                           hs_bindgen_3525c7d1c72f2fae x0 y3 z2)

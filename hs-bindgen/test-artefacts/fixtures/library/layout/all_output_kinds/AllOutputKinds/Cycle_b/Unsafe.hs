@@ -10,6 +10,7 @@ module AllOutputKinds.Cycle_b.Unsafe
 
 import qualified AllOutputKinds.Cycle_a
 import qualified AllOutputKinds.Nested.By_value
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import AllOutputKinds.Cycle_b
@@ -57,5 +58,5 @@ cycle_b_new ::
 cycle_b_new =
   \owner0 ->
     \position1 ->
-      BG.with position1 (\position2 ->
-                           hs_bindgen_10f215c19cf1329e owner0 position2)
+      Marshal.with position1 (\position2 ->
+                                hs_bindgen_10f215c19cf1329e owner0 position2)
