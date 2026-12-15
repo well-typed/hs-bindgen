@@ -4,6 +4,12 @@ module HsBindgen.Artefact (
     -- * Artefacts
   , Artefact(..)
   , runArtefacts
+  , getConfig
+  , getIncludeGraph
+  , getDeclDB
+  , getUseDeclGraph
+  , getDeclUseGraph
+  , getDependencies
   , ArtefactMsg(..)
   )
 where
@@ -11,6 +17,8 @@ where
 import Control.Monad (liftM)
 import Text.SimplePrettyPrint ((<+>), (><))
 import Text.SimplePrettyPrint qualified as PP
+
+import Clang.Paths (RealPath)
 
 import HsBindgen.ArtefactM
 import HsBindgen.Backend
@@ -22,6 +30,11 @@ import HsBindgen.Boot
 import HsBindgen.Config
 import HsBindgen.Config.Internal
 import HsBindgen.Frontend
+import HsBindgen.Frontend.Analysis.DeclUseGraph (DeclUseGraph, UseDeclGraph)
+import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
+import HsBindgen.Frontend.Analysis.IncludeGraph (IncludeGraph)
+import HsBindgen.Frontend.Analysis.IncludeGraph qualified as IncludeGraph
+import HsBindgen.Frontend.DeclDB (DeclDB (..))
 import HsBindgen.Frontend.Pass.ApplyMacroFallback.IsPass (ApplyMacroFallback)
 import HsBindgen.Frontend.Pass.ConstructTranslationUnit.IsPass
 import HsBindgen.Frontend.Pass.EnrichComments.IsPass (EnrichComments)
@@ -170,6 +183,24 @@ runArtefacts tracer config boot frontend backend artefact =
         ResolveInstancesPass         -> runCached frontend.resolveInstances
         SelectPass                   -> runCached frontend.select
         FinalPass                    -> runCached frontend.final
+
+getConfig :: Artefact l BindgenConfig
+getConfig = Lift askConfig
+
+getIncludeGraph :: Artefact l IncludeGraph
+getIncludeGraph = (.includeGraph) <$> ParseInfoA
+
+getDeclDB :: Artefact l (DeclDB l Final)
+getDeclDB = (.db) <$> FrontendPassA FinalPass
+
+getUseDeclGraph :: Artefact l UseDeclGraph
+getUseDeclGraph = DeclUseGraph.fromDeclUseGraph <$> getDeclUseGraph
+
+getDeclUseGraph :: Artefact l DeclUseGraph
+getDeclUseGraph = (.declUseGraph) <$> getDeclDB
+
+getDependencies :: Artefact l [RealPath]
+getDependencies = IncludeGraph.toSortedList <$> getIncludeGraph
 
 {-------------------------------------------------------------------------------
   Traces

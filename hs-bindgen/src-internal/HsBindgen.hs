@@ -72,11 +72,8 @@ import HsBindgen.Config.Internal
 import HsBindgen.DryRun
 import HsBindgen.Errors (panicPure)
 import HsBindgen.Frontend
-import HsBindgen.Frontend.Analysis.DeclUseGraph (DeclUseGraph, UseDeclGraph)
 import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
-import HsBindgen.Frontend.Analysis.IncludeGraph (IncludeGraph)
 import HsBindgen.Frontend.Analysis.IncludeGraph qualified as IncludeGraph
-import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.Final
 import HsBindgen.Frontend.Predicate
@@ -531,23 +528,8 @@ getDryRunListing includeDirs = do
   Low-level artefacts
 -------------------------------------------------------------------------------}
 
-getConfig :: Artefact l BindgenConfig
-getConfig = Lift askConfig
-
 getGetMainHeaders :: Artefact l ProcessIncludes.GetMainHeaders
 getGetMainHeaders = (.getMainHeaders) <$> ParseInfoA
-
-getIncludeGraph :: Artefact l IncludeGraph
-getIncludeGraph = (.includeGraph) <$> ParseInfoA
-
-getDeclDB :: Artefact l (DeclDB l Final)
-getDeclDB = (.db) <$> FrontendPassA FinalPass
-
-getUseDeclGraph :: Artefact l UseDeclGraph
-getUseDeclGraph = DeclUseGraph.fromDeclUseGraph <$> getDeclUseGraph
-
-getDeclUseGraph :: Artefact l DeclUseGraph
-getDeclUseGraph = (.declUseGraph) <$> getDeclDB
 
 getOmittedTypes :: Artefact l [(C.DeclId, RealPath)]
 getOmittedTypes =
@@ -568,9 +550,6 @@ getSquashedTypes = do
   let translatedDeclIds =
         Set.fromList $ map (.id.declId) $ DeclDB.active DeclDB.AnyOrder declDB
   pure $ Map.toList $ DeclDB.getSquashed declDB translatedDeclIds
-
-getDependencies :: Artefact l [RealPath]
-getDependencies = IncludeGraph.toSortedList <$> getIncludeGraph
 
 {-------------------------------------------------------------------------------
   Helpers
