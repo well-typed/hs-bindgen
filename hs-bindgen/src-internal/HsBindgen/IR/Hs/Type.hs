@@ -55,14 +55,11 @@ data PrimType =
 
 data Type =
     PrimType PrimType
-    -- | A type generated for a declaration
+    -- | A reference to the type generated for a declaration, its target
     --
-    -- The pair is that of the declaration that generates the type: for a
-    -- reference to a squashed typedef, its squash target (see
-    -- 'HsBindgen.Frontend.DeclDB.useTarget'). Two references to the same
-    -- Haskell type are therefore equal;
-    -- "HsBindgen.Frontend.Pass.FunPtrInstances" deduplicates instance heads by
-    -- type.
+    -- The pair is that of the target:
+    -- "HsBindgen.Frontend.Pass.ResolveInstances" looks up its instances by the
+    -- t'HsBindgen.IR.C.DeclId', and the backend prints the 'Hs.Identifier'.
   | TypRef DeclIdPair
     -- | An auxiliary type generated for a declaration, which has no
     -- t'HsBindgen.IR.C.DeclId' of its own: the newtype of the function type of

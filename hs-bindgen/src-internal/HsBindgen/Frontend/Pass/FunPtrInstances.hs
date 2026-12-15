@@ -209,9 +209,9 @@ processFunType ::
   -> M l ()
 processFunType hd loc sig = do
     db        <- asks (.db)
-    useTarget <- askUseTarget
+    refTarget <- askRefTarget
     let funType :: FunType
-        funType = translateFunType useTarget sig
+        funType = translateFunType refTarget sig
 
         key :: Hs.Type
         key = funTypeHs funType
@@ -252,10 +252,10 @@ isDefinedInCurrentModule db =
 -- @FunRes@.
 type FunType = FunSig (TranslatedTypeFunArg Select) (TranslatedTypes Select)
 
-translateFunType :: Translation.UseTarget -> C.TypeFunSig Select -> FunType
-translateFunType useTarget = bimap
-    (\arg -> Translated{c = arg, hs = Translation.inContext useTarget Translation.FunArg arg})
-    (\res -> Translated{c = res, hs = Translation.inContext useTarget Translation.FunRes res})
+translateFunType :: Translation.RefTarget -> C.TypeFunSig Select -> FunType
+translateFunType refTarget = bimap
+    (\arg -> Translated{c = arg, hs = Translation.inContext refTarget Translation.FunArg arg})
+    (\res -> Translated{c = res, hs = Translation.inContext refTarget Translation.FunRes res})
 
 -- | The Haskell type of the function type, as in the instance head
 funTypeHs :: FunType -> Hs.Type
@@ -280,9 +280,9 @@ classifyCached loc key funType = do
 
 classify :: FunTypeLocation -> FunType -> M l (Maybe (FunSig FunPtrArg FunPtrRes))
 classify loc funType = do
-    useTarget <- askUseTarget
-    args <- zipWithM (classifyArg useTarget) [1..] funType.args
-    res  <- classifyRes useTarget funType.res
+    refTarget <- askRefTarget
+    args <- zipWithM (classifyArg refTarget) [1..] funType.args
+    res  <- classifyRes refTarget funType.res
     case collectLefts FunSig{args = args, res = res} of
       Left errs -> do
         addMessage $ FunPtrInstancesPositionErrors loc errs
@@ -295,14 +295,14 @@ classify loc funType = do
           pure $ Just sigDirect
   where
     classifyArg ::
-         Translation.UseTarget
+         Translation.RefTarget
       -> Int
       -> TranslatedTypeFunArg Select
       -> M l (Either FunPositionError (Either FunPosition FunPtrArg))
-    classifyArg useTarget i arg =
+    classifyArg refTarget i arg =
         fmap direct <$>
           classified loc pos
-            (classifyArgPassingMethod useTarget pos arg.c.typ arg.hs)
+            (classifyArgPassingMethod refTarget pos arg.c.typ arg.hs)
       where
         pos :: FunPosition
         pos = argPosition i
@@ -313,13 +313,13 @@ classify loc funType = do
           PassSerialized{} -> Left pos
 
     classifyRes ::
-         Translation.UseTarget
+         Translation.RefTarget
       -> TranslatedTypes Select
       -> M l (Either FunPositionError (Either FunPosition FunPtrRes))
-    classifyRes useTarget res =
+    classifyRes refTarget res =
         fmap direct <$>
           classified loc FunPositionRes
-            (classifyResPassingMethod useTarget res.c res.hs)
+            (classifyResPassingMethod refTarget res.c res.hs)
       where
         direct :: ResPassingMethod Select -> Either FunPosition FunPtrRes
         direct = \case
@@ -327,9 +327,9 @@ classify loc funType = do
           PassResNonVoid (PassDirect t)   -> Right FunPtrRes{hs = res.hs, ffi = Hs.FFIResIO t}
           PassResNonVoid PassSerialized{} -> Left FunPositionRes
 
--- | The declaration users of a declaration refer to (see 'Translation.UseTarget')
-askUseTarget :: M l Translation.UseTarget
-askUseTarget = asks $ \env -> (`DeclDB.useTarget` env.db)
+-- | The target of a reference (see 'Translation.RefTarget')
+askRefTarget :: M l Translation.RefTarget
+askRefTarget = asks $ \env -> (`DeclDB.refTarget` env.db)
 
 -- | Run a classification, reporting its messages
 classified ::

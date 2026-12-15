@@ -6,7 +6,7 @@
 module HsBindgen.Frontend.Pass.TranslateTypes.Translation (
     -- * Contextual translation
     TypeContext(..)
-  , UseTarget
+  , RefTarget
   , IsPassCompat
   , InContext(..)
     -- ** Helper functions
@@ -57,36 +57,36 @@ type IsPassCompat p = (
   , MacroUnderlying p ~ C.Type p
   )
 
--- | The declaration that generates the Haskell type users of a declaration
--- refer to ('HsBindgen.Frontend.DeclDB.useTarget'), which a 'Hs.TypRef' names
-type UseTarget = DeclIdPair -> DeclIdPair
+-- | The target of a reference ('HsBindgen.Frontend.DeclDB.refTarget'), which
+-- a 'Hs.TypRef' names
+type RefTarget = DeclIdPair -> DeclIdPair
 
 class InContext a where
-  inContext :: HasCallStack => UseTarget -> TypeContext -> a -> Hs.Type
+  inContext :: HasCallStack => RefTarget -> TypeContext -> a -> Hs.Type
 
 instance IsPassCompat p => InContext (C.Type p) where
   inContext = typeInContext
 
 instance IsPassCompat p => InContext (C.TypeFunArg p) where
-  inContext useTarget ctx arg = funArg useTarget ctx arg.typ
+  inContext refTarget ctx arg = funArg refTarget ctx arg.typ
 
 instance IsPassCompat p => InContext (C.AnonRef p) where
-  inContext useTarget ctx = typeInContext useTarget ctx . C.anonRefType
+  inContext refTarget ctx = typeInContext refTarget ctx . C.anonRefType
 
 instance IsPassCompat p => InContext (C.FunctionArg p) where
-  inContext useTarget ctx arg =
-    inContext useTarget ctx (cTypeFunArg (Proxy @p) arg.typ)
+  inContext refTarget ctx arg =
+    inContext refTarget ctx (cTypeFunArg (Proxy @p) arg.typ)
 
 instance IsPassCompat p => InContext (C.FunctionRes p) where
-  inContext useTarget ctx res =
-    typeInContext useTarget ctx (cType (Proxy @p) res.typ)
+  inContext refTarget ctx res =
+    typeInContext refTarget ctx (cType (Proxy @p) res.typ)
 
 {-------------------------------------------------------------------------------
   Helper functions
 -------------------------------------------------------------------------------}
 
-topLevel :: (HasCallStack, IsPassCompat p) => UseTarget -> C.Type p -> Hs.Type
-topLevel useTarget = inContext useTarget Top
+topLevel :: (HasCallStack, IsPassCompat p) => RefTarget -> C.Type p -> Hs.Type
+topLevel refTarget = inContext refTarget Top
 
 -- | Haskell type of a function type
 funType ::
@@ -100,11 +100,11 @@ funType sig = foldr Hs.Fun (Hs.IO sig.res) sig.args
 
 typeInContext ::
      (HasCallStack, IsPassCompat p)
-  => UseTarget
+  => RefTarget
   -> TypeContext
   -> C.Type p
   -> Hs.Type
-typeInContext useTarget = go
+typeInContext refTarget = go
   where
     go :: IsPassCompat p => TypeContext -> C.Type p -> Hs.Type
     go ctx = \case
@@ -112,10 +112,10 @@ typeInContext useTarget = go
         Hs.PrimType (translateCPrimType p)
       C.TypeComplex p ->
         Hs.ComplexType (translateCPrimType p)
-      C.TypeRef ref -> refType useTarget ref
-      C.TypeEnum ref -> refType useTarget ref.name
-      C.TypeMacro ref -> refType useTarget ref.name
-      C.TypeTypedef ref -> refType useTarget ref.name
+      C.TypeRef ref -> refType refTarget ref
+      C.TypeEnum ref -> refType refTarget ref.name
+      C.TypeMacro ref -> refType refTarget ref.name
+      C.TypeTypedef ref -> refType refTarget ref.name
       C.TypePointers n ty ->
         pointers n (pointee ty) (go PtrArg ty)
       C.TypeConstArray n ty ->
@@ -123,7 +123,7 @@ typeInContext useTarget = go
       C.TypeIncompleteArray ty ->
         Hs.IncompleteArray (go Top ty)
       C.TypeFun sig ->
-        funType $ bimap (inContext useTarget FunArg) (go FunRes) sig
+        funType $ bimap (inContext refTarget FunArg) (go FunRes) sig
       C.TypeVoid ->
         Hs.PrimType (void ctx)
       C.TypeBlock ty ->
@@ -135,12 +135,12 @@ typeInContext useTarget = go
 --
 -- An external binding gives its Haskell type directly.
 refType ::
-     UseTarget
+     RefTarget
   -> DeclRef BindingSpec.ResolvedExtBinding DeclIdPair
      -- ^ A reference from a C type, from name mangling on (see 'IsPassCompat')
   -> Hs.Type
-refType useTarget = \case
-    RefLocal declIdPair -> Hs.TypRef (useTarget declIdPair)
+refType refTarget = \case
+    RefLocal declIdPair -> Hs.TypRef (refTarget declIdPair)
     RefExt   ext        -> Hs.ExtBinding ext.hsName ext.cSpec ext.hsSpec
 
 {-------------------------------------------------------------------------------
@@ -257,18 +257,18 @@ indirectionsType indirections fun = go (toList indirections)
 -- See 'adjustFunArg'.
 funArg ::
      (HasCallStack, IsPassCompat p)
-  => UseTarget
+  => RefTarget
   -> TypeContext
   -> C.Type p
   -> Hs.Type
-funArg useTarget ctx ty = case adjustFunArg ty of
+funArg refTarget ctx ty = case adjustFunArg ty of
     AdjustArray
       | C.isErasedTypeConstQualified ty ->
-          Hs.PtrConstArrayElem (typeInContext useTarget Top ty)
+          Hs.PtrConstArrayElem (typeInContext refTarget Top ty)
       | otherwise ->
-          Hs.PtrArrayElem (typeInContext useTarget Top ty)
-    AdjustFunction -> typeInContext useTarget ctx (C.TypePointers 1 ty)
-    NoAdjust -> typeInContext useTarget ctx ty
+          Hs.PtrArrayElem (typeInContext refTarget Top ty)
+    AdjustFunction -> typeInContext refTarget ctx (C.TypePointers 1 ty)
+    NoAdjust -> typeInContext refTarget ctx ty
 
 -- | Adjust function argument types
 --

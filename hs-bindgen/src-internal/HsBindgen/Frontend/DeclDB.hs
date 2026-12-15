@@ -44,7 +44,7 @@ module HsBindgen.Frontend.DeclDB (
   , Use(..)
   , UseSoFar(..)
   , lookupUse
-  , useTarget
+  , refTarget
   , lookupDelayedMsgs
   , toList
   , lookupLoc
@@ -1024,14 +1024,14 @@ lookupUse declId db = lookupEntry declId db >>= \case
     Squashed _ target -> lookupEntry target.c db >>= useOf target.c
     entry             -> useOf declId entry
 
--- | The declaration users of a declaration refer to: the active squash target
--- of a squashed typedef, the declaration itself otherwise
+-- | The target of a reference to a declaration: the active squash target of a
+-- squashed typedef, the declaration itself otherwise
 --
--- The pair is that of one declaration: the squash target's own identifier, or
--- the reference unchanged. A squashed typedef whose target is not active has no
+-- The pair is that of the target: the squash target's own, or the reference
+-- unchanged. A squashed typedef whose target is not active has no
 -- Haskell type, and its users fail (see 'lookupUse').
-useTarget :: Id p ~ DeclIdPair => DeclIdPair -> DeclDB l p -> DeclIdPair
-useTarget ref db = case lookupEntry ref.cName db of
+refTarget :: Id p ~ DeclIdPair => DeclIdPair -> DeclDB l p -> DeclIdPair
+refTarget ref db = case lookupEntry ref.cName db of
     Just (Squashed _ target)
       | Just (Active decl) <- lookupEntry target.c db -> decl.id
     _otherwise                                        -> ref
