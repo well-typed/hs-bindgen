@@ -17,7 +17,7 @@ module HsBindgen.Cli.Preprocess (
 import Data.List.NonEmpty qualified as NonEmpty
 import GHC.Exception (Exception (..))
 import Options.Applicative hiding (info)
-import System.Directory (canonicalizePath, doesDirectoryExist, doesFileExist)
+import System.Directory (doesDirectoryExist, doesFileExist)
 
 import HsBindgen
 import HsBindgen.App
@@ -25,7 +25,6 @@ import HsBindgen.App.Output (OutputMode (..), OutputOptions (..),
                              buildCategoryChoice, parseOutputOptions)
 import HsBindgen.ArtefactM
 import HsBindgen.Config
-import HsBindgen.Config.ClangArgs (ClangArgsConfig (..))
 import HsBindgen.Config.Internal
 import HsBindgen.Errors
 import HsBindgen.Imports
@@ -134,9 +133,7 @@ exec global opts =
           RealRun ->
             run RealRun artefact
           DryRun -> do
-            includeDirs <-
-              mapM canonicalizePath bindgenConfig.boot.clangArgs.extraIncludeDirs
-            listing <- run DryRun $ artefact *> getDryRunListing includeDirs
+            listing <- run DryRun $ artefact *> getDryRunListing
             mapM_ putStrLn $ renderDryRunListing listing
       where
         run :: ExecutionMode -> Artefact Single CExpr a -> IO a
