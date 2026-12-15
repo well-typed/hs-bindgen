@@ -255,7 +255,7 @@ runLibrary
           forM_ sorted  $ traceWith tracer'
 
     case Library.placeDecls canonicalLibraryDirs baseModule (DeclDB.active AnyOrder tuResolveBindingSpecs.db) of
-      Left err        -> pure (Left err)
+      Left err        -> pure (Left (Library.PlacementFailed err))
       Right placement -> do
         -- mangleNames with the placement.
         --

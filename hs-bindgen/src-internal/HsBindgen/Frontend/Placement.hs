@@ -1,6 +1,7 @@
 module HsBindgen.Frontend.Placement (
     Mode(..)
   , ModeConfig(..)
+  , PlacementError(..)
   ) where
 
 import HsBindgen.Imports
@@ -13,3 +14,7 @@ data Mode = Single | Library
 data ModeConfig (m :: Mode) where
   SingleHeaderMode :: ModeConfig Single
   LibraryMode      :: NonEmpty FilePath -> ModeConfig Library
+
+-- | No active declaration is in a header under the given directories.
+newtype PlacementError = NoHeadersFound (NonEmpty FilePath)
+  deriving stock (Show)
