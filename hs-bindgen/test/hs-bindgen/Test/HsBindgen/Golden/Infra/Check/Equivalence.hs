@@ -99,7 +99,7 @@ generateLibrary env = do
               { selectionPredicate = BIf (SelectHeader FromLibraryHeaders)
               })
     result <- runTestHsBindgenLibrary
-      env.report env.getTestResources libTest [env.libDir] outputDir Nothing
+      env.report env.getTestResources libTest (env.libDir :| []) outputDir Nothing
     case result of
       Left (BindgenPlanError (Library.NoHeadersFound _)) -> pure Map.empty
       Left err -> assertFailure ("Library mode failed: " ++ show err)

@@ -14,6 +14,7 @@ import HsBindgen.Errors
 import HsBindgen.Frontend
 import HsBindgen.Frontend.Pass.Parse.IsPass
 import HsBindgen.Frontend.Pass.Parse.Result
+import HsBindgen.Frontend.Placement
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.Macro
@@ -164,7 +165,7 @@ execFrontend ::
   -> CStandard
   -> [FilePath]  -- ^ Include directories
   -> FilePath    -- ^ Header
-  -> (FrontendArtefact CExpr -> IO a)
+  -> (FrontendArtefact Single CExpr -> IO a)
   -> IO a
 execFrontend getTestResources cStdStr incDirs header k =
     withTracePredicate noReport defaultTracePredicate $ \tracer -> do
@@ -177,11 +178,12 @@ execFrontend getTestResources cStdStr incDirs header k =
           frontendTracer = contramap TraceFrontend tracer
       bootArtefact     <- runBoot bootTracer (pure . Macro.cExpr) config
                             [C.DirectiveHashInclude header]
-      frontendArtefact <- runFrontend frontendTracer frontendConfig [] bootArtefact
+      frontendArtefact <- runFrontend frontendTracer frontendConfig
+        SingleHeaderMode bootArtefact
       k frontendArtefact
   where
     noReport :: a -> IO ()
     noReport = const $ pure ()
 
-getParseResults :: FrontendArtefact CExpr -> IO [ParseResult CExpr Parse]
+getParseResults :: FrontendArtefact Single CExpr -> IO [ParseResult CExpr Parse]
 getParseResults = getCached . (.parse)

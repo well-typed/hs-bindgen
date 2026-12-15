@@ -86,7 +86,7 @@ libraryTests = [
 walkthroughStep :: String -> LibraryTest
 walkthroughStep name =
     libraryTest "walkthrough" name
-      & #libraryDirs         .~ [headersDir </> "geometry"]
+      & #libraryDirs         .~ ((headersDir </> "geometry") :| [])
       & #test % #onBoot      .~ ( #baseModule .~ geometry )
   where
     headersDir :: FilePath

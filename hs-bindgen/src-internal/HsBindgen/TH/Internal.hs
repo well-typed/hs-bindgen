@@ -182,6 +182,7 @@ withHsBindgenMacroLang mkMacroLang config configTH hashIncludes = do
           tracerConfigUnsafe
           tracerConfigSafe
           bindgenConfig
+          SingleHeaderMode
           RealRun
           uncheckedRootDirectives
           artefact

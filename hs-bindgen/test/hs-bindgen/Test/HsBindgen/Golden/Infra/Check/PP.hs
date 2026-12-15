@@ -85,7 +85,8 @@ check getTestResources test =
               qualifiedStyle = test.qualifiedStyle
             }
       result <- runTestHsBindgen collectTrace getTestResources test
-                  ((,) <$> ModuleBaseName <*> getBindingsMultiple mrc)
+        SingleHeaderMode RealRun
+        ((,) <$> ModuleBaseName <*> getBindingsMultiple mrc)
       msgs <- reverse <$> readIORef traceMessages
       pure $ fmap (\(baseName, output) -> (baseName, msgs, output)) result
 

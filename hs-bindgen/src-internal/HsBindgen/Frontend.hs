@@ -62,6 +62,7 @@ import HsBindgen.Frontend.Pass.TranslateTypes.IsPass
 import HsBindgen.Frontend.Pass.TranslateTypes.SugarInfo (SugarInfos)
 import HsBindgen.Frontend.Pass.TypecheckMacros
 import HsBindgen.Frontend.Pass.TypecheckMacros.IsPass
+import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.Predicate
 import HsBindgen.Frontend.ProcessIncludes
 import HsBindgen.Frontend.RootHeader (RootHeader, RootHeaderMsg)
@@ -301,15 +302,15 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 -- declarations only slicing selects. Doxygen links only the names it has read,
 -- so a reference to a name that only such a header declares stays plain text.
 runFrontend ::
-     forall l. (Macro.HasTypes l, HasCallStack)
+     forall m l. (Macro.HasTypes l, HasCallStack)
   => Tracer FrontendMsg
   -> FrontendConfig
-  -> [FilePath]
-     -- ^ Library directories, as given with @--library@. Empty in
-     -- single-header mode.
+  -> ModeConfig m
   -> BootArtefact l
-  -> IO (FrontendArtefact l)
-runFrontend tracer config libraryDirs boot = do
+  -> IO (FrontendArtefact m l)
+runFrontend tracer config modeConfig boot = do
+    (_, isLibraryHeader) <- prepareMode modeConfig
+
     rootHeaderC <- cache "rootHeader" $ do
       (msgs, rootHeader) <- RootHeader.fromRootDirectives <$> boot.rootDirectives
       liftIO $ mapM_ (traceWith tracerRootHeader . withCallStack) msgs
@@ -321,10 +322,7 @@ runFrontend tracer config libraryDirs boot = do
       liftIO $ withClang (contramap FrontendClang tracer) setup $ \unit -> do
         (includeGraph, isMainHeader, isInMainHeaderDir, getMainHeadersAndInclude) <-
           processIncludes unit
-        canonicalLibraryDirs <- mapM canonicalizePath libraryDirs
-        let isLibraryHeader path =
-              isJust (findLibraryDir canonicalLibraryDirs path)
-            headerPredicates = HeaderPredicates {
+        let headerPredicates = HeaderPredicates {
                 isMainHeader      = isMainHeader
               , isInMainHeaderDir = isInMainHeaderDir
               , isLibraryHeader   = isLibraryHeader
@@ -580,6 +578,13 @@ runFrontend tracer config libraryDirs boot = do
     cache :: String -> Cached a -> IO (Cached a)
     cache = cacheWith (contramap (FrontendCache . SafeTrace) tracer) . Just
 
+    -- Selection and placement must agree on which headers belong to the library.
+    prepareMode :: ModeConfig m -> IO (ModeConfig m, IsLibraryHeader)
+    prepareMode SingleHeaderMode = pure (SingleHeaderMode, const False)
+    prepareMode (LibraryMode dirs) = do
+      paths <- traverse canonicalizePath dirs
+      pure (LibraryMode paths, isJust . findLibraryDir (toList paths))
+
     tracerRootHeader :: Tracer RootHeaderMsg
     tracerRootHeader = contramap FrontendRootHeader tracer
 
@@ -587,7 +592,7 @@ runFrontend tracer config libraryDirs boot = do
   Artefact
 -------------------------------------------------------------------------------}
 
-data FrontendArtefact l = FrontendArtefact {
+data FrontendArtefact (m :: Mode) l = FrontendArtefact {
       parseMeta                :: Cached ParseInfo
     , headerPredicates         :: Cached HeaderPredicates
     , parse                    :: Cached [ParseResult       l Parse]

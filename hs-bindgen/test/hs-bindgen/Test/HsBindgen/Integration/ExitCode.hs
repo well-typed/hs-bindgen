@@ -8,7 +8,7 @@ import System.Process (readProcessWithExitCode)
 import Test.Tasty
 import Test.Tasty.HUnit
 
-import HsBindgen.Artefact (Artefact (..))
+import HsBindgen
 import HsBindgen.Clang (LibclangException)
 import HsBindgen.Imports
 
@@ -61,7 +61,8 @@ testUnresolvedInclude getTestResources = testCase "unresolved include throws exc
           _                             -> throwIO e
 
     handle expectLibclangException $ do
-      eRes <- runTestHsBindgen noReport getTestResources test FinalDecls
+      eRes <- runTestHsBindgen noReport getTestResources test
+        SingleHeaderMode RealRun FinalDecls
       assertFailure $ mconcat [
           "expected hs-bindgen to fail early, "
         , "but it finished with the following result:\n"

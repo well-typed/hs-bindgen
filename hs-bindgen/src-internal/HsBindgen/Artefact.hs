@@ -145,7 +145,7 @@ runArtefacts :: forall a m l.
      Tracer ArtefactMsg
   -> BindgenConfig
   -> BootArtefact l
-  -> FrontendArtefact l
+  -> FrontendArtefact m l
   -> BackendArtefact l
   -> Artefact m l a
   -> IO (a, [DelayedIO])

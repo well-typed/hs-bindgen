@@ -27,7 +27,8 @@ check getTestResources test =
             True  -> putStrLn
       testCase test.name $
         handle expectLibclangFailure $ do
-          eRes <- runTestHsBindgen report getTestResources test FinalDecls
+          eRes <- runTestHsBindgen report getTestResources test
+            SingleHeaderMode RealRun FinalDecls
           assertFailure $ mconcat [
               "expected 'hs-bindgen' to fail early, "
             , "but it finished with the following result:\n"

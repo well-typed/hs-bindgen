@@ -47,7 +47,7 @@ data LibraryTest = LibraryTest {
       test           :: TestCase
 
       -- | The @--library@ directories, relative to the package root
-    , libraryDirs    :: [FilePath]
+    , libraryDirs    :: NonEmpty FilePath
 
       -- | The @--gen-binding-spec-dir@ of the run, relative to the golden
       -- directory, if the run writes binding specifications
@@ -92,7 +92,7 @@ libraryTest topic name = LibraryTest{
                          & #onFrontend  .~
                              ( #selectionPredicate .~
                                  BIf (SelectHeader FromLibraryHeaders) )
-    , libraryDirs    = [headersDir </> name]
+    , libraryDirs    = (headersDir </> name) :| []
     , bindingSpecDir = Nothing
     , dependencies   = []
     , outcome        = WritesGolden
