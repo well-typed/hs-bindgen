@@ -16,6 +16,7 @@ import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.Final (Final)
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
+import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.IR.Translation (DeclIdPair (..))
 
 -- | For each unit whose types module is in an import cycle, the other units of
@@ -28,7 +29,7 @@ import HsBindgen.IR.Translation (DeclIdPair (..))
 -- imports types modules, but no types module imports a term module. A types
 -- module imports the modules of the types its own types refer to directly. A
 -- typedef squashed into a type has no binding of its own, so a reference to
--- the typedef leads to the module of the type. For example:
+-- the typedef leads to the module of the type.
 --
 -- > // lib/a.h
 -- > typedef struct S S;          // squashed into struct S
@@ -46,8 +47,7 @@ import HsBindgen.IR.Translation (DeclIdPair (..))
 findSourcePeers ::
      forall l.
      DeclDB l Final
-  -> [(BaseModuleName, C.Decl l Final)]
-     -- ^ Active declarations with the base modules of their units
+  -> [C.Decl l Final]
   -> Map BaseModuleName (Set BaseModuleName)
 findSourcePeers db decls = Map.fromList
     [ ( base
@@ -85,8 +85,8 @@ findSourcePeers db decls = Map.fromList
     -- module of its unit
     ctypesBaseOf :: Map C.DeclId BaseModuleName
     ctypesBaseOf = Map.fromList [
-        (decl.id.declId, base)
-      | (base, decl) <- decls
+        (decl.id.declId, decl.id.hsIdent.baseModule)
+      | decl <- decls
       , CType `Set.member` declCategories decl
       ]
 
