@@ -21,7 +21,7 @@ import HsBindgen.Frontend.Placement (PlacementError (..), baseModuleFromPath)
 import HsBindgen.Frontend.Predicate (Boolean (..), HeaderPathPredicate (..),
                                      SelectionPredicate (..))
 import HsBindgen.Imports
-import HsBindgen.Library qualified as Library
+import HsBindgen.Output (PlanError (..))
 
 import Test.Common.HsBindgen.Trace.Predicate (tolerateAll)
 import Test.Common.Util.Tasty.Golden (Debug (..))
@@ -102,7 +102,7 @@ generateLibrary env = do
     result <- runTestHsBindgenLibrary
       env.report env.getTestResources libTest (env.libDir :| []) outputDir Nothing
     case result of
-      Left (BindgenPlanError (Library.PlacementFailed (NoHeadersFound _))) -> pure Map.empty
+      Left (BindgenPlanError (PlacementFailed (NoHeadersFound _))) -> pure Map.empty
       Left err -> assertFailure ("Library mode failed: " ++ show err)
       Right _planned -> do
         exists <- doesDirectoryExist outputDir

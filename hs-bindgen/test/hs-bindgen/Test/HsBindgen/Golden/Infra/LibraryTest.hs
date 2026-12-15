@@ -29,7 +29,7 @@ import HsBindgen.Errors (panicPure)
 import HsBindgen.Frontend.Predicate
 import HsBindgen.Imports
 import HsBindgen.Language.Haskell qualified as Hs
-import HsBindgen.Library (PlanError, bindingSpecFileName)
+import HsBindgen.Output (PlanError, bindingSpecFileName)
 
 import Test.HsBindgen.Golden.Infra.TestCase
 import Test.HsBindgen.Resources

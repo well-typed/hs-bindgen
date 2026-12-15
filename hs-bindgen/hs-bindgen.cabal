@@ -334,6 +334,7 @@ library internal
     HsBindgen.Macro.Type
     HsBindgen.NameHint
     HsBindgen.Orphans
+    HsBindgen.Output
     HsBindgen.Resolve
     HsBindgen.TH.Internal
     HsBindgen.TraceMsg
