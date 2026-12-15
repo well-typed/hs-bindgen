@@ -140,6 +140,7 @@ library internal
     HsBindgen.Backend.HsModule.Translation
     HsBindgen.Backend.HsModule.Translation.Doxygen
     HsBindgen.Backend.Level
+    HsBindgen.Backend.Plan
     HsBindgen.Backend.Runtime
     HsBindgen.Backend.SHs.AST
     HsBindgen.Backend.SHs.AST.Expr
