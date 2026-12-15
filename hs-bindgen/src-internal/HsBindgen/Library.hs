@@ -125,7 +125,7 @@ data UnitPlan l = UnitPlan {
       -- | The base module of the unit: the name of its family of modules, and
       -- the scope in which its Haskell names must not clash
       baseModule   :: BaseModuleName
-    , unit         :: Unit
+    , unit         :: Unit Library
       -- | The active declarations of the unit, in output order
     , decls        :: [C.Decl l Final]
       -- | The @ToFunPtr@ and @FromFunPtr@ instances for the newtypes of the
@@ -199,7 +199,7 @@ data UnitPlan l = UnitPlan {
 planLibrary ::
      forall l.
      PlanConfig
-  -> Placement
+  -> Placement Library
   -> C.TranslationUnit l Final
   -> [FunPtrInstance] -- ^ In output order
   -> Either PlanError (Plan l)
@@ -218,9 +218,9 @@ planLibrary config placement tu insts = do
 
     -- 3. One unit per library header and one for the vendor declarations,
     -- without the units that write no file
-    let declsByUnit :: Map Unit [C.Decl l Final]
+    let declsByUnit :: Map (Unit Library) [C.Decl l Final]
         declsByUnit = Map.map reverse $ Map.fromListWith (++)
-                    [ (unitOf placement decl.id.declId, [decl])
+                    [ (unitOf placement decl.info, [decl])
                     | decl <- activeDecls
                     ]
 
@@ -240,8 +240,8 @@ planLibrary config placement tu insts = do
           locs <- DeclDB.lookupLoc declId tu.db
           C.declPathRealPath (singleLocPath (C.declLocsMin locs))
 
-        planUnit :: Unit -> Maybe (UnitPlan l)
-        planUnit unit = do
+        planUnit :: Unit Library -> BaseModuleName -> Maybe (UnitPlan l)
+        planUnit unit base = do
             outputs <- NonEmpty.nonEmpty $
               unitOutputs
                 config.bindingSpecFormat
@@ -262,9 +262,6 @@ planLibrary config placement tu insts = do
               , outputs      = outputs
               }
           where
-            base :: BaseModuleName
-            base = unitBaseModule placement.vendorBaseModule unit
-
             unitDecls :: [C.Decl l Final]
             unitDecls = Map.findWithDefault [] unit declsByUnit
 
@@ -284,7 +281,7 @@ planLibrary config placement tu insts = do
 
             unitOmitted :: Map C.DeclId RealPath
             unitOmitted = case unit of
-              LibraryUnit header _ ->
+              LibraryUnit header ->
                 Map.findWithDefault Map.empty header omittedByHeader
               VendorUnit ->
                 Map.empty
@@ -301,7 +298,8 @@ planLibrary config placement tu insts = do
                            ]
 
         units :: [UnitPlan l]
-        units = mapMaybe planUnit (Set.toList (placedUnits placement))
+        units = case baseModules placement of
+          LibraryUnits bases -> mapMaybe (uncurry planUnit) (Map.toList bases)
 
     -- 4. The global callback module, written when a raw function type needs
     -- callback instances
@@ -336,7 +334,7 @@ planLibrary config placement tu insts = do
 unitOutputs ::
      Maybe BindingSpec.Format
   -> BaseModuleName
-  -> Unit
+  -> Unit Library
   -> Set BaseModuleName -- ^ Source peers of the unit
   -> Set Category -- ^ Categories that get a module
   -> Map C.DeclId (RealPath, Hs.Name Hs.NsTypeConstr)
@@ -467,14 +465,14 @@ data OutputRoot =
 -- | Why the @hs-bindgen@ run writes a file
 data OutputOrigin =
     -- | The module of a binding category of a unit
-    UnitModule Unit Category
+    UnitModule (Unit Library) Category
     -- | The boot file of the types module of a unit
-  | UnitBootFile Unit
+  | UnitBootFile (Unit Library)
     -- | The module of the callbacks of raw function types, shared by every
     -- unit
   | GlobalCallbackModule
     -- | The binding specification of the module of a unit
-  | BindingSpecFile Unit
+  | BindingSpecFile (Unit Library)
   deriving stock (Show, Eq, Ord)
 
 -- | A file the @hs-bindgen@ run writes
@@ -533,8 +531,8 @@ data PlanError =
     -- and the files of each unit (see 'checkModuleNames')
     ModuleNameCollision
       BaseModuleName
-      (Unit, NonEmpty OutputFile)
-      (Unit, NonEmpty OutputFile)
+      (Unit Library, NonEmpty OutputFile)
+      (Unit Library, NonEmpty OutputFile)
     -- | No library declaration: no active declaration after the
     -- @ResolveBindingSpecs@ pass is in a header under the library directories
     -- (see 'placeDecls')
@@ -597,15 +595,15 @@ instance PrettyForTrace PlanError where
         BindingSpecFile unit ->
           PP.hsep ["binding specification of", prettyUnit unit]
 
-      prettyUnit :: Unit -> PP.CtxDoc
+      prettyUnit :: Unit Library -> PP.CtxDoc
       prettyUnit = \case
-        LibraryUnit header _ -> PP.string (getRealPath header)
+        LibraryUnit header -> PP.string (getRealPath header)
         VendorUnit           -> "the vendor declarations"
 
       -- The verb after 'prettyUnit', in agreement with it
-      writes :: Unit -> PP.CtxDoc
+      writes :: Unit Library -> PP.CtxDoc
       writes = \case
-        LibraryUnit _ _ -> "writes"
+        LibraryUnit _ -> "writes"
         VendorUnit      -> "write"
 
       categoryModule :: Category -> PP.CtxDoc
