@@ -1,5 +1,6 @@
 module HsBindgen (
     hsBindgenMacroLang
+  , Mode(..)
   , hsBindgenLibraryMacroLang
   , ExecutionMode(..)
   , DryRunListing(..)
@@ -73,6 +74,7 @@ import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
 import HsBindgen.Frontend.Analysis.IncludeGraph qualified as IncludeGraph
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.Final
+import HsBindgen.Frontend.Placement (Mode (..))
 import HsBindgen.Frontend.Predicate
 import HsBindgen.Frontend.ProcessIncludes qualified as ProcessIncludes
 import HsBindgen.Frontend.TranslationUnit qualified as C
@@ -101,7 +103,7 @@ hsBindgenMacroLang ::
   -> BindgenConfig
   -> ExecutionMode
   -> [C.UncheckedRootDirective]
-  -> Artefact l a
+  -> Artefact m l a
   -> IO a
 hsBindgenMacroLang mkMacroLang tu ts b m i a = do
     eRes <- hsBindgenEMacroLang mkMacroLang tu ts b m i a
@@ -120,14 +122,14 @@ hsBindgenMacroLang mkMacroLang tu ts b m i a = do
 
 -- | Like 'hsBindgen' but does not exit with failure when an error has occurred.
 hsBindgenEMacroLang ::
-     forall a l. Macro.HasTypes l
+     forall a m l. Macro.HasTypes l
   => (ClangCStandard -> IO (Macro.Lang l))
   -> TracerConfig Level     TraceMsg
   -> TracerConfig SafeLevel SafeTraceMsg
   -> BindgenConfig
   -> ExecutionMode
   -> [C.UncheckedRootDirective]
-  -> Artefact l a
+  -> Artefact m l a
   -> IO (Either BindgenError a)
 hsBindgenEMacroLang
   mkMacroLang
@@ -330,7 +332,7 @@ writeIncludeGraph ::
   -> FilePolicy
   -> DirPolicy
   -> Maybe FilePath
-  -> Artefact l ()
+  -> Artefact m l ()
 writeIncludeGraph regex labelStyle format filePolicy dirPolicy mPath = do
     includeGraph <- getIncludeGraph
     let predicateUser :: RealPath -> Bool
@@ -349,7 +351,7 @@ writeIncludeGraph regex labelStyle format filePolicy dirPolicy mPath = do
         write filePolicy dirPolicy "include graph" (UserSpecified path) rendered
 
 -- | Write @use-decl@ graph to file.
-writeUseDeclGraph :: FilePolicy -> DirPolicy -> Maybe FilePath -> Artefact l ()
+writeUseDeclGraph :: FilePolicy -> DirPolicy -> Maybe FilePath -> Artefact m l ()
 writeUseDeclGraph filePolicy dirPolicy mPath = do
     useDeclGraph <- getUseDeclGraph
     let rendered = DeclUseGraph.renderMermaid useDeclGraph
@@ -360,7 +362,7 @@ writeUseDeclGraph filePolicy dirPolicy mPath = do
         write filePolicy dirPolicy "use-decl graph" (UserSpecified path) rendered
 
 -- | Write the parsed doxygen state to @STDOUT@ or a file.
-writeDoxygen :: FilePolicy -> DirPolicy -> Maybe FilePath -> Artefact l ()
+writeDoxygen :: FilePolicy -> DirPolicy -> Maybe FilePath -> Artefact m l ()
 writeDoxygen filePolicy dirPolicy mPath = do
     doxy <- DoxygenA
     let rendered = show doxy
@@ -376,7 +378,7 @@ writeBindings ::
   -> FilePolicy
   -> DirPolicy
   -> FilePath
-  -> Artefact l ()
+  -> Artefact Single l ()
 writeBindings mrc filePolicy dirPolicy path = do
     bindings <- getBindings mrc
     write filePolicy dirPolicy "bindings" (UserSpecified path) bindings
@@ -391,7 +393,7 @@ writeBindingsSingle ::
   -> FilePolicy
   -> DirPolicy
   -> FilePath
-  -> Artefact l ()
+  -> Artefact Single l ()
 writeBindingsSingle mrc filePolicy dirPolicy hsOutputDir = do
     moduleBaseName <- ModuleBaseName
     bindings       <- getBindings mrc
@@ -417,7 +419,7 @@ writeBindingsMultiple ::
   -> FilePolicy
   -> DirPolicy
   -> FilePath
-  -> Artefact l ()
+  -> Artefact Single l ()
 writeBindingsMultiple mrc filePolicy dirPolicy hsOutputDir = do
     moduleBaseName     <- ModuleBaseName
     bindingsByCategory <- getBindingsMultiple mrc
@@ -434,7 +436,7 @@ writeBindingSpec ::
      FilePolicy
   -> DirPolicy
   -> FilePath
-  -> Artefact l ()
+  -> Artefact Single l ()
 writeBindingSpec filePolicy dirPolicy path = do
     moduleBaseName <- ModuleBaseName
     includeGraph   <- getIncludeGraph
@@ -464,7 +466,7 @@ writeBindingSpec filePolicy dirPolicy path = do
     Lift $ delay $ WriteToFile fileDescription
 
 -- | Create test suite in directory.
-writeTests :: FilePath -> Artefact l ()
+writeTests :: FilePath -> Artefact m l ()
 writeTests _testDir = do
     -- moduleBaseName  <- ModuleBaseName
     -- rootDirectives  <- RootDirectives
@@ -487,7 +489,7 @@ writeTests _testDir = do
 -- this artefact comes last.
 getDryRunListing ::
      [FilePath] -- ^ The @-I@ directories, canonicalized
-  -> Artefact l DryRunListing
+  -> Artefact m l DryRunListing
 getDryRunListing includeDirs = do
     name   <- ModuleBaseName
     declDB <- getDeclDB
@@ -505,15 +507,15 @@ getDryRunListing includeDirs = do
   Low-level artefacts
 -------------------------------------------------------------------------------}
 
-getGetMainHeaders :: Artefact l ProcessIncludes.GetMainHeaders
+getGetMainHeaders :: Artefact m l ProcessIncludes.GetMainHeaders
 getGetMainHeaders = (.getMainHeaders) <$> ParseInfoA
 
-getOmittedTypes :: Artefact l [(C.DeclId, RealPath)]
+getOmittedTypes :: Artefact m l [(C.DeclId, RealPath)]
 getOmittedTypes =
     Map.toList . DeclDB.getOmitted <$> getDeclDB
 
 -- | In the order of the generated bindings (see 'HsBindgen.Backend.runBackend')
-getReifiedC :: Artefact l [C.Decl l Final]
+getReifiedC :: Artefact m l [C.Decl l Final]
 getReifiedC = do
     final <- FrontendPassA FinalPass
     pure $
@@ -521,7 +523,7 @@ getReifiedC = do
 
 -- TODO <https://github.com/well-typed/hs-bindgen/issues/1549>
 -- When we properly record aliases, we may not need this anymore.
-getSquashedTypes :: Artefact l [(C.DeclId, (RealPath, Hs.Name Hs.NsTypeConstr))]
+getSquashedTypes :: Artefact m l [(C.DeclId, (RealPath, Hs.Name Hs.NsTypeConstr))]
 getSquashedTypes = do
   declDB <- getDeclDB
   let translatedDeclIds =
@@ -532,7 +534,7 @@ getSquashedTypes = do
   Helpers
 -------------------------------------------------------------------------------}
 
-write :: FilePolicy -> DirPolicy -> String -> FileLocation -> String -> Artefact l ()
+write :: FilePolicy -> DirPolicy -> String -> FileLocation -> String -> Artefact m l ()
 write filePolicy dirPolicy what loc str
   | null str =
     EmitTrace $ SkipWriteToFileNoBindings loc
@@ -547,11 +549,11 @@ writeByCategory ::
   -> FilePath
   -> BaseModuleName
   -> ByCategory_ (Maybe String)
-  -> Artefact l ()
+  -> Artefact m l ()
 writeByCategory filePolicy dirPolicy what dir moduleBaseName =
     sequence_ . mapWithCategory_ writeCategory
   where
-    writeCategory :: Category -> Maybe String -> Artefact l ()
+    writeCategory :: Category -> Maybe String -> Artefact m l ()
     writeCategory _    Nothing   = pure ()
     writeCategory cat (Just str) =
         write filePolicy dirPolicy whatWithCategory location str

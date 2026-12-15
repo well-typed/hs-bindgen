@@ -78,7 +78,7 @@ exec global opts =
       opts.inputs
       artefact
   where
-    artefact :: Artefact CExpr ()
+    artefact :: Artefact Single CExpr ()
     artefact = writeUseDeclGraph opts.filePolicy opts.dirPolicy opts.output
 
     bindgenConfig :: BindgenConfig

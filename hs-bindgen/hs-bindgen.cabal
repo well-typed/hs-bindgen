@@ -273,6 +273,7 @@ library internal
     HsBindgen.Frontend.Pass.TypecheckMacros.IsPass
     HsBindgen.Frontend.Pass.TypecheckMacros.KnownTypes
     HsBindgen.Frontend.Pass.TypecheckMacros.Typecheck
+    HsBindgen.Frontend.Placement
     HsBindgen.Frontend.Predicate
     HsBindgen.Frontend.PrettyC
     HsBindgen.Frontend.ProcessIncludes

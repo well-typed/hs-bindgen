@@ -67,7 +67,7 @@ hsBindgen ::
   -> BindgenConfig
   -> ExecutionMode
   -> [C.UncheckedRootDirective]
-  -> Artefact CExpr a
+  -> Artefact m CExpr a
   -> IO a
 hsBindgen = hsBindgenMacroLang (pure . Macro.cExpr)
 

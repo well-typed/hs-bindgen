@@ -166,7 +166,7 @@ withHsBindgenMacroLang mkMacroLang config configTH hashIncludes = do
         uncheckedRootDirectives = reverse bindgenState.rootDirectives
 
         artefact ::
-          Artefact l
+          Artefact Single l
             ( [RealPath]
             , ( [C.RootDirective C.HashIncludeArg]
               , ([CWrapper], [SHs.SDecl])

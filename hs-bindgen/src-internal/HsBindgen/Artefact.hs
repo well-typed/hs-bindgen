@@ -49,6 +49,7 @@ import HsBindgen.Frontend.Pass.Select.IsPass (Select)
 import HsBindgen.Frontend.Pass.SimplifyAST.IsPass (SimplifyAST)
 import HsBindgen.Frontend.Pass.TranslateTypes.IsPass (TranslateTypes)
 import HsBindgen.Frontend.Pass.TypecheckMacros.IsPass (TypecheckMacros)
+import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.TranslationUnit qualified as C
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
@@ -98,36 +99,38 @@ data FrontendPass (l :: Star) (result :: Star) where
   Artefact
 -------------------------------------------------------------------------------}
 
--- | Build artefact.
-data Artefact l (a :: Star) where
+-- | A request for a pipeline result or an action that uses one.
+-- 'ModeConfig' fixes @m@, so requests combined with 'Bind' share one mode.
+-- Only the primitive pipeline results are cached.
+data Artefact (m :: Mode) l a where
   -- * Boot
-  RootDirectives  :: Artefact l [C.RootDirective C.HashIncludeArg]
-  ModuleBaseName  :: Artefact l BaseModuleName
+  RootDirectives :: Artefact m l [C.RootDirective C.HashIncludeArg]
+  ModuleBaseName :: Artefact m l BaseModuleName
   -- * Frontend
-  ParseInfoA      :: Artefact l ParseInfo
-  DoxygenA        :: Artefact l Doxygen
-  FrontendPassA   :: FrontendPass l result -> Artefact l result
+  ParseInfoA     :: Artefact m l ParseInfo
+  DoxygenA       :: Artefact m l Doxygen
+  FrontendPassA  :: FrontendPass l a -> Artefact m l a
   -- * Backend
-  HsDecls         :: Artefact l (ByCategory_ [Hs.Decl l])
-  FinalDecls      :: Artefact l (ByCategory_ ([CWrapper], [SHs.SDecl]))
+  HsDecls        :: Artefact Single l (ByCategory_ [Hs.Decl l])
+  FinalDecls     :: Artefact Single l (ByCategory_ ([CWrapper], [SHs.SDecl]))
   -- * Control flow
-  EmitTrace       :: ArtefactMsg -> Artefact l ()
-  Lift            :: ArtefactM a -> Artefact l a
-  Bind            :: Artefact l b -> (b -> Artefact l c) -> Artefact l c
+  EmitTrace      :: ArtefactMsg -> Artefact m l ()
+  Lift           :: ArtefactM a -> Artefact m l a
+  Bind           :: Artefact m l b -> (b -> Artefact m l a) -> Artefact m l a
 
-instance Functor (Artefact l) where
-  fmap :: (a -> b) -> Artefact l a -> Artefact l b
+instance Functor (Artefact m l) where
+  fmap :: (a -> b) -> Artefact m l a -> Artefact m l b
   fmap = liftM
 
-instance Applicative (Artefact l) where
-  pure :: a -> Artefact l a
+instance Applicative (Artefact m l) where
+  pure :: a -> Artefact m l a
   pure = Lift . pure
 
-  (<*>) :: Artefact l (a -> b) -> Artefact l a -> Artefact l b
+  (<*>) :: Artefact m l (a -> b) -> Artefact m l a -> Artefact m l b
   (<*>) = ap
 
-instance Monad (Artefact l) where
-  (>>=) :: Artefact l a -> (a -> Artefact l b) -> Artefact l b
+instance Monad (Artefact m l) where
+  (>>=) :: Artefact m l a -> (a -> Artefact m l b) -> Artefact m l b
   (>>=) = Bind
 
 {-------------------------------------------------------------------------------
@@ -138,18 +141,18 @@ instance Monad (Artefact l) where
 --
 -- All top-level artefacts will be cached (this is not true for computed
 -- artefacts, using, for example, the 'Functor' interface, or 'Lift').
-runArtefacts :: forall a l.
+runArtefacts :: forall a m l.
      Tracer ArtefactMsg
   -> BindgenConfig
   -> BootArtefact l
   -> FrontendArtefact l
   -> BackendArtefact l
-  -> Artefact l a
+  -> Artefact m l a
   -> IO (a, [DelayedIO])
 runArtefacts tracer config boot frontend backend artefact =
     second reverse <$> (runArtefactM (runArtefact artefact) config)
   where
-    runArtefact :: forall x. Artefact l x -> ArtefactM x
+    runArtefact :: forall x. Artefact m l x -> ArtefactM x
     runArtefact = \case
         --Boot.
         RootDirectives  -> runCached boot.rootDirectives
@@ -183,22 +186,22 @@ runArtefacts tracer config boot frontend backend artefact =
         SelectPass                   -> runCached frontend.select
         FinalPass                    -> runCached frontend.final
 
-getConfig :: Artefact l BindgenConfig
+getConfig :: Artefact m l BindgenConfig
 getConfig = Lift askConfig
 
-getIncludeGraph :: Artefact l IncludeGraph
+getIncludeGraph :: Artefact m l IncludeGraph
 getIncludeGraph = (.includeGraph) <$> ParseInfoA
 
-getDeclDB :: Artefact l (DeclDB l Final)
+getDeclDB :: Artefact m l (DeclDB l Final)
 getDeclDB = (.db) <$> FrontendPassA FinalPass
 
-getUseDeclGraph :: Artefact l UseDeclGraph
+getUseDeclGraph :: Artefact m l UseDeclGraph
 getUseDeclGraph = DeclUseGraph.fromDeclUseGraph <$> getDeclUseGraph
 
-getDeclUseGraph :: Artefact l DeclUseGraph
+getDeclUseGraph :: Artefact m l DeclUseGraph
 getDeclUseGraph = (.declUseGraph) <$> getDeclDB
 
-getDependencies :: Artefact l [RealPath]
+getDependencies :: Artefact m l [RealPath]
 getDependencies = IncludeGraph.toSortedList <$> getIncludeGraph
 
 {-------------------------------------------------------------------------------
