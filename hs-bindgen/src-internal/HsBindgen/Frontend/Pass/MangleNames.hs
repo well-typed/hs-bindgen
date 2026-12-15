@@ -186,7 +186,7 @@ mangleResults ::
    -> Map C.DeclId (DeclDB.PassResult l MangleNames)
 mangleResults decls squashes failures =
     Map.fromListWithKey duplicate $ concat [
-      [ (decl.id.cName, DeclDB.Advanced decl)
+      [ (decl.id.declId, DeclDB.Advanced decl)
       | decl <- decls
       ]
     , [ (cName, DeclDB.Squash DeclDB.SquashTarget{c = s.targetId, hs = hsName})

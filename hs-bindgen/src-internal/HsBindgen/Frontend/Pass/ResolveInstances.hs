@@ -101,18 +101,18 @@ type LookupRef = DeclIdPair -> M (Set Inst.TypeClass)
 -- types contained by value, which are the 'NeedsShape' dependencies of the
 -- declaration, and so, the visit order resolves them first.
 lookupRef :: LookupUse l -> LookupRef
-lookupRef lookupUse ref = case lookupUse ref.cName of
+lookupRef lookupUse ref = case lookupUse ref.declId of
     Just (DeclDB.UseVisited (DeclDB.UseActive target)) ->
       case usersSee target of
         Just insts -> pure insts
-        Nothing    -> failWith $ RefNotAType ref.cName
+        Nothing    -> failWith $ RefNotAType ref.declId
     -- Users refer to an external binding by 'Hs.ExtBinding'
     Just (DeclDB.UseVisited DeclDB.UseExternal{}) ->
-      failWith $ RefExternal ref.cName
+      failWith $ RefExternal ref.declId
     Just (DeclDB.UseVisited (DeclDB.UseUnavailable unavailable)) ->
       failWith $ RefUnavailable unavailable
-    Just DeclDB.UseNotVisited -> failWith $ RefNotVisited ref.cName
-    Nothing                   -> failWith $ RefNoEntry ref.cName
+    Just DeclDB.UseNotVisited -> failWith $ RefNotVisited ref.declId
+    Nothing                   -> failWith $ RefNoEntry ref.declId
   where
     failWith :: RefError -> M a
     failWith = Left . ResolveInstancesError ref.hsIdent

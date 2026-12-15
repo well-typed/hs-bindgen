@@ -53,9 +53,9 @@ instance IsPass MangleNames
 instance PassId MangleNames where
   type Id MangleNames = DeclIdPair
 
-  idNameKind     _ namePair = namePair.cName.name.kind
-  idSourceName   _ namePair = C.declIdSourceName namePair.cName
-  idLocationInfo _ namePair = C.declIdLocationInfo namePair.cName
+  idNameKind     _ namePair = namePair.declId.name.kind
+  idSourceName   _ namePair = C.declIdSourceName namePair.declId
+  idLocationInfo _ namePair = C.declIdLocationInfo namePair.declId
 
 instance PassScopedName MangleNames where
   type ScopedName MangleNames = ScopedNamePair
@@ -72,7 +72,7 @@ instance PassMacro MangleNames where
 instance PassExtBinding MangleNames where
   type ExtBinding MangleNames = BindingSpec.ResolvedExtBinding
 
-  extBindingDeclId _ = (.cName)
+  extBindingDeclId _ = (.declId)
 
 instance PassCommentDecl MangleNames where
   type CommentDecl MangleNames = Maybe (C.Comment MangleNames)

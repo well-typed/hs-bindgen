@@ -16,7 +16,7 @@ import HsBindgen.IR.Hs.Naming qualified as Hs
 -- 'HsBindgen.Frontend.Pass.MangleNames.IsPass.MangleNames' on, which assigns the
 -- Haskell identifier
 data DeclIdPair = DeclIdPair {
-      cName   :: C.DeclId
+      declId  :: C.DeclId
     , hsIdent :: Hs.Identifier
     }
   deriving stock (Eq, Ord, Show)

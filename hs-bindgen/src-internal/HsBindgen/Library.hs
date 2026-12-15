@@ -392,7 +392,7 @@ planLibrary config placement tu insts = do
     let sourcePeers :: Map BaseModuleName (Set BaseModuleName)
         sourcePeers = findSourcePeers tu.db
                     [ ( unitBaseModule placement.vendorBaseModule
-                          (unitOf placement decl.id.cName)
+                          (unitOf placement decl.id.declId)
                       , decl
                       )
                     | decl <- activeDecls
@@ -402,7 +402,7 @@ planLibrary config placement tu insts = do
     -- without the units that write no file
     let declsByUnit :: Map Unit [C.Decl l Final]
         declsByUnit = Map.map reverse $ Map.fromListWith (++)
-                    [ (unitOf placement decl.id.cName, [decl])
+                    [ (unitOf placement decl.id.declId, [decl])
                     | decl <- activeDecls
                     ]
 
@@ -462,7 +462,7 @@ planLibrary config placement tu insts = do
             squashedIn :: Map C.DeclId (RealPath, Hs.Name Hs.NsTypeConstr)
             squashedIn =
               DeclDB.getSquashed tu.db $
-                Set.fromList (map (.id.cName) unitDecls)
+                Set.fromList (map (.id.declId) unitDecls)
 
             unitOmitted :: Map C.DeclId RealPath
             unitOmitted = case unit of
@@ -576,7 +576,7 @@ findSourcePeers db decls = Map.fromList
     -- module of its unit
     ctypesBaseOf :: Map C.DeclId BaseModuleName
     ctypesBaseOf = Map.fromList [
-        (decl.id.cName, base)
+        (decl.id.declId, base)
       | (base, decl) <- decls
       , CType `Set.member` declCategories decl
       ]

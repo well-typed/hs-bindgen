@@ -97,7 +97,7 @@ instance PassMacro CreateNames where
 instance PassExtBinding CreateNames where
   type ExtBinding CreateNames = BindingSpec.ResolvedExtBinding
 
-  extBindingDeclId _ = (.cName)
+  extBindingDeclId _ = (.declId)
 
 instance PassCommentDecl CreateNames where
   type CommentDecl CreateNames = Maybe (C.Comment CreateNames)

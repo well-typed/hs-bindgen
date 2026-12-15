@@ -233,7 +233,7 @@ selectDecls headerPreds config unit =
         macroFallbackMsgs :: [AnnMsg Select]
         macroFallbackMsgs = [
             withCallStack C.WithLocationInfo{
-                loc = C.declIdLocationInfo decl.id.cName [decl.info.loc]
+                loc = C.declIdLocationInfo decl.id.declId [decl.info.loc]
               , msg = SelectMacroFallback raw.failure
               }
           | decl <- DeclDB.active DeclDB.AnyOrder db'
@@ -300,7 +300,7 @@ selectDeclWith
       _otherwise                     -> Nothing
   where
     declId :: C.DeclId
-    declId = decl.id.cName
+    declId = decl.id.declId
 
     isSelected :: Bool
     isSelected = Set.member declId selectedIds

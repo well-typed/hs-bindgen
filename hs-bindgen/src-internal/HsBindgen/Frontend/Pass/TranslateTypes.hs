@@ -431,7 +431,7 @@ addMessage ::
 addMessage msg = do
     declIdPair <- asks (.declIdPair)
     modify $ \st -> st {
-        messages = (declIdPair.cName, msg) : st.messages
+        messages = (declIdPair.declId, msg) : st.messages
       }
 
 registerSugarInfoM ::

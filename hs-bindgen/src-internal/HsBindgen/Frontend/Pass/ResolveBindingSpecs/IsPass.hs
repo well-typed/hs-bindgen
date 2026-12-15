@@ -54,7 +54,7 @@ instance PassMacro ResolveBindingSpecs where
 instance PassExtBinding ResolveBindingSpecs where
   type ExtBinding ResolveBindingSpecs = BindingSpec.ResolvedExtBinding
 
-  extBindingDeclId _ = (.cName)
+  extBindingDeclId _ = (.declId)
 
 instance PassCommentDecl ResolveBindingSpecs where
   type CommentDecl ResolveBindingSpecs = Maybe (C.Comment ResolveBindingSpecs)

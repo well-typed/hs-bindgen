@@ -149,7 +149,7 @@ checkKeysDeclId = checkKeys (\decl -> decl.id)
 
 -- | Every active declaration's C identifier is its key
 checkKeysDeclIdPair :: Id p ~ DeclIdPair => DeclDB l p -> [Violation]
-checkKeysDeclIdPair = checkKeys (\decl -> decl.id.cName)
+checkKeysDeclIdPair = checkKeys (\decl -> decl.id.declId)
 
 checkKeys :: (C.Decl l p -> C.DeclId) -> DeclDB l p -> [Violation]
 checkKeys key db = [

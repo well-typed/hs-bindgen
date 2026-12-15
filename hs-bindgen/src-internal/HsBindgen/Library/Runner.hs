@@ -350,7 +350,7 @@ runLibrary
           [ do traceWith tracer $ withCallStack $
                  LibraryVendorModule unitPlan.baseModule (length decls)
                traceWith tracer $ withCallStack $
-                 LibraryVendorDecls unitPlan.baseModule (fmap (.id.cName) decls)
+                 LibraryVendorDecls unitPlan.baseModule (fmap (.id.declId) decls)
           | unitPlan@Library.UnitPlan{unit = Library.VendorUnit} <- plan.units
           , Just decls <- [NonEmpty.nonEmpty unitPlan.decls]
           ]

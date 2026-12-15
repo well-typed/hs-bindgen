@@ -101,7 +101,7 @@ getDeclsFlam flam auxName spec decl struct =
           , origin  = Origin.Decl{
               info = decl.info
             , id   = decl.id
-            , kind = Origin.Opaque decl.id.cName.name.kind
+            , kind = Origin.Opaque decl.id.declId.name.kind
             , spec = spec
             }
           , comment = mkHaddocks decl

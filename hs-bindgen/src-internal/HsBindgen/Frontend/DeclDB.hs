@@ -1031,7 +1031,7 @@ lookupUse declId db = lookupEntry declId db >>= \case
 -- unchanged. A squashed typedef whose target is not active has no
 -- Haskell type, and its users fail (see 'lookupUse').
 refTarget :: Id p ~ DeclIdPair => DeclIdPair -> DeclDB l p -> DeclIdPair
-refTarget ref db = case lookupEntry ref.cName db of
+refTarget ref db = case lookupEntry ref.declId db of
     Just (Squashed _ target)
       | Just (Active decl) <- lookupEntry target.c db -> decl.id
     _otherwise                                        -> ref

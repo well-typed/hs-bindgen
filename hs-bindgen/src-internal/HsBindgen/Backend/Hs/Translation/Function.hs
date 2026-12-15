@@ -124,7 +124,7 @@ functionDecs uniqueId baseModuleName safety decl originalC _spec =
             ]
 
     origCName :: Text
-    origCName = decl.id.cName.name.text
+    origCName = decl.id.declId.name.text
 
     runInIO :: RunInIO
     runInIO = functionShouldRunInIO originalC.attrs.purity originalC.sig
@@ -213,7 +213,7 @@ getWrapperCDecl decl originalC wrapperCName = wrapperC
                   originalC.sig (T.unpack originalCName)
 
     originalCName :: Text
-    originalCName = decl.id.cName.name.text
+    originalCName = decl.id.declId.name.text
 
 getWrapperCFunDefn ::
      String -- ^ C wrapper name

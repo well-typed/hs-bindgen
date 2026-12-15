@@ -38,7 +38,7 @@ mkHaddocks decl =
     fst $ mkHaddocksWithArgs decl.info Args{
         isField = False
       , loc     = decl.info.loc
-      , cName   = C.renderDeclId decl.id.cName
+      , cName   = C.renderDeclId decl.id.declId
       , hsName  = decl.id.hsIdent.name
       , comment = decl.comment
       , params  = []
@@ -56,7 +56,7 @@ mkHaddocksAux decl = Just $
                            HsDoc.TextContent "Auxiliary type used by"
                          , HsDoc.Identifier decl.id.hsIdent.name.text
                          ]
-      & #origin     .~ Just (C.renderDeclId decl.id.cName)
+      & #origin     .~ Just (C.renderDeclId decl.id.declId)
       & #location   .~ Just decl.info.loc
       & #declOrigin .~ Just decl.info.origin
 
@@ -84,7 +84,7 @@ mkHaddocksDecorateParams decl params =
     let (mbc, xs) = mkHaddocksWithArgs decl.info Args{
         isField = False
       , loc     = decl.info.loc
-      , cName   = C.renderDeclId decl.id.cName
+      , cName   = C.renderDeclId decl.id.declId
       , hsName  = decl.id.hsIdent.name
       , comment = decl.comment
       , params  = params

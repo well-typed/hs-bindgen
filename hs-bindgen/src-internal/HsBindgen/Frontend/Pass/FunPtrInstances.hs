@@ -105,7 +105,7 @@ processDecl sugars db decl = do
     env :: Env l
     env = Env{
         db     = db
-      , loc    = C.declIdLocationInfo decl.id.cName [decl.info.loc]
+      , loc    = C.declIdLocationInfo decl.id.declId [decl.info.loc]
       , sugars = sugars
       }
 
@@ -239,7 +239,7 @@ isLocalInstance db = \case
 -- After @Select@, the active declarations are the selected ones.
 isDefinedInCurrentModule :: DeclDB l Select -> C.Type Select -> Bool
 isDefinedInCurrentModule db =
-    any (isDefined . (.cName) . fst) . depsOfType
+    any (isDefined . (.declId) . fst) . depsOfType
   where
     isDefined :: C.DeclId -> Bool
     isDefined declId = case DeclDB.lookupUse declId db of

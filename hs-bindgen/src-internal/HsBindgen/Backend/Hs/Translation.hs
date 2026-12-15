@@ -233,7 +233,7 @@ opaqueDecs decl spec opaque =
         , origin    = Origin.Decl{
               info = decl.info
             , id   = decl.id
-            , kind = Origin.Opaque decl.id.cName.name.kind
+            , kind = Origin.Opaque decl.id.declId.name.kind
             , spec = spec
             }
         , instances = opaque.instances
@@ -792,7 +792,7 @@ addressStubDecs uniqueId baseModuleName decl ty stub runnerNameSpec _spec =
     stubName = Hs.InternalName stubSymbol
 
     varName :: String
-    varName = Text.unpack $ decl.id.cName.name.text
+    varName = Text.unpack $ decl.id.declId.name.text
 
     -- | The C stub return type.
     --
@@ -918,7 +918,7 @@ referencesUntagged = go
           -- do not look through a macro that a binding replaces.
           RefExt{} -> False
           RefLocal macroId
-            | macroId.cName.isUnnamed
+            | macroId.declId.isUnnamed
             -> panicPure "macros can not be unnamed"
             -- NOTE: macros are expanded by the C preprocessor, so if
             -- pretty-print a macro name then we should make sure that it does
@@ -931,7 +931,7 @@ referencesUntagged = go
           -- the binding replaces the typedef itself, which always has a name
           RefExt{} -> False
           RefLocal typedefId
-            | typedefId.cName.isUnnamed
+            | typedefId.declId.isUnnamed
             -> panicPure "typedefs can not be unnamed"
             | otherwise
             -> False
@@ -951,8 +951,8 @@ referencesUntagged = go
     -- binding replaces it
     refDeclId :: RefId p -> C.DeclId
     refDeclId = \case
-        RefLocal declIdPair -> declIdPair.cName
-        RefExt   ext        -> ext.cName
+        RefLocal declIdPair -> declIdPair.declId
+        RefExt   ext        -> ext.declId
 
 {-------------------------------------------------------------------------------
   Macro
