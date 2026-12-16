@@ -316,7 +316,6 @@ library internal
     HsBindgen.IR.Translation
     HsBindgen.Language.C
     HsBindgen.Language.Haskell
-    HsBindgen.Library.Runner
     HsBindgen.Macro.Analysis.Ambiguity
     HsBindgen.Macro.Analysis.Ambiguity.Parse
     HsBindgen.Macro.Analysis.Ambiguity.Types

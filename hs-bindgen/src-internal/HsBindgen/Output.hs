@@ -1,13 +1,12 @@
 -- | Decide which files a binding request will produce. All decisions use
 -- the binding plans, so we can detect collisions before generating Haskell
--- declarations.
+-- declarations. "HsBindgen.Artefact.Bindings" renders and queues the files.
 module HsBindgen.Output (
     BindingOutput(..)
   , planOutput
   , UnitOutput(..)
   , OutputFile(..)
   , FileKind(..)
-  , outputPath
   , FileLocation(..)
   , RelativeToOutputDir(..)
   , fileLocationToPath

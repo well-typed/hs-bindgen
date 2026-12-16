@@ -99,12 +99,15 @@ generateLibrary env = do
           & #onFrontend %~ (\of_ fc -> (of_ fc)
               { selectionPredicate = BIf (SelectHeader FromLibraryHeaders)
               })
-    result <- runTestHsBindgenLibrary
-      env.report env.getTestResources libTest (env.libDir :| []) outputDir Nothing
+        mrc = ModuleRenderConfig { qualifiedStyle = libTest.qualifiedStyle }
+    result <- runTestHsBindgen env.report env.getTestResources libTest
+                (LibraryMode (env.libDir :| [])) RealRun $
+      void $ writeBindings mrc AllowFileOverwrite CreateOutputDirs
+        (LibraryFiles outputDir Nothing)
     case result of
       Left (BindgenPlanError (PlacementFailed (NoHeadersFound _))) -> pure Map.empty
       Left err -> assertFailure ("Library mode failed: " ++ show err)
-      Right _planned -> do
+      Right () -> do
         exists <- doesDirectoryExist outputDir
         if exists then readFiles outputDir else pure Map.empty
 
@@ -119,7 +122,8 @@ generateSingle env = do
           & #onBoot %~ (\ob bc -> ob bc & #baseModule .~ env.unitBaseModule)
     createDirectoryIfMissing True outputDir
     runTestHsBindgenSuccess env.report env.getTestResources singleTest $
-      writeBindingsMultiple mrc AllowFileOverwrite CreateOutputDirs outputDir
+      void $ writeBindings mrc AllowFileOverwrite CreateOutputDirs
+        (CategoryFiles outputDir Nothing)
     exists <- doesDirectoryExist outputDir
     if exists then readFiles outputDir else pure Map.empty
 

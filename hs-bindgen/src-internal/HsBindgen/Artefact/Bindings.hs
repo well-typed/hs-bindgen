@@ -1,14 +1,18 @@
+-- | Read bindings in memory or render and queue the files that
+-- "HsBindgen.Output" plans for this request.
 module HsBindgen.Artefact.Bindings (
     getFinalDecls
   , getBindingsMultiple
   , getBindingSpec
-  , getBindings
-  , vendorModuleDoc
+  , writeBindings
+  , getDryRunListing
   ) where
 
 import Data.ByteString (ByteString)
+import Data.List qualified as List
 import Data.List.NonEmpty qualified as NonEmpty
 import Data.Map.Strict qualified as Map
+import Data.Set qualified as Set
 
 import HsBindgen.Artefact
 import HsBindgen.ArtefactM
@@ -17,7 +21,8 @@ import HsBindgen.Backend.Category
 import HsBindgen.Backend.Hs.AST qualified as Hs
 import HsBindgen.Backend.Hs.CallConv (CWrapper)
 import HsBindgen.Backend.Hs.Haddock.Documentation qualified as HsDoc
-import HsBindgen.Backend.HsModule.Render (render)
+import HsBindgen.Backend.HsBoot.Translation (translateHsBoot)
+import HsBindgen.Backend.HsModule.Render (render, renderHsBoot)
 import HsBindgen.Backend.HsModule.Translation
 import HsBindgen.Backend.HsModule.Translation.Doxygen
 import HsBindgen.Backend.Plan
@@ -31,6 +36,8 @@ import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.ProcessIncludes (GetMainHeaders)
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
+import HsBindgen.IR.Translation (DeclIdPair (..))
+import HsBindgen.Output
 
 -- | Template Haskell consumes the simplified declarations directly.
 getFinalDecls :: Artefact Single l (ByCategory_ ([CWrapper], [SHs.SDecl]))
@@ -44,13 +51,6 @@ singleBindings = do
     byUnit <- BindingsA
     case byUnit of
       SingleUnit bindings -> pure bindings
-
--- | Get bindings (single module).
-getBindings :: ModuleRenderConfig -> Artefact Single l String
-getBindings mrc = do
-    void RootDirectives
-    bindings <- singleBindings
-    render <$> combinedModule mrc bindings
 
 -- | Render each nonempty category of the single unit.
 getBindingsMultiple ::
@@ -134,6 +134,129 @@ encodeSpec format includeDirs plan types = do
       meta.includeGraph db headers
       (Map.toList plan.omitted) (Map.toList plan.squashedIn) types
 
+-- | Plan the whole request, then render and queue each file. A dry run
+-- follows the same steps and reads the paths from the queue. The driver
+-- checks the file policies before it executes any writes.
+writeBindings ::
+     ModuleRenderConfig
+  -> FilePolicy
+  -> DirPolicy
+  -> BindingOutput m
+  -> Artefact m l [BindingPlan l]
+writeBindings mrc fp dp request = do
+    checkRootDirectivesEarly request
+    byUnit  <- BindingsA
+    outputs <- either RejectPlan pure $ planOutput request byUnit
+    reportPlanDiagnostics request outputs
+
+    rendered <- concat <$> traverse (renderUnitFiles mrc) outputs
+    let generated = [(file, bytes) | (file, Just bytes) <- rendered]
+    checkGeneratedFiles request rendered generated
+
+    forM_ generated $ \(file, bytes) ->
+      Lift $ delay $ WriteToFile $ FileDescription
+        file.description file.location fp dp bytes
+    pure [
+        output.bindings.plan
+      | output <- outputs, includeInModuleListing output
+      ]
+
+-- | Single-header mode reports @#include@ notices even if Clang setup
+-- fails. Request 'RootDirectives' before 'BindingsA' and let the parser
+-- reuse the cached result. Library mode defers this check until parsing.
+checkRootDirectivesEarly :: BindingOutput m -> Artefact m l ()
+checkRootDirectivesEarly = \case
+    LibraryFiles{} -> pure ()
+    _              -> void RootDirectives
+
+-- | Report which modules the plan adds or omits. A binding spec can be
+-- the only file left when no category produces a module. Combined output
+-- always has a module, so 'combinedModule' reports when it is empty.
+reportPlanDiagnostics :: BindingOutput m -> [UnitOutput m l] -> Artefact m l ()
+reportPlanDiagnostics request outputs = case request of
+    LibraryFiles{}  -> reportLibraryDiagnostics outputs
+    CategoryFiles{} -> forM_ outputs $ \output ->
+      when (all ((== SpecFile) . (.kind)) output.files) $
+        EmitTrace $ NoBindingsMultipleModules output.bindings.plan.baseModule
+    _ -> pure ()
+
+-- The module listing pairs base modules with their declaring headers.
+-- The shared callback file has no header, so only the file listing shows it.
+includeInModuleListing :: UnitOutput m l -> Bool
+includeInModuleListing output = case output.unit of
+    RootUnit     -> not (null output.bindings.plan.decls)
+    CallbackUnit -> False
+    _            -> not (null output.files)
+
+-- Report these before rendering, even on a dry run. Empty headers explain
+-- gaps in the listing, while the vendor message explains an extra module.
+reportLibraryDiagnostics :: [UnitOutput Library l] -> Artefact Library l ()
+reportLibraryDiagnostics outputs = do
+    let emitting = filter includeInModuleListing outputs
+    unless (all (Set.null . (.bindings.plan.sourcePeers)) emitting) $
+      EmitLibrary LibraryAutoBootFiles
+    forM_ [bindings.plan | UnitOutput VendorUnit bindings _ <- emitting] $
+      \plan -> forM_ (NonEmpty.nonEmpty plan.decls) $ \decls -> do
+        EmitLibrary $ LibraryVendorModule plan.baseModule (length decls)
+        EmitLibrary $ LibraryVendorDecls plan.baseModule
+          (fmap (.id.declId) decls)
+    sequence_
+      [ EmitLibrary $ LibraryEmptyUnit bindings.plan.baseModule header
+      | UnitOutput (LibraryUnit header) bindings [] <- outputs
+      ]
+
+-- | Library mode relies on the planned paths to detect collisions.
+-- Each generated file keeps its planned path, so the lists can differ
+-- only when a renderer returns 'Nothing' for a planned file.
+checkGeneratedFiles ::
+     BindingOutput m
+  -> [(OutputFile, Maybe FileContent)]
+  -> [(OutputFile, FileContent)]
+  -> Artefact m l ()
+checkGeneratedFiles request rendered generated = case request of
+    LibraryFiles{} ->
+      when (length generated /= length rendered) $
+        EmitLibrary $ LibraryOutputMismatch (paths rendered) (paths generated)
+    _ -> pure ()
+  where
+    paths :: [(OutputFile, a)] -> [FilePath]
+    paths files = List.sort [
+        relative.localPath
+      | (OutputFile{location = RelativeFileLocation relative}, _) <- files
+      ]
+
+-- The file kind selects the renderer. Keep the planned file even if the
+-- renderer supplies no content so 'checkGeneratedFiles' can report it.
+renderUnitFiles ::
+     ModuleRenderConfig
+  -> UnitOutput m l
+  -> Artefact m l [(OutputFile, Maybe FileContent)]
+renderUnitFiles mrc (UnitOutput unit bindings files) = do
+    -- A squashed typedef can warrant a spec without a types module.
+    -- Only category modules and boot files demand the category renderer.
+    moduleFor <- if any (needsCategories . (.kind)) files
+      then do
+        dirs <- RootDirectives
+        modules <- categoryModules mrc dirs unit bindings
+        pure $ \cat -> view (lensForCategory cat) modules
+      else pure (const Nothing)
+    forM files $ \file -> do
+      content <- case file.kind of
+        CombinedModule ->
+          Just . StringContent . render <$> combinedModule mrc bindings
+        CategoryModule cat -> pure $
+          StringContent . render <$> moduleFor cat
+        BootFile -> pure $
+          StringContent . renderHsBoot . translateHsBoot <$> moduleFor CType
+        SpecFile -> fmap ByteStringContent <$> renderSpec file.location bindings
+      pure (file, content)
+  where
+    needsCategories = \case
+      CombinedModule   -> False
+      CategoryModule{} -> True
+      BootFile         -> True
+      SpecFile         -> False
+
 -- | Compute Doxygen tags from the unit's C declarations. The returned
 -- function takes the Haskell declarations of one module and groups its
 -- exports using those tags.
@@ -142,6 +265,32 @@ unitExports ::
 unitExports plan = do
     doxy <- DoxygenA
     pure $ resolveExports $ computeExportTags doxy plan.decls
+
+renderSpec :: FileLocation -> Bindings l -> Artefact m l (Maybe ByteString)
+renderSpec location bindings = case location of
+    UserSpecified path ->
+      Just <$> standaloneSpec (BindingSpec.getFormat path) bindings
+    RelativeFileLocation relative -> do
+      types <- specTypes bindings
+      if null types && Map.null bindings.plan.squashedIn
+        then pure Nothing
+        else do
+          dirs <- IncludeDirs
+          let format = BindingSpec.getFormat relative.outputDir
+          Just <$> encodeSpec format dirs bindings.plan types
+
+-- | Report the files queued so far and the headers contributing to each unit.
+getDryRunListing :: [BindingPlan l] -> Artefact m l DryRunListing
+getDryRunListing plans = do
+    dirs  <- IncludeDirs
+    db    <- getDeclDB
+    files <- Lift $ delayedFiles <$> delayedSoFar
+    pure DryRunListing {
+        modules = [
+            moduleHeaders dirs db plan.baseModule plan.decls | plan <- plans
+          ]
+      , files   = files
+      }
 
 -- | The Haddock of the vendor module (see "HsBindgen.Frontend.Placement")
 --
