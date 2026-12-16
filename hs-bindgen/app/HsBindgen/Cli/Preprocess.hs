@@ -106,78 +106,21 @@ parseLibraryDirs = many $ strOption $ mconcat [
 
 exec :: GlobalOpts -> Opts -> IO ()
 exec global opts =
-    case NonEmpty.nonEmpty opts.configCLI.libraryDirs of
-      Nothing   -> execSingle
-      Just dirs -> execLibrary dirs
-  where
-    bindgenConfig :: BindgenConfig
-    bindgenConfig =
-        toBindgenConfig
-          opts.config
-          opts.configCLI.uniqueId
-          opts.configCLI.baseModuleName
-          (buildCategoryChoice opts.configCLI.outputOptions)
-
-    mrc :: ModuleRenderConfig
-    mrc = ModuleRenderConfig {
-        qualifiedStyle = opts.configCLI.qualifiedStyle
-      }
-
-    -- | Single-header mode, without @--library@: one set of modules for all
-    -- the declarations of the @hs-bindgen@ run
-    execSingle :: IO ()
-    execSingle = do
-        forM_ opts.configCLI.bindingSpecDir $ \_ ->
+    case NonEmpty.nonEmpty cli.libraryDirs of
+      Nothing -> do
+        forM_ cli.bindingSpecDir $ \_ ->
           throwIO GenBindingSpecDirWithoutLibrary
-        case opts.configCLI.executionMode of
-          RealRun ->
-            run RealRun artefact
-          DryRun -> do
-            listing <- run DryRun $ artefact *> getDryRunListing
-            mapM_ putStrLn $ renderDryRunListing listing
-      where
-        run :: ExecutionMode -> Artefact Single CExpr a -> IO a
-        run mode =
-          hsBindgen
-            global.unsafe
-            global.safe
-            bindgenConfig
-            SingleHeaderMode
-            mode
-            opts.configCLI.inputs
-
-        artefact :: Artefact Single CExpr ()
-        artefact = do
-          case opts.configCLI.outputOptions of
-            OutputOptions (SingleFile _) ->
-              writeBindingsSingle
-                mrc
-                opts.configCLI.filePolicy
-                opts.configCLI.dirPolicy
-                opts.configCLI.hsOutputDir
-            _ ->
-              writeBindingsMultiple
-                mrc
-                opts.configCLI.filePolicy
-                opts.configCLI.dirPolicy
-                opts.configCLI.hsOutputDir
-
-          forM_ opts.configCLI.outputBindingSpec $ \path ->
-            writeBindingSpec
-              opts.configCLI.filePolicy
-              opts.configCLI.dirPolicy
-              path
-
-    -- | Library mode: a set of modules for each header under the @--library@
-    -- directories that the @hs-bindgen@ run parses (see "HsBindgen.Library")
-    execLibrary :: NonEmpty FilePath -> IO ()
-    execLibrary dirs = do
-        case opts.configCLI.outputOptions of
+        let output = case cli.outputOptions of
+              OutputOptions (SingleFile _) -> CombinedFile
+              _                            -> CategoryFiles
+        run SingleHeaderMode (output cli.hsOutputDir cli.outputBindingSpec)
+      Just dirs -> do
+        case cli.outputOptions of
           OutputOptions (SingleFile _) ->
             throwIO LibraryWithSingleFile
           _otherwise ->
             pure ()
-        forM_ opts.configCLI.outputBindingSpec $ \_ ->
+        forM_ cli.outputBindingSpec $ \_ ->
           throwIO GenBindingSpecWithLibrary
         forM_ dirs $ \dir -> do
           isDir <- doesDirectoryExist dir
@@ -187,28 +130,34 @@ exec global opts =
               if isFile then LibraryDirIsFile dir
                         else LibraryDirNotFound dir
 
-        listing <- run opts.configCLI.executionMode
+        run (LibraryMode dirs) (LibraryFiles cli.hsOutputDir cli.bindingSpecDir)
+  where
+    cli = opts.configCLI
 
-        case opts.configCLI.executionMode of
-          -- The listing of single-header mode, with one line per unit,
-          -- whatever the verbosity
-          DryRun  -> mapM_ putStrLn $ renderDryRunListing listing
-          RealRun -> pure ()
-      where
-        run :: ExecutionMode -> IO DryRunListing
-        run mode =
-          hsBindgenLibrary
-            global.unsafe
-            global.safe
-            bindgenConfig
-            mode
-            opts.configCLI.inputs
-            dirs
-            mrc
-            opts.configCLI.filePolicy
-            opts.configCLI.dirPolicy
-            opts.configCLI.hsOutputDir
-            opts.configCLI.bindingSpecDir
+    bindgenConfig :: BindgenConfig
+    bindgenConfig =
+        toBindgenConfig
+          opts.config
+          cli.uniqueId
+          cli.baseModuleName
+          (buildCategoryChoice cli.outputOptions)
+
+    mrc :: ModuleRenderConfig
+    mrc = ModuleRenderConfig {
+        qualifiedStyle = cli.qualifiedStyle
+      }
+
+    run :: forall m. ModeConfig m -> BindingOutput m -> IO ()
+    run modeConfig request = do
+      let write = writeBindings mrc cli.filePolicy cli.dirPolicy request
+          invoke :: Artefact m CExpr a -> IO a
+          invoke = hsBindgen global.unsafe global.safe bindgenConfig
+                     modeConfig cli.executionMode cli.inputs
+      case cli.executionMode of
+        RealRun -> void $ invoke write
+        DryRun  -> do
+          listing <- invoke (write >>= getDryRunListing)
+          mapM_ putStrLn $ renderDryRunListing listing
 
 {-------------------------------------------------------------------------------
   Exception

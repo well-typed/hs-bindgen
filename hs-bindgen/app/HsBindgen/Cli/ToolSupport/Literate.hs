@@ -16,6 +16,7 @@ module HsBindgen.Cli.ToolSupport.Literate (
   ) where
 
 import Control.Exception (throwIO)
+import Control.Monad (void)
 import Data.List.NonEmpty (NonEmpty (..))
 import GHC.Exception (Exception (..))
 import Options.Applicative hiding (info)
@@ -130,7 +131,8 @@ exec opts = do
           }
 
         artefact :: Artefact Single CExpr ()
-        artefact = writeBindings mrc filePolicy DoNotCreateOutputDirs opts.output
+        artefact = void $ writeBindings mrc filePolicy DoNotCreateOutputDirs
+          (LiterateFile opts.output)
 
     hsBindgen
       lit.globalOpts.unsafe

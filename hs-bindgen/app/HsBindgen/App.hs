@@ -3,7 +3,6 @@
 -- | @hs-bindgen@ application common types and functions
 module HsBindgen.App (
     hsBindgen
-  , hsBindgenLibrary
 
     -- * Global options
   , GlobalOpts(..)
@@ -39,7 +38,6 @@ module HsBindgen.App (
 import Data.Char qualified as Char
 import Data.Default (Default (..))
 import Data.Either (partitionEithers)
-import Data.List.NonEmpty (NonEmpty)
 import Data.Maybe (catMaybes)
 import Options.Applicative
 import Options.Applicative.Extra (helperWith)
@@ -72,27 +70,6 @@ hsBindgen ::
   -> Artefact m CExpr a
   -> IO a
 hsBindgen = hsBindgenMacroLang (pure . Macro.cExpr)
-
--- | Convenience entry point for library mode using the default C macro
--- language. Parallel to 'hsBindgen'.
---
--- Returns what the @hs-bindgen@ run writes, as a dry run lists it (see
--- 'hsBindgenLibraryMacroLang').
-hsBindgenLibrary ::
-     TracerConfig Level     TraceMsg
-  -> TracerConfig SafeLevel SafeTraceMsg
-  -> BindgenConfig
-  -> ExecutionMode
-  -> [C.UncheckedRootDirective]
-  -> NonEmpty FilePath
-  -> ModuleRenderConfig
-  -> FilePolicy
-  -> DirPolicy
-  -> FilePath
-  -> Maybe FilePath
-  -> IO DryRunListing
-hsBindgenLibrary =
-  hsBindgenLibraryMacroLang (pure . Macro.cExpr)
 
 {-------------------------------------------------------------------------------
   Global options
