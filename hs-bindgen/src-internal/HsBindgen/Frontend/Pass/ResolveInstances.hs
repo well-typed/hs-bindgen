@@ -82,39 +82,16 @@ resolveInstances :: forall l.
 resolveInstances sugars unit = unit{
       C.db = runIdentity $
         DeclDB.traverseActiveWithDeps
-          -- When resolving the instances of a declaration, we must have
-          -- already resolved the instances of all dependencies:
-          --
-          -- * A type requires the instances of the types it contains by value,
-          --   its 'NeedsShape' dependencies. A C type cannot contain itself
-          --   by value, so the 'NeedsShape' edges form no cycle, and
-          --   'ShapeEdges' puts every such dependency first.
-          --
-          -- * A function reads the instances of the types it passes by value,
-          --   but it needs only their names ('NeedsNameOnly'), so
-          --   'ShapeEdges' does not put them first. The key ('isFunction')
-          --   puts the functions last instead.
-          --
-          -- In particular, 'AllEdges' does not work: 'NeedsNameOnly' edges can
-          -- close a cycle, and 'Data.Digraph.sortBy' orders the declarations
-          -- within a cycle by the key alone. For example,
-          --
-          -- > struct B { struct A *a; };  // B needs only the name of A
-          -- > struct A { struct B  b; };  // A needs the shape of B
-          --
-          -- form a cycle along 'AllEdges', and so, we may visit @A@ before
-          -- @B@, when the instances of @B@ are not resolved yet.
-          --
-          -- This order relies on functions being the only declarations that
-          -- read instances along 'NeedsNameOnly' edges. Revisit it if
-          -- another declaration or class comes to read them.
+          -- A C type cannot contain itself by value, so the 'NeedsShape'
+          -- edges form no cycle. No declaration needs the shape of a
+          -- function, so the key puts the functions last. The order ignores
+          -- 'NeedsNameOnly' edges, which can close cycles; it holds only while
+          -- functions are the only declarations that read instances along them.
           (DeclDB.DependencyOrder DeclDB.ShapeEdges isFunction)
           (\lookupUse -> pure . step lookupUse)
           unit.db
     }
   where
-    -- No declaration needs the shape of a function, so the functions come
-    -- after every other declaration (see 'processFunction').
     isFunction :: C.Decl l In -> Bool
     isFunction decl = case decl.kind of
       C.DeclFunction{} -> True
@@ -567,9 +544,6 @@ data Serialized = Serialized{
     }
 
 -- | Fail a function with an argument or result we cannot serialise
---
--- The types it passes by value come before the function (see
--- 'resolveInstances'), and so, we can resolve their references.
 processFunction :: LookupRef -> C.Function In -> M (C.Function Out)
 processFunction lookupRef' function = do
     errs <- catMaybes <$> mapM check serialized
