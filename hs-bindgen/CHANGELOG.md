@@ -146,6 +146,13 @@
 
 ### Minor changes
 
+* Single-header mode and library mode now share a pipeline for generating
+  bindings. The generated code is unchanged. See [issue #2420][is-2420]
+  and [issue #2421][is-2421].
+
+[is-2420]: https://github.com/well-typed/hs-bindgen/issues/2420
+[is-2421]: https://github.com/well-typed/hs-bindgen/issues/2421
+
 * A macro definition that cannot be read into name, parameters and
   replacement list is now reported as such ("Could not read macro
   definition"), apart from macros the macro language cannot parse.
