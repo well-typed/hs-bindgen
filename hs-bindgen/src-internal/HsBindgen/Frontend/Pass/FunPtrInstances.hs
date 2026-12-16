@@ -7,7 +7,8 @@
 --   newtype of @typedef void (*F)(T)@): the instances are for the newtype; or
 -- * it is nested in a use-site type, and one of its types is defined in this
 --   module, which avoids orphan instances: the instances are for the
---   function type itself.
+--   function type itself, which must not contain a type family that
+--   'Hs.nominal' cannot reduce.
 --
 -- The signature of a function declaration is not a nested function type; the
 -- function types in its arguments and result are.
@@ -213,13 +214,19 @@ processFunType hd loc sig = do
     let funType :: FunType
         funType = translateFunType refTarget sig
 
-        key :: Hs.Type
-        key = funTypeHs funType
-    when (isLocalInstance db hd (C.TypeFun sig)) $ do
+        key :: Hs.Nominal
+        key = Hs.nominal (funTypeHs funType)
+    seen <- gets (Set.member (hd, key) . (.seen))
+    when (isLocalInstance db hd (C.TypeFun sig) && not seen) $ do
       mSigOk <- classifyCached loc key funType
-      forM_ mSigOk $ \sigOk ->
-        modify $ \st ->
-          if (hd, key) `Set.member` st.seen then st else st{
+      forM_ mSigOk $ \sigOk -> case hd of
+        -- TODO https://github.com/well-typed/hs-bindgen/issues/2365
+        -- Reduce @Elem@ of an array typedef or an external array type.
+        HeadFunType | Hs.nominalHasTypeFamily key -> do
+          addMessage $ FunPtrInstancesTypeFamily loc
+          modify $ \st -> st{seen = Set.insert (hd, key) st.seen}
+        _otherwise ->
+          modify $ \st -> st{
               instances = FunPtrInstance{head = hd, sig = sigOk} : st.instances
             , seen      = Set.insert (hd, key) st.seen
             }
@@ -249,13 +256,18 @@ isDefinedInCurrentModule db =
 -- | A function type, with the Haskell types of its arguments and result
 --
 -- The arguments are translated in context @FunArg@, the result in context
--- @FunRes@.
+-- @FunRes@, both with their type families reduced ('Hs.nominal'): the instance
+-- head cannot contain type families, and two function types that are
+-- nominally equal get one pair of instances.
 type FunType = FunSig (TranslatedTypeFunArg Select) (TranslatedTypes Select)
 
 translateFunType :: Translation.RefTarget -> C.TypeFunSig Select -> FunType
 translateFunType refTarget = bimap
-    (\arg -> Translated{c = arg, hs = Translation.inContext refTarget Translation.FunArg arg})
-    (\res -> Translated{c = res, hs = Translation.inContext refTarget Translation.FunRes res})
+    (\arg -> Translated{c = arg, hs = reduce $ Translation.inContext refTarget Translation.FunArg arg})
+    (\res -> Translated{c = res, hs = reduce $ Translation.inContext refTarget Translation.FunRes res})
+  where
+    reduce :: Hs.Type -> Hs.Type
+    reduce = Hs.nominalType . Hs.nominal
 
 -- | The Haskell type of the function type, as in the instance head
 funTypeHs :: FunType -> Hs.Type
@@ -263,10 +275,11 @@ funTypeHs = Translation.funType . bimap (.hs) (.hs)
 
 -- | Classify a function type, reporting why it gets no instances
 --
--- Classifies and reports each distinct Haskell function type once.
+-- Classifies and reports each Haskell function type once, up to nominal
+-- equality.
 classifyCached ::
      FunTypeLocation
-  -> Hs.Type -- ^ The Haskell function type
+  -> Hs.Nominal -- ^ The Haskell function type
   -> FunType
   -> M l (Maybe (FunSig FunPtrArg FunPtrRes))
 classifyCached loc key funType = do
@@ -374,11 +387,12 @@ data Env l = Env {
 data St = St {
       -- | In reverse order
       instances :: [FunPtrInstance]
-      -- | The instances so far, by head and Haskell function type
-    , seen      :: Set (FunPtrHead, Hs.Type)
+      -- | The instances decided so far, by head and Haskell function type,
+      -- including those refused for their head ('FunPtrInstancesTypeFamily')
+    , seen      :: Set (FunPtrHead, Hs.Nominal)
       -- | Signatures of the Haskell function types classified so far, or
       -- 'Nothing' if they get no instances
-    , cache     :: Map Hs.Type (Maybe (FunSig FunPtrArg FunPtrRes))
+    , cache     :: Map Hs.Nominal (Maybe (FunSig FunPtrArg FunPtrRes))
       -- | In reverse order
     , messages  :: [AnnMsg FunPtrInstances]
     }

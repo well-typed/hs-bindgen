@@ -19,9 +19,7 @@ module Example
     )
   where
 
-import qualified HsBindgen.Runtime.ConstantArray as CA
 import qualified HsBindgen.Runtime.HasCField as HasCField
-import qualified HsBindgen.Runtime.IsArray as IsA
 import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CompatHasField as BG.CompatHasField
@@ -71,38 +69,38 @@ instance HasCField.HasCField T "unwrapT" where
 
   offset# = \_ -> \_ -> 0
 
--- __unique:__ @instance ToFunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ())@
-foreign import ccall safe "wrapper" hs_bindgen_51580f6056b315c6_base ::
+-- __unique:__ @instance ToFunPtr (BG.Ptr T -> IO ())@
+foreign import ccall safe "wrapper" hs_bindgen_cd9938955d8254da_base ::
      (BG.Ptr BG.Void -> IO ())
   -> IO (BG.FunPtr (BG.Ptr BG.Void -> IO ()))
 
--- __unique:__ @instance ToFunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ())@
-hs_bindgen_51580f6056b315c6 ::
-     (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ())
-  -> IO (BG.FunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ()))
-hs_bindgen_51580f6056b315c6 =
+-- __unique:__ @instance ToFunPtr (BG.Ptr T -> IO ())@
+hs_bindgen_cd9938955d8254da ::
+     (BG.Ptr T -> IO ())
+  -> IO (BG.FunPtr (BG.Ptr T -> IO ()))
+hs_bindgen_cd9938955d8254da =
   \fun0 ->
-    fmap BG.castFunPtr (hs_bindgen_51580f6056b315c6_base (\x1 ->
+    fmap BG.castFunPtr (hs_bindgen_cd9938955d8254da_base (\x1 ->
                                                             fun0 (BG.fromFFIType x1)))
 
--- __unique:__ @instance FromFunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ())@
-foreign import ccall safe "dynamic" hs_bindgen_461f765741b54ba8_base ::
+-- __unique:__ @instance FromFunPtr (BG.Ptr T -> IO ())@
+foreign import ccall safe "dynamic" hs_bindgen_a30df0ed4fa7cc2a_base ::
      BG.FunPtr (BG.Ptr BG.Void -> IO ())
   -> BG.Ptr BG.Void -> IO ()
 
--- __unique:__ @instance FromFunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ())@
-hs_bindgen_461f765741b54ba8 ::
-     BG.FunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ())
-  -> BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ()
-hs_bindgen_461f765741b54ba8 =
+-- __unique:__ @instance FromFunPtr (BG.Ptr T -> IO ())@
+hs_bindgen_a30df0ed4fa7cc2a ::
+     BG.FunPtr (BG.Ptr T -> IO ())
+  -> BG.Ptr T -> IO ()
+hs_bindgen_a30df0ed4fa7cc2a =
   \funPtr0 ->
     \x1 ->
-      hs_bindgen_461f765741b54ba8_base (BG.castFunPtr funPtr0) (BG.toFFIType x1)
+      hs_bindgen_a30df0ed4fa7cc2a_base (BG.castFunPtr funPtr0) (BG.toFFIType x1)
 
-instance BG.ToFunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ()) where
+instance BG.ToFunPtr (BG.Ptr T -> IO ()) where
 
-  toFunPtr = hs_bindgen_51580f6056b315c6
+  toFunPtr = hs_bindgen_cd9938955d8254da
 
-instance BG.FromFunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ()) where
+instance BG.FromFunPtr (BG.Ptr T -> IO ()) where
 
-  fromFunPtr = hs_bindgen_461f765741b54ba8
+  fromFunPtr = hs_bindgen_a30df0ed4fa7cc2a

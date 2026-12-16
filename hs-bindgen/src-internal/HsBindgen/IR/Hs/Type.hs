@@ -10,6 +10,11 @@
 module HsBindgen.IR.Hs.Type (
     PrimType(..)
   , Type (..)
+    -- * Nominal equality
+  , Nominal
+  , nominal
+  , nominalType
+  , nominalHasTypeFamily
     -- * FFI types
   , FFIFunType
   , FFIResType(..)
@@ -17,8 +22,11 @@ module HsBindgen.IR.Hs.Type (
   , ffiExtRef
   ) where
 
+import Data.Functor.Const (Const (..))
+import Data.Monoid (Any (..))
+
 import HsBindgen.BindingSpec qualified as BindingSpec
-import HsBindgen.Imports
+import HsBindgen.Imports hiding (ByteArray)
 import HsBindgen.IR.DeclIdPair
 import HsBindgen.IR.FunSig
 import HsBindgen.IR.Hs.Naming qualified as Hs
@@ -91,6 +99,94 @@ data Type =
     -- | 'HsBindgen.Runtime.Struct.IsStructViaReadRaw'
   | IsStructViaReadRaw Type
   deriving stock (Generic, Show, Eq, Ord)
+
+{-------------------------------------------------------------------------------
+  Nominal equality
+-------------------------------------------------------------------------------}
+
+-- | A Haskell type up to nominal equality
+--
+-- Two Haskell types are nominally equal if they are equal after expanding type
+-- synonyms and reducing type families. GHC compares instance heads this way.
+-- The derived 'Eq' of 'Type' compares the syntax instead:
+-- @'PtrArrayElem' ('ConstArray' 3 t)@, rendered as
+-- @Ptr (Elem (ConstantArray 3 t))@, and @'Ptr' t@ are nominally equal, but not
+-- equal.
+--
+-- 'nominal' reduces the type family applications it can, and the 'Eq' and 'Ord'
+-- instances compare the reduced types. Two types that compare equal are
+-- nominally equal; the converse holds as far as the types show:
+--
+-- * The type family @Elem@ reduces only on an array type. On a reference
+--   ('TypRef', 'ExtBinding'), it depends on the @IsArray@ instance of the
+--   referenced type, which the reference does not show
+--   ('nominalHasTypeFamily').
+-- * An external binding ('ExtBinding') may name a type synonym, which we
+--   cannot expand.
+newtype Nominal = Nominal Type
+  deriving newtype (Eq, Ord, Show)
+
+-- | Reduce the type family applications that the type shows how to reduce
+--
+-- Only 'PtrArrayElem' and 'PtrConstArrayElem' contain a type family (@Elem@).
+nominal :: Type -> Nominal
+nominal = Nominal . go
+  where
+    go :: Type -> Type
+    go ty = case runIdentity (subtypes (Identity . go) ty) of
+      PtrArrayElem      elemOf -> reduceElem Ptr      PtrArrayElem      elemOf
+      PtrConstArrayElem elemOf -> reduceElem PtrConst PtrConstArrayElem elemOf
+      ty'                      -> ty'
+
+    -- @Elem (ConstantArray n a) = a@ and @Elem (IncompleteArray a) = a@
+    reduceElem :: (Type -> Type) -> (Type -> Type) -> Type -> Type
+    reduceElem ptr irreducible = \case
+      ConstArray _ a    -> ptr a
+      IncompleteArray a -> ptr a
+      arr               -> irreducible arr
+
+-- | The type, with its type family applications reduced as far as 'nominal'
+-- can
+nominalType :: Nominal -> Type
+nominalType (Nominal ty) = ty
+
+-- | Does the type contain a type family application that 'nominal' cannot
+-- reduce?
+--
+-- GHC rejects such a type in an instance head.
+nominalHasTypeFamily :: Nominal -> Bool
+nominalHasTypeFamily (Nominal ty) = go ty
+  where
+    go :: Type -> Bool
+    go = \case
+      PtrArrayElem{}      -> True
+      PtrConstArrayElem{} -> True
+      ty'                 -> getAny $ getConst $ subtypes (Const . Any . go) ty'
+
+-- | Traverse the immediate subtypes of a type
+subtypes :: Applicative f => (Type -> f Type) -> Type -> f Type
+subtypes f = \case
+    PrimType t           -> pure (PrimType t)
+    TypRef ref           -> pure (TypRef ref)
+    TypAux ident         -> pure (TypAux ident)
+    ConstArray n t       -> ConstArray n <$> f t
+    IncompleteArray t    -> IncompleteArray <$> f t
+    PtrArrayElem t       -> PtrArrayElem <$> f t
+    PtrConstArrayElem t  -> PtrConstArrayElem <$> f t
+    Ptr t                -> Ptr <$> f t
+    FunPtr t             -> FunPtr <$> f t
+    PtrConst t           -> PtrConst <$> f t
+    IO t                 -> IO <$> f t
+    Fun a b              -> Fun <$> f a <*> f b
+    ExtBinding r c hs    -> pure (ExtBinding r c hs)
+    ByteArray            -> pure ByteArray
+    SizedByteArray n m   -> pure (SizedByteArray n m)
+    Block t              -> Block <$> f t
+    ComplexType t        -> pure (ComplexType t)
+    StrLit s             -> pure (StrLit s)
+    WithFlam t aux       -> (`WithFlam` aux) <$> f t
+    EquivStorable t      -> EquivStorable <$> f t
+    IsStructViaReadRaw t -> IsStructViaReadRaw <$> f t
 
 {-------------------------------------------------------------------------------
   FFI types

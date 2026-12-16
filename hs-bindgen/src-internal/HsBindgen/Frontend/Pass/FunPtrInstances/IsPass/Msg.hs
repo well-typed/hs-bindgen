@@ -34,6 +34,10 @@ data FunPtrInstancesMsg =
     --
     -- The positions in the errors are relative to this function type.
   | FunPtrInstancesPositionErrors FunTypeLocation (NonEmpty FunPositionError)
+    -- | The function type takes an array typedef or an external array type
+    -- as argument, so the instance head would apply the type family @Elem@
+    -- to it, which GHC rejects ('HsBindgen.IR.Hs.nominalHasTypeFamily')
+  | FunPtrInstancesTypeFamily FunTypeLocation
   deriving stock (Show, Generic)
 
 instance PrettyForTrace FunPtrInstancesMsg where
@@ -58,6 +62,12 @@ instance PrettyForTrace FunPtrInstancesMsg where
       FunPtrInstancesPositionErrors loc errs ->
         PP.hang (noInstancesFor loc) 2 $
           PP.vcat $ map prettyForTrace (toList errs)
+      FunPtrInstancesTypeFamily loc ->
+        PP.hang (noInstancesFor loc) 2 $
+          PP.hsep [
+              "the instance head would apply the type family `Elem` to an"
+            , "array typedef or an external array type, which GHC rejects"
+            ]
     where
       noInstancesFor :: FunTypeLocation -> PP.CtxDoc
       noInstancesFor loc = PP.hsep [
@@ -70,5 +80,6 @@ instance IsTrace Level FunPtrInstancesMsg where
     FunPtrInstancesFFITypes _ _ msg        -> logLevelFFITypesMsg msg
     FunPtrInstancesSerialized{}            -> Info
     FunPtrInstancesPositionErrors _ errs   -> positionErrorsLevel errs
+    FunPtrInstancesTypeFamily{}            -> Warning
   getSource          = const HsBindgen
   getTraceId         = const "fun-ptr-instances"

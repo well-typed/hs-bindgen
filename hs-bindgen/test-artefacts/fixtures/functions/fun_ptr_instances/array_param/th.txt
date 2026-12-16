@@ -8,6 +8,30 @@
 -- {
 --   (a)(arg1);
 -- }
+-- void hs_bindgen_effefb2fdc3d0d53 (
+--   void (*arg1) (
+--   T arg1[4]
+-- )
+-- )
+-- {
+--   (b)(arg1);
+-- }
+-- void hs_bindgen_aa0d785f5608851c (
+--   void (*arg1) (
+--   T arg1[]
+-- )
+-- )
+-- {
+--   (c)(arg1);
+-- }
+-- void hs_bindgen_a366f6b280828cc3 (
+--   void (*arg1) (
+--   T *arg1
+-- )
+-- )
+-- {
+--   (d)(arg1);
+-- }
 -- void hs_bindgen_54b0e4d35b7eab53 (
 --   void (*arg1) (
 --   T arg1[3]
@@ -15,6 +39,30 @@
 -- )
 -- {
 --   (a)(arg1);
+-- }
+-- void hs_bindgen_768ccff26a6745af (
+--   void (*arg1) (
+--   T arg1[4]
+-- )
+-- )
+-- {
+--   (b)(arg1);
+-- }
+-- void hs_bindgen_8699072fa2cbdecf (
+--   void (*arg1) (
+--   T arg1[]
+-- )
+-- )
+-- {
+--   (c)(arg1);
+-- }
+-- void hs_bindgen_6ad571a39e9a6176 (
+--   void (*arg1) (
+--   T *arg1
+-- )
+-- )
+-- {
+--   (d)(arg1);
 -- }
 -- /* test_functionsfun_ptr_instancesar_Example_get_a */
 -- __attribute__ ((const))
@@ -25,6 +73,36 @@
 -- )
 -- {
 --   return &a;
+-- }
+-- /* test_functionsfun_ptr_instancesar_Example_get_b */
+-- __attribute__ ((const))
+-- void (*hs_bindgen_61aa4f4505b22331 (void)) (
+--   void (*arg1) (
+--   T arg1[4]
+-- )
+-- )
+-- {
+--   return &b;
+-- }
+-- /* test_functionsfun_ptr_instancesar_Example_get_c */
+-- __attribute__ ((const))
+-- void (*hs_bindgen_431e64c43192e792 (void)) (
+--   void (*arg1) (
+--   T arg1[]
+-- )
+-- )
+-- {
+--   return &c;
+-- }
+-- /* test_functionsfun_ptr_instancesar_Example_get_d */
+-- __attribute__ ((const))
+-- void (*hs_bindgen_cc37245fefba4494 (void)) (
+--   void (*arg1) (
+--   T *arg1
+-- )
+-- )
+-- {
+--   return &d;
 -- }
 {-| __C declaration:__ @T@
 
@@ -58,32 +136,29 @@ instance (~) ty CInt => HasField "unwrapT" (Ptr T) (Ptr ty)
 instance HasCField T "unwrapT"
     where type CFieldType T "unwrapT" = CInt
           offset# = \_ -> \_ -> 0
--- __unique:__ @instance ToFunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ())@
-foreign import ccall safe "wrapper" hs_bindgen_51580f6056b315c6_base ::
+-- __unique:__ @instance ToFunPtr (BG.Ptr T -> IO ())@
+foreign import ccall safe "wrapper" hs_bindgen_cd9938955d8254da_base ::
     Ptr Void -> IO ()
  -> IO (FunPtr (Ptr Void -> IO ()))
--- __unique:__ @instance ToFunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ())@
-hs_bindgen_51580f6056b315c6 :: (Ptr (Elem (ConstantArray 3 T)) ->
-                                IO ()) ->
-                               IO (FunPtr (Ptr (Elem (ConstantArray 3 T)) -> IO ()))
--- __unique:__ @instance ToFunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ())@
-hs_bindgen_51580f6056b315c6 = \fun_0 -> fmap castFunPtr (hs_bindgen_51580f6056b315c6_base (\x_1 -> fun_0 (fromFFIType x_1)))
--- __unique:__ @instance FromFunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ())@
-foreign import ccall safe "dynamic" hs_bindgen_461f765741b54ba8_base ::
+-- __unique:__ @instance ToFunPtr (BG.Ptr T -> IO ())@
+hs_bindgen_cd9938955d8254da :: (Ptr T -> IO ()) ->
+                               IO (FunPtr (Ptr T -> IO ()))
+-- __unique:__ @instance ToFunPtr (BG.Ptr T -> IO ())@
+hs_bindgen_cd9938955d8254da = \fun_0 -> fmap castFunPtr (hs_bindgen_cd9938955d8254da_base (\x_1 -> fun_0 (fromFFIType x_1)))
+-- __unique:__ @instance FromFunPtr (BG.Ptr T -> IO ())@
+foreign import ccall safe "dynamic" hs_bindgen_a30df0ed4fa7cc2a_base ::
     FunPtr (Ptr Void -> IO ())
  -> Ptr Void
  -> IO ()
--- __unique:__ @instance FromFunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ())@
-hs_bindgen_461f765741b54ba8 :: FunPtr (Ptr (Elem (ConstantArray 3
-                                                                T)) ->
-                                       IO ()) ->
-                               Ptr (Elem (ConstantArray 3 T)) -> IO ()
--- __unique:__ @instance FromFunPtr (BG.Ptr (IsA.Elem (CA.ConstantArray 3 T)) -> IO ())@
-hs_bindgen_461f765741b54ba8 = \funPtr_0 -> \x_1 -> hs_bindgen_461f765741b54ba8_base (castFunPtr funPtr_0) (toFFIType x_1)
-instance ToFunPtr (Ptr (Elem (ConstantArray 3 T)) -> IO ())
-    where toFunPtr = hs_bindgen_51580f6056b315c6
-instance FromFunPtr (Ptr (Elem (ConstantArray 3 T)) -> IO ())
-    where fromFunPtr = hs_bindgen_461f765741b54ba8
+-- __unique:__ @instance FromFunPtr (BG.Ptr T -> IO ())@
+hs_bindgen_a30df0ed4fa7cc2a :: FunPtr (Ptr T -> IO ()) ->
+                               Ptr T -> IO ()
+-- __unique:__ @instance FromFunPtr (BG.Ptr T -> IO ())@
+hs_bindgen_a30df0ed4fa7cc2a = \funPtr_0 -> \x_1 -> hs_bindgen_a30df0ed4fa7cc2a_base (castFunPtr funPtr_0) (toFFIType x_1)
+instance ToFunPtr (Ptr T -> IO ())
+    where toFunPtr = hs_bindgen_cd9938955d8254da
+instance FromFunPtr (Ptr T -> IO ())
+    where fromFunPtr = hs_bindgen_a30df0ed4fa7cc2a
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_a@
 foreign import ccall safe "hs_bindgen_e18829d03b61c1a3" hs_bindgen_e18829d03b61c1a3_base ::
     FunPtr Void
@@ -109,6 +184,77 @@ a_safe :: FunPtr (Ptr (Elem (ConstantArray 3 T)) -> IO ()) -> IO ()
     __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
 -}
 a_safe = hs_bindgen_e18829d03b61c1a3
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_b@
+foreign import ccall safe "hs_bindgen_effefb2fdc3d0d53" hs_bindgen_effefb2fdc3d0d53_base ::
+    FunPtr Void
+ -> IO ()
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_b@
+hs_bindgen_effefb2fdc3d0d53 :: FunPtr (Ptr (Elem (ConstantArray 4
+                                                                T)) ->
+                                       IO ()) ->
+                               IO ()
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_b@
+hs_bindgen_effefb2fdc3d0d53 = \x_0 -> hs_bindgen_effefb2fdc3d0d53_base (toFFIType x_0)
+{-| __C declaration:__ @b@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 10:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+b_safe :: FunPtr (Ptr (Elem (ConstantArray 4 T)) -> IO ()) -> IO ()
+{-| __C declaration:__ @b@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 10:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+b_safe = hs_bindgen_effefb2fdc3d0d53
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_c@
+foreign import ccall safe "hs_bindgen_aa0d785f5608851c" hs_bindgen_aa0d785f5608851c_base ::
+    FunPtr Void
+ -> IO ()
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_c@
+hs_bindgen_aa0d785f5608851c :: FunPtr (Ptr (Elem (IncompleteArray T)) ->
+                                       IO ()) ->
+                               IO ()
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_c@
+hs_bindgen_aa0d785f5608851c = \x_0 -> hs_bindgen_aa0d785f5608851c_base (toFFIType x_0)
+{-| __C declaration:__ @c@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 11:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+c_safe :: FunPtr (Ptr (Elem (IncompleteArray T)) -> IO ()) -> IO ()
+{-| __C declaration:__ @c@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 11:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+c_safe = hs_bindgen_aa0d785f5608851c
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_d@
+foreign import ccall safe "hs_bindgen_a366f6b280828cc3" hs_bindgen_a366f6b280828cc3_base ::
+    FunPtr Void
+ -> IO ()
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_d@
+hs_bindgen_a366f6b280828cc3 :: FunPtr (Ptr T -> IO ()) -> IO ()
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_d@
+hs_bindgen_a366f6b280828cc3 = \x_0 -> hs_bindgen_a366f6b280828cc3_base (toFFIType x_0)
+{-| __C declaration:__ @d@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 12:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+d_safe :: FunPtr (Ptr T -> IO ()) -> IO ()
+{-| __C declaration:__ @d@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 12:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+d_safe = hs_bindgen_a366f6b280828cc3
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Unsafe_a@
 foreign import ccall unsafe "hs_bindgen_54b0e4d35b7eab53" hs_bindgen_54b0e4d35b7eab53_base ::
     FunPtr Void
@@ -135,6 +281,79 @@ a_unsafe :: FunPtr (Ptr (Elem (ConstantArray 3 T)) -> IO ()) ->
     __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
 -}
 a_unsafe = hs_bindgen_54b0e4d35b7eab53
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Unsafe_b@
+foreign import ccall unsafe "hs_bindgen_768ccff26a6745af" hs_bindgen_768ccff26a6745af_base ::
+    FunPtr Void
+ -> IO ()
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Unsafe_b@
+hs_bindgen_768ccff26a6745af :: FunPtr (Ptr (Elem (ConstantArray 4
+                                                                T)) ->
+                                       IO ()) ->
+                               IO ()
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Unsafe_b@
+hs_bindgen_768ccff26a6745af = \x_0 -> hs_bindgen_768ccff26a6745af_base (toFFIType x_0)
+{-| __C declaration:__ @b@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 10:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+b_unsafe :: FunPtr (Ptr (Elem (ConstantArray 4 T)) -> IO ()) ->
+            IO ()
+{-| __C declaration:__ @b@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 10:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+b_unsafe = hs_bindgen_768ccff26a6745af
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Unsafe_c@
+foreign import ccall unsafe "hs_bindgen_8699072fa2cbdecf" hs_bindgen_8699072fa2cbdecf_base ::
+    FunPtr Void
+ -> IO ()
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Unsafe_c@
+hs_bindgen_8699072fa2cbdecf :: FunPtr (Ptr (Elem (IncompleteArray T)) ->
+                                       IO ()) ->
+                               IO ()
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Unsafe_c@
+hs_bindgen_8699072fa2cbdecf = \x_0 -> hs_bindgen_8699072fa2cbdecf_base (toFFIType x_0)
+{-| __C declaration:__ @c@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 11:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+c_unsafe :: FunPtr (Ptr (Elem (IncompleteArray T)) -> IO ()) ->
+            IO ()
+{-| __C declaration:__ @c@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 11:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+c_unsafe = hs_bindgen_8699072fa2cbdecf
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Unsafe_d@
+foreign import ccall unsafe "hs_bindgen_6ad571a39e9a6176" hs_bindgen_6ad571a39e9a6176_base ::
+    FunPtr Void
+ -> IO ()
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Unsafe_d@
+hs_bindgen_6ad571a39e9a6176 :: FunPtr (Ptr T -> IO ()) -> IO ()
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_Unsafe_d@
+hs_bindgen_6ad571a39e9a6176 = \x_0 -> hs_bindgen_6ad571a39e9a6176_base (toFFIType x_0)
+{-| __C declaration:__ @d@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 12:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+d_unsafe :: FunPtr (Ptr T -> IO ()) -> IO ()
+{-| __C declaration:__ @d@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 12:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+d_unsafe = hs_bindgen_6ad571a39e9a6176
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_a@
 foreign import ccall unsafe "hs_bindgen_a00185fdfc403c08" hs_bindgen_a00185fdfc403c08_base ::
     IO (FunPtr Void)
@@ -162,3 +381,80 @@ a_funptr :: FunPtr (FunPtr (Ptr (Elem (ConstantArray 3 T)) ->
     __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
 -}
 a_funptr = unsafePerformIO hs_bindgen_a00185fdfc403c08
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_b@
+foreign import ccall unsafe "hs_bindgen_61aa4f4505b22331" hs_bindgen_61aa4f4505b22331_base ::
+    IO (FunPtr Void)
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_b@
+hs_bindgen_61aa4f4505b22331 :: IO (FunPtr (FunPtr (Ptr (Elem (ConstantArray 4
+                                                                            T)) ->
+                                                   IO ()) ->
+                                           IO ()))
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_b@
+hs_bindgen_61aa4f4505b22331 = fmap fromFFIType hs_bindgen_61aa4f4505b22331_base
+{-# NOINLINE b_funptr #-}
+{-| __C declaration:__ @b@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 10:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+b_funptr :: FunPtr (FunPtr (Ptr (Elem (ConstantArray 4 T)) ->
+                            IO ()) ->
+                    IO ())
+{-| __C declaration:__ @b@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 10:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+b_funptr = unsafePerformIO hs_bindgen_61aa4f4505b22331
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_c@
+foreign import ccall unsafe "hs_bindgen_431e64c43192e792" hs_bindgen_431e64c43192e792_base ::
+    IO (FunPtr Void)
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_c@
+hs_bindgen_431e64c43192e792 :: IO (FunPtr (FunPtr (Ptr (Elem (IncompleteArray T)) ->
+                                                   IO ()) ->
+                                           IO ()))
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_c@
+hs_bindgen_431e64c43192e792 = fmap fromFFIType hs_bindgen_431e64c43192e792_base
+{-# NOINLINE c_funptr #-}
+{-| __C declaration:__ @c@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 11:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+c_funptr :: FunPtr (FunPtr (Ptr (Elem (IncompleteArray T)) ->
+                            IO ()) ->
+                    IO ())
+{-| __C declaration:__ @c@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 11:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+c_funptr = unsafePerformIO hs_bindgen_431e64c43192e792
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_d@
+foreign import ccall unsafe "hs_bindgen_cc37245fefba4494" hs_bindgen_cc37245fefba4494_base ::
+    IO (FunPtr Void)
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_d@
+hs_bindgen_cc37245fefba4494 :: IO (FunPtr (FunPtr (Ptr T ->
+                                                   IO ()) ->
+                                           IO ()))
+-- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_d@
+hs_bindgen_cc37245fefba4494 = fmap fromFFIType hs_bindgen_cc37245fefba4494_base
+{-# NOINLINE d_funptr #-}
+{-| __C declaration:__ @d@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 12:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+d_funptr :: FunPtr (FunPtr (Ptr T -> IO ()) -> IO ())
+{-| __C declaration:__ @d@
+
+    __defined at:__ @functions\/fun_ptr_instances\/array_param.h 12:6@
+
+    __exported by:__ @functions\/fun_ptr_instances\/array_param.h@
+-}
+d_funptr = unsafePerformIO hs_bindgen_cc37245fefba4494
