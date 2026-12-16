@@ -269,11 +269,17 @@
 
 [is-2354]: https://github.com/well-typed/hs-bindgen/issues/2354
 
-- Every `enum` now derives `Bitfield` by `newtype` deriving, and generated
+* Every `enum` now derives `Bitfield` by `newtype` deriving, and generated
   binding specifications list it. The code generated for a bit-field of `enum`
   type now compiles. See [issue #2403][is-2403].
 
 [is-2403]: https://github.com/well-typed/hs-bindgen/issues/2403
+
+* Source files are now assumed to be UTF-8 encoded, which is required by
+  `libclang`, ignoring any system locale configuration. See
+  [issue #2341][is-2341].
+
+[is-2341]: https://github.com/well-typed/hs-bindgen/issues/2341
 
 ### Binding specification format
 

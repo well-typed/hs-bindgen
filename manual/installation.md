@@ -159,6 +159,9 @@ recommended for configuring project-specific paths.
 
 See the [includes documentation][manual:includes] for details.
 
+> [!NOTE]
+> Source files must be UTF-8 encoded, as required by `libclang`.
+
 ## Build the user project
 [t:build-the-user-project]: #build-the-user-project
 
