@@ -1,20 +1,17 @@
+-- | Decide which files a binding request will produce. All decisions use
+-- the binding plans, so we can detect collisions before generating Haskell
+-- declarations.
 module HsBindgen.Output (
     BindingOutput(..)
-  , UnitPlan(..)
-  , unitOutputs
-  , categoryIncluded
-  , checkModuleNames
-  , checkOutputPaths
-    -- * Output files
-  , planOutputs
+  , planOutput
+  , UnitOutput(..)
   , OutputFile(..)
-  , OutputRoot(..)
-  , OutputOrigin(..)
+  , FileKind(..)
+  , outputPath
   , FileLocation(..)
   , RelativeToOutputDir(..)
   , fileLocationToPath
   , bindingSpecFileName
-    -- * Errors
   , PlanError(..)
   , LibraryMsg(..)
   ) where
@@ -32,6 +29,7 @@ import Clang.Paths (RealPath, getRealPath)
 
 import HsBindgen.Backend (Bindings (..))
 import HsBindgen.Backend.Category
+import HsBindgen.Backend.Hs.Translation (declCategories)
 import HsBindgen.Backend.Plan
 import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.Config.Prelims
@@ -52,38 +50,24 @@ data BindingOutput (m :: Mode) where
   -- | Split each library unit into category modules with an optional spec.
   LibraryFiles  :: FilePath -> Maybe FilePath -> BindingOutput Library
 
--- | The plan for one unit (see the module header)
-data UnitPlan l = UnitPlan {
-      unit         :: Unit Library
-    , bindings     :: Bindings l
-      -- | Every file the unit writes (see 'unitOutputs')
-    , outputs      :: NonEmpty OutputFile
+-- | The files planned for one unit, paired with the bindings needed to
+-- render them. An empty list lets us report a header that lost all its
+-- bindings to filtering, without reserving its module name.
+data UnitOutput m l = UnitOutput {
+      unit     :: Unit m
+    , bindings :: Bindings l
+    , files    :: [OutputFile]
     }
 
--- | The directory an output file is relative to
-data OutputRoot =
-    -- | @--hs-output-dir@
-    HsOutputDir
-    -- | @--gen-binding-spec-dir@
-  | BindingSpecDir
+-- | The kind determines which renderer supplies the contents.
+data FileKind = CombinedModule | CategoryModule Category | BootFile | SpecFile
   deriving stock (Show, Eq, Ord)
 
--- | Why the @hs-bindgen@ run writes a file
-data OutputOrigin =
-    -- | The module of a binding category of a unit
-    UnitModule (Unit Library) Category
-    -- | The boot file of the types module of a unit
-  | UnitBootFile (Unit Library)
-    -- | The binding specification of the module of a unit
-  | BindingSpecFile (Unit Library)
-  deriving stock (Show, Eq, Ord)
-
--- | A file the @hs-bindgen@ run writes
+-- | A destination and the description to report when writing it.
 data OutputFile = OutputFile {
-      root   :: OutputRoot
-      -- | Relative to the root
-    , path   :: FilePath
-    , origin :: OutputOrigin
+      location    :: FileLocation
+    , kind        :: FileKind
+    , description :: String
     }
   deriving stock (Show)
 
@@ -108,48 +92,24 @@ fileLocationToPath = \case
     UserSpecified p -> p
     RelativeFileLocation relative -> relative.outputDir </> relative.localPath
 
-{-------------------------------------------------------------------------------
-  Errors
--------------------------------------------------------------------------------}
-
--- | Planning errors that prevent the library from being generated.
+-- | A rejected placement or a collision between outputs.
 data PlanError =
-    -- | Two units have the same base module: the base module, then the headers
-    -- and the files of each unit (see 'checkModuleNames')
-    ModuleNameCollision
-      BaseModuleName
-      (Unit Library, NonEmpty OutputFile)
-      (Unit Library, NonEmpty OutputFile)
-    -- | No library declaration: no active declaration after the
-    -- @ResolveBindingSpecs@ pass is in a header under the library directories
-    -- (see 'placeDecls')
-    --
-    -- The @hs-bindgen@ run does not scan the directories. A header under them
-    -- counts only if the @hs-bindgen@ run parses it, as a root header or
-    -- through an @#include@, and it declares something.
-  | PlacementFailed PlacementError
-    -- | Two output files have the same path within their root, ignoring case
-    -- (see 'checkOutputPaths')
-  | OutputPathCollision OutputFile OutputFile
+    PlacementFailed PlacementError
+  | ModuleNameCollision BaseModuleName
+      (Unit Library, NonEmpty OutputFile) (Unit Library, NonEmpty OutputFile)
+  | OutputPathCollision (Unit Library, OutputFile) (Unit Library, OutputFile)
   deriving stock (Show)
 
-{-------------------------------------------------------------------------------
-  Trace messages
--------------------------------------------------------------------------------}
-
--- | Trace messages emitted by the library runner.
+-- | Trace messages emitted by a library file request.
 data LibraryMsg =
     -- | A library header whose unit writes no file: the selection kept none of
     -- its declarations, or they only have bindings in categories the user
     -- excluded. Carries the base module of the unit.
     LibraryEmptyUnit BaseModuleName RealPath
-    -- | Some types modules form an import cycle, so they get boot files.
-    -- Emitted once per @hs-bindgen@ run in library mode.
+    -- | This library request needs boot files for an import cycle.
   | LibraryAutoBootFiles
-    -- | The vendor module holds this many declarations (see
-    -- "HsBindgen.Library"). Emitted once per @hs-bindgen@ run in library
-    -- mode, when the module is written. Carries the base module of the vendor
-    -- unit.
+    -- | Base module and declaration count for a planned vendor unit.
+    -- Dry runs report this too.
   | LibraryVendorModule BaseModuleName Int
     -- | The declarations of the vendor module, at a lower level than
     -- 'LibraryVendorModule', since there can be hundreds of them
@@ -211,54 +171,70 @@ instance IsTrace Level LibraryMsg where
   getSource = const HsBindgen
   getTraceId = const "library"
 
--- | The files a unit writes
---
--- One module per binding category. A types module gets a boot file when the
--- unit has source peers. With @--gen-binding-spec-dir@, a unit that has a
--- types module or a squashed typedef also gets a binding specification file.
---
-unitOutputs ::
-     Maybe BindingSpec.Format
-  -> BaseModuleName
-  -> Unit Library
-  -> Set BaseModuleName -- ^ Source peers of the unit
-  -> Set Category -- ^ Categories that get a module
-  -> Map C.DeclId (RealPath, Hs.Name Hs.NsTypeConstr)
-     -- ^ Typedefs squashed into the unit's types
-  -> [OutputFile]
-unitOutputs mFormat base unit sourcePeers categories squashedIn =
-    concat [
-        [ OutputFile {
-              root   = HsOutputDir
-            , path   = Hs.moduleNamePath $ fromBaseModuleName base (Just cat)
-            , origin = UnitModule unit cat
-            }
-        | cat <- Set.toList categories
-        ]
-      , [ OutputFile {
-              root   = HsOutputDir
-            , path   = Hs.moduleNameBootPath typesModule
-            , origin = UnitBootFile unit
-            }
-        | hasTypesModule
-        , not (Set.null sourcePeers)
-        ]
-      , [ OutputFile {
-              root   = BindingSpecDir
-            , path   = bindingSpecFileName format typesModule
-            , origin = BindingSpecFile unit
-            }
-        | hasTypesModule || not (Map.null squashedIn)
-        , Just format <- [mFormat]
-        ]
-      ]
+-- | Check the whole request before rendering any files. In library mode,
+-- two headers can produce the same base module even if their file paths
+-- differ. Check names first so the diagnostic lists both families of files.
+planOutput ::
+     BindingOutput m
+  -> ByUnit m (Bindings l)
+  -> Either PlanError [UnitOutput m l]
+planOutput request byUnit = do
+    let outputs = toList (mapWithUnit outputFor byUnit)
+    case request of
+      LibraryFiles{} -> checkModuleNames outputs >> checkOutputPaths outputs
+      _              -> pure ()
+    pure outputs
   where
-    hasTypesModule :: Bool
-    hasTypesModule = CType `Set.member` categories
+    outputFor unit bindings =
+      UnitOutput unit bindings (filesFor request unit bindings.plan)
 
-    -- The module that the boot file and the binding specification describe
-    typesModule :: Hs.ModuleName
-    typesModule = fromBaseModuleName base (Just CType)
+filesFor :: BindingOutput m -> Unit m -> BindingPlan l -> [OutputFile]
+filesFor request unit plan = case request of
+    LiterateFile path      -> [combined (UserSpecified path)]
+    CombinedFile dir spec  ->
+      combined (relative dir (hsPath Nothing)) : standalone spec
+    CategoryFiles dir spec -> modules dir ++ standalone spec
+    LibraryFiles dir specs -> modules dir ++ librarySpecs specs
+  where
+    name = fromBaseModuleName plan.baseModule
+    hsPath = Hs.moduleNamePath . name
+    relative dir = RelativeFileLocation . RelativeToOutputDir dir
+
+    -- The build can depend on the combined module even when it is empty.
+    combined loc = OutputFile loc CombinedModule "bindings"
+
+    categories = Set.filter (categoryIncluded plan.categoryChoice) $
+         foldMap declCategories plan.decls
+      <> Set.fromList [plan.callbackCategory | not (null plan.instances)]
+    hasTypes = CType `Set.member` categories
+
+    modules dir = [
+          OutputFile (relative dir (hsPath (Just cat))) (CategoryModule cat)
+                     (description cat)
+        | cat <- Set.toList categories
+        ] ++ [
+          OutputFile (relative dir (Hs.moduleNameBootPath (name (Just CType))))
+                     BootFile "Boot file"
+        | hasTypes, not (Set.null plan.sourcePeers)
+        ]
+
+    description :: Category -> String
+    description cat = case unit of
+      RootUnit     -> "Bindings (" ++ show cat ++ ")"
+      CallbackUnit -> "Global callback module"
+      _            -> "Bindings"
+
+    standalone spec = [
+        OutputFile (UserSpecified path) SpecFile "Binding specifications"
+      | Just path <- [spec]
+      ]
+    librarySpecs Nothing = []
+    librarySpecs (Just dir) = [
+        OutputFile (relative dir path) SpecFile "Binding specification"
+      | hasTypes || not (Map.null plan.squashedIn)
+      , let path = bindingSpecFileName (BindingSpec.getFormat dir)
+                     (name (Just CType))
+      ]
 
 -- | Does the user's category choice keep the module of a category?
 categoryIncluded :: ByCategory Choice -> Category -> Bool
@@ -274,16 +250,12 @@ categoryIncluded choice = \case
 
 -- | Reject two units with the same base module
 --
--- Different headers can get the same base module (see 'baseModuleFromPath').
--- The check only looks at units in the plan, which write at least one file. A
--- header with nothing left to write takes no part: with @_foo.h@ and @foo.h@,
--- both @Lib.Foo@, an @hs-bindgen@ run that selects only @foo.h@ succeeds. That
--- is why the check runs here and not in 'placeDecls': only the plan knows which
--- headers write files. The unit of the vendor declarations takes part like any
--- other: a library header such as @vendor.h@ with something to write collides
--- with it.
+-- 'baseModuleFromPath' can assign the same name to different headers.
+-- For example, @_foo.h@ and @foo.h@ both get @Lib.Foo@. Selecting just
+-- @foo.h@ must succeed, so wait until we know which units write files.
+-- The vendor unit participates too, since @vendor.h@ can clash with it.
 --
--- Two units can still be rejected even when they write no file in common:
+-- Even disjoint paths can belong to units with the same base module.
 --
 -- > // lib/_foo.h
 -- > struct point { int x, y; };
@@ -293,42 +265,25 @@ categoryIncluded choice = \case
 --
 -- @_foo.h@ writes @Lib\/Foo.hs@, and @foo.h@ writes @Lib\/Foo\/Safe.hs@,
 -- @Lib\/Foo\/Unsafe.hs@ and @Lib\/Foo\/FunPtr.hs@. No path appears twice,
--- so 'checkOutputPaths' finds nothing. But the result would mislead: @Lib.Foo@
--- and @Lib.Foo.Safe@ look like the bindings of one header, yet they belong to
--- two different units.
+-- so 'checkOutputPaths' finds nothing. Yet @Lib.Foo@ and @Lib.Foo.Safe@
+-- would look like the bindings of one header.
 --
 -- Base modules that differ only in case, such as @Lib.Point@ and @Lib.POINT@,
 -- are different. 'checkOutputPaths' rejects them if they write the same file
 -- on a case-insensitive file system.
-checkModuleNames :: forall l. [UnitPlan l] -> Either PlanError ()
-checkModuleNames units =
-    case [ (u1, u2) | u1 : u2 : _ <- Map.elems byBaseModule ] of
-      []           -> Right ()
-      (u1, u2) : _ ->
-        Left $ ModuleNameCollision u1.bindings.plan.baseModule
-          (u1.unit, u1.outputs)
-          (u2.unit, u2.outputs)
+checkModuleNames :: [UnitOutput Library l] -> Either PlanError ()
+checkModuleNames outputs =
+    case [ (base, a, b) | (base, a : b : _) <- Map.toList byBase ] of
+      [] -> Right ()
+      (base, firstUnit, other) : _ ->
+        Left $ ModuleNameCollision base firstUnit other
   where
-    byBaseModule :: Map BaseModuleName [UnitPlan l]
-    byBaseModule = Map.map reverse
-                 $ Map.fromListWith (++)
-                 [ (unitPlan.bindings.plan.baseModule, [unitPlan])
-                 | unitPlan <- units
-                 , unitPlan.unit /= CallbackUnit
-                 ]
-
-{-------------------------------------------------------------------------------
-  Output files
--------------------------------------------------------------------------------}
-
--- | Every file the @hs-bindgen@ run writes
---
--- The collision check and the comparison with the files actually written use
--- this list. A dry run lists the files written, which that comparison keeps
--- equal to this list.
-planOutputs :: [UnitPlan l] -> [OutputFile]
-planOutputs plan =
-    concatMap (NonEmpty.toList . (.outputs)) plan
+    byBase = Map.map reverse $ Map.fromListWith (++) [
+        (bindings.plan.baseModule, [(unit, files)])
+      | UnitOutput unit bindings planned <- outputs
+      , unit /= CallbackUnit
+      , Just files <- [NonEmpty.nonEmpty planned]
+      ]
 
 -- | The name of the binding specification file of a module, such as
 -- @Lib.Geo.Point.bindingspec.yaml@
@@ -354,18 +309,26 @@ bindingSpecFileName format modName =
 -- Two files can have the same path without their units sharing a base module:
 -- a header @a\/safe.h@ has the types module @Lib.A.Safe@, which is also the
 -- name of the @Safe@ module of @a.h@.
-checkOutputPaths :: [OutputFile] -> Either PlanError ()
-checkOutputPaths files =
+checkOutputPaths :: [UnitOutput Library l] -> Either PlanError ()
+checkOutputPaths outputs =
     case [ (f1, f2) | f1 : f2 : _ <- Map.elems byPath ] of
       []           -> Right ()
       (f1, f2) : _ -> Left (OutputPathCollision f1 f2)
   where
-    byPath :: Map (OutputRoot, FilePath) [OutputFile]
-    byPath = Map.map reverse
-           $ Map.fromListWith (++)
-           [ ((file.root, map Char.toLower file.path), [file])
-           | file <- files
-           ]
+    -- The spec directory and Haskell output directory are separate logical
+    -- roots, even when the caller supplied the same path for both.
+    byPath = Map.map reverse $ Map.fromListWith (++) [
+        ( (file.kind == SpecFile, map Char.toLower (outputPath file))
+        , [(unit, file)]
+        )
+      | UnitOutput unit _ files <- outputs
+      , file <- files
+      ]
+
+outputPath :: OutputFile -> FilePath
+outputPath file = case file.location of
+    UserSpecified path            -> path
+    RelativeFileLocation relative -> relative.localPath
 
 instance PrettyForTrace PlanError where
   prettyForTrace = \case
@@ -384,7 +347,7 @@ instance PrettyForTrace PlanError where
                   prettyUnit h
                 , writes h
                 , PP.string $ List.intercalate ", " $
-                    List.sort (map (.path) (NonEmpty.toList files))
+                    List.sort (map outputPath (NonEmpty.toList files))
                 ]
             | (h, files) <- [(h1, files1), (h2, files2)]
             ]
@@ -393,28 +356,27 @@ instance PrettyForTrace PlanError where
       PP.hsep [
           "No C headers found under library"
         , if length dirs == 1 then "directory:" else "directories:"
-        , PP.string (List.intercalate ", " (NonEmpty.toList dirs))
+        , PP.string (List.intercalate ", " (toList dirs))
         ]
-    OutputPathCollision f1 f2 ->
+    OutputPathCollision (u1, f1) (u2, f2) ->
       PP.hsep [
           "Output path collision:"
-        , PP.string f1.path
-        , PP.parens (prettyOutputOrigin f1.origin)
+        , PP.string (outputPath f1)
+        , PP.parens (prettyOrigin u1 f1.kind)
         , "vs"
-        , PP.string f2.path
-        , PP.parens (prettyOutputOrigin f2.origin)
+        , PP.string (outputPath f2)
+        , PP.parens (prettyOrigin u2 f2.kind)
         ]
     where
-      prettyOutputOrigin :: OutputOrigin -> PP.CtxDoc
-      prettyOutputOrigin = \case
-        UnitModule CallbackUnit _ ->
-          "global callback module"
-        UnitModule unit cat ->
-          PP.hsep [categoryModule cat, "of", prettyUnit unit]
-        UnitBootFile unit ->
-          PP.hsep ["boot file of", prettyUnit unit]
-        BindingSpecFile unit ->
-          PP.hsep ["binding specification of", prettyUnit unit]
+      prettyOrigin :: Unit Library -> FileKind -> PP.CtxDoc
+      prettyOrigin CallbackUnit _ = "global callback module"
+      prettyOrigin unit kind = PP.hsep [what, "of", prettyUnit unit]
+        where
+          what = case kind of
+            CombinedModule     -> "combined module"
+            CategoryModule cat -> categoryModule cat
+            BootFile           -> "boot file"
+            SpecFile           -> "binding specification"
 
       prettyUnit :: Unit Library -> PP.CtxDoc
       prettyUnit = \case

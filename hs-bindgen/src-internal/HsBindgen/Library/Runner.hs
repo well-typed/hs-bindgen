@@ -3,7 +3,7 @@
 -- Processes all library headers in a single frontend run. Places each
 -- declaration in the unit of its header, or in the unit of the vendor
 -- declarations, runs the frontend passes from name mangling to selection, plans
--- the units on the result (see "HsBindgen.Library"), then generates the files
+-- the units on the result (see "HsBindgen.Output"), then generates the files
 -- of each unit.
 module HsBindgen.Library.Runner (
     runLibrary
@@ -36,8 +36,8 @@ import HsBindgen.Backend.HsModule.Translation (translateModuleMultiple,
 import HsBindgen.Backend.HsModule.Translation.Doxygen (computeExportTags,
                                                        resolveExports)
 import HsBindgen.Backend.Plan (BindingPlan (..))
+import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.BindingSpec.Gen qualified as BindingSpec
-import HsBindgen.BindingSpec.Private.Common (Format)
 import HsBindgen.Boot (BootArtefact (..))
 import HsBindgen.Cache (getCached)
 import HsBindgen.Config.Internal (BindgenConfig (..), FrontendConfig (..))
@@ -51,7 +51,6 @@ import HsBindgen.Frontend.ProcessIncludes (GetMainHeaders)
 import HsBindgen.Frontend.TranslationUnit (TranslationUnit (..))
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Translation (DeclIdPair (..))
-import HsBindgen.Library qualified as Library
 import HsBindgen.Output (LibraryMsg (..))
 import HsBindgen.Output qualified as Output
 import HsBindgen.Util.Tracer
@@ -71,7 +70,7 @@ data LibraryResult = LibraryResult {
     , modules        :: [ModuleHeaders]
     }
 
--- | The generated files of one unit (see "HsBindgen.Library")
+-- | The generated files of one unit (see "HsBindgen.Output")
 data LibraryUnitOutput = LibraryUnitOutput {
       unit  :: Unit Library
       -- | Each planned output file paired with its rendered content
@@ -100,7 +99,7 @@ runLibrary ::
   -> FrontendArtefact Library l
   -> BackendArtefact Library l
   -> ModuleRenderConfig
-  -> Maybe Format
+  -> Output.BindingOutput Library
   -> IO (Either Output.PlanError LibraryResult)
 runLibrary
   tracer
@@ -109,7 +108,7 @@ runLibrary
   frontend
   backend
   mrc
-  mBindingSpecFormat
+  request@(Output.LibraryFiles _ mBindingSpecDir)
   = do
     canonicalIncludeDirs <- getCached boot.includeDirs
     result <- getCached $ runExceptT $
@@ -119,22 +118,22 @@ runLibrary
       Right (bindings, funPtrResult) -> do
         -- Planning rejects name and path collisions before the backend runs,
         -- so a rejected @hs-bindgen@ run writes nothing.
-        case Library.planLibrary mBindingSpecFormat bindings of
+        case Output.planOutput request bindings of
           Left err   -> pure (Left err)
           Right plan ->
             Right <$>
-              generate canonicalIncludeDirs bindings funPtrResult.unit plan
+              generate canonicalIncludeDirs funPtrResult.unit plan
   where
     fns = config.frontend.fieldNamingStrategy
 
     generate ::
          [FilePath]
          -- ^ Include directories of the @hs-bindgen@ run (canonicalized)
-      -> ByUnit Library (Bindings l)
       -> TranslationUnit l Final
-      -> [Output.UnitPlan l]
+      -> [Output.UnitOutput Library l]
       -> IO LibraryResult
-    generate includeDirs bindings tuFinal plan = do
+    generate includeDirs tuFinal outputs = do
+        let plan = filter (not . null . (.files)) outputs
         -- Inform the user when cycles are present and boot files will be
         -- generated for the affected modules.
         unless (all (Set.null . (.bindings.plan.sourcePeers)) plan) $
@@ -147,17 +146,14 @@ runLibrary
                  LibraryVendorModule unitPlan.bindings.plan.baseModule (length decls)
                traceWith tracer $ withCallStack $
                  LibraryVendorDecls unitPlan.bindings.plan.baseModule (fmap (.id.declId) decls)
-          | unitPlan@Output.UnitPlan{unit = VendorUnit} <- plan
+          | unitPlan@Output.UnitOutput{unit = VendorUnit} <- plan
           , Just decls <- [NonEmpty.nonEmpty unitPlan.bindings.plan.decls]
           ]
 
         -- Trace the headers whose units write nothing.
-        let plannedUnits = Set.fromList (map (.unit) plan)
         sequence_
           [ traceWith tracer $ withCallStack $ LibraryEmptyUnit binding.plan.baseModule header
-          | LibraryUnits bases <- [bindings]
-          , (unit@(LibraryUnit header), binding) <- Map.toList bases
-          , not (Set.member unit plannedUnits)
+          | Output.UnitOutput (LibraryUnit header) binding [] <- outputs
           ]
 
         rootDirs  <- getCached boot.rootDirectives
@@ -165,7 +161,7 @@ runLibrary
 
         -- The format and the parse metadata, when the @hs-bindgen@ run writes
         -- binding specifications
-        mSpecInputs <- forM mBindingSpecFormat $ \format -> do
+        mSpecInputs <- forM (BindingSpec.getFormat <$> mBindingSpecDir) $ \format -> do
           parseMeta <- getCached frontend.parseMeta
           pure (format, parseMeta)
 
@@ -173,7 +169,7 @@ runLibrary
             -- it has at least one CType declaration or squashed typedef;
             -- omitted types alone do not get one.
             encodeBindingSpec ::
-                 Output.UnitPlan l -> [HsAST.Decl l] -> Maybe ByteString
+                 Output.UnitOutput Library l -> [HsAST.Decl l] -> Maybe ByteString
             encodeBindingSpec unitPlan ctypeDecls = do
               (format, parseMeta) <- mSpecInputs
               guard $ not (null ctypeDecls && Map.null unitPlan.bindings.plan.squashedIn)
@@ -210,9 +206,9 @@ runLibrary
         -- the files the @hs-bindgen@ run generates. Compare the generated file
         -- paths with the planned ones.
         let plannedPaths = List.sort
-              [ file.path | file <- Output.planOutputs plan ]
+              [ Output.outputPath file | output <- plan, file <- output.files ]
             generatedPaths = List.sort
-              [ gf.file.path | gf <- resultFiles result ]
+              [ Output.outputPath gf.file | gf <- resultFiles result ]
 
         when (plannedPaths /= generatedPaths) $
           traceWith tracer $ withCallStack $
@@ -226,15 +222,15 @@ runLibrary
     -- unit's types, after the user's category choice.
     --
     -- Each rendered output is paired with its planned 'Output.OutputFile' by
-    -- matching origin keys. A planned file whose origin has no content is
+    -- matching kind keys. A planned file whose kind has no content is
     -- dropped; 'generate' detects this through the mismatch check. Content
-    -- whose origin has no planned file is silently discarded.
+    -- whose kind has no planned file is silently discarded.
     processUnit ::
          [C.RootDirective C.HashIncludeArg]
       -> Doxygen
-      -> (Output.UnitPlan l -> [HsAST.Decl l] -> Maybe ByteString)
+      -> (Output.UnitOutput Library l -> [HsAST.Decl l] -> Maybe ByteString)
          -- ^ Encode the binding specification of a unit, given its types
-      -> Output.UnitPlan l
+      -> Output.UnitOutput Library l
       -> IO LibraryUnitOutput
     processUnit rootDirs doxygen encodeBindingSpec unitPlan = do
       filteredDecls <- getCached unitPlan.bindings.hsDecls
@@ -271,19 +267,19 @@ runLibrary
         -- the user's binding category choice.
         ctypeDecls = view (lensForCategory CType) filteredDecls
 
-        -- Build a map from each output origin to its rendered content.
+        -- Build a map from each output kind to its rendered content.
         -- Module files come from the rendered categories. The boot file comes
         -- from the types module, and binding spec files from the encoding.
-        contentByOrigin :: Map.Map Output.OutputOrigin FileContent
-        contentByOrigin = Map.fromList $ concat $
-            Foldable.toList (mapWithCategory_ (categoryContent unitPlan.unit) renderedModules)
-            ++ [ [ ( Output.UnitBootFile unitPlan.unit
+        contentByKind :: Map.Map Output.FileKind FileContent
+        contentByKind = Map.fromList $ concat $
+            Foldable.toList (mapWithCategory_ categoryContent renderedModules)
+            ++ [ [ ( Output.BootFile
                    , StringContent (renderHsBoot hsBoot)
                    )
                  ]
                | Just hsBoot <- [typesBoot]
                ]
-            ++ [ [ ( Output.BindingSpecFile unitPlan.unit
+            ++ [ [ ( Output.SpecFile
                    , ByteStringContent bs
                    )
                  ]
@@ -291,12 +287,12 @@ runLibrary
                ]
 
         -- Pair each planned output file with its rendered content, keeping
-        -- only files whose origin has content.
+        -- only files whose kind has content.
         pairedFiles :: [GeneratedFile]
         pairedFiles =
           [ GeneratedFile { file = outputFile, content = c }
-          | outputFile <- NonEmpty.toList unitPlan.outputs
-          , Just c <- [Map.lookup outputFile.origin contentByOrigin]
+          | outputFile <- unitPlan.files
+          , Just c <- [Map.lookup outputFile.kind contentByKind]
           ]
 
       pure LibraryUnitOutput {
@@ -306,10 +302,9 @@ runLibrary
 
     -- | The rendered content for one binding category of a unit
     categoryContent ::
-         Unit Library
-      -> Category
+         Category
       -> Maybe String
-      -> [(Output.OutputOrigin, FileContent)]
-    categoryContent _    _   Nothing       = []
-    categoryContent unit cat (Just source) =
-        [(Output.UnitModule unit cat, StringContent source)]
+      -> [(Output.FileKind, FileContent)]
+    categoryContent _   Nothing       = []
+    categoryContent cat (Just source) =
+        [(Output.CategoryModule cat, StringContent source)]
