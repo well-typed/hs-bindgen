@@ -13,15 +13,17 @@
 --
 -- Some instances follow from the kind and shape of the declaration (e.g.,
 -- @HasField@ for a struct with fields). Other instances are "transitive": a
--- type gets them only if the types it contains by value have them as well
--- (e.g., @Eq@ or @Storable@). For these instances, we start with all classes
--- that have a default strategy, and keep those instances that every contained
--- type has. That is, we need the instances of the 'NeedsShape' dependencies
--- first, and so, we visit the declarations in dependency order.
+-- type gets them only if the types it needs the shape of have them as well
+-- (e.g., @Eq@ or @Storable@; see
+-- "HsBindgen.Frontend.Pass.ResolveInstances.Resolve"). For these instances, we
+-- start with all classes that have a default strategy, and keep those
+-- instances that every such type has. That is, we need the instances of the
+-- 'HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsShape' dependencies first,
+-- and so, we visit the declarations in dependency order.
 --
 -- A Haskell type refers to another type by its t'C.DeclId', and we look up
--- what users of that declaration see. The walk looks up every type contained
--- by value, also once no candidate remains, so that whether we fail does not
+-- what users of that declaration see. The walk looks up every 'NeedsShape'
+-- dependency, also once no candidate remains, so that whether we fail does not
 -- depend on the candidates. We fail a declaration with a reference that we
 -- cannot resolve, like "HsBindgen.Frontend.Pass.MangleNames" fails a
 -- declaration with a dangling reference; "HsBindgen.Frontend.Pass.Select"
@@ -98,8 +100,8 @@ type LookupRef = DeclIdPair -> M (Set Inst.TypeClass)
 -- | Look up a reference among the entries resolved so far
 --
 -- The walk of "HsBindgen.Frontend.Pass.ResolveInstances.Resolve" looks up the
--- types contained by value, which are the 'NeedsShape' dependencies of the
--- declaration, and so, the visit order resolves them first.
+-- 'NeedsShape' dependencies of the declaration, and so, the visit order
+-- resolves them first.
 lookupRef :: LookupUse l -> LookupRef
 lookupRef lookupUse ref = case lookupUse ref.declId of
     Just (DeclDB.UseVisited (DeclDB.UseActive target)) ->
@@ -119,7 +121,7 @@ lookupRef lookupUse ref = case lookupUse ref.declId of
 
 -- | The frontend generates a reference to an auxiliary type only under
 -- 'Hs.FunPtr' or 'Hs.Block' (in a typedef of a pointer to a function type),
--- never by value
+-- that is, where the declaration needs the name only
 lookupAux :: Hs.Identifier -> M (Set Inst.TypeClass)
 lookupAux ident = Left $ ResolveInstancesError ident RefAux
 

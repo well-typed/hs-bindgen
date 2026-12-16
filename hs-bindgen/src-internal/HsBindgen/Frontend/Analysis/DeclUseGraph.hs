@@ -70,6 +70,8 @@ data Dependency =
     -- };
     -- @
     --
+    -- The same holds for an array of @A@ (@A fieldA[2];@).
+    --
     -- A layout cannot contain itself, so the 'NeedsShape' edges are acyclic.
     NeedsShape
     -- | The layout of the dependent is independent of the dependency.

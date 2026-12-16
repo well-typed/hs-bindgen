@@ -1,11 +1,13 @@
 -- | Instance resolution by intersection
 --
--- The instances of a Haskell type are the candidate instances that every type
--- it contains /by value/ has as well. The walk over the Haskell type stops at
--- pointers and function types, and knows the instances of primitive types,
--- arrays, pointers, byte arrays and external bindings; it looks up the
--- instances of a referenced type ('Hs.TypRef', 'Hs.TypAux') with the given
--- functions.
+-- A Haskell type @T@ has a transitive instance (e.g., @Eq@) only if every type
+-- it is built from has it as well. This only affects dependencies that @T@
+-- needs the shape of ('HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsShape'),
+-- and does not affect dependencies that @T@ needs the name of only
+-- ('HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsNameOnly').
+--
+-- We walk the Haskell type, stop at those 'NeedsNameOnly' dependencies, and
+-- intersect the candidate instances with the instances of each type we meet.
 --
 -- Intended for qualified import.
 --
@@ -45,16 +47,17 @@ getCandidateInsts supInsts = Set.fromList $ catMaybes [
   Resolution
 -------------------------------------------------------------------------------}
 
--- | Restrict the candidate instances to those every type contains by value
+-- | Restrict the candidate instances to those of the given types and the types
+-- they are built from (see the module header)
 --
--- Looks up every referenced type contained by value, also once no candidate
--- remains, so that whether a lookup fails does not depend on the candidates.
+-- Looks up every 'NeedsShape' dependency, even after no candidate instance
+-- remains; this is so that lookup failures are always reported.
 getInstances :: forall m.
      Monad m
   => (DeclIdPair    -> m (Set Inst.TypeClass)) -- ^ Instances of a referenced type
   -> (Hs.Identifier -> m (Set Inst.TypeClass)) -- ^ Instances of an auxiliary type
   -> Set Inst.TypeClass                        -- ^ Candidate instances
-  -> [Hs.Type]                                 -- ^ Types contained by value
+  -> [Hs.Type]                                 -- ^ Types we need the shape of
   -> m (Set Inst.TypeClass)
 getInstances lookupRef lookupAux = aux
   where
@@ -92,8 +95,8 @@ getInstances lookupRef lookupAux = aux
         Hs.Ptr{} -> aux (acc /\ ptrInsts) hsTypes
         Hs.FunPtr{} -> aux (acc /\ ptrInsts) hsTypes
         Hs.PtrConst{} -> aux (acc /\ ptrInsts) hsTypes
-        -- The argument and result types of a function are not contained by
-        -- value
+        -- A function type needs the name of its argument and result types only
+        -- ('NeedsNameOnly')
         Hs.IO{} -> aux (acc /\ ioInsts) hsTypes
         Hs.Fun{} -> aux (acc /\ funInsts) hsTypes
         Hs.ExtBinding _ref _cTypeSpec hsTypeSpec ->
