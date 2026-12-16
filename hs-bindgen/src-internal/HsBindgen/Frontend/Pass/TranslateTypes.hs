@@ -261,7 +261,7 @@ processFunction ::
      C.Function MangleNames
   -> DM l (Either TranslateTypesError (C.Function TranslateTypes))
 processFunction fun = do
-    eArgs <- zipWithM processFunctionArg [1..] fun.sig.args
+    eArgs <- zipWithM processFunctionArg (declArgPositions fun.sig.args) fun.sig.args
     eRes  <- processFunctionRes fun.sig.res
     pure $ case collectLefts FunSig{args = eArgs, res = eRes} of
       Left errs -> Left $ TranslateTypesFunctionError errs
@@ -276,10 +276,10 @@ processFunction fun = do
         }
 
 processFunctionArg ::
-     Int
+     FunPosition
   -> C.FunctionArg MangleNames
   -> DM l (Either FunPositionError (C.FunctionArg TranslateTypes))
-processFunctionArg i arg = do
+processFunctionArg pos arg = do
     refTarget <- asks (.refTarget)
     typ'      <- processType Translation.FunArg arg.typ
     eAnn <- classified pos $
@@ -288,11 +288,6 @@ processFunctionArg i arg = do
         name = arg.name
       , typ  = typ'
       , ann  = ann
-      }
-  where
-    pos  = FunPositionArg FunArgPosition{
-        index = i
-      , name  = (.cName) <$> arg.name
       }
 
 processFunctionRes ::

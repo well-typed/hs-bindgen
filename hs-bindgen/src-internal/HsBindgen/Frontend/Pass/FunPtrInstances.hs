@@ -120,12 +120,9 @@ processDeclKind decl = case decl.kind of
     C.DeclTypedef typedef ->
       processTypedef decl typedef
     C.DeclFunction fun -> do
-      forM_ (zip [1..] fun.sig.args) $ \(i, arg) ->
+      forM_ (zip (declArgPositions fun.sig.args) fun.sig.args) $ \(pos, arg) ->
         processType HeadFunType
-          (enterPosition declarationSignature $ FunPositionArg FunArgPosition{
-              index = i
-            , name  = (.cName) <$> arg.name
-            })
+          (enterPosition declarationSignature pos)
           arg.typ.c.typ
       processType HeadFunType
         (enterPosition declarationSignature FunPositionRes)
@@ -199,8 +196,8 @@ processSig ::
   -> M l ()
 processSig hd loc sig = do
     processFunType hd loc sig
-    forM_ (zip [1..] sig.args) $ \(i, arg) ->
-      processType HeadFunType (enterPosition loc (argPosition i)) arg.typ
+    forM_ (zip (typeArgPositions sig.args) sig.args) $ \(pos, arg) ->
+      processType HeadFunType (enterPosition loc pos) arg.typ
     processType HeadFunType (enterPosition loc FunPositionRes) sig.res
 
 processFunType ::
@@ -292,7 +289,7 @@ classifyCached loc key funType = do
 classify :: FunTypeLocation -> FunType -> M l (Maybe (FunSig FunPtrArg FunPtrRes))
 classify loc funType = do
     refTarget <- askRefTarget
-    args <- zipWithM (classifyArg refTarget) [1..] funType.args
+    args <- zipWithM (classifyArg refTarget) (typeArgPositions funType.args) funType.args
     res  <- classifyRes refTarget funType.res
     case collectLefts FunSig{args = args, res = res} of
       Left errs -> do
@@ -307,17 +304,14 @@ classify loc funType = do
   where
     classifyArg ::
          Translation.RefTarget
-      -> Int
+      -> FunPosition
       -> TranslatedTypeFunArg Select
       -> M l (Either FunPositionError (Either FunPosition FunPtrArg))
-    classifyArg refTarget i arg =
+    classifyArg refTarget pos arg =
         fmap direct <$>
           classified loc pos
             (classifyArgPassingMethod refTarget pos arg.c.typ arg.hs)
       where
-        pos :: FunPosition
-        pos = argPosition i
-
         direct :: PassingMethod Select -> Either FunPosition FunPtrArg
         direct = \case
           PassDirect ffi   -> Right FunPtrArg{hs = arg.hs, ffi = ffi}
@@ -349,10 +343,6 @@ classified ::
   -> Classified a
   -> M l (Either FunPositionError a)
 classified loc pos = runFFITypeM (FunPtrInstancesFFITypes loc pos)
-
--- | An argument of a function type, which has no name
-argPosition :: Int -> FunPosition
-argPosition i = FunPositionArg FunArgPosition{index = i, name = Nothing}
 
 {-------------------------------------------------------------------------------
   FFI types

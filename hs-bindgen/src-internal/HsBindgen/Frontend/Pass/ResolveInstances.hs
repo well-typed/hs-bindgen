@@ -579,17 +579,14 @@ processFunction lookupRef' function = do
   where
     serialized :: [Serialized]
     serialized = catMaybes $
-         zipWith serializedArg [1..] function.sig.args
+         zipWith serializedArg (declArgPositions function.sig.args) function.sig.args
       ++ [serializedRes function.sig.res]
 
-    serializedArg :: Int -> C.FunctionArg In -> Maybe Serialized
-    serializedArg i arg = case arg.ann of
+    serializedArg :: FunPosition -> C.FunctionArg In -> Maybe Serialized
+    serializedArg pos arg = case arg.ann of
       PassDirect{}     -> Nothing
       PassSerialized{} -> Just Serialized{
-          position = FunPositionArg FunArgPosition{
-              index = i
-            , name  = (.cName) <$> arg.name
-            }
+          position = pos
         , cType    = arg.typ.c.typ
         , hsType   = arg.typ.hs
         , needs    = serializedArgInstances
