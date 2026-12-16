@@ -5,9 +5,6 @@ module HsBindgen.ArtefactM (
   , checkPolicy
     -- * File description
   , FileDescription(..)
-  , FileLocation(..)
-  , fileLocationToPath
-  , RelativeToOutputDir(..)
   , FileContent(..)
     -- * ArtefactM monad
   , ArtefactM -- opaque
@@ -43,6 +40,8 @@ import Text.SimplePrettyPrint qualified as PP
 import HsBindgen.Cache
 import HsBindgen.Config.Internal
 import HsBindgen.Imports
+import HsBindgen.Output (FileLocation (..), RelativeToOutputDir (..),
+                         fileLocationToPath)
 import HsBindgen.Util.Tracer
 
 {-------------------------------------------------------------------------------
@@ -91,22 +90,6 @@ data FileDescription = FileDescription {
     , dirPolicy   :: DirPolicy
     , content     :: FileContent
     }
-
-data FileLocation =
-      UserSpecified FilePath
-    | RelativeFileLocation RelativeToOutputDir
-  deriving stock (Show, Generic)
-
-data RelativeToOutputDir = RelativeToOutputDir {
-      outputDir :: FilePath
-    , localPath :: FilePath
-    }
-  deriving stock (Show, Generic)
-
-fileLocationToPath :: FileLocation -> FilePath
-fileLocationToPath = \case
-    UserSpecified p -> p
-    RelativeFileLocation relative -> relative.outputDir </> relative.localPath
 
 -- | Content to be written to a file
 --

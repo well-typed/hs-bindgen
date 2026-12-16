@@ -10,6 +10,9 @@ module HsBindgen.Output (
   , OutputFile(..)
   , OutputRoot(..)
   , OutputOrigin(..)
+  , FileLocation(..)
+  , RelativeToOutputDir(..)
+  , fileLocationToPath
   , bindingSpecFileName
     -- * Errors
   , PlanError(..)
@@ -21,6 +24,7 @@ import Data.List qualified as List
 import Data.List.NonEmpty qualified as NonEmpty
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
+import System.FilePath ((</>))
 import Text.SimplePrettyPrint (hsep, nest, string, text, vcat, ($$))
 import Text.SimplePrettyPrint qualified as PP
 
@@ -55,6 +59,157 @@ data UnitPlan l = UnitPlan {
       -- | Every file the unit writes (see 'unitOutputs')
     , outputs      :: NonEmpty OutputFile
     }
+
+-- | The directory an output file is relative to
+data OutputRoot =
+    -- | @--hs-output-dir@
+    HsOutputDir
+    -- | @--gen-binding-spec-dir@
+  | BindingSpecDir
+  deriving stock (Show, Eq, Ord)
+
+-- | Why the @hs-bindgen@ run writes a file
+data OutputOrigin =
+    -- | The module of a binding category of a unit
+    UnitModule (Unit Library) Category
+    -- | The boot file of the types module of a unit
+  | UnitBootFile (Unit Library)
+    -- | The binding specification of the module of a unit
+  | BindingSpecFile (Unit Library)
+  deriving stock (Show, Eq, Ord)
+
+-- | A file the @hs-bindgen@ run writes
+data OutputFile = OutputFile {
+      root   :: OutputRoot
+      -- | Relative to the root
+    , path   :: FilePath
+    , origin :: OutputOrigin
+    }
+  deriving stock (Show)
+
+-- | A caller can supply an exact path or let the module name determine
+-- the path relative to an output directory.
+data FileLocation =
+      UserSpecified FilePath
+    | RelativeFileLocation RelativeToOutputDir
+  deriving stock (Show, Generic)
+
+-- | Keep the directory separate so collision checks can compare local
+-- paths for Haskell files and binding specs separately.
+data RelativeToOutputDir = RelativeToOutputDir {
+      outputDir :: FilePath
+    , localPath :: FilePath
+    }
+  deriving stock (Show, Generic)
+
+-- | The path to write or list in a dry run.
+fileLocationToPath :: FileLocation -> FilePath
+fileLocationToPath = \case
+    UserSpecified p -> p
+    RelativeFileLocation relative -> relative.outputDir </> relative.localPath
+
+{-------------------------------------------------------------------------------
+  Errors
+-------------------------------------------------------------------------------}
+
+-- | Planning errors that prevent the library from being generated.
+data PlanError =
+    -- | Two units have the same base module: the base module, then the headers
+    -- and the files of each unit (see 'checkModuleNames')
+    ModuleNameCollision
+      BaseModuleName
+      (Unit Library, NonEmpty OutputFile)
+      (Unit Library, NonEmpty OutputFile)
+    -- | No library declaration: no active declaration after the
+    -- @ResolveBindingSpecs@ pass is in a header under the library directories
+    -- (see 'placeDecls')
+    --
+    -- The @hs-bindgen@ run does not scan the directories. A header under them
+    -- counts only if the @hs-bindgen@ run parses it, as a root header or
+    -- through an @#include@, and it declares something.
+  | PlacementFailed PlacementError
+    -- | Two output files have the same path within their root, ignoring case
+    -- (see 'checkOutputPaths')
+  | OutputPathCollision OutputFile OutputFile
+  deriving stock (Show)
+
+{-------------------------------------------------------------------------------
+  Trace messages
+-------------------------------------------------------------------------------}
+
+-- | Trace messages emitted by the library runner.
+data LibraryMsg =
+    -- | A library header whose unit writes no file: the selection kept none of
+    -- its declarations, or they only have bindings in categories the user
+    -- excluded. Carries the base module of the unit.
+    LibraryEmptyUnit BaseModuleName RealPath
+    -- | Some types modules form an import cycle, so they get boot files.
+    -- Emitted once per @hs-bindgen@ run in library mode.
+  | LibraryAutoBootFiles
+    -- | The vendor module holds this many declarations (see
+    -- "HsBindgen.Library"). Emitted once per @hs-bindgen@ run in library
+    -- mode, when the module is written. Carries the base module of the vendor
+    -- unit.
+  | LibraryVendorModule BaseModuleName Int
+    -- | The declarations of the vendor module, at a lower level than
+    -- 'LibraryVendorModule', since there can be hundreds of them
+  | LibraryVendorDecls BaseModuleName (NonEmpty C.DeclId)
+    -- | The files the @hs-bindgen@ run writes differ from the files the plan
+    -- predicted.
+    -- Carries the planned paths and the written paths. This is a bug in
+    -- @hs-bindgen@: the plan decides output path collisions, so it must predict
+    -- the files that are written.
+  | LibraryOutputMismatch [FilePath] [FilePath]
+  deriving stock (Show)
+
+instance PrettyForTrace LibraryMsg where
+  prettyForTrace = \case
+    LibraryEmptyUnit base path -> hsep [
+        "Library module"
+      , string (baseModuleNameToString base)
+      , "for header"
+      , string (getRealPath path)
+      , "has no declarations after filtering"
+      ]
+    LibraryAutoBootFiles -> hsep [
+        "Some types modules form an import cycle."
+      , "Generating boot files for them automatically"
+      ]
+    LibraryVendorModule base count -> hsep [
+        "Library module"
+      , string (baseModuleNameToString base)
+      , "holds"
+      , string (show count)
+      , if count == 1 then "declaration" else "declarations"
+      , "from outside the --library directories"
+      ]
+    LibraryVendorDecls base declIds ->
+      hsep [
+          "Library module"
+        , string (baseModuleNameToString base)
+        , "holds:"
+        ]
+      $$ nest 2 (vcat (map (text . C.renderDeclId) (NonEmpty.toList declIds)))
+    LibraryOutputMismatch planned written ->
+      "The files written differ from the library plan"
+      $$ nest 2 (vcat [
+          title $$ nest 2 (vcat (map string paths))
+        | (title, paths) <- [
+              ("planned, not written:", planned List.\\ written)
+            , ("written, not planned:", written List.\\ planned)
+            ]
+        , not (null paths)
+        ])
+
+instance IsTrace Level LibraryMsg where
+  getDefaultLogLevel = \case
+    LibraryEmptyUnit{}              -> Notice
+    LibraryAutoBootFiles            -> Info
+    LibraryVendorModule{}           -> Notice
+    LibraryVendorDecls{}            -> Info
+    LibraryOutputMismatch{}         -> Bug
+  getSource = const HsBindgen
+  getTraceId = const "library"
 
 -- | The files a unit writes
 --
@@ -175,33 +330,6 @@ planOutputs :: [UnitPlan l] -> [OutputFile]
 planOutputs plan =
     concatMap (NonEmpty.toList . (.outputs)) plan
 
--- | The directory an output file is relative to
-data OutputRoot =
-    -- | @--hs-output-dir@
-    HsOutputDir
-    -- | @--gen-binding-spec-dir@
-  | BindingSpecDir
-  deriving stock (Show, Eq, Ord)
-
--- | Why the @hs-bindgen@ run writes a file
-data OutputOrigin =
-    -- | The module of a binding category of a unit
-    UnitModule (Unit Library) Category
-    -- | The boot file of the types module of a unit
-  | UnitBootFile (Unit Library)
-    -- | The binding specification of the module of a unit
-  | BindingSpecFile (Unit Library)
-  deriving stock (Show, Eq, Ord)
-
--- | A file the @hs-bindgen@ run writes
-data OutputFile = OutputFile {
-      root   :: OutputRoot
-      -- | Relative to the root
-    , path   :: FilePath
-    , origin :: OutputOrigin
-    }
-  deriving stock (Show)
-
 -- | The name of the binding specification file of a module, such as
 -- @Lib.Geo.Point.bindingspec.yaml@
 bindingSpecFileName :: BindingSpec.Format -> Hs.ModuleName -> FilePath
@@ -238,31 +366,6 @@ checkOutputPaths files =
            [ ((file.root, map Char.toLower file.path), [file])
            | file <- files
            ]
-
-{-------------------------------------------------------------------------------
-  Errors
--------------------------------------------------------------------------------}
-
--- | Planning errors that prevent the library from being generated.
-data PlanError =
-    -- | Two units have the same base module: the base module, then the headers
-    -- and the files of each unit (see 'checkModuleNames')
-    ModuleNameCollision
-      BaseModuleName
-      (Unit Library, NonEmpty OutputFile)
-      (Unit Library, NonEmpty OutputFile)
-    -- | No library declaration: no active declaration after the
-    -- @ResolveBindingSpecs@ pass is in a header under the library directories
-    -- (see 'placeDecls')
-    --
-    -- The @hs-bindgen@ run does not scan the directories. A header under them
-    -- counts only if the @hs-bindgen@ run parses it, as a root header or
-    -- through an @#include@, and it declares something.
-  | PlacementFailed PlacementError
-    -- | Two output files have the same path within their root, ignoring case
-    -- (see 'checkOutputPaths')
-  | OutputPathCollision OutputFile OutputFile
-  deriving stock (Show)
 
 instance PrettyForTrace PlanError where
   prettyForTrace = \case
@@ -334,81 +437,3 @@ instance PrettyForTrace PlanError where
         CTerm CUnsafe   -> "Unsafe module"
         CTerm CFunPtr   -> "FunPtr module"
         CTerm CGlobal   -> "Global module"
-
-{-------------------------------------------------------------------------------
-  Trace messages
--------------------------------------------------------------------------------}
-
--- | Trace messages emitted by the library runner.
-data LibraryMsg =
-    -- | A library header whose unit writes no file: the selection kept none of
-    -- its declarations, or they only have bindings in categories the user
-    -- excluded. Carries the base module of the unit.
-    LibraryEmptyUnit BaseModuleName RealPath
-    -- | Some types modules form an import cycle, so they get boot files.
-    -- Emitted once per @hs-bindgen@ run in library mode.
-  | LibraryAutoBootFiles
-    -- | The vendor module holds this many declarations (see
-    -- "HsBindgen.Library"). Emitted once per @hs-bindgen@ run in library
-    -- mode, when the module is written. Carries the base module of the vendor
-    -- unit.
-  | LibraryVendorModule BaseModuleName Int
-    -- | The declarations of the vendor module, at a lower level than
-    -- 'LibraryVendorModule', since there can be hundreds of them
-  | LibraryVendorDecls BaseModuleName (NonEmpty C.DeclId)
-    -- | The files the @hs-bindgen@ run writes differ from the files the plan
-    -- predicted.
-    -- Carries the planned paths and the written paths. This is a bug in
-    -- @hs-bindgen@: the plan decides output path collisions, so it must predict
-    -- the files that are written.
-  | LibraryOutputMismatch [FilePath] [FilePath]
-  deriving stock (Show)
-
-instance PrettyForTrace LibraryMsg where
-  prettyForTrace = \case
-    LibraryEmptyUnit base path -> hsep [
-        "Library module"
-      , string (baseModuleNameToString base)
-      , "for header"
-      , string (getRealPath path)
-      , "has no declarations after filtering"
-      ]
-    LibraryAutoBootFiles -> hsep [
-        "Some types modules form an import cycle."
-      , "Generating boot files for them automatically"
-      ]
-    LibraryVendorModule base count -> hsep [
-        "Library module"
-      , string (baseModuleNameToString base)
-      , "holds"
-      , string (show count)
-      , if count == 1 then "declaration" else "declarations"
-      , "from outside the --library directories"
-      ]
-    LibraryVendorDecls base declIds ->
-      hsep [
-          "Library module"
-        , string (baseModuleNameToString base)
-        , "holds:"
-        ]
-      $$ nest 2 (vcat (map (text . C.renderDeclId) (NonEmpty.toList declIds)))
-    LibraryOutputMismatch planned written ->
-      "The files written differ from the library plan"
-      $$ nest 2 (vcat [
-          title $$ nest 2 (vcat (map string paths))
-        | (title, paths) <- [
-              ("planned, not written:", planned List.\\ written)
-            , ("written, not planned:", written List.\\ planned)
-            ]
-        , not (null paths)
-        ])
-
-instance IsTrace Level LibraryMsg where
-  getDefaultLogLevel = \case
-    LibraryEmptyUnit{}              -> Notice
-    LibraryAutoBootFiles            -> Info
-    LibraryVendorModule{}           -> Notice
-    LibraryVendorDecls{}            -> Info
-    LibraryOutputMismatch{}         -> Bug
-  getSource = const HsBindgen
-  getTraceId = const "library"

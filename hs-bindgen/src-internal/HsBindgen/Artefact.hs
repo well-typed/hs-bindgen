@@ -52,7 +52,7 @@ import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.TranslationUnit qualified as C
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
-import HsBindgen.Output (LibraryMsg, PlanError (..))
+import HsBindgen.Output (FileLocation, LibraryMsg, PlanError (..))
 import HsBindgen.Util.Tracer
 
 import Doxygen.Parser (Doxygen)
