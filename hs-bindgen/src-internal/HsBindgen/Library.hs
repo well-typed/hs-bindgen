@@ -46,41 +46,26 @@
 --
 -- Intended for qualified import.
 module HsBindgen.Library (
-    PlanConfig(..)
-  , planLibrary
+    planLibrary
   ) where
 
 import Data.Foldable (toList)
-import Data.List.NonEmpty (NonEmpty)
 import Data.List.NonEmpty qualified as NonEmpty
 import Data.Maybe (catMaybes)
 import Data.Set (Set)
 import Data.Set qualified as Set
 
 import HsBindgen.Backend (Bindings (..))
-import HsBindgen.Backend.Category (Category (..),
-                                   TermCategory (..))
+import HsBindgen.Backend.Category (Category)
 import HsBindgen.Backend.Hs.Translation (declCategories)
 import HsBindgen.Backend.Plan (BindingPlan (..))
 import HsBindgen.BindingSpec qualified as BindingSpec
-import HsBindgen.Config.Prelims (BaseModuleName (..), fromBaseModuleName)
 import HsBindgen.Frontend.Placement
-import HsBindgen.IR.FunPtrInstance
-import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Output
 
 {-------------------------------------------------------------------------------
   Plan
 -------------------------------------------------------------------------------}
-
--- | What the plan needs from the configuration of the @hs-bindgen@ run
-data PlanConfig = PlanConfig {
-      -- | The base module of the @hs-bindgen@ run, @--module@, such as @Lib@
-      baseModule        :: BaseModuleName
-      -- | The format of the binding specification files, if the
-      -- @hs-bindgen@ run writes them
-    , bindingSpecFormat :: Maybe BindingSpec.Format
-    }
 
 -- | Plan the units and output files of a library
 --
@@ -115,16 +100,15 @@ data PlanConfig = PlanConfig {
 --   @Lib\/B.hs@, @Lib\/B.hs-boot@, @Lib\/C.hs@ and @Lib\/Vendor.hs@.
 planLibrary ::
      forall l.
-     PlanConfig
+     Maybe BindingSpec.Format
   -> ByUnit Library (Bindings l)
-  -> [FunPtrInstance] -- ^ In output order
-  -> Either PlanError (Plan l)
-planLibrary config bindings insts = do
+  -> Either PlanError [UnitPlan l]
+planLibrary bindingSpecFormat bindings = do
     let planUnit :: Unit Library -> Bindings l -> Maybe (UnitPlan l)
         planUnit unit unitBindings = do
             outputs <- NonEmpty.nonEmpty $
               unitOutputs
-                config.bindingSpecFormat
+                bindingSpecFormat
                 plan.baseModule
                 unit
                 plan.sourcePeers
@@ -148,26 +132,8 @@ planLibrary config bindings insts = do
         units :: [UnitPlan l]
         units = catMaybes (toList (mapWithUnit planUnit bindings))
 
-    -- The global callback module, written when a raw function type needs
-    -- callback instances
-    let globalCallback :: Maybe (Hs.ModuleName, NonEmpty FunPtrInstance)
-        globalCallback = do
-          funTypeInsts <- NonEmpty.nonEmpty [
-              inst
-            | inst@FunPtrInstance{head = HeadFunType} <- insts
-            ]
-          pure ( fromBaseModuleName config.baseModule (Just (CTerm CCallback))
-               , funTypeInsts
-               )
-
-        plan :: Plan l
-        plan = Plan {
-            units          = units
-          , globalCallback = globalCallback
-          }
-
     -- No two units with the same base module, and no two files with the
     -- same path
     checkModuleNames units
-    checkOutputPaths (planOutputs plan)
-    pure plan
+    checkOutputPaths (planOutputs units)
+    pure units

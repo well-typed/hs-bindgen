@@ -322,10 +322,10 @@ hsBindgenLibraryEMacroLang
 -- the generated file
 descriptionOf :: OutputOrigin -> String
 descriptionOf = \case
-    UnitModule _ _       -> "Bindings"
-    UnitBootFile _       -> "Boot file"
-    GlobalCallbackModule -> "Global callback module"
-    BindingSpecFile _    -> "Binding specification"
+    UnitModule CallbackUnit _ -> "Global callback module"
+    UnitModule _ _            -> "Bindings"
+    UnitBootFile _            -> "Boot file"
+    BindingSpecFile _         -> "Binding specification"
 
 {-------------------------------------------------------------------------------
   High-level artefacts

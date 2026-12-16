@@ -56,7 +56,7 @@ runBackend tracer config boot frontend = do
       placement <- frontend.placement
       result    <- frontend.funPtrInstances
       sugars    <- frontend.sugars
-      let plans = planBindings config.categoryChoice
+      let plans = planBindings boot.baseModule config.categoryChoice
                       placement result.unit result.instances
       liftIO $ forM plans $ \plan -> do
         let allDecls = Hs.generateDeclarations
