@@ -52,7 +52,7 @@ import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.TranslationUnit qualified as C
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
-import HsBindgen.Output (PlanError (..))
+import HsBindgen.Output (LibraryMsg, PlanError (..))
 import HsBindgen.Util.Tracer
 
 import Doxygen.Parser (Doxygen)
@@ -115,6 +115,7 @@ data Artefact (m :: Mode) l a where
   BindingsA      :: Artefact m l (ByUnit m (Bindings l))
   -- * Control flow
   EmitTrace      :: ArtefactMsg -> Artefact m l ()
+  EmitLibrary    :: LibraryMsg -> Artefact Library l ()
   RejectPlan     :: PlanError -> Artefact m l a
   Lift           :: ArtefactM a -> Artefact m l a
   Bind           :: Artefact m l b -> (b -> Artefact m l a) -> Artefact m l a
@@ -143,13 +144,14 @@ instance Monad (Artefact m l) where
 -- the caller requests them.
 runArtefacts :: forall a m l.
      Tracer ArtefactMsg
+  -> Tracer LibraryMsg
   -> BindgenConfig
   -> BootArtefact l
   -> FrontendArtefact m l
   -> BackendArtefact m l
   -> Artefact m l a
   -> IO (Either PlanError (a, [DelayedIO]))
-runArtefacts tracer config boot frontend backend artefact = do
+runArtefacts tracer libraryTracer config boot frontend backend artefact = do
     (result, actions) <- runArtefactM (runExceptT (runArtefact artefact)) config
     pure $ (, reverse actions) <$> result
   where
@@ -175,6 +177,7 @@ runArtefacts tracer config boot frontend backend artefact = do
         BindingsA       -> placed backend.bindings
         -- Control flow
         EmitTrace x     -> lift $ emitTrace tracer x
+        EmitLibrary x   -> lift $ emitTrace libraryTracer x
         RejectPlan err  -> throwError err
         Lift f          -> lift f
         Bind x f        -> runArtefact x >>= runArtefact . f
