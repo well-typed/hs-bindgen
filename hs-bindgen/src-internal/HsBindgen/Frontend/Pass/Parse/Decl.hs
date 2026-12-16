@@ -5,6 +5,7 @@ import Control.Exception (Exception (..), SomeException, try)
 import Control.Monad ((>=>))
 import Data.Either (partitionEithers)
 import Data.List qualified as List
+import Data.List.Compat (unsnoc)
 import Data.Text qualified as Text
 import Foreign.C (CInt)
 
@@ -319,7 +320,7 @@ structDecl macroLang enclosing ctx declId info = \curr -> do
                     }
                 }
               where
-                (regularFields, mFlam) = partitionFields allFields
+                (regularFields, mFlam) = partitionFLAM allFields
 
             enclosing' :: [C.EnclosingRef Parse]
             enclosing' = C.EnclosingRef declId : enclosing
@@ -357,26 +358,18 @@ structDecl macroLang enclosing ctx declId info = \curr -> do
       DefinitionElsewhere _ ->
         foldContinue
   where
-    -- Split off FLAM, if any
-    partitionFields ::
+    -- Split off a FLAM, if there is one
+    partitionFLAM ::
          [C.Field Parse]
       -> ([C.Field Parse], Maybe (C.RegularField Parse))
-    partitionFields = go []
-      where
-        go ::
-             [C.Field Parse]
-          -> [C.Field Parse]
-          -> ([C.Field Parse], Maybe (C.RegularField Parse))
-        go acc []     = (reverse acc, Nothing)
-        go acc (f:fs) = case f of
-            -- only a regular field can be FLAM
-            C.FieldRegular f'
-              | C.TypeIncompleteArray ty <- f'.typ ->
-                  let f'' = f' & #typ .~ ty
-                  in (reverse acc ++ fs, Just f'')
-            _otherwise ->
-              go (f:acc) fs
-
+    partitionFLAM fields =
+      -- Only the last field can be a FLAM
+      case unsnoc fields of
+        -- Only a regular field can be a FLAM
+        Just (fs, C.FieldRegular f) | C.TypeIncompleteArray ty <- f.typ ->
+          (fs, Just (f & #typ .~ ty))
+        _otherwise ->
+          (fields, Nothing)
 
 -- | Parse a union declaration
 --
