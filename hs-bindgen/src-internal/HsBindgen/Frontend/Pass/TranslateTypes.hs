@@ -11,7 +11,9 @@ import Data.Functor ((<&>))
 import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.DelayedMsg
-import HsBindgen.Frontend.Pass.MangleNames.IsPass (MangleNames, auxIdentifier)
+import HsBindgen.Frontend.Pass.MangleNames.IsPass (MangleNames,
+                                                   TypedefNewtype (..),
+                                                   typedefNewtypeAux)
 import HsBindgen.Frontend.Pass.TranslateTypes.Error
 import HsBindgen.Frontend.Pass.TranslateTypes.FFIType qualified as FFIType
 import HsBindgen.Frontend.Pass.TranslateTypes.IsPass
@@ -191,7 +193,7 @@ processTypedef typedef = do
       C.TypedefFunIndirect indirections sig InstancesNotResolved auxNames -> do
         auxHs <- topLevel (C.TypeFun sig)
         let mainHs = Translation.indirectionsType indirections $
-              Hs.TypAux (auxIdentifier typedefIdent auxNames)
+              Hs.TypRef (typedefNewtypeAux typedefIdent auxNames).ref
             types  = AuxTypes{
                 funType  = auxHs
               , mainType = mainHs

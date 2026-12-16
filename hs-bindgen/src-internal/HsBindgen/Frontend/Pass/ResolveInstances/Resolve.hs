@@ -24,7 +24,6 @@ import HsBindgen.BindingSpec
 import HsBindgen.Imports
 import HsBindgen.Instances qualified as Inst
 import HsBindgen.IR.Hs qualified as Hs
-import HsBindgen.IR.Translation (DeclIdPair)
 
 {-------------------------------------------------------------------------------
   Candidates
@@ -54,12 +53,11 @@ getCandidateInsts supInsts = Set.fromList $ catMaybes [
 -- remains; this is so that lookup failures are always reported.
 getInstances :: forall m.
      Monad m
-  => (DeclIdPair    -> m (Set Inst.TypeClass)) -- ^ Instances of a referenced type
-  -> (Hs.Identifier -> m (Set Inst.TypeClass)) -- ^ Instances of an auxiliary type
-  -> Set Inst.TypeClass                        -- ^ Candidate instances
-  -> [Hs.Type]                                 -- ^ Types we need the shape of
+  => (Hs.TypeRef -> m (Set Inst.TypeClass)) -- ^ Instances of a referenced type
+  -> Set Inst.TypeClass                     -- ^ Candidate instances
+  -> [Hs.Type]                              -- ^ Types we need the shape of
   -> m (Set Inst.TypeClass)
-getInstances lookupRef lookupAux = aux
+getInstances lookupRef = aux
   where
     aux :: Set Inst.TypeClass -> [Hs.Type] -> m (Set Inst.TypeClass)
     aux acc [] = pure acc
@@ -68,9 +66,6 @@ getInstances lookupRef lookupAux = aux
           aux (acc /\ getHsPrimTypeInsts primType) hsTypes
         Hs.TypRef ref -> do
           instances <- lookupRef ref
-          aux (acc /\ instances) hsTypes
-        Hs.TypAux ident -> do
-          instances <- lookupAux ident
           aux (acc /\ instances) hsTypes
         Hs.ConstArray _n hsType' ->
           -- TODO: instance resolution for 'IsArray' is currently

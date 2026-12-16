@@ -19,8 +19,7 @@ import HsBindgen.Backend.HsModule.Pretty ()
 import HsBindgen.Backend.SHs.Translation qualified as SHs
 import HsBindgen.Backend.UniqueSymbol
 import HsBindgen.Config.Prelims (BaseModuleName)
-import HsBindgen.Frontend.Pass.MangleNames.IsPass (typedefNewtypeIdent,
-                                                   typedefNewtypeType)
+import HsBindgen.Frontend.Pass.MangleNames.IsPass (TypedefNewtype (..))
 import HsBindgen.Frontend.Pass.TranslateTypes.Translation qualified as Translation
 import HsBindgen.IR.FunPtrInstance
 import HsBindgen.IR.FunSig
@@ -86,7 +85,7 @@ forInstance currentBase inst = concat [
     instHead :: Hs.Type
     instHead = case inst.head of
       HeadFunType        -> funType
-      HeadNewtype nt _    -> typedefNewtypeType nt
+      HeadNewtype nt _    -> Hs.TypRef nt.ref
 
     importFor :: ImportFor
     importFor = case inst.head of
@@ -106,8 +105,8 @@ forInstance currentBase inst = concat [
         , funTypeName "FromFunPtr"
         )
       HeadNewtype nt _ -> (
-          locallyUnique $ "to"   <> Text.unpack (typedefNewtypeIdent nt).name.text
-        , locallyUnique $ "from" <> Text.unpack (typedefNewtypeIdent nt).name.text
+          locallyUnique $ "to"   <> Text.unpack (Hs.typeRefIdent nt.ref).name.text
+        , locallyUnique $ "from" <> Text.unpack (Hs.typeRefIdent nt.ref).name.text
         )
 
     funTypeName :: String -> UniqueSymbol

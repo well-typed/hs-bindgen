@@ -95,35 +95,38 @@ type M = Either ResolveInstancesError
 type LookupUse l = C.DeclId -> Maybe (DeclDB.UseSoFar l Out)
 
 -- | The instances users of a referenced type see
-type LookupRef = DeclIdPair -> M (Set Inst.TypeClass)
+type LookupRef = Hs.TypeRef -> M (Set Inst.TypeClass)
 
 -- | Look up a reference among the entries resolved so far
 --
 -- The walk of "HsBindgen.Frontend.Pass.ResolveInstances.Resolve" looks up the
 -- 'NeedsShape' dependencies of the declaration, and so, the visit order
 -- resolves them first.
-lookupRef :: LookupUse l -> LookupRef
-lookupRef lookupUse ref = case lookupUse ref.declId of
-    Just (DeclDB.UseVisited (DeclDB.UseActive target)) ->
-      case usersSee target of
-        Just insts -> pure insts
-        Nothing    -> failWith $ RefNotAType ref.declId
-    -- Users refer to an external binding by 'Hs.ExtBinding'
-    Just (DeclDB.UseVisited DeclDB.UseExternal{}) ->
-      failWith $ RefExternal ref.declId
-    Just (DeclDB.UseVisited (DeclDB.UseUnavailable unavailable)) ->
-      failWith $ RefUnavailable unavailable
-    Just DeclDB.UseNotVisited -> failWith $ RefNotVisited ref.declId
-    Nothing                   -> failWith $ RefNoEntry ref.declId
-  where
-    failWith :: RefError -> M a
-    failWith = Left . ResolveInstancesError ref.hsIdent
-
--- | The frontend generates a reference to an auxiliary type only under
+--
+-- The frontend generates a reference to an auxiliary type only under
 -- 'Hs.FunPtr' or 'Hs.Block' (in a typedef of a pointer to a function type),
--- that is, where the declaration needs the name only
-lookupAux :: Hs.Identifier -> M (Set Inst.TypeClass)
-lookupAux ident = Left $ ResolveInstancesError ident RefAux
+-- that is, where the declaration needs the name only.
+lookupRef :: LookupUse l -> LookupRef
+lookupRef lookupUse = \case
+    Hs.TypeRefDecl ref   -> lookupDecl ref
+    Hs.TypeRefAux  ident -> Left $ ResolveInstancesError ident RefAux
+  where
+    lookupDecl :: DeclIdPair -> M (Set Inst.TypeClass)
+    lookupDecl ref = case lookupUse ref.declId of
+        Just (DeclDB.UseVisited (DeclDB.UseActive target)) ->
+          case usersSee target of
+            Just insts -> pure insts
+            Nothing    -> failWith $ RefNotAType ref.declId
+        -- Users refer to an external binding by 'Hs.ExtBinding'
+        Just (DeclDB.UseVisited DeclDB.UseExternal{}) ->
+          failWith $ RefExternal ref.declId
+        Just (DeclDB.UseVisited (DeclDB.UseUnavailable unavailable)) ->
+          failWith $ RefUnavailable unavailable
+        Just DeclDB.UseNotVisited -> failWith $ RefNotVisited ref.declId
+        Nothing                   -> failWith $ RefNoEntry ref.declId
+      where
+        failWith :: RefError -> M a
+        failWith = Left . ResolveInstancesError ref.hsIdent
 
 -- | The instances users of a resolved declaration see
 --
@@ -149,7 +152,7 @@ usersSee decl = case decl.kind of
 
 -- | Restrict the candidate instances to those every given type has
 resolve :: LookupRef -> Set Inst.TypeClass -> [Hs.Type] -> M (Set Inst.TypeClass)
-resolve lookupRef' = Resolve.getInstances lookupRef' lookupAux
+resolve = Resolve.getInstances
 
 {-------------------------------------------------------------------------------
   Declarations

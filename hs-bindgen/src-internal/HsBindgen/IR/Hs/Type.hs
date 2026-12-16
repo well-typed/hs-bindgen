@@ -10,6 +10,8 @@
 module HsBindgen.IR.Hs.Type (
     PrimType(..)
   , Type (..)
+  , TypeRef (..)
+  , typeRefIdent
     -- * Nominal equality
   , Nominal
   , nominal
@@ -63,19 +65,7 @@ data PrimType =
 
 data Type =
     PrimType PrimType
-    -- | A reference to the type generated for a declaration (its target)
-    --
-    -- The pair is that of the target:
-    -- "HsBindgen.Frontend.Pass.ResolveInstances" looks up its instances by the
-    -- t'HsBindgen.IR.C.DeclId', and the backend prints the 'Hs.Identifier'.
-  | TypRef DeclIdPair
-    -- | A reference to an auxiliary type, by identifier: it has no
-    -- t'HsBindgen.IR.C.DeclId' of its own
-    --
-    -- The auxiliary newtype of a typedef
-    -- ('HsBindgen.Frontend.Pass.MangleNames.IsPass.NewtypeAux'), or the struct
-    -- without its flexible array member ('WithFlam').
-  | TypAux Hs.Identifier
+  | TypRef TypeRef
   | ConstArray Natural Type
   | IncompleteArray Type
   | PtrArrayElem Type
@@ -100,6 +90,28 @@ data Type =
   | IsStructViaReadRaw Type
   deriving stock (Generic, Show, Eq, Ord)
 
+-- | A reference to a type we generate
+data TypeRef =
+    -- | The type generated for a declaration, its target
+    --
+    -- The pair is that of the target:
+    -- "HsBindgen.Frontend.Pass.ResolveInstances" looks up its instances by the
+    -- t'HsBindgen.IR.C.DeclId', and the backend prints the 'Hs.Identifier'.
+    TypeRefDecl DeclIdPair
+    -- | An auxiliary type: it has no t'HsBindgen.IR.C.DeclId' of its own
+    --
+    -- The auxiliary newtype of a typedef
+    -- ('HsBindgen.Frontend.Pass.MangleNames.IsPass.TypedefNewtype'), or the
+    -- struct without its flexible array member ('WithFlam').
+  | TypeRefAux Hs.Identifier
+  deriving stock (Generic, Show, Eq, Ord)
+
+-- | The identifier the backend prints for a reference
+typeRefIdent :: TypeRef -> Hs.Identifier
+typeRefIdent = \case
+    TypeRefDecl pair  -> pair.hsIdent
+    TypeRefAux  ident -> ident
+
 {-------------------------------------------------------------------------------
   Nominal equality
 -------------------------------------------------------------------------------}
@@ -114,8 +126,7 @@ data Type =
 -- > PtrArrayElem (ConstArray 3 t) /= Ptr t
 -- > nominal (PtrArrayElem (ConstArray 3 t)) == nominal (Ptr t)
 --
--- 'nominal' sees only the 'Type'. A reference in it ('TypRef', 'TypAux',
--- 'ExtBinding') shows a name, not the definition behind it, so 'nominal'
+-- 'nominal' sees only the 'Type'. A reference in it ('TypRef', 'ExtBinding') shows a name, not the definition behind it, so 'nominal'
 -- compares references by name. This is nominal equality as long as no type
 -- appears under two names. A newtype has one name only. So does the only type
 -- synonym we generate, for a struct with a flexible array member
@@ -173,7 +184,6 @@ subtypes :: Applicative f => (Type -> f Type) -> Type -> f Type
 subtypes f = \case
     PrimType t           -> pure (PrimType t)
     TypRef ref           -> pure (TypRef ref)
-    TypAux ident         -> pure (TypAux ident)
     ConstArray n t       -> ConstArray n <$> f t
     IncompleteArray t    -> IncompleteArray <$> f t
     PtrArrayElem t       -> PtrArrayElem <$> f t

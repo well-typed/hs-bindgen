@@ -34,7 +34,7 @@ unionDecs sugars decl union spec =
     newtypeIdent = decl.id.hsIdent
 
     unionType :: Hs.Type
-    unionType = Hs.TypRef decl.id
+    unionType = Hs.TypRef (Hs.TypeRefDecl decl.id)
 
     newtypeDec :: Hs.Newtype
     newtypeDec =

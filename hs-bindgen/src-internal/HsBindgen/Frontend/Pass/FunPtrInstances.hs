@@ -34,8 +34,8 @@ import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.FunPtrInstances.IsPass
 import HsBindgen.Frontend.Pass.FunPtrInstances.IsPass.Msg
 import HsBindgen.Frontend.Pass.MangleNames.IsPass (AuxNames (..),
-                                                   TypedefNewtype (..),
-                                                   auxIdentifier)
+                                                   typedefNewtypeAux,
+                                                   typedefNewtypeOwn)
 import HsBindgen.Frontend.Pass.Select.IsPass
 import HsBindgen.Frontend.Pass.TranslateTypes.Error (FunPositionError)
 import HsBindgen.Frontend.Pass.TranslateTypes.FFIType qualified as FFIType
@@ -159,11 +159,11 @@ processImplicitField field =
 processTypedef :: C.Decl l Select -> C.Typedef Select -> M l ()
 processTypedef decl typedef = case typedef.typ of
     C.TypedefFun sig _hs ->
-      processOwn (HeadNewtype (NewtypeOwn decl.id) typedef.ann) sig
+      processOwn (HeadNewtype (typedefNewtypeOwn decl.id) typedef.ann) sig
     C.TypedefFunIndirect _indirections sig _insts (auxNames, _auxTypes) ->
       processOwn
         (HeadNewtype
-          (NewtypeAux $ auxIdentifier decl.id.hsIdent auxNames)
+          (typedefNewtypeAux decl.id.hsIdent auxNames)
           auxNames.newtypeNames)
         sig
     -- Function types occur only behind references

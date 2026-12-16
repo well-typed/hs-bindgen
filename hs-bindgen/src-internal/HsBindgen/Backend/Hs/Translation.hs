@@ -331,8 +331,8 @@ enumDecs sugars decl enum spec =
         ++ primDecl
         : optDecls
         ++ cEnumInstanceDecls
-        ++ Hs.hasFieldCompatDecs (Hs.TypRef decl.id) nt
-        ++ Hs.hasFieldPtrDecs (Hs.TypRef decl.id) nt
+        ++ Hs.hasFieldCompatDecs (Hs.TypRef (Hs.TypeRefDecl decl.id)) nt
+        ++ Hs.hasFieldPtrDecs (Hs.TypRef (Hs.TypeRefDecl decl.id)) nt
         ++ valueDecls
         ++ completeDecl
       where
@@ -376,7 +376,7 @@ enumDecs sugars decl enum spec =
                     }
               }
           , Hs.DeclDeriveInstance Hs.DeriveInstance{
-                strategy = Hs.DeriveVia (Hs.EquivStorable (Hs.TypRef decl.id))
+                strategy = Hs.DeriveVia (Hs.EquivStorable (Hs.TypRef (Hs.TypeRefDecl decl.id)))
               , clss     = Inst.Storable
               , name     = nt.name
               , comment  = Nothing
@@ -425,7 +425,7 @@ enumDecs sugars decl enum spec =
         valueDecls = [
               Hs.DeclPatSyn Hs.PatSyn{
                   name    = Hs.assertNs (Proxy @Hs.NsConstr) constant.info.name.hsName
-                , typ     = Hs.TypRef decl.id
+                , typ     = Hs.TypRef (Hs.TypeRefDecl decl.id)
                 , constr  = Just nt.constr
                 , value   = constant.value
                 , origin  = Origin.EnumConstant constant
@@ -476,14 +476,14 @@ typedefDecs sugars funPtrNewtypes decl typedef spec = case typedef.typ of
       own hs
     C.TypedefFunIndirect _indirections _sig auxInsts (auxNames, auxTypes) ->
          newtypeDecs
-           (NewtypeAux $ auxIdentifier decl.id.hsIdent auxNames)
+           (typedefNewtypeAux decl.id.hsIdent auxNames)
            auxNames.newtypeNames auxInsts auxTypes.funType
       ++ own auxTypes.mainType
     C.TypedefOther typ ->
       own typ.hs
   where
     own :: Hs.Type -> [Hs.Decl l]
-    own = newtypeDecs (NewtypeOwn decl.id) typedef.names typedef.instances
+    own = newtypeDecs (typedefNewtypeOwn decl.id) typedef.names typedef.instances
 
     newtypeDecs ::
          TypedefNewtype
@@ -526,15 +526,15 @@ typedefDecs sugars funPtrNewtypes decl typedef spec = case typedef.typ of
 
         newtypeName :: Hs.Name Hs.NsTypeConstr
         newtypeName =
-            Hs.assertNs (Proxy @Hs.NsTypeConstr) (typedefNewtypeIdent self).name
+            Hs.assertNs (Proxy @Hs.NsTypeConstr) (Hs.typeRefIdent self.ref).name
 
         newtypeType :: Hs.Type
-        newtypeType = typedefNewtypeType self
+        newtypeType = Hs.TypRef self.ref
 
         origin :: Origin.Decl Origin.Newtype
         comment :: Maybe HsDoc.Comment
-        (origin, comment) = case self of
-          NewtypeOwn{} -> (
+        (origin, comment) = case self.ref of
+          Hs.TypeRefDecl{} -> (
               Origin.Decl{
                   info = decl.info
                 , id   = decl.id
@@ -543,7 +543,7 @@ typedefDecs sugars funPtrNewtypes decl typedef spec = case typedef.typ of
                 }
             , mkHaddocks decl
             )
-          NewtypeAux{} -> (
+          Hs.TypeRefAux{} -> (
               Origin.Decl{
                   info = decl.info
                 , id   = decl.id
@@ -622,8 +622,8 @@ macroDecsTypedef sugars decl macroType spec =
     aux nt =
         Hs.DeclNewtype nt
         : optDecls
-        ++ Hs.hasFieldCompatDecs (Hs.TypRef decl.id) nt
-        ++ Hs.hasFieldPtrDecs (Hs.TypRef decl.id) nt
+        ++ Hs.hasFieldCompatDecs (Hs.TypRef (Hs.TypeRefDecl decl.id)) nt
+        ++ Hs.hasFieldPtrDecs (Hs.TypRef (Hs.TypeRefDecl decl.id)) nt
       where
         optDecls :: [Hs.Decl l]
         optDecls = Hs.deriveDecls Inst.supportedInstances.typedef nt.instances nt.name

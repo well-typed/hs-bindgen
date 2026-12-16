@@ -39,12 +39,12 @@ toFFITypeWithMsgs = go
     go :: Hs.Type -> M (Maybe Hs.FFIType)
     go = \case
       Hs.PrimType pt          -> goPrim pt
-      Hs.TypRef ref           ->
+      Hs.TypRef (Hs.TypeRefDecl ref) ->
         lookupSugarInfoM ref.hsIdent >>= \case
           MissingSugarInfo        -> no
           RegSugarInfo NotSugar   -> no
           RegSugarInfo (Sugar t') -> go t'
-      Hs.TypAux{}             -> no
+      Hs.TypRef Hs.TypeRefAux{} -> no
       Hs.ConstArray{}         -> no
       Hs.IncompleteArray{}    -> no
       Hs.PtrArrayElem {}      -> yes Hs.FFIPtrVoid

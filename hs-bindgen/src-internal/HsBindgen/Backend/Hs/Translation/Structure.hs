@@ -47,7 +47,7 @@ getDeclsRegular ::
 getDeclsRegular spec decl struct =
     Hs.DeclData hsStruct : decls
   where
-    (hsStruct, decls) = getDecls spec name (Hs.TypRef decl.id) decl struct
+    (hsStruct, decls) = getDecls spec name (Hs.TypRef (Hs.TypeRefDecl decl.id)) decl struct
 
     ident :: Hs.Identifier
     ident = decl.id.hsIdent
@@ -65,7 +65,7 @@ getDeclsFlam ::
 getDeclsFlam flam auxName spec decl struct =
     Hs.DeclData hsStruct : decls ++ [hasFlamInstanceDecl, flamDecl]
   where
-    (hsStruct, decls) = getDecls spec auxName (Hs.TypAux auxIdent) decl struct
+    (hsStruct, decls) = getDecls spec auxName (Hs.TypRef (Hs.TypeRefAux auxIdent)) decl struct
 
     ident :: Hs.Identifier
     ident = decl.id.hsIdent

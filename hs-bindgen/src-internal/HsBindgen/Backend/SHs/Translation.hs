@@ -418,8 +418,7 @@ translateType' mCurrentBase = go
     go :: Hs.Type -> ClosedType
     go = \case
       Hs.PrimType t           -> translateHsPrimType t
-      Hs.TypRef pair           -> ref pair.hsIdent
-      Hs.TypAux ident          -> ref ident
+      Hs.TypRef r              -> ref (Hs.typeRefIdent r)
       Hs.ConstArray n t        -> tBindgenGlobal ConstantArray_type `TApp` TLit n `TApp` go t
       Hs.IncompleteArray t     -> tBindgenGlobal IncompleteArray_type `TApp` go t
       Hs.PtrArrayElem t        -> tBindgenGlobal Foreign_Ptr_type `TApp` (tBindgenGlobal IsArray_Elem `TApp` go t)

@@ -140,7 +140,7 @@ refType ::
      -- ^ A reference from a C type, from name mangling on (see 'IsPassCompat')
   -> Hs.Type
 refType refTarget = \case
-    RefLocal declIdPair -> Hs.TypRef (refTarget declIdPair)
+    RefLocal declIdPair -> Hs.TypRef (Hs.TypeRefDecl (refTarget declIdPair))
     RefExt   ext        -> Hs.ExtBinding ext.hsName ext.cSpec ext.hsSpec
 
 {-------------------------------------------------------------------------------

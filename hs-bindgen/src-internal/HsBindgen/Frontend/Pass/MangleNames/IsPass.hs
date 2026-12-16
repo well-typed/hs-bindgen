@@ -5,10 +5,9 @@ module HsBindgen.Frontend.Pass.MangleNames.IsPass (
   , FlamNames(..)
   , NewtypeNames(..)
   , AuxNames(..)
-  , auxIdentifier
-  , TypedefNewtype(..)
-  , typedefNewtypeIdent
-  , typedefNewtypeType
+  , TypedefNewtype(ref)
+  , typedefNewtypeOwn
+  , typedefNewtypeAux
   , IndirectFieldNames(..)
     -- * Trace messages
   , MangleNamesMsg(..)
@@ -126,36 +125,31 @@ data AuxNames = AuxNames {
     }
   deriving stock (Show, Eq, Ord, Generic)
 
--- | Identifier of the auxiliary newtype of a typedef
+-- | The newtype of a typedef, or its auxiliary newtype
+--
+-- The reference names the newtype of the typedef itself
+-- ('typedefNewtypeOwn'), or the auxiliary newtype of a typedef of a pointer to
+-- a function type ('typedefNewtypeAux'), never another auxiliary type. The
+-- constructor is not exported, so that only these two can build one.
+newtype TypedefNewtype = TypedefNewtype { ref :: Hs.TypeRef }
+  deriving stock (Show, Eq, Ord)
+
+-- | The newtype of the typedef itself
+typedefNewtypeOwn :: DeclIdPair -> TypedefNewtype
+typedefNewtypeOwn = TypedefNewtype . Hs.TypeRefDecl
+
+-- | The auxiliary newtype of a typedef of a pointer to a function type (e.g.,
+-- @F_Aux@ for @typedef void (*F)(T)@)
 --
 -- The auxiliary newtype is defined next to the typedef.
-auxIdentifier ::
+typedefNewtypeAux ::
      Hs.Identifier -- ^ The typedef
   -> AuxNames
-  -> Hs.Identifier
-auxIdentifier typedef names = Hs.Identifier{
+  -> TypedefNewtype
+typedefNewtypeAux typedef names = TypedefNewtype $ Hs.TypeRefAux Hs.Identifier{
       baseModule = typedef.baseModule
     , name       = Hs.demoteNs names.typeConstr
     }
-
--- | The newtype of a typedef, or its auxiliary newtype
-data TypedefNewtype =
-    -- | The newtype of the typedef itself
-    NewtypeOwn DeclIdPair
-    -- | The auxiliary newtype of a typedef of a pointer to a function type
-    -- (e.g., @F_Aux@ for @typedef void (*F)(T)@; see 'auxIdentifier')
-  | NewtypeAux Hs.Identifier
-  deriving stock (Show, Eq, Ord)
-
-typedefNewtypeIdent :: TypedefNewtype -> Hs.Identifier
-typedefNewtypeIdent = \case
-    NewtypeOwn pair  -> pair.hsIdent
-    NewtypeAux ident -> ident
-
-typedefNewtypeType :: TypedefNewtype -> Hs.Type
-typedefNewtypeType = \case
-    NewtypeOwn pair  -> Hs.TypRef pair
-    NewtypeAux ident -> Hs.TypAux ident
 
 -- | Names for Haskell code generation for indirect fields
 --
