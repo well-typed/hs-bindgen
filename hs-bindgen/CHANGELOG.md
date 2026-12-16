@@ -40,6 +40,21 @@
 
 [is-2368]: https://github.com/well-typed/hs-bindgen/issues/2368
 
+* A function that passes an argument or returns a result by value is now bound
+  only if their types have the instances the serialisation needs: `StaticSize`
+  and `WriteRaw` for an argument, and `StaticSize` and `ReadRaw` for a result,
+  instead of `Storable`. Otherwise, it is not bound, with a warning ("Cannot
+  serialise function arguments or result"). Previously, `hs-bindgen` did not
+  check, and the generated code did not compile; for example, for an opaque
+  `struct`, or a `struct` with a flexible array member. Since `Storable` is no
+  longer needed, functions returning the read-only `struct tm` of the standard
+  library binding specification are now bound. To keep binding such functions,
+  list these instances in the external binding specifications of their types;
+  previously, the Haskell type having `Storable` sufficed. See [issue
+  #786][is-786].
+
+[is-786]: https://github.com/well-typed/hs-bindgen/issues/786
+
 ### New features
 
 - Macro fallback: macros that the macro language fails to handle can be
@@ -136,19 +151,6 @@
   slicing selects.
 
 ### Bug fixes
-
-* `hs-bindgen` binds a function that passes an argument or returns a result by
-  value through a wrapper that serialises the arguments and deserialises the
-  result. It now checks that their types have the instances this needs:
-  `StaticSize` and `WriteRaw` for an argument, and `StaticSize` and `ReadRaw`
-  for a result, instead of `Storable`. A function that fails the check is not
-  bound, with a warning ("Cannot serialise function arguments or result").
-  Previously, the generated code did not compile; for example, for an opaque
-  `struct`, or a `struct` with a flexible array member. Since `Storable` is no
-  longer needed, functions returning the read-only `struct tm` of the standard
-  library binding specification are now bound. See [issue #786][is-786].
-
-[is-786]: https://github.com/well-typed/hs-bindgen/issues/786
 
 * An untagged `enum` whose underlying type is a `typedef` (C23, e.g.,
   `enum : uint8_t { A, B };`) no longer panics ("Expected TypePrim"). Its
