@@ -137,15 +137,16 @@
 
 ### Bug fixes
 
-* A function that passes an argument or returns a result by value whose type
-  lacks the instances its serialisation needs is no longer bound, with a
-  warning ("Cannot serialise function arguments or result"). Previously, the
-  generated code did not compile; for example, for an opaque `struct`, or a
-  `struct` with a flexible array member. Serialising an argument now needs
-  `StaticSize` and `WriteRaw`, and a result `StaticSize` and `ReadRaw`, instead
-  of `Storable`; hence, functions returning the read-only `struct tm` of the
-  standard library binding specification are now bound. See [issue
-  #786][is-786].
+* `hs-bindgen` binds a function that passes an argument or returns a result by
+  value through a wrapper that serialises the arguments and deserialises the
+  result. It now checks that their types have the instances this needs:
+  `StaticSize` and `WriteRaw` for an argument, and `StaticSize` and `ReadRaw`
+  for a result, instead of `Storable`. A function that fails the check is not
+  bound, with a warning ("Cannot serialise function arguments or result").
+  Previously, the generated code did not compile; for example, for an opaque
+  `struct`, or a `struct` with a flexible array member. Since `Storable` is no
+  longer needed, functions returning the read-only `struct tm` of the standard
+  library binding specification are now bound. See [issue #786][is-786].
 
 [is-786]: https://github.com/well-typed/hs-bindgen/issues/786
 
