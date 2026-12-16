@@ -13,6 +13,7 @@ import Clang.HighLevel.Types
 import Clang.LowLevel.Core
 
 import HsBindgen.Frontend.Pass.Parse.Decl
+import HsBindgen.Frontend.Pass.Parse.Decl.MacroUndef (macroUndefDecls)
 import HsBindgen.Frontend.Pass.Parse.IsPass
 import HsBindgen.Frontend.Pass.Parse.Monad.Decl qualified as ParseDecl
 import HsBindgen.Frontend.Pass.Parse.Msg
@@ -35,6 +36,7 @@ parseDecls ::
 parseDecls macroLang parseEnv = do
     root <- clang_getTranslationUnitCursor parseEnv.unit
     ParseDecl.run parseEnv $ do
+      macroUndefDecls parseEnv.unit
       resultsWithLocs <- HighLevel.clang_visitChildren root (topLevelDecl macroLang)
       let resultsOriginalOrder :: [ParseResult l Parse]
           resultsOriginalOrder = concatMap snd resultsWithLocs
