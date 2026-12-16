@@ -65,7 +65,6 @@ import HsBindgen.Boot
 import HsBindgen.Clang
 import HsBindgen.Config.Internal
 import HsBindgen.DryRun
-import HsBindgen.Errors (panicPure)
 import HsBindgen.Frontend
 import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
 import HsBindgen.Frontend.Analysis.IncludeGraph qualified as IncludeGraph
@@ -82,8 +81,7 @@ import HsBindgen.Library.Runner (GeneratedFile (..), LibraryResult (..),
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
 import HsBindgen.Output (BindingOutput (..), FileLocation (..), OutputFile (..),
-                         OutputOrigin (..), OutputRoot (..), PlanError,
-                         RelativeToOutputDir (..))
+                         PlanError, RelativeToOutputDir (..))
 import HsBindgen.TraceMsg
 import HsBindgen.Util.Tracer
 
@@ -274,27 +272,17 @@ hsBindgenLibraryEMacroLang
       eOutputs <-
         runLibrary tracerLibrary config bootArtefact
                    frontendArtefact backendArtefact mrc
-                   (BindingSpec.getFormat <$> mBindingSpecDir)
+                   (LibraryFiles outputDir mBindingSpecDir)
       case eOutputs of
         Left planErr ->
           pure (Left (BindgenPlanError planErr), [])
         Right result -> do
           let allFiles = resultFiles result
 
-              outputRootDir :: OutputRoot -> FilePath
-              outputRootDir HsOutputDir    = outputDir
-              outputRootDir BindingSpecDir = case mBindingSpecDir of
-                Just dir -> dir
-                Nothing  -> panicPure
-                  "binding specification file without a directory"
-
               actions =
                 [ WriteToFile FileDescription {
-                      description = descriptionOf gf.file.origin
-                    , location    = RelativeFileLocation RelativeToOutputDir {
-                          outputDir = outputRootDir gf.file.root
-                        , localPath = gf.file.path
-                        }
+                      description = gf.file.description
+                    , location    = gf.file.location
                     , filePolicy  = filePolicy
                     , dirPolicy   = dirPolicy
                     , content     = gf.content
@@ -318,15 +306,6 @@ hsBindgenLibraryEMacroLang
               modules = unitHeaders
             , files   = delayedFiles delayedActions
             }
-
--- | The description string for a 'DelayedIO' action, based on the origin of
--- the generated file
-descriptionOf :: OutputOrigin -> String
-descriptionOf = \case
-    UnitModule CallbackUnit _ -> "Global callback module"
-    UnitModule _ _            -> "Bindings"
-    UnitBootFile _            -> "Boot file"
-    BindingSpecFile _         -> "Binding specification"
 
 {-------------------------------------------------------------------------------
   High-level artefacts
