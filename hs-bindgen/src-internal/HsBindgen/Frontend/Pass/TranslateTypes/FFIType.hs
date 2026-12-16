@@ -44,7 +44,6 @@ toFFITypeWithMsgs = go
           MissingSugarInfo        -> no
           RegSugarInfo NotSugar   -> no
           RegSugarInfo (Sugar t') -> go t'
-      -- Wraps a function type
       Hs.TypAux{}             -> no
       Hs.ConstArray{}         -> no
       Hs.IncompleteArray{}    -> no

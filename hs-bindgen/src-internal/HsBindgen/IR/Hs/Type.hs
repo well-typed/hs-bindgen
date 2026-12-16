@@ -55,7 +55,7 @@ data PrimType =
 
 data Type =
     PrimType PrimType
-    -- | A reference to the type generated for a declaration, its target
+    -- | A reference to the type generated for a declaration (its target)
     --
     -- The pair is that of the target:
     -- "HsBindgen.Frontend.Pass.ResolveInstances" looks up its instances by the
