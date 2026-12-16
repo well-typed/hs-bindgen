@@ -182,6 +182,14 @@
   so Doxygen still ignores the comments of a header whose declarations only
   slicing selects.
 
+* We now emit a warning when a prescriptive binding specification specifies a
+  representation that does match the kind of declaration, or if the list of
+  fields in a record representation specification does not match the number of
+  fields in the declaration.
+
+* We now emit a "not implemented" warning if the `typealias` representation is
+  specified in a prescriptive binding specification.
+
 ### Bug fixes
 
 * The `StaticSize` instance of a `typedef` with the `emptydata` representation

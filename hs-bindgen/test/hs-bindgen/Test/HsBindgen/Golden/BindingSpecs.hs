@@ -49,6 +49,15 @@ testCases = [
     , test_enum_external_underlying
       -- * Representation: emptydata
     , test_rep_emptydata_staticsize
+      -- * Representation mismatch
+    , test_rep_mismatch_record
+    , test_rep_mismatch_newtype
+    , test_rep_mismatch_typealias
+    , test_rep_struct_fields_mismatch
+    , test_rep_struct_fields_mismatch_flam
+    , test_rep_union_fields_mismatch
+      -- * Not implemented
+    , test_rep_not_impl_typealias
       -- * Function arguments with typedefs
     , test_fun_arg_typedef_array
     , test_fun_arg_typedef_array_known_size
@@ -265,6 +274,119 @@ test_rep_emptydata_staticsize =
           & #selectionPredicate .~ BIf (SelectHeader FromMainHeaders)
           & #programSlicing .~ EnableProgramSlicing
           )
+
+{-------------------------------------------------------------------------------
+  Representation mismatch
+-------------------------------------------------------------------------------}
+
+test_rep_mismatch_record :: TestCase
+test_rep_mismatch_record =
+    testTraceSimple "binding-specs/rep/record_mismatch/record_mismatch" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/record_mismatch/record_mismatch_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      name <- case traceMsg of
+        MatchResolveBindingSpecs name ResolveBindingSpecsPreRepMismatch ->
+          Just name
+        _otherwise -> Nothing
+      guard $ name == "sym"
+      return $ Expected ()
+
+test_rep_mismatch_newtype :: TestCase
+test_rep_mismatch_newtype =
+    testTraceSimple "binding-specs/rep/newtype_mismatch/newtype_mismatch" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/newtype_mismatch/newtype_mismatch_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      name <- case traceMsg of
+        MatchResolveBindingSpecs name ResolveBindingSpecsPreRepMismatch ->
+          Just name
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      return $ Expected ()
+
+test_rep_mismatch_typealias :: TestCase
+test_rep_mismatch_typealias =
+    testTraceSimple "binding-specs/rep/typealias_mismatch/typealias_mismatch" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/typealias_mismatch/typealias_mismatch_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      name <- case traceMsg of
+        MatchResolveBindingSpecs name ResolveBindingSpecsPreRepMismatch ->
+          Just name
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      return $ Expected ()
+
+test_rep_struct_fields_mismatch :: TestCase
+test_rep_struct_fields_mismatch =
+    testTraceSimple "binding-specs/rep/struct_fields_mismatch/struct_fields_mismatch" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/struct_fields_mismatch/struct_fields_mismatch_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      name <- case traceMsg of
+        MatchResolveBindingSpecs name ResolveBindingSpecsPreNumFieldsMismatch ->
+          Just name
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      return $ Expected ()
+
+test_rep_struct_fields_mismatch_flam :: TestCase
+test_rep_struct_fields_mismatch_flam =
+    testTraceSimple "binding-specs/rep/struct_fields_mismatch_flam/struct_fields_mismatch_flam" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/struct_fields_mismatch_flam/struct_fields_mismatch_flam_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      name <- case traceMsg of
+        MatchResolveBindingSpecs name ResolveBindingSpecsPreNumFieldsMismatch ->
+          Just name
+        _otherwise -> Nothing
+      guard $ name == "struct packet"
+      return $ Expected ()
+
+test_rep_union_fields_mismatch :: TestCase
+test_rep_union_fields_mismatch =
+    testTraceSimple "binding-specs/rep/union_fields_mismatch/union_fields_mismatch" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/union_fields_mismatch/union_fields_mismatch_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      name <- case traceMsg of
+        MatchResolveBindingSpecs name ResolveBindingSpecsPreNumFieldsMismatch ->
+          Just name
+        _otherwise -> Nothing
+      guard $ name == "union addr"
+      return $ Expected ()
+
+{-------------------------------------------------------------------------------
+  Not implemented
+-------------------------------------------------------------------------------}
+
+test_rep_not_impl_typealias :: TestCase
+test_rep_not_impl_typealias =
+    testTraceSimple "binding-specs/rep/typealias_not_impl/typealias_not_impl" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/typealias_not_impl/typealias_not_impl_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      name <- case traceMsg of
+        MatchResolveBindingSpecs name ResolveBindingSpecsPreTypeAliasNotImpl ->
+          Just name
+        _otherwise -> Nothing
+      guard $ name == "point"
+      return $ Expected ()
 
 {-------------------------------------------------------------------------------
   Function arguments with typedefs

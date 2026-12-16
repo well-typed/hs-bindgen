@@ -332,18 +332,36 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
     auxRecord ::
          BindingSpec.HsRecordRep
       -> MaybeT (M l) (C.Decl l PreviousPass, Maybe BindingSpec.HsTypeRep)
-    auxRecord recordRep =
-      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1758>
-      -- We should validate the record type and number of fields.
-      return (decl, Just (BindingSpec.HsTypeRepRecord recordRep))
+    auxRecord recordRep = fmap (decl,) $ case decl.kind of
+      C.DeclStruct struct -> checkFields $
+        length struct.fields + case struct.flam of
+          C.NoFlam -> 0
+          C.Flam{} -> 1
+      C.DeclUnion union -> checkFields $ length union.fields
+      _otherwise -> do
+        lift $ insertTrace decl.id ResolveBindingSpecsPreRepMismatch
+        return Nothing
+      where
+        checkFields numFields = case length <$> recordRep.fields of
+          Just n | n /= numFields -> do
+            lift $ insertTrace decl.id ResolveBindingSpecsPreNumFieldsMismatch
+            let recordRep' = recordRep{ BindingSpec.fields = Nothing }
+            return $ Just (BindingSpec.HsTypeRepRecord recordRep')
+          _otherwise ->
+            return $ Just (BindingSpec.HsTypeRepRecord recordRep)
 
     auxNewtype ::
          BindingSpec.HsNewtypeRep
       -> MaybeT (M l) (C.Decl l PreviousPass, Maybe BindingSpec.HsTypeRep)
-    auxNewtype newtypeRep =
-      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1758>
-      -- We should validate enum, typedef, or macro type
-      return (decl, Just (BindingSpec.HsTypeRepNewtype newtypeRep))
+    auxNewtype newtypeRep = fmap (decl,) $ case decl.kind of
+      C.DeclTypedef{}                       -> ok
+      C.DeclEnum{}                          -> ok
+      C.DeclMacro macro | isTypeMacro macro -> ok
+      _otherwise                            -> do
+        lift $ insertTrace decl.id ResolveBindingSpecsPreRepMismatch
+        return Nothing
+      where
+        ok = return $ Just (BindingSpec.HsTypeRepNewtype newtypeRep)
 
     auxEmptyData ::
       MaybeT (M l) (C.Decl l PreviousPass, Maybe BindingSpec.HsTypeRep)
@@ -390,11 +408,23 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
 
     auxTypeAlias ::
       MaybeT (M l) (C.Decl l PreviousPass, Maybe BindingSpec.HsTypeRep)
-    auxTypeAlias =
-      -- TODO <https://github.com/well-typed/hs-bindgen/issues/1758>
-      -- We should validate types.
-      -- Return different decl?
-      return (decl, Just BindingSpec.HsTypeRepTypeAlias)
+    auxTypeAlias = fmap (decl,) $ case decl.kind of
+      C.DeclTypedef{}                       -> notImpl
+      C.DeclEnum{}                          -> notImpl
+      C.DeclMacro macro | isTypeMacro macro -> notImpl
+      _otherwise                            -> do
+        lift $ insertTrace decl.id ResolveBindingSpecsPreRepMismatch
+        return Nothing
+      where
+        -- TODO <https://github.com/well-typed/hs-bindgen/issues/1758>
+        notImpl = do
+          lift $ insertTrace decl.id ResolveBindingSpecsPreTypeAliasNotImpl
+          return $ Just BindingSpec.HsTypeRepTypeAlias
+
+isTypeMacro :: TypecheckedMacro ReparseMacroExpansions l -> Bool
+isTypeMacro = \case
+    MacroType{} -> True
+    _otherwise  -> False
 
 -- | Size and alignment of an @emptydata@ typedef, when they can be determined
 -- at this pass.
