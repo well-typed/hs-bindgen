@@ -421,7 +421,7 @@ createNamesWithin ::
   -> C.Decl l ResolveBindingSpecs
   -> CreateNamesResult ([ScopedNamePair], C.Decl l CreateNames)
 createNamesWithin env hsName decl =
-    case runCreate env emptyCreateSt (createDeclKind hsName.text decl.kind) of
+    case runCreate env emptyCreateSt (createDeclKind hsName.text decl.ann decl.kind) of
       (Left err, _)   -> CnFailure $ toFailure decl (MangleNamesCreationError err)
       (Right kind, st) -> CnMangled decl.id hsName (
           st.scopedNames
@@ -431,10 +431,11 @@ createNamesWithin env hsName decl =
 createDeclKind ::
      Macro.HasTypes l
   => Text
+  -> PrescriptiveDeclSpec
   -> C.DeclKind l ResolveBindingSpecs
   -> CreateE (C.DeclKind l CreateNames)
-createDeclKind hsName = \case
-    C.DeclStruct               x -> C.DeclStruct               <$> createStruct hsName x
+createDeclKind hsName pdSpec = \case
+    C.DeclStruct               x -> C.DeclStruct               <$> createStruct hsName pdSpec x
     C.DeclUnion                x -> C.DeclUnion                <$> createUnion hsName x
     C.DeclEnum                 x -> C.DeclEnum                 <$> createEnum hsName x
     C.DeclUntaggedEnumConstant x -> C.DeclUntaggedEnumConstant <$> createUntaggedEnumConstant x
@@ -448,9 +449,12 @@ createDeclKind hsName = \case
   Traversal 1b: name-bundle constructors
 -------------------------------------------------------------------------------}
 
-createStructNames :: Text -> CreateE StructNames
-createStructNames name = do
-    constr <- mkName (Proxy @Hs.NsConstr) name
+createStructNames :: Text -> PrescriptiveDeclSpec -> CreateE StructNames
+createStructNames name pdSpec = do
+    constr <- maybe (mkName Proxy name) return $
+      case pdSpec.hsSpec >>= (.hsRep) of
+        Just (BindingSpec.HsTypeRepRecord rep) -> rep.constructor
+        _otherwise                             -> Nothing
     pure StructNames{
         constr = constr
       }
@@ -546,11 +550,14 @@ createArgumentName argName = do
 -------------------------------------------------------------------------------}
 
 createStruct ::
-     Text -> C.Struct ResolveBindingSpecs -> CreateE (C.Struct CreateNames)
-createStruct hsName struct = do
+     Text
+  -> PrescriptiveDeclSpec
+  -> C.Struct ResolveBindingSpecs
+  -> CreateE (C.Struct CreateNames)
+createStruct hsName pdSpec struct = do
     fields <- mapM (createField hsName) struct.fields
     flam   <- createFlam hsName struct.flam
-    names  <- createStructNames hsName
+    names  <- createStructNames hsName pdSpec
     pure C.Struct{
         fields    = fields
       , flam      = flam

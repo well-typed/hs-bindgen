@@ -1,0 +1,14 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+
+hsmodule: Example
+
+ctypes:
+  - headers: binding-specs/rep/record_mismatch.h
+    cname: sym
+    hsname: Sym
+
+hstypes:
+  - hsname: Sym
+    representation: record

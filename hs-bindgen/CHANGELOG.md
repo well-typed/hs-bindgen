@@ -190,6 +190,9 @@
 * We now emit a "not implemented" warning if the `typealias` representation is
   specified in a prescriptive binding specification.
 
+* Record constructors specified via a prescriptive binding specification are
+  now used.
+
 ### Bug fixes
 
 * The `StaticSize` instance of a `typedef` with the `emptydata` representation

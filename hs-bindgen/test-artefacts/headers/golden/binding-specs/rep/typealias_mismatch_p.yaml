@@ -1,0 +1,17 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+
+hsmodule: Example
+
+ctypes:
+  - headers: binding-specs/rep/typealias_mismatch.h
+    cname: struct pt
+    hsname: Pt
+  - headers: binding-specs/rep/typealias_mismatch.h
+    cname: point
+    hsname: Point
+
+hstypes:
+  - hsname: Pt
+    representation: typealias

@@ -47,6 +47,8 @@ testCases = [
     , test_enum_open
     , test_enum_mismatch
     , test_enum_external_underlying
+      -- * Representation: record
+    , test_rep_struct_constructor
       -- * Representation: emptydata
     , test_rep_emptydata_staticsize
       -- * Representation mismatch
@@ -248,6 +250,16 @@ test_enum_mismatch =
       return $ Expected ()
 
 {-------------------------------------------------------------------------------
+  Representation: record
+-------------------------------------------------------------------------------}
+
+test_rep_struct_constructor :: TestCase
+test_rep_struct_constructor =
+    defaultTest "binding-specs/rep/struct_constructor"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/struct_constructor_p.yaml"
+
+{-------------------------------------------------------------------------------
   Representation: emptydata
 -------------------------------------------------------------------------------}
 
@@ -281,9 +293,9 @@ test_rep_emptydata_staticsize =
 
 test_rep_mismatch_record :: TestCase
 test_rep_mismatch_record =
-    testTraceSimple "binding-specs/rep/record_mismatch/record_mismatch" auxTrace
+    testTraceSimple "binding-specs/rep/record_mismatch" auxTrace
       & #specPrescriptive .~
-          Just "test-artefacts/headers/golden/binding-specs/rep/record_mismatch/record_mismatch_p.yaml"
+          Just "test-artefacts/headers/golden/binding-specs/rep/record_mismatch_p.yaml"
   where
     auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
     auxTrace traceMsg = do
@@ -296,9 +308,9 @@ test_rep_mismatch_record =
 
 test_rep_mismatch_newtype :: TestCase
 test_rep_mismatch_newtype =
-    testTraceSimple "binding-specs/rep/newtype_mismatch/newtype_mismatch" auxTrace
+    testTraceSimple "binding-specs/rep/newtype_mismatch" auxTrace
       & #specPrescriptive .~
-          Just "test-artefacts/headers/golden/binding-specs/rep/newtype_mismatch/newtype_mismatch_p.yaml"
+          Just "test-artefacts/headers/golden/binding-specs/rep/newtype_mismatch_p.yaml"
   where
     auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
     auxTrace traceMsg = do
@@ -311,9 +323,9 @@ test_rep_mismatch_newtype =
 
 test_rep_mismatch_typealias :: TestCase
 test_rep_mismatch_typealias =
-    testTraceSimple "binding-specs/rep/typealias_mismatch/typealias_mismatch" auxTrace
+    testTraceSimple "binding-specs/rep/typealias_mismatch" auxTrace
       & #specPrescriptive .~
-          Just "test-artefacts/headers/golden/binding-specs/rep/typealias_mismatch/typealias_mismatch_p.yaml"
+          Just "test-artefacts/headers/golden/binding-specs/rep/typealias_mismatch_p.yaml"
   where
     auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
     auxTrace traceMsg = do
@@ -326,9 +338,9 @@ test_rep_mismatch_typealias =
 
 test_rep_struct_fields_mismatch :: TestCase
 test_rep_struct_fields_mismatch =
-    testTraceSimple "binding-specs/rep/struct_fields_mismatch/struct_fields_mismatch" auxTrace
+    testTraceSimple "binding-specs/rep/struct_fields_mismatch" auxTrace
       & #specPrescriptive .~
-          Just "test-artefacts/headers/golden/binding-specs/rep/struct_fields_mismatch/struct_fields_mismatch_p.yaml"
+          Just "test-artefacts/headers/golden/binding-specs/rep/struct_fields_mismatch_p.yaml"
   where
     auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
     auxTrace traceMsg = do
@@ -341,9 +353,9 @@ test_rep_struct_fields_mismatch =
 
 test_rep_struct_fields_mismatch_flam :: TestCase
 test_rep_struct_fields_mismatch_flam =
-    testTraceSimple "binding-specs/rep/struct_fields_mismatch_flam/struct_fields_mismatch_flam" auxTrace
+    testTraceSimple "binding-specs/rep/struct_fields_mismatch_flam" auxTrace
       & #specPrescriptive .~
-          Just "test-artefacts/headers/golden/binding-specs/rep/struct_fields_mismatch_flam/struct_fields_mismatch_flam_p.yaml"
+          Just "test-artefacts/headers/golden/binding-specs/rep/struct_fields_mismatch_flam_p.yaml"
   where
     auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
     auxTrace traceMsg = do
@@ -356,9 +368,9 @@ test_rep_struct_fields_mismatch_flam =
 
 test_rep_union_fields_mismatch :: TestCase
 test_rep_union_fields_mismatch =
-    testTraceSimple "binding-specs/rep/union_fields_mismatch/union_fields_mismatch" auxTrace
+    testTraceSimple "binding-specs/rep/union_fields_mismatch" auxTrace
       & #specPrescriptive .~
-          Just "test-artefacts/headers/golden/binding-specs/rep/union_fields_mismatch/union_fields_mismatch_p.yaml"
+          Just "test-artefacts/headers/golden/binding-specs/rep/union_fields_mismatch_p.yaml"
   where
     auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
     auxTrace traceMsg = do
@@ -375,9 +387,9 @@ test_rep_union_fields_mismatch =
 
 test_rep_not_impl_typealias :: TestCase
 test_rep_not_impl_typealias =
-    testTraceSimple "binding-specs/rep/typealias_not_impl/typealias_not_impl" auxTrace
+    testTraceSimple "binding-specs/rep/typealias_not_impl" auxTrace
       & #specPrescriptive .~
-          Just "test-artefacts/headers/golden/binding-specs/rep/typealias_not_impl/typealias_not_impl_p.yaml"
+          Just "test-artefacts/headers/golden/binding-specs/rep/typealias_not_impl_p.yaml"
   where
     auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
     auxTrace traceMsg = do
