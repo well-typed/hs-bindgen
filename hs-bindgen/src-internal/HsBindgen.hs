@@ -81,8 +81,9 @@ import HsBindgen.Library.Runner (GeneratedFile (..), LibraryResult (..),
                                  resultFiles, runLibrary)
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
-import HsBindgen.Output (BindingOutput (..), OutputFile (..), OutputOrigin (..),
-                         OutputRoot (..), PlanError)
+import HsBindgen.Output (BindingOutput (..), FileLocation (..), OutputFile (..),
+                         OutputOrigin (..), OutputRoot (..), PlanError,
+                         RelativeToOutputDir (..))
 import HsBindgen.TraceMsg
 import HsBindgen.Util.Tracer
 
