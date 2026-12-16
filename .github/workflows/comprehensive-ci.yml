@@ -54,19 +54,20 @@ jobs:
         # TODO <https://github.com/well-typed/hs-bindgen/issues/2373>: use
         # ubuntu-latest (i.e., ubuntu-26.04).
         ubuntu='ubuntu-24.04'
+        macos='macos-15'
         if [ "$SUBSET" = true ]; then
           # Combinations the default CI tests on pull requests, so that the
           # restored toolchain caches hit.
           unix=$(jq -nc --arg ubuntu "$ubuntu" \
-            '{include: [{runner: ($ubuntu, "macos-latest"), ghc: "9.4.8", llvm: "14"}]}')
+            '{include: [{runner: ($ubuntu, $macos), ghc: "9.4.8", llvm: "14"}]}')
           windows='{"ghc": ["9.4.8"]}'
         else
           ghc='["9.4.8", "9.6.7", "9.8.4", "9.10.3", "9.12.4", "9.14.1"]'
           llvm='["14", "16", "18", "20", "21", "22", "23"]'
           # LLVM 21 is not available on macOS ARM64.
           unix=$(jq -nc --arg ubuntu "$ubuntu" --argjson ghc "$ghc" --argjson llvm "$llvm" \
-            '{runner: [$ubuntu, "macos-latest"], ghc: $ghc, llvm: $llvm,
-              exclude: [{runner: "macos-latest", llvm: "21"}]}')
+            '{runner: [$ubuntu, $macos], ghc: $ghc, llvm: $llvm,
+              exclude: [{runner: $macos, llvm: "21"}]}')
           # On Windows, LLVM is bundled with GHC: no LLVM dimension.
           windows=$(jq -nc --argjson ghc "$ghc" '{ghc: $ghc}')
         fi

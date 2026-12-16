@@ -34,6 +34,8 @@ env:
   # ubuntu-latest (i.e., ubuntu-26.04).
   ubuntu_version: "ubuntu-24.04"
 
+  macos_version: "macos-15"
+
 jobs:
   setup-matrix:
     name: "Examples: Setup matrix"
@@ -75,8 +77,8 @@ jobs:
           # macOS uses LLVM 14, matching the haskell.yml convention.
           # Windows uses the LLVM bundled with GHC, so llvm-version is unused
           # on that runner (but kept in the matrix for cache-key uniqueness).
-          echo '{"runner": "macos-latest"  , "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "14"     , "example": "feature-tests"},'
-          echo '{"runner": "windows-latest", "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "bundled", "example": "feature-tests"},'
+          echo '{"runner": "${{ env.macos_version }}", "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "14"     , "example": "feature-tests"},'
+          echo '{"runner": "windows-latest"          , "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "bundled", "example": "feature-tests"},'
           echo EOF
         } >> "$GITHUB_ENV"
 
@@ -94,8 +96,8 @@ jobs:
           # macOS uses LLVM 14, matching the haskell.yml convention.
           # Windows uses the LLVM bundled with GHC, so llvm-version is unused
           # on that runner (but kept in the matrix for cache-key uniqueness).
-          echo '{"runner": "macos-latest"  , "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "14"     , "example": "feature-tests"},'
-          echo '{"runner": "windows-latest", "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "bundled", "example": "feature-tests"},'
+          echo '{"runner": "${{ env.macos_version }}", "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "14"     , "example": "feature-tests"},'
+          echo '{"runner": "windows-latest"          , "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "bundled", "example": "feature-tests"},'
           # then the remaining ones, which we only run for the comprehensive check (ordered alphabetically)
           echo '{"runner": "${{ env.ubuntu_version }}", "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "15", "example": "botan"},'
           echo '{"runner": "${{ env.ubuntu_version }}", "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "15", "example": "c-minisat"},'
