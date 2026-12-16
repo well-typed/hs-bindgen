@@ -1,0 +1,46 @@
+-- addDependentFile musl-include/x86_64/bits/alltypes.h
+-- addDependentFile musl-include/x86_64/bits/stdint.h
+-- addDependentFile musl-include/x86_64/stdint.h
+-- addDependentFile test-artefacts/headers/golden/binding-specs/rep/union_fields_mismatch/union_fields_mismatch.h
+{-| __C declaration:__ @union addr@
+
+    __defined at:__ @binding-specs\/rep\/union_fields_mismatch\/union_fields_mismatch.h 3:7@
+
+    __exported by:__ @binding-specs\/rep\/union_fields_mismatch\/union_fields_mismatch.h@
+-}
+newtype Addr
+    = Addr {unwrapAddr :: ByteArray}
+    deriving stock Generic
+deriving via (SizedByteArray 8 8) instance StaticSize Addr
+deriving via (SizedByteArray 8 8) instance ReadRaw Addr
+deriving via (SizedByteArray 8 8) instance WriteRaw Addr
+deriving via (EquivStorable Addr) instance Storable Addr
+deriving via (SizedByteArray 8 8) instance IsUnion Addr
+instance (~) ty HsBindgen.Runtime.LibC.Word64 =>
+         HasField "addr_as_int" Addr ty
+    where getField = getUnionPayload
+instance (~) ty HsBindgen.Runtime.LibC.Word64 =>
+         HasField "addr_as_int" Addr ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"addr_as_int" x_0)
+instance (~) ty HsBindgen.Runtime.LibC.Word64 =>
+         HasField "addr_as_int" (Ptr Addr) (Ptr ty)
+    where getField = fromPtr (Proxy @"addr_as_int")
+instance HasCField Addr "addr_as_int"
+    where type CFieldType Addr
+                          "addr_as_int" = HsBindgen.Runtime.LibC.Word64
+          offset# = \_ -> \_ -> 0
+instance (~) ty (ConstantArray 8 HsBindgen.Runtime.LibC.Word8) =>
+         HasField "addr_as_bytes" Addr ty
+    where getField = getUnionPayload
+instance (~) ty (ConstantArray 8 HsBindgen.Runtime.LibC.Word8) =>
+         HasField "addr_as_bytes" Addr ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"addr_as_bytes" x_0)
+instance (~) ty (ConstantArray 8 HsBindgen.Runtime.LibC.Word8) =>
+         HasField "addr_as_bytes" (Ptr Addr) (Ptr ty)
+    where getField = fromPtr (Proxy @"addr_as_bytes")
+instance HasCField Addr "addr_as_bytes"
+    where type CFieldType Addr "addr_as_bytes" = ConstantArray 8
+                                                               HsBindgen.Runtime.LibC.Word8
+          offset# = \_ -> \_ -> 0
