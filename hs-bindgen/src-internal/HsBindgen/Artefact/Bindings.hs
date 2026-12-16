@@ -9,7 +9,6 @@ module HsBindgen.Artefact.Bindings (
 import Data.ByteString (ByteString)
 import Data.List.NonEmpty qualified as NonEmpty
 import Data.Map.Strict qualified as Map
-import Data.Set qualified as Set
 
 import HsBindgen.Artefact
 import HsBindgen.ArtefactM
@@ -28,10 +27,10 @@ import HsBindgen.BindingSpec.Gen (genBindingSpec)
 import HsBindgen.Config.Internal
 import HsBindgen.DryRun
 import HsBindgen.Frontend (ParseInfo (..))
-import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.ProcessIncludes (GetMainHeaders)
 import HsBindgen.Imports
+import HsBindgen.IR.C qualified as C
 
 -- | Template Haskell consumes the simplified declarations directly.
 getFinalDecls :: Artefact Single l (ByCategory_ ([CWrapper], [SHs.SDecl]))
@@ -49,39 +48,58 @@ singleBindings = do
 -- | Get bindings (single module).
 getBindings :: ModuleRenderConfig -> Artefact Single l String
 getBindings mrc = do
-    name   <- ModuleBaseName
-    dirs   <- RootDirectives
-    decls  <- getFinalDecls
-    tags   <- getExportTags
-    when (all nullDecls decls) $ EmitTrace $ NoBindingsSingleModule name
-    config <- getConfig
-    let fns = config.frontend.fieldNamingStrategy
-    pure $ render $
-      translateModuleSingle fns mrc dirs name (resolveExports tags) decls
+    void RootDirectives
+    bindings <- singleBindings
+    render <$> combinedModule mrc bindings
 
--- | Get bindings (one module per binding category).
-getBindingsMultiple :: ModuleRenderConfig -> Artefact Single l (ByCategory_ (Maybe String))
+-- | Render each nonempty category of the single unit.
+getBindingsMultiple ::
+     ModuleRenderConfig -> Artefact Single l (ByCategory_ (Maybe String))
 getBindingsMultiple mrc = do
-    name   <- ModuleBaseName
-    dirs   <- RootDirectives
-    decls  <- getFinalDecls
-    tags   <- getExportTags
-    when (all nullDecls decls) $
-      EmitTrace $ NoBindingsMultipleModules name
-    config <- getConfig
-    let fns = config.frontend.fieldNamingStrategy
-    pure $ fmap render <$>
-      translateModuleMultiple
-        fns
-        mrc
-        dirs
-        name
-        Set.empty
-        (resolveExports tags)
-        decls
+    -- Report include notices before Clang setup in single mode.
+    dirs     <- RootDirectives
+    bindings <- singleBindings
+    modules  <- categoryModules mrc dirs RootUnit bindings
+    when (all isNothing modules) $
+      EmitTrace $ NoBindingsMultipleModules bindings.plan.baseModule
+    pure (fmap render <$> modules)
 
-nullDecls :: ([a], [b]) -> Bool
-nullDecls (xs, ys) = null xs && null ys
+-- | Combine a unit's selected binding categories into one module.
+combinedModule ::
+     ModuleRenderConfig
+  -> Bindings l
+  -> Artefact m l HsModule
+combinedModule mrc bindings = do
+    dirs    <- RootDirectives
+    decls   <- Lift $ runCached bindings.finalDecls
+    exports <- unitExports bindings.plan
+    let base = bindings.plan.baseModule
+    when (all nullDecls decls) $ EmitTrace $ NoBindingsSingleModule base
+    config <- getConfig
+    pure $ translateModuleSingle config.frontend.fieldNamingStrategy
+      mrc dirs base exports decls
+  where
+    nullDecls :: ([a], [b]) -> Bool
+    nullDecls (xs, ys) = null xs && null ys
+
+-- | Build one module for each nonempty binding category of a unit.
+categoryModules ::
+     ModuleRenderConfig
+  -> [C.RootDirective C.HashIncludeArg]
+  -> Unit m
+  -> Bindings l
+  -> Artefact m l (ByCategory_ (Maybe HsModule))
+categoryModules mrc dirs unit bindings = do
+    let plan = bindings.plan
+    exports <- unitExports plan
+    decls   <- Lift $ runCached bindings.finalDecls
+    config  <- getConfig
+    let modules = translateModuleMultiple config.frontend.fieldNamingStrategy
+          mrc dirs plan.baseModule plan.sourcePeers exports decls
+    pure $ case unit of
+      VendorUnit -> over (lensForCategory CType)
+                      (fmap (withModuleDoc vendorModuleDoc)) modules
+      _          -> modules
 
 -- | Encode a standalone spec without forcing module rendering.
 getBindingSpec :: BindingSpec.Format -> Artefact Single l ByteString
@@ -116,16 +134,14 @@ encodeSpec format includeDirs plan types = do
       meta.includeGraph db headers
       (Map.toList plan.omitted) (Map.toList plan.squashedIn) types
 
-{-------------------------------------------------------------------------------
-  Export tags
--------------------------------------------------------------------------------}
-
--- | Fetch doxygen data and final C declarations, then precompute export tags.
-getExportTags :: Artefact m l ExportTags
-getExportTags = do
-    doxy   <- DoxygenA
-    declDB <- getDeclDB
-    pure $ computeExportTags doxy $ DeclDB.active DeclDB.AnyOrder declDB
+-- | Compute Doxygen tags from the unit's C declarations. The returned
+-- function takes the Haskell declarations of one module and groups its
+-- exports using those tags.
+unitExports ::
+     BindingPlan l -> Artefact m l ([SHs.SDecl] -> [ExportEntry])
+unitExports plan = do
+    doxy <- DoxygenA
+    pure $ resolveExports $ computeExportTags doxy plan.decls
 
 -- | The Haddock of the vendor module (see "HsBindgen.Frontend.Placement")
 --
