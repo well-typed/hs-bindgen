@@ -34,9 +34,8 @@ data FunPtrInstancesMsg =
     --
     -- The positions in the errors are relative to this function type.
   | FunPtrInstancesPositionErrors FunTypeLocation (NonEmpty FunPositionError)
-    -- | The function type takes an array typedef or an external array type
-    -- as argument, so the instance head would apply the type family @Elem@
-    -- to it, which GHC rejects ('HsBindgen.IR.Hs.nominalHasTypeFamily')
+    -- | The instance head would apply @Elem@ to an array typedef or an
+    -- external array type, which GHC rejects
   | FunPtrInstancesTypeFamily FunTypeLocation
   deriving stock (Show, Generic)
 

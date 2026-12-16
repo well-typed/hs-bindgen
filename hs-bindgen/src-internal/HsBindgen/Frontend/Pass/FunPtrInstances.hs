@@ -256,9 +256,7 @@ isDefinedInCurrentModule db =
 -- | A function type, with the Haskell types of its arguments and result
 --
 -- The arguments are translated in context @FunArg@, the result in context
--- @FunRes@, both with their type families reduced ('Hs.nominal'): the instance
--- head cannot contain type families, and two function types that are
--- nominally equal get one pair of instances.
+-- @FunRes@, both reduced ('Hs.nominal').
 type FunType = FunSig (TranslatedTypeFunArg Select) (TranslatedTypes Select)
 
 translateFunType :: Translation.RefTarget -> C.TypeFunSig Select -> FunType
@@ -387,8 +385,8 @@ data Env l = Env {
 data St = St {
       -- | In reverse order
       instances :: [FunPtrInstance]
-      -- | The instances decided so far, by head and Haskell function type,
-      -- including those refused for their head ('FunPtrInstancesTypeFamily')
+      -- | The instances decided so far, refused ones included, by head and
+      -- Haskell function type
     , seen      :: Set (FunPtrHead, Hs.Nominal)
       -- | Signatures of the Haskell function types classified so far, or
       -- 'Nothing' if they get no instances

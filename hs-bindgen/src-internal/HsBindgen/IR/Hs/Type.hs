@@ -104,31 +104,40 @@ data Type =
   Nominal equality
 -------------------------------------------------------------------------------}
 
--- | A Haskell type up to nominal equality
+-- | A Haskell type up to nominal equality: equality after expanding type
+-- synonyms and reducing type families
 --
--- Two Haskell types are nominally equal if they are equal after expanding type
--- synonyms and reducing type families. GHC compares instance heads this way.
--- The derived 'Eq' of 'Type' compares the syntax instead:
--- @'PtrArrayElem' ('ConstArray' 3 t)@, rendered as
--- @Ptr (Elem (ConstantArray 3 t))@, and @'Ptr' t@ are nominally equal, but not
--- equal.
+-- For example, @Ptr (Elem (ConstantArray 3 t))@ and @Ptr t@ are nominally
+-- equal, because @Elem (ConstantArray 3 t)@ reduces to @t@. The derived 'Eq' of
+-- 'Type' tells them apart:
 --
--- 'nominal' reduces the type family applications it can, and the 'Eq' and 'Ord'
--- instances compare the reduced types. Two types that compare equal are
--- nominally equal; the converse holds as far as the types show:
+-- > PtrArrayElem (ConstArray 3 t) /= Ptr t
+-- > nominal (PtrArrayElem (ConstArray 3 t)) == nominal (Ptr t)
 --
--- * The type family @Elem@ reduces only on an array type. On a reference
---   ('TypRef', 'ExtBinding'), it depends on the @IsArray@ instance of the
---   referenced type, which the reference does not show
---   ('nominalHasTypeFamily').
--- * An external binding ('ExtBinding') may name a type synonym, which we
---   cannot expand.
+-- 'nominal' sees only the 'Type'. A reference in it ('TypRef', 'TypAux',
+-- 'ExtBinding') shows a name, not the definition behind it, so 'nominal'
+-- compares references by name. This is nominal equality as long as no type
+-- appears under two names. A newtype has one name only. So does the only type
+-- synonym we generate, for a struct with a flexible array member
+-- (@type S = WithFlam T S_Aux@): we refer to it by its name, never by its
+-- expansion.
+--
+-- Two types that compare equal are always nominally equal. The converse fails
+-- where a name hides what GHC sees through:
+--
+-- * @Elem@ of a reference ('PtrArrayElem' or 'PtrConstArrayElem' of a 'TypRef'
+--   or an 'ExtBinding') does not reduce ('nominalHasTypeFamily'): it depends
+--   on the @IsArray@ instance of the referenced type. For a 'TypRef', the
+--   referenced declaration defines the instance; for an 'ExtBinding', another
+--   package does.
+-- * An 'ExtBinding' may name a type that has other names: a type synonym, or a
+--   type that several modules export. An 'ExtBinding' of a synonym and the
+--   expansion of the synonym compare unequal, and so do two 'ExtBinding's of
+--   the same type through different modules.
 newtype Nominal = Nominal Type
   deriving newtype (Eq, Ord, Show)
 
--- | Reduce the type family applications that the type shows how to reduce
---
--- Only 'PtrArrayElem' and 'PtrConstArrayElem' contain a type family (@Elem@).
+-- | Reduce @Elem@ ('PtrArrayElem', 'PtrConstArrayElem') of array types
 nominal :: Type -> Nominal
 nominal = Nominal . go
   where
@@ -145,15 +154,11 @@ nominal = Nominal . go
       IncompleteArray a -> ptr a
       arr               -> irreducible arr
 
--- | The type, with its type family applications reduced as far as 'nominal'
--- can
+-- | The reduced type
 nominalType :: Nominal -> Type
 nominalType (Nominal ty) = ty
 
--- | Does the type contain a type family application that 'nominal' cannot
--- reduce?
---
--- GHC rejects such a type in an instance head.
+-- | Does the type still contain a type family application?
 nominalHasTypeFamily :: Nominal -> Bool
 nominalHasTypeFamily (Nominal ty) = go ty
   where

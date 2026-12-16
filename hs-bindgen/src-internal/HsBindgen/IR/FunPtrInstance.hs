@@ -37,8 +37,7 @@ data FunPtrHead =
 
 -- | An argument of the function type
 data FunPtrArg = FunPtrArg {
-      -- | Translated in context @FunArg@, with its type families reduced
-      -- ('Hs.nominal')
+      -- | Translated in context @FunArg@ and reduced ('Hs.nominal')
       hs  :: Hs.Type
     , ffi :: Hs.FFIType
     }
@@ -46,8 +45,7 @@ data FunPtrArg = FunPtrArg {
 
 -- | The result of the function type
 data FunPtrRes = FunPtrRes {
-      -- | Translated in context @FunRes@, with its type families reduced
-      -- ('Hs.nominal')
+      -- | Translated in context @FunRes@ and reduced ('Hs.nominal')
       hs  :: Hs.Type
       -- | Always in 'IO': 'Hs.FFIResIOUnit' or 'Hs.FFIResIO'
     , ffi :: Hs.FFIResType
