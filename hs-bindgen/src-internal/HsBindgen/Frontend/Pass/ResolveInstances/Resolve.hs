@@ -1,10 +1,13 @@
 -- | Instance resolution by intersection
 --
--- The instances of a Haskell type are the candidate instances that every type
--- it contains /by value/ has as well. The walk over the Haskell type stops at
--- pointers, and knows the instances of primitive types, arrays, pointers, byte
--- arrays and external bindings; it looks up the instances of a referenced type
--- ('Hs.TypRef') with the given function.
+-- A Haskell type @T@ has a transitive instance (e.g., @Eq@) only if every type
+-- it is built from has it as well. This only affects dependencies that @T@
+-- needs the shape of ('HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsShape'),
+-- and does not affect dependencies that @T@ needs the name of only
+-- ('HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsNameOnly').
+--
+-- We walk the Haskell type, stop at those 'NeedsNameOnly' dependencies, and
+-- intersect the candidate instances with the instances of each type we meet.
 --
 -- Intended for qualified import.
 --
@@ -43,70 +46,69 @@ getCandidateInsts supInsts = Set.fromList $ catMaybes [
   Resolution
 -------------------------------------------------------------------------------}
 
--- | Restrict the candidate instances to those every type contains by value
+-- | Restrict the candidate instances to those of the given types and the types
+-- they are built from (see the module header)
 --
--- Looks up a referenced type only while some candidate remains.
+-- Looks up every 'NeedsShape' dependency, even after no candidate instance
+-- remains; this is so that lookup failures are always reported.
 getInstances :: forall m.
      Monad m
-  => (Hs.Identifier -> m (Set Inst.TypeClass)) -- ^ Instances of a referenced type
-  -> Set Inst.TypeClass                        -- ^ Candidate instances
-  -> [Hs.Type]                                 -- ^ Types contained by value
+  => (Hs.TypeRef -> m (Set Inst.TypeClass)) -- ^ Instances of a referenced type
+  -> Set Inst.TypeClass                     -- ^ Candidate instances
+  -> [Hs.Type]                              -- ^ Types we need the shape of
   -> m (Set Inst.TypeClass)
 getInstances lookupRef = aux
   where
     aux :: Set Inst.TypeClass -> [Hs.Type] -> m (Set Inst.TypeClass)
     aux acc [] = pure acc
-    aux acc (hsType:hsTypes)
-      | Set.null acc = pure acc
-      | otherwise = case hsType of
-          Hs.PrimType primType ->
-            aux (acc /\ getHsPrimTypeInsts primType) hsTypes
-          Hs.TypRef name -> do
-            instances <- lookupRef name
-            aux (acc /\ instances) hsTypes
-          Hs.ConstArray _n hsType' ->
-            -- TODO: instance resolution for 'IsArray' is currently
-            -- special-cased because for 'IsArray' instances we don't have to
-            -- check all dependencies. See issue #1739.
-            (if Inst.IsArray `Set.member` acc
-              then Set.insert Inst.IsArray
-              else id) <$>
-            -- constrain by ConstantArray item type in next step
-            aux (acc /\ cArrayInsts) (hsType' : hsTypes)
-          Hs.IncompleteArray hsType' ->
-            -- TODO: instance resolution for 'IsArray' is currently
-            -- special-cased because for 'IsArray' instances we don't have to
-            -- check all dependencies. See issue #1739.
-            (if Inst.IsArray `Set.member` acc
-              then Set.insert Inst.IsArray
-              else id) <$>
-            -- constrain by Array item type in next step
-            aux (acc /\ arrayInsts) (hsType' : hsTypes)
-          Hs.PtrArrayElem{} -> aux (acc /\ ptrInsts) hsTypes
-          Hs.PtrConstArrayElem{} -> aux (acc /\ ptrInsts) hsTypes
-          Hs.Ptr{} -> aux (acc /\ ptrInsts) hsTypes
-          Hs.FunPtr{} -> aux (acc /\ ptrInsts) hsTypes
-          Hs.PtrConst{} -> aux (acc /\ ptrInsts) hsTypes
-          Hs.IO t  -> aux (acc /\ ioInsts) (t : hsTypes)
-          Hs.Fun arg res -> aux (acc /\ funInsts) (arg : res : hsTypes)
-          Hs.ExtBinding _ref _cTypeSpec hsTypeSpec ->
-            let acc' = acc /\ hsTypeSpecInsts hsTypeSpec
-            in  aux acc' hsTypes
-          Hs.ByteArray{} ->
-            let acc' = acc /\ Set.fromList [Inst.Eq, Inst.Ord, Inst.Show]
-            in  aux acc' hsTypes
-          Hs.SizedByteArray{} ->
-            let acc' = acc /\ Set.fromList [Inst.Eq, Inst.Show]
-            in  aux acc' hsTypes
-          Hs.Block{} ->
-            aux (blockInsts /\ acc) (hsTypes)
-          Hs.ComplexType primType -> aux (acc /\ getHsPrimTypeInsts primType) hsTypes
-          Hs.StrLit{} -> pure Set.empty
-          -- TODO <https://github.com/well-typed/hs-bindgen/issues/1572>
-          -- Instances for 'WithFlam'.
-          Hs.WithFlam{} -> pure Set.empty
-          Hs.EquivStorable{} -> pure Set.empty
-          Hs.IsStructViaReadRaw{} -> pure Set.empty
+    aux acc (hsType:hsTypes) = case hsType of
+        Hs.PrimType primType ->
+          aux (acc /\ getHsPrimTypeInsts primType) hsTypes
+        Hs.TypRef ref -> do
+          instances <- lookupRef ref
+          aux (acc /\ instances) hsTypes
+        Hs.ConstArray _n hsType' ->
+          -- TODO: instance resolution for 'IsArray' is currently
+          -- special-cased because for 'IsArray' instances we don't have to
+          -- check all dependencies. See issue #1739.
+          (if Inst.IsArray `Set.member` acc
+            then Set.insert Inst.IsArray
+            else id) <$>
+          -- constrain by ConstantArray item type in next step
+          aux (acc /\ cArrayInsts) (hsType' : hsTypes)
+        Hs.IncompleteArray hsType' ->
+          -- TODO: instance resolution for 'IsArray' is currently
+          -- special-cased because for 'IsArray' instances we don't have to
+          -- check all dependencies. See issue #1739.
+          (if Inst.IsArray `Set.member` acc
+            then Set.insert Inst.IsArray
+            else id) <$>
+          -- constrain by Array item type in next step
+          aux (acc /\ arrayInsts) (hsType' : hsTypes)
+        Hs.PtrArrayElem{} -> aux (acc /\ ptrInsts) hsTypes
+        Hs.PtrConstArrayElem{} -> aux (acc /\ ptrInsts) hsTypes
+        Hs.Ptr{} -> aux (acc /\ ptrInsts) hsTypes
+        Hs.FunPtr{} -> aux (acc /\ ptrInsts) hsTypes
+        Hs.PtrConst{} -> aux (acc /\ ptrInsts) hsTypes
+        -- A function type needs the name of its argument and result types only
+        -- ('NeedsNameOnly')
+        Hs.IO{} -> aux (acc /\ ioInsts) hsTypes
+        Hs.Fun{} -> aux (acc /\ funInsts) hsTypes
+        Hs.ExtBinding _ref _cTypeSpec hsTypeSpec ->
+          aux (acc /\ hsTypeSpecInsts hsTypeSpec) hsTypes
+        Hs.ByteArray{} ->
+          aux (acc /\ Set.fromList [Inst.Eq, Inst.Ord, Inst.Show]) hsTypes
+        Hs.SizedByteArray{} ->
+          aux (acc /\ Set.fromList [Inst.Eq, Inst.Show]) hsTypes
+        Hs.Block{} ->
+          aux (blockInsts /\ acc) hsTypes
+        Hs.ComplexType primType -> aux (acc /\ getHsPrimTypeInsts primType) hsTypes
+        Hs.StrLit{} -> aux Set.empty hsTypes
+        -- TODO <https://github.com/well-typed/hs-bindgen/issues/1572>
+        -- Instances for 'WithFlam'.
+        Hs.WithFlam{} -> aux Set.empty hsTypes
+        Hs.EquivStorable{} -> aux Set.empty hsTypes
+        Hs.IsStructViaReadRaw{} -> aux Set.empty hsTypes
 
     (/\) :: Ord a => Set a -> Set a -> Set a
     (/\) = Set.intersection

@@ -823,7 +823,7 @@ resolveExtBinding cDeclId declPaths mMsg = do
         case (cTypeSpec.hsName, mHsTypeSpec) of
           (Just hsName, Just hsTypeSpec) -> do
             let resolved = BindingSpec.ResolvedExtBinding {
-                    cName  = cDeclId
+                    declId = cDeclId
                   , hsName = Hs.ExtRef hsModuleName hsName
                   , cSpec  = cTypeSpec
                   , hsSpec = hsTypeSpec

@@ -240,6 +240,18 @@
 
 [is-2364]: https://github.com/well-typed/hs-bindgen/issues/2364
 
+* A nested function type with an array argument (e.g., the argument of
+  `void a(void (*x)(T y[3]));`) now gets `ToFunPtr` and `FromFunPtr`
+  instances for `Ptr T -> IO ()`. Previously, the instance head applied the
+  type family `Elem`, which GHC rejects. Function types that differ only in
+  the size of an array argument, or in an array argument and the
+  corresponding pointer argument, share one pair of instances. A nested
+  function type with an array typedef argument (e.g., `void (*)(A y)`, with
+  `typedef T A[3];`) does not get these instances, with a warning. See [issue
+  #2365][is-2365].
+
+[is-2365]: https://github.com/well-typed/hs-bindgen/issues/2365
+
 * A nested function type whose only type defined in the module is a squashed
   typedef (e.g., the argument of `void h(void (*x)(T *));`, with
   `typedef struct S T;`) now gets `ToFunPtr` and `FromFunPtr` instances.

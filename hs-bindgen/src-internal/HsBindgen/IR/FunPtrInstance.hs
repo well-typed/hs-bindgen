@@ -8,7 +8,7 @@ module HsBindgen.IR.FunPtrInstance (
   , FunPtrRes(..)
   ) where
 
-import HsBindgen.Frontend.Pass.MangleNames.IsPass (NewtypeNames)
+import HsBindgen.Frontend.Pass.MangleNames.IsPass (NewtypeNames, TypedefNewtype)
 import HsBindgen.IR.FunSig
 import HsBindgen.IR.Hs qualified as Hs
 
@@ -27,15 +27,17 @@ data FunPtrInstance = FunPtrInstance {
 data FunPtrHead =
     -- | The function type itself: @instance ToFunPtr (T -> IO ())@
     HeadFunType
-    -- | The newtype of a typedef of a function type (@typedef void F(T)@), or
-    -- the @_Aux@ newtype of a typedef of a pointer to one
-    -- (@typedef void (*F)(T)@): @instance ToFunPtr F@
-  | HeadNewtype Hs.Identifier NewtypeNames
+    -- | A newtype around the function type: @instance ToFunPtr F@
+    --
+    -- The newtype of a typedef of a function type (@typedef void F(T)@), or
+    -- the auxiliary newtype of a typedef of a pointer to one
+    -- (@typedef void (*F)(T)@).
+  | HeadNewtype TypedefNewtype NewtypeNames
   deriving stock (Show, Eq, Ord)
 
 -- | An argument of the function type
 data FunPtrArg = FunPtrArg {
-      -- | Translated in context @FunArg@
+      -- | Translated in context @FunArg@ and reduced ('Hs.nominal')
       hs  :: Hs.Type
     , ffi :: Hs.FFIType
     }
@@ -43,7 +45,7 @@ data FunPtrArg = FunPtrArg {
 
 -- | The result of the function type
 data FunPtrRes = FunPtrRes {
-      -- | Translated in context @FunRes@
+      -- | Translated in context @FunRes@ and reduced ('Hs.nominal')
       hs  :: Hs.Type
       -- | Always in 'IO': 'Hs.FFIResIOUnit' or 'Hs.FFIResIO'
     , ffi :: Hs.FFIResType

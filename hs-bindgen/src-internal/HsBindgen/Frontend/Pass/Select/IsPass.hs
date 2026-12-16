@@ -67,9 +67,9 @@ instance IsPass Select
 instance PassId Select where
   type Id Select = DeclIdPair
 
-  idNameKind     _ namePair = namePair.cName.name.kind
-  idSourceName   _ namePair = C.declIdSourceName namePair.cName
-  idLocationInfo _ namePair = C.declIdLocationInfo namePair.cName
+  idNameKind     _ namePair = namePair.declId.name.kind
+  idSourceName   _ namePair = C.declIdSourceName namePair.declId
+  idLocationInfo _ namePair = C.declIdLocationInfo namePair.declId
 
 instance PassScopedName Select where
   type ScopedName Select = ScopedNamePair
@@ -93,7 +93,7 @@ instance PassMacro Select where
 instance PassExtBinding Select where
   type ExtBinding Select = BindingSpec.ResolvedExtBinding
 
-  extBindingDeclId _ = (.cName)
+  extBindingDeclId _ = (.declId)
 
 instance PassCommentDecl Select where
   type CommentDecl Select = Maybe (C.Comment Select)

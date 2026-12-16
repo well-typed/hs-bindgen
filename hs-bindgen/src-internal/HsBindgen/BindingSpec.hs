@@ -102,7 +102,7 @@ type PrescriptiveBindingSpec = BindingSpec
 -- | Resolved external binding
 data ResolvedExtBinding = ResolvedExtBinding{
       -- | C declaration for which we are using this binding
-      cName :: C.DeclId
+      declId :: C.DeclId
 
       -- | The Haskell type which will be used
     , hsName :: Hs.ExtRef Hs.NsTypeConstr

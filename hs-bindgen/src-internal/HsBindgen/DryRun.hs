@@ -132,7 +132,7 @@ moduleHeaders includeDirs db name decls = ModuleHeaders{
     -- A declaration, then the typedefs squashed into it
     bound :: C.Decl l Final -> [C.DeclInfo]
     bound decl =
-        decl.info : Map.findWithDefault [] decl.id.cName squashedInto
+        decl.info : Map.findWithDefault [] decl.id.declId squashedInto
 
     squashedInto :: Map C.DeclId [C.DeclInfo]
     squashedInto = Map.fromListWith (flip (++)) [

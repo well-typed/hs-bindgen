@@ -27,10 +27,11 @@ type Classified a = FFIType.M (Either FunPositionError a)
 -- | Classify how a function result is passed from C to Haskell
 classifyResPassingMethod ::
      (Translation.IsPassCompat p, Types p ~ TranslatedTypes p)
-  => C.Type p -- ^ Result type
+  => Translation.RefTarget
+  -> C.Type p -- ^ Result type
   -> Hs.Type  -- ^ Translation of the result type
   -> Classified (ResPassingMethod p)
-classifyResPassingMethod ty hsType
+classifyResPassingMethod refTarget ty hsType
   -- No value to pass
   | C.isVoid ty
   = pure $ Right PassResVoid
@@ -38,7 +39,7 @@ classifyResPassingMethod ty hsType
   -- through a buffer on the Haskell heap
   | isHeapType ty
   = pure $ Right $ PassResNonVoid $ PassSerialized
-      (serializedPointer Translation.FunRes ty)
+      (serializedPointer refTarget Translation.FunRes ty)
       (C.isErasedTypeConstQualified ty)
   -- Other types
   | otherwise
@@ -48,16 +49,17 @@ classifyResPassingMethod ty hsType
 -- | Classify how a function argument is passed from Haskell to C
 classifyArgPassingMethod ::
      (Translation.IsPassCompat p, Types p ~ TranslatedTypes p)
-  => FunPosition
+  => Translation.RefTarget
+  -> FunPosition
   -> C.Type p -- ^ Argument type
   -> Hs.Type  -- ^ Translation of the argument type
   -> Classified (PassingMethod p)
-classifyArgPassingMethod pos ty hsType
+classifyArgPassingMethod refTarget pos ty hsType
   -- Heap types: the Haskell FFI cannot pass them by value, so they cross it
   -- through a buffer on the Haskell heap
   | isHeapType ty
   = pure $ Right $ PassSerialized
-      (serializedPointer Translation.FunArg ty)
+      (serializedPointer refTarget Translation.FunArg ty)
       (C.isErasedTypeConstQualified ty)
   -- Other types
   | otherwise
@@ -73,12 +75,13 @@ isHeapType ty =
 -- | The pointer to a serialised value
 serializedPointer ::
      Translation.IsPassCompat p
-  => Translation.TypeContext
+  => Translation.RefTarget
+  -> Translation.TypeContext
   -> C.Type p
   -> TranslatedTypes p
-serializedPointer ctx ty = Translated{
+serializedPointer refTarget ctx ty = Translated{
       c  = ty'
-    , hs = Translation.inContext ctx ty'
+    , hs = Translation.inContext refTarget ctx ty'
     }
   where
     ty' = C.TypePointers 1 ty

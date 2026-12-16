@@ -7,7 +7,8 @@
 --   newtype of @typedef void (*F)(T)@): the instances are for the newtype; or
 -- * it is nested in a use-site type, and one of its types is defined in this
 --   module, which avoids orphan instances: the instances are for the
---   function type itself.
+--   function type itself, which must not contain a type family that
+--   'Hs.nominal' cannot reduce.
 --
 -- The signature of a function declaration is not a nested function type; the
 -- function types in its arguments and result are.
@@ -32,7 +33,9 @@ import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.FunPtrInstances.IsPass
 import HsBindgen.Frontend.Pass.FunPtrInstances.IsPass.Msg
-import HsBindgen.Frontend.Pass.MangleNames.IsPass (AuxNames (..))
+import HsBindgen.Frontend.Pass.MangleNames.IsPass (AuxNames (..),
+                                                   typedefNewtypeAux,
+                                                   typedefNewtypeOwn)
 import HsBindgen.Frontend.Pass.Select.IsPass
 import HsBindgen.Frontend.Pass.TranslateTypes.Error (FunPositionError)
 import HsBindgen.Frontend.Pass.TranslateTypes.FFIType qualified as FFIType
@@ -52,7 +55,6 @@ import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.IR.Pass
 import HsBindgen.IR.PassingMethod
 import HsBindgen.IR.Translation
-import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Util.Tracer (withCallStack)
 
 {-------------------------------------------------------------------------------
@@ -104,7 +106,7 @@ processDecl sugars db decl = do
     env :: Env l
     env = Env{
         db     = db
-      , loc    = C.declIdLocationInfo decl.id.cName [decl.info.loc]
+      , loc    = C.declIdLocationInfo decl.id.declId [decl.info.loc]
       , sugars = sugars
       }
 
@@ -157,14 +159,11 @@ processImplicitField field =
 processTypedef :: C.Decl l Select -> C.Typedef Select -> M l ()
 processTypedef decl typedef = case typedef.typ of
     C.TypedefFun sig _hs ->
-      processOwn (HeadNewtype decl.id.hsIdent typedef.ann) sig
+      processOwn (HeadNewtype (typedefNewtypeOwn decl.id) typedef.ann) sig
     C.TypedefFunIndirect _indirections sig _insts (auxNames, _auxTypes) ->
-      -- The auxiliary newtype is defined next to the typedef
       processOwn
         (HeadNewtype
-          (Hs.Identifier
-            decl.id.hsIdent.baseModule
-            (Hs.demoteNs auxNames.typeConstr))
+          (typedefNewtypeAux decl.id.hsIdent auxNames)
           auxNames.newtypeNames)
         sig
     -- Function types occur only behind references
@@ -210,21 +209,27 @@ processFunType ::
   -> C.TypeFunSig Select
   -> M l ()
 processFunType hd loc sig = do
-    db <- asks (.db)
-    when (isLocalInstance db hd (C.TypeFun sig)) $ do
+    db        <- asks (.db)
+    refTarget <- askRefTarget
+    let funType :: FunType
+        funType = translateFunType refTarget sig
+
+        key :: Hs.Nominal
+        key = Hs.nominal (funTypeHs funType)
+    seen <- gets (Set.member (hd, key) . (.seen))
+    when (isLocalInstance db hd (C.TypeFun sig) && not seen) $ do
       mSigOk <- classifyCached loc key funType
-      forM_ mSigOk $ \sigOk ->
-        modify $ \st ->
-          if (hd, key) `Set.member` st.seen then st else st{
+      forM_ mSigOk $ \sigOk -> case hd of
+        -- TODO https://github.com/well-typed/hs-bindgen/issues/2365
+        -- Reduce @Elem@ of an array typedef or an external array type.
+        HeadFunType | Hs.nominalHasTypeFamily key -> do
+          addMessage $ FunPtrInstancesTypeFamily loc
+          modify $ \st -> st{seen = Set.insert (hd, key) st.seen}
+        _otherwise ->
+          modify $ \st -> st{
               instances = FunPtrInstance{head = hd, sig = sigOk} : st.instances
             , seen      = Set.insert (hd, key) st.seen
             }
-  where
-    funType :: FunType
-    funType = translateFunType sig
-
-    key :: Hs.Type
-    key = funTypeHs funType
 
 -- | May this module define the instances with this head for the function type?
 --
@@ -241,7 +246,7 @@ isLocalInstance db = \case
 -- After @Select@, the active declarations are the selected ones.
 isDefinedInCurrentModule :: DeclDB l Select -> C.Type Select -> Bool
 isDefinedInCurrentModule db =
-    any (isDefined . (.cName) . fst) . depsOfType
+    any (isDefined . (.declId) . fst) . depsOfType
   where
     isDefined :: C.DeclId -> Bool
     isDefined declId = case DeclDB.lookupUse declId db of
@@ -251,13 +256,16 @@ isDefinedInCurrentModule db =
 -- | A function type, with the Haskell types of its arguments and result
 --
 -- The arguments are translated in context @FunArg@, the result in context
--- @FunRes@.
+-- @FunRes@, both reduced ('Hs.nominal').
 type FunType = FunSig (TranslatedTypeFunArg Select) (TranslatedTypes Select)
 
-translateFunType :: C.TypeFunSig Select -> FunType
-translateFunType = bimap
-    (\arg -> Translated{c = arg, hs = Translation.inContext Translation.FunArg arg})
-    (\res -> Translated{c = res, hs = Translation.inContext Translation.FunRes res})
+translateFunType :: Translation.RefTarget -> C.TypeFunSig Select -> FunType
+translateFunType refTarget = bimap
+    (\arg -> Translated{c = arg, hs = reduce $ Translation.inContext refTarget Translation.FunArg arg})
+    (\res -> Translated{c = res, hs = reduce $ Translation.inContext refTarget Translation.FunRes res})
+  where
+    reduce :: Hs.Type -> Hs.Type
+    reduce = Hs.nominalType . Hs.nominal
 
 -- | The Haskell type of the function type, as in the instance head
 funTypeHs :: FunType -> Hs.Type
@@ -265,10 +273,11 @@ funTypeHs = Translation.funType . bimap (.hs) (.hs)
 
 -- | Classify a function type, reporting why it gets no instances
 --
--- Classifies and reports each distinct Haskell function type once.
+-- Classifies and reports each Haskell function type once, up to nominal
+-- equality.
 classifyCached ::
      FunTypeLocation
-  -> Hs.Type -- ^ The Haskell function type
+  -> Hs.Nominal -- ^ The Haskell function type
   -> FunType
   -> M l (Maybe (FunSig FunPtrArg FunPtrRes))
 classifyCached loc key funType = do
@@ -282,8 +291,9 @@ classifyCached loc key funType = do
 
 classify :: FunTypeLocation -> FunType -> M l (Maybe (FunSig FunPtrArg FunPtrRes))
 classify loc funType = do
-    args <- zipWithM classifyArg [1..] funType.args
-    res  <- classifyRes funType.res
+    refTarget <- askRefTarget
+    args <- zipWithM (classifyArg refTarget) [1..] funType.args
+    res  <- classifyRes refTarget funType.res
     case collectLefts FunSig{args = args, res = res} of
       Left errs -> do
         addMessage $ FunPtrInstancesPositionErrors loc errs
@@ -296,12 +306,14 @@ classify loc funType = do
           pure $ Just sigDirect
   where
     classifyArg ::
-         Int
+         Translation.RefTarget
+      -> Int
       -> TranslatedTypeFunArg Select
       -> M l (Either FunPositionError (Either FunPosition FunPtrArg))
-    classifyArg i arg =
+    classifyArg refTarget i arg =
         fmap direct <$>
-          classified loc pos (classifyArgPassingMethod pos arg.c.typ arg.hs)
+          classified loc pos
+            (classifyArgPassingMethod refTarget pos arg.c.typ arg.hs)
       where
         pos :: FunPosition
         pos = argPosition i
@@ -312,17 +324,23 @@ classify loc funType = do
           PassSerialized{} -> Left pos
 
     classifyRes ::
-         TranslatedTypes Select
+         Translation.RefTarget
+      -> TranslatedTypes Select
       -> M l (Either FunPositionError (Either FunPosition FunPtrRes))
-    classifyRes res =
+    classifyRes refTarget res =
         fmap direct <$>
-          classified loc FunPositionRes (classifyResPassingMethod res.c res.hs)
+          classified loc FunPositionRes
+            (classifyResPassingMethod refTarget res.c res.hs)
       where
         direct :: ResPassingMethod Select -> Either FunPosition FunPtrRes
         direct = \case
           PassResVoid                     -> Right FunPtrRes{hs = res.hs, ffi = Hs.FFIResIOUnit}
           PassResNonVoid (PassDirect t)   -> Right FunPtrRes{hs = res.hs, ffi = Hs.FFIResIO t}
           PassResNonVoid PassSerialized{} -> Left FunPositionRes
+
+-- | The target of a reference (see 'Translation.RefTarget')
+askRefTarget :: M l Translation.RefTarget
+askRefTarget = asks $ \env -> (`DeclDB.refTarget` env.db)
 
 -- | Run a classification, reporting its messages
 classified ::
@@ -367,11 +385,12 @@ data Env l = Env {
 data St = St {
       -- | In reverse order
       instances :: [FunPtrInstance]
-      -- | The instances so far, by head and Haskell function type
-    , seen      :: Set (FunPtrHead, Hs.Type)
+      -- | The instances decided so far, refused ones included, by head and
+      -- Haskell function type
+    , seen      :: Set (FunPtrHead, Hs.Nominal)
       -- | Signatures of the Haskell function types classified so far, or
       -- 'Nothing' if they get no instances
-    , cache     :: Map Hs.Type (Maybe (FunSig FunPtrArg FunPtrRes))
+    , cache     :: Map Hs.Nominal (Maybe (FunSig FunPtrArg FunPtrRes))
       -- | In reverse order
     , messages  :: [AnnMsg FunPtrInstances]
     }

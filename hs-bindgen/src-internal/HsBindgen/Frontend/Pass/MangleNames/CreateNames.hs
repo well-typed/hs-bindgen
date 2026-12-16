@@ -97,7 +97,7 @@ instance PassMacro CreateNames where
 instance PassExtBinding CreateNames where
   type ExtBinding CreateNames = BindingSpec.ResolvedExtBinding
 
-  extBindingDeclId _ = (.cName)
+  extBindingDeclId _ = (.declId)
 
 instance PassCommentDecl CreateNames where
   type CommentDecl CreateNames = Maybe (C.Comment CreateNames)
@@ -477,6 +477,9 @@ createNewtypeNames strategy name = do
       }
 
 -- | Names of the auxiliary newtype of a typedef, given the typedef name
+--
+-- TODO <https://github.com/well-typed/hs-bindgen/issues/1379>
+-- The name of this auxiliary type should be configurable.
 createAuxNames :: FieldNamingStrategy -> Text -> CreateE AuxNames
 createAuxNames strategy name = do
     typeConstr   <- mkName (Proxy @Hs.NsTypeConstr) $ name <> "_Aux"

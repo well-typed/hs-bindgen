@@ -33,6 +33,9 @@ unionDecs sugars decl union spec =
     newtypeIdent :: Hs.Identifier
     newtypeIdent = decl.id.hsIdent
 
+    unionType :: Hs.Type
+    unionType = Hs.TypRef (Hs.TypeRefDecl decl.id)
+
     newtypeDec :: Hs.Newtype
     newtypeDec =
         Hs.newtypeDec sugars newtypeName newtypeConstr newtypeField Hs.NoOverride
@@ -95,7 +98,7 @@ unionDecs sugars decl union spec =
               , comment  = Nothing
               }
           , Hs.DeclDeriveInstance Hs.DeriveInstance{
-                strategy = Hs.DeriveVia (Hs.EquivStorable (Hs.TypRef newtypeIdent))
+                strategy = Hs.DeriveVia (Hs.EquivStorable unionType)
               , clss     = Inst.Storable
               , name     = nt.name
               , comment  = Nothing
@@ -110,11 +113,11 @@ unionDecs sugars decl union spec =
 
         fieldDecls :: [Hs.Decl l]
         fieldDecls = flip concatMap (flattenFields union.fields) $ \field -> concat [
-            hasFieldDecs       newtypeIdent decl.info nt field
-          , hasFieldCompatDecs newtypeIdent decl.info nt field
-          , hasFieldPtrDecs    newtypeIdent           nt field
-          , hasCFieldDecs      newtypeIdent           nt field
-          , hasCBitfieldDecs   newtypeIdent           nt field
+            hasFieldDecs       unionType decl.info nt field
+          , hasFieldCompatDecs unionType decl.info nt field
+          , hasFieldPtrDecs    unionType           nt field
+          , hasCFieldDecs      unionType           nt field
+          , hasCBitfieldDecs   unionType           nt field
           ]
 
         isUnionDecl :: [Hs.Decl l]
@@ -134,12 +137,12 @@ unionDecs sugars decl union spec =
 
 -- | Class instances for 'GHC.Records.HasField'
 hasFieldDecs ::
-     Hs.Identifier
+     Hs.Type
   -> C.DeclInfo
   -> Hs.Newtype
   -> Field
   -> [Hs.Decl l]
-hasFieldDecs newtypeIdent info union field =
+hasFieldDecs parentType info union field =
     [ Hs.DeclDefineInstance $
         Hs.DefineInstance {
             comment = fieldComment
@@ -152,9 +155,6 @@ hasFieldDecs newtypeIdent info union field =
 
     fieldComment :: Maybe HsDoc.Comment
     fieldComment = mkHaddocksFieldInfo info (getFieldInfo field)
-
-    parentType :: Hs.Type
-    parentType = Hs.TypRef newtypeIdent
 
     fieldName :: Hs.Name Hs.NsVar
     fieldName = Hs.assertNs (Proxy @Hs.NsVar) (getFieldInfo field).name.hsName
@@ -200,12 +200,12 @@ hasFieldDecs newtypeIdent info union field =
 
 -- | Class instances for 'GHC.Records.Compat.HasField'
 hasFieldCompatDecs ::
-     Hs.Identifier
+     Hs.Type
   -> C.DeclInfo
   -> Hs.Newtype
   -> Field
   -> [Hs.Decl l]
-hasFieldCompatDecs newtypeIdent info union field =
+hasFieldCompatDecs parentType info union field =
    [ Hs.DeclDefineInstance $
         Hs.DefineInstance {
             comment = fieldComment
@@ -218,9 +218,6 @@ hasFieldCompatDecs newtypeIdent info union field =
 
     fieldComment :: Maybe HsDoc.Comment
     fieldComment = mkHaddocksFieldInfo info (getFieldInfo field)
-
-    parentType :: Hs.Type
-    parentType = Hs.TypRef newtypeIdent
 
     fieldName :: Hs.Name Hs.NsVar
     fieldName = Hs.assertNs (Proxy @Hs.NsVar) (getFieldInfo field).name.hsName
@@ -265,8 +262,8 @@ hasFieldCompatDecs newtypeIdent info union field =
         }
 
 -- | Class instances for 'GHC.Records.HasField' for the pointer manipulation API
-hasFieldPtrDecs :: Hs.Identifier -> Hs.Newtype -> Field -> [Hs.Decl l]
-hasFieldPtrDecs newtypeIdent union field =
+hasFieldPtrDecs :: Hs.Type -> Hs.Newtype -> Field -> [Hs.Decl l]
+hasFieldPtrDecs parentType union field =
     [ Hs.DeclDefineInstance $
         Hs.DefineInstance {
             comment      = Nothing
@@ -275,9 +272,6 @@ hasFieldPtrDecs newtypeIdent union field =
     | Inst.HasFieldPtr `elem` union.instances
     ]
   where
-    parentType :: Hs.Type
-    parentType = Hs.TypRef newtypeIdent
-
     fieldName :: Hs.Name Hs.NsVar
     fieldName = Hs.assertNs (Proxy @Hs.NsVar) (getFieldInfo field).name.hsName
 
@@ -296,8 +290,8 @@ hasFieldPtrDecs newtypeIdent union field =
         }
 
 -- | Class instances for 'HsBindgen.Runtime.HasCField.HasCField'
-hasCFieldDecs :: Hs.Identifier -> Hs.Newtype -> Field -> [Hs.Decl l]
-hasCFieldDecs newtypeIdent union field = case getFieldWidth field of
+hasCFieldDecs :: Hs.Type -> Hs.Newtype -> Field -> [Hs.Decl l]
+hasCFieldDecs parentType union field = case getFieldWidth field of
     Just _w -> []
     Nothing ->
       [ Hs.DeclDefineInstance $
@@ -308,9 +302,6 @@ hasCFieldDecs newtypeIdent union field = case getFieldWidth field of
       | Inst.HasCField `elem` union.instances
       ]
   where
-    parentType :: Hs.Type
-    parentType = Hs.TypRef newtypeIdent
-
     fieldName :: Hs.Name Hs.NsVar
     fieldName = Hs.assertNs (Proxy @Hs.NsVar) (getFieldInfo field).name.hsName
 
@@ -326,8 +317,8 @@ hasCFieldDecs newtypeIdent union field = case getFieldWidth field of
         }
 
 -- | Class instances for 'HsBindgen.Runtime.HasCBitfield.HasCBitfield'
-hasCBitfieldDecs :: Hs.Identifier -> Hs.Newtype -> Field -> [Hs.Decl l]
-hasCBitfieldDecs newtypeIdent union field = case getFieldWidth field of
+hasCBitfieldDecs :: Hs.Type -> Hs.Newtype -> Field -> [Hs.Decl l]
+hasCBitfieldDecs parentType union field = case getFieldWidth field of
     Nothing -> []
     Just w ->
       [ Hs.DeclDefineInstance $
@@ -338,9 +329,6 @@ hasCBitfieldDecs newtypeIdent union field = case getFieldWidth field of
       | Inst.HasCBitfield `elem` union.instances
       ]
   where
-    parentType :: Hs.Type
-    parentType = Hs.TypRef newtypeIdent
-
     fieldName :: Hs.Name Hs.NsVar
     fieldName = Hs.assertNs (Proxy @Hs.NsVar) (getFieldInfo field).name.hsName
 

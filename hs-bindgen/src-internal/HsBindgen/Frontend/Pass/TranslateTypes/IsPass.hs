@@ -68,9 +68,9 @@ data AuxTypes = AuxTypes {
 instance PassId TranslateTypes where
   type Id TranslateTypes = DeclIdPair
 
-  idNameKind     _ namePair = namePair.cName.name.kind
-  idSourceName   _ namePair = C.declIdSourceName namePair.cName
-  idLocationInfo _ namePair = C.declIdLocationInfo namePair.cName
+  idNameKind     _ namePair = namePair.declId.name.kind
+  idSourceName   _ namePair = C.declIdSourceName namePair.declId
+  idLocationInfo _ namePair = C.declIdLocationInfo namePair.declId
 
 instance PassScopedName TranslateTypes where
   type ScopedName TranslateTypes = ScopedNamePair
@@ -94,7 +94,7 @@ instance PassMacro TranslateTypes where
 instance PassExtBinding TranslateTypes where
   type ExtBinding TranslateTypes = BindingSpec.ResolvedExtBinding
 
-  extBindingDeclId _ = (.cName)
+  extBindingDeclId _ = (.declId)
 
 instance PassCommentDecl TranslateTypes where
   type CommentDecl TranslateTypes = Maybe (C.Comment TranslateTypes)

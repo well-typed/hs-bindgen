@@ -100,6 +100,7 @@ import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
 import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.Final (Final)
+import HsBindgen.Frontend.Pass.MangleNames.IsPass (TypedefNewtype (..))
 import HsBindgen.Frontend.Predicate (findLibraryDir)
 import HsBindgen.Frontend.TranslationUnit qualified as C
 import HsBindgen.IR.C qualified as C
@@ -391,7 +392,7 @@ planLibrary config placement tu insts = do
     let sourcePeers :: Map BaseModuleName (Set BaseModuleName)
         sourcePeers = findSourcePeers tu.db
                     [ ( unitBaseModule placement.vendorBaseModule
-                          (unitOf placement decl.id.cName)
+                          (unitOf placement decl.id.declId)
                       , decl
                       )
                     | decl <- activeDecls
@@ -401,7 +402,7 @@ planLibrary config placement tu insts = do
     -- without the units that write no file
     let declsByUnit :: Map Unit [C.Decl l Final]
         declsByUnit = Map.map reverse $ Map.fromListWith (++)
-                    [ (unitOf placement decl.id.cName, [decl])
+                    [ (unitOf placement decl.id.declId, [decl])
                     | decl <- activeDecls
                     ]
 
@@ -454,14 +455,14 @@ planLibrary config placement tu insts = do
             unitInstances :: [FunPtrInstance]
             unitInstances = [
                 inst
-              | inst@FunPtrInstance{head = HeadNewtype ident _} <- insts
-              , ident.baseModule == base
+              | inst@FunPtrInstance{head = HeadNewtype nt _} <- insts
+              , (Hs.typeRefIdent nt.ref).baseModule == base
               ]
 
             squashedIn :: Map C.DeclId (RealPath, Hs.Name Hs.NsTypeConstr)
             squashedIn =
               DeclDB.getSquashed tu.db $
-                Set.fromList (map (.id.cName) unitDecls)
+                Set.fromList (map (.id.declId) unitDecls)
 
             unitOmitted :: Map C.DeclId RealPath
             unitOmitted = case unit of
@@ -575,7 +576,7 @@ findSourcePeers db decls = Map.fromList
     -- module of its unit
     ctypesBaseOf :: Map C.DeclId BaseModuleName
     ctypesBaseOf = Map.fromList [
-        (decl.id.cName, base)
+        (decl.id.declId, base)
       | (base, decl) <- decls
       , CType `Set.member` declCategories decl
       ]

@@ -45,9 +45,9 @@ instance IsPass ResolveInstances
 instance PassId ResolveInstances where
   type Id ResolveInstances = DeclIdPair
 
-  idNameKind     _ namePair = namePair.cName.name.kind
-  idSourceName   _ namePair = C.declIdSourceName namePair.cName
-  idLocationInfo _ namePair = C.declIdLocationInfo namePair.cName
+  idNameKind     _ namePair = namePair.declId.name.kind
+  idSourceName   _ namePair = C.declIdSourceName namePair.declId
+  idLocationInfo _ namePair = C.declIdLocationInfo namePair.declId
 
 instance PassScopedName ResolveInstances where
   type ScopedName ResolveInstances = ScopedNamePair
@@ -71,7 +71,7 @@ instance PassMacro ResolveInstances where
 instance PassExtBinding ResolveInstances where
   type ExtBinding ResolveInstances = BindingSpec.ResolvedExtBinding
 
-  extBindingDeclId _ = (.cName)
+  extBindingDeclId _ = (.declId)
 
 instance PassCommentDecl ResolveInstances where
   type CommentDecl ResolveInstances = Maybe (C.Comment ResolveInstances)

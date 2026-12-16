@@ -135,7 +135,7 @@ computeExportTags doxy decls =
     -- as 'Derived' by lookup miss in 'resolveExports').
     declTag :: C.Decl l Final -> Maybe ExportGroupTag
     declTag decl =
-      case groupPath decl.id.cName.name.text of
+      case groupPath decl.id.declId.name.text of
         Just path -> Just (Grouped path)
         Nothing
           | null decl.enclosing -> Just Ungrouped

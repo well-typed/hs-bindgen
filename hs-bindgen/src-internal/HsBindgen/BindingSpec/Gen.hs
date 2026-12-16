@@ -170,7 +170,7 @@ genBindingSpec' hsModuleName getMainHeaders omitTypes squashedTypes =
           spec
             & #cTypes %~
                 Map.insertWith (++)
-                  originDecl.id.cName
+                  originDecl.id.declId
                   [(getMainHeaders' path, Require cTypeSpec)]
             & #hsTypes %~
                 Map.insert hsName hsTypeSpec

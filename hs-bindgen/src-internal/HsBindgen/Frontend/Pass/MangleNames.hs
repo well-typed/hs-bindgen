@@ -186,11 +186,11 @@ mangleResults ::
    -> Map C.DeclId (DeclDB.PassResult l MangleNames)
 mangleResults decls squashes failures =
     Map.fromListWithKey duplicate $ concat [
-      [ (decl.id.cName, DeclDB.Advanced decl)
+      [ (decl.id.declId, DeclDB.Advanced decl)
       | decl <- decls
       ]
-    , [ (cName, DeclDB.Squash DeclDB.SquashTarget{c = s.targetId, hs = hsName})
-      | (cName, hsName, s) <- squashes
+    , [ (declId, DeclDB.Squash DeclDB.SquashTarget{c = s.targetId, hs = hsName})
+      | (declId, hsName, s) <- squashes
       ]
       -- A declaration may fail more than once, e.g. in several clashes; the
       -- last failure is its reason. The failures of one declaration are in an

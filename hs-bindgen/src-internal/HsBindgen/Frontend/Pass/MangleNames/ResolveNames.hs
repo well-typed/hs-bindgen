@@ -92,7 +92,7 @@ resolveDecl decl =
       pure C.Decl{
           info      = decl.info
         , id        = DeclIdPair{
-              cName   = decl.id
+              declId  = decl.id
             , hsIdent = hsIdent
             }
         , comment   = comment'
@@ -301,7 +301,7 @@ resolveIndirectField ownerId anonRef field = do
     anonDeclId :: C.DeclId
     anonDeclId = case anonRef of
         C.AnonRef (RefLocal declId) -> declId
-        C.AnonRef (RefExt ext)      -> ext.cName
+        C.AnonRef (RefExt ext)      -> ext.declId
 
 instance Resolve C.Enum where
   resolve ownerId enum = do

@@ -583,7 +583,7 @@ getSquashedTypes :: Artefact l [(C.DeclId, (RealPath, Hs.Name Hs.NsTypeConstr))]
 getSquashedTypes = do
   declDB <- getDeclDB
   let translatedDeclIds =
-        Set.fromList $ map (.id.cName) $ DeclDB.active DeclDB.AnyOrder declDB
+        Set.fromList $ map (.id.declId) $ DeclDB.active DeclDB.AnyOrder declDB
   pure $ Map.toList $ DeclDB.getSquashed declDB translatedDeclIds
 
 getDependencies :: Artefact l [RealPath]

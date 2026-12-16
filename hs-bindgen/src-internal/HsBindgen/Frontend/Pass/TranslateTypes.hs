@@ -7,12 +7,13 @@ import Control.Monad.Reader (MonadReader, ReaderT (..), asks, withReaderT)
 import Control.Monad.State (MonadState, State, gets, modify, runState)
 import Control.Monad.Writer.Strict (runWriter)
 import Data.Functor ((<&>))
-import Data.Map.Strict qualified as Map
 
 import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.DelayedMsg
-import HsBindgen.Frontend.Pass.MangleNames.IsPass (AuxNames (..), MangleNames)
+import HsBindgen.Frontend.Pass.MangleNames.IsPass (MangleNames,
+                                                   TypedefNewtype (..),
+                                                   typedefNewtypeAux)
 import HsBindgen.Frontend.Pass.TranslateTypes.Error
 import HsBindgen.Frontend.Pass.TranslateTypes.FFIType qualified as FFIType
 import HsBindgen.Frontend.Pass.TranslateTypes.IsPass
@@ -33,7 +34,6 @@ import HsBindgen.IR.FunSig
 import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.IR.Pass
 import HsBindgen.IR.Translation
-import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
 
@@ -64,7 +64,10 @@ translateTypes macroLang unit = (unit{C.db = db'}, st.sugars)
     -- Trivial tie breaker
     tieBreaker = const (0 :: Int)
 
-    globalEnv = GlobalEnv { macroLang = macroLang }
+    globalEnv = GlobalEnv {
+        macroLang = macroLang
+      , refTarget = (`DeclDB.refTarget` unit.db)
+      }
 
 {-------------------------------------------------------------------------------
   Decls
@@ -130,21 +133,24 @@ processField = \case
     C.FieldImplicit field -> C.FieldImplicit <$> processImplicitField field
 
 processRegularField :: C.RegularField MangleNames -> DM l (C.RegularField TranslateTypes)
-processRegularField field = pure C.RegularField{
-      info      = coercePass field.info
-    , typ       = processType Translation.Top field.typ
-    , offset    = field.offset
-    , width     = field.width
-    , instances = InstancesNotResolved
-    , ann       = field.ann
-    }
+processRegularField field = do
+    typ' <- processType Translation.Top field.typ
+    pure C.RegularField{
+        info      = coercePass field.info
+      , typ       = typ'
+      , offset    = field.offset
+      , width     = field.width
+      , instances = InstancesNotResolved
+      , ann       = field.ann
+      }
 
 processImplicitField :: C.ImplicitField MangleNames -> DM l (C.ImplicitField TranslateTypes)
 processImplicitField field = do
+    typRef'   <- processType Translation.Top field.typRef
     indirect' <- mapM processIndirectField field.indirect
     pure C.ImplicitField{
         info      = coercePass field.info
-      , typRef    = processType Translation.Top field.typRef
+      , typRef    = typRef'
       , offset    = field.offset
       , indirect  = indirect'
       , instances = InstancesNotResolved
@@ -152,21 +158,23 @@ processImplicitField field = do
       }
 
 processIndirectField :: C.IndirectField MangleNames -> DM l (C.IndirectField TranslateTypes)
-processIndirectField field = pure C.IndirectField{
-      info      = coercePass field.info
-    , typ       = processType Translation.Top field.typ
-    , offset    = field.offset
-    , width     = field.width
-    , path      = map (processType Translation.Top) field.path
-    , instances = InstancesNotResolved
-    , ann       = coercePassAnn (Proxy @'("IndirectField", MangleNames, TranslateTypes)) field.ann
-    }
+processIndirectField field = do
+    typ'  <- processType Translation.Top field.typ
+    path' <- mapM (processType Translation.Top) field.path
+    pure C.IndirectField{
+        info      = coercePass field.info
+      , typ       = typ'
+      , offset    = field.offset
+      , width     = field.width
+      , path      = path'
+      , instances = InstancesNotResolved
+      , ann       = coercePassAnn (Proxy @'("IndirectField", MangleNames, TranslateTypes)) field.ann
+      }
 
 processTypedef :: C.Typedef MangleNames -> DM l (C.Typedef TranslateTypes)
 processTypedef typedef = do
-    -- The auxiliary newtype is defined next to the typedef
-    baseModule <- asks (.declIdPair.hsIdent.baseModule)
-    let (typ', hs) = translate baseModule
+    typedefIdent <- asks (.declIdPair.hsIdent)
+    (typ', hs) <- translate typedefIdent
     registerSugarInfoM $ Sugar hs
     pure C.Typedef{
         typ = typ'
@@ -176,32 +184,32 @@ processTypedef typedef = do
   where
     -- | The type of the typedef, and the type the newtype wraps
     translate ::
-         Hs.BaseModuleName
-      -> (C.TypedefType TranslateTypes, Hs.Type)
-    translate baseModule = case typedef.typ of
-      C.TypedefFun sig NoAnn ->
-        let hsFun = Translation.topLevel (C.TypeFun sig)
-        in  (C.TypedefFun (C.coerceTypeFunSig sig) hsFun, hsFun)
-      C.TypedefFunIndirect indirections sig InstancesNotResolved auxNames ->
-        let auxHs    = Translation.topLevel (C.TypeFun sig)
-            auxIdent = Hs.Identifier baseModule (Hs.demoteNs auxNames.typeConstr)
-            mainHs   = Translation.indirectionsType indirections $
-              Hs.TypRef auxIdent
-            types    = AuxTypes{
+         Hs.Identifier -- ^ The typedef
+      -> DM l (C.TypedefType TranslateTypes, Hs.Type)
+    translate typedefIdent = case typedef.typ of
+      C.TypedefFun sig NoAnn -> do
+        hsFun <- topLevel (C.TypeFun sig)
+        pure (C.TypedefFun (C.coerceTypeFunSig sig) hsFun, hsFun)
+      C.TypedefFunIndirect indirections sig InstancesNotResolved auxNames -> do
+        auxHs <- topLevel (C.TypeFun sig)
+        let mainHs = Translation.indirectionsType indirections $
+              Hs.TypRef (typedefNewtypeAux typedefIdent auxNames).ref
+            types  = AuxTypes{
                 funType  = auxHs
               , mainType = mainHs
               }
-        in  ( C.TypedefFunIndirect indirections (C.coerceTypeFunSig sig)
-                InstancesNotResolved (auxNames, types)
-            , mainHs
-            )
-      C.TypedefOther typ ->
-        let translated = processType Translation.Top typ
-        in  (C.TypedefOther translated, translated.hs)
+        pure
+          ( C.TypedefFunIndirect indirections (C.coerceTypeFunSig sig)
+              InstancesNotResolved (auxNames, types)
+          , mainHs
+          )
+      C.TypedefOther typ -> do
+        translated <- processType Translation.Top typ
+        pure (C.TypedefOther translated, translated.hs)
 
 processEnum :: C.Enum MangleNames -> DM l (C.Enum TranslateTypes)
 processEnum enum = do
-    let typ' = processType Translation.Top enum.typ
+    typ' <- processType Translation.Top enum.typ
     registerSugarInfoM $ Sugar typ'.hs
     pure C.Enum{
         typ       = typ'
@@ -215,10 +223,12 @@ processEnum enum = do
 processUntaggedEnumConstant ::
      C.UntaggedEnumConstant MangleNames
   -> DM l (C.UntaggedEnumConstant TranslateTypes)
-processUntaggedEnumConstant enumConst = pure C.UntaggedEnumConstant{
-      typ      = processType Translation.Top enumConst.typ
-    , constant = coercePass enumConst.constant
-    }
+processUntaggedEnumConstant enumConst = do
+    typ' <- processType Translation.Top enumConst.typ
+    pure C.UntaggedEnumConstant{
+        typ      = typ'
+      , constant = coercePass enumConst.constant
+      }
 
 processMacro ::
      Macro.HasTypes l
@@ -235,27 +245,17 @@ processMacroType ::
   -> DM l (TranslatedMacroType TranslateTypes)
 processMacroType macroType = do
     macroLang <- asks (.macroLang)
-    let typ = macroLang.translateType (fmap Translation.refType macroType.body)
+    refTarget <- asks (.refTarget)
+    let typ = macroLang.translateType $
+          fmap (Translation.refType refTarget) macroType.body
     registerSugarInfoM $ Sugar typ
     ffiType <- runFFITypeM TranslateTypesMacroFFIType (FFIType.toFFITypeWithMsgs typ)
     pure TranslatedMacroType {
         typ       = typ
-      , refs      = [
-            (pair, edge)
-          | (declId, edge) <- macroType.deps
-          , Just pair      <- [Map.lookup declId pairs]
-          ]
       , ffiType   = ffiType
       , instances = InstancesNotResolved
       , ann       = macroType.ann
       }
-  where
-    -- A reference to a declaration with an external binding has no pair
-    pairs :: Map C.DeclId DeclIdPair
-    pairs = Map.fromList [
-        (pair.cName, pair)
-      | RefLocal pair <- toList macroType.body
-      ]
 
 processFunction ::
      C.Function MangleNames
@@ -280,7 +280,10 @@ processFunctionArg ::
   -> C.FunctionArg MangleNames
   -> DM l (Either FunPositionError (C.FunctionArg TranslateTypes))
 processFunctionArg i arg = do
-    eAnn <- classified pos $ classifyArgPassingMethod pos typ'.c.typ typ'.hs
+    refTarget <- asks (.refTarget)
+    typ'      <- processType Translation.FunArg arg.typ
+    eAnn <- classified pos $
+      classifyArgPassingMethod refTarget pos typ'.c.typ typ'.hs
     pure $ eAnn <&> \ann -> C.FunctionArg{
         name = arg.name
       , typ  = typ'
@@ -291,19 +294,19 @@ processFunctionArg i arg = do
         index = i
       , name  = (.cName) <$> arg.name
       }
-    typ' = processType Translation.FunArg arg.typ
 
 processFunctionRes ::
      C.FunctionRes MangleNames
   -> DM l (Either FunPositionError (C.FunctionRes TranslateTypes))
 processFunctionRes res = do
-    eAnn <- classified FunPositionRes $ classifyResPassingMethod typ'.c typ'.hs
+    refTarget <- asks (.refTarget)
+    typ'      <- processType Translation.FunRes res.typ
+    eAnn <- classified FunPositionRes $
+      classifyResPassingMethod refTarget typ'.c typ'.hs
     pure $ eAnn <&> \ann -> C.FunctionRes{
         typ = typ'
       , ann = ann
       }
-  where
-    typ' = processType Translation.FunRes res.typ
 
 classified ::
      FunPosition
@@ -312,14 +315,17 @@ classified ::
 classified pos = runFFITypeM (TranslateTypesFunctionFFITypes pos)
 
 processGlobal :: C.Global MangleNames -> DM l (C.Global TranslateTypes)
-processGlobal global = pure C.Global{
-      typ = processType Translation.Top global.typ
-    , instances = InstancesNotResolved
-    , ann = AddressStub{
-          typ     = Translation.topLevel (C.TypePointers 1 global.typ)
-        , ffiType = FFIType.pointerTo (Translation.pointee global.typ)
-        }
-    }
+processGlobal global = do
+    typ'    <- processType Translation.Top global.typ
+    stubTyp <- topLevel (C.TypePointers 1 global.typ)
+    pure C.Global{
+        typ = typ'
+      , instances = InstancesNotResolved
+      , ann = AddressStub{
+            typ     = stubTyp
+          , ffiType = FFIType.pointerTo (Translation.pointee global.typ)
+          }
+      }
 
 {-------------------------------------------------------------------------------
   Types
@@ -331,11 +337,18 @@ processType ::
      )
   => Translation.TypeContext
   -> f MangleNames
-  -> Translated f TranslateTypes
-processType ctx typ = Translated{
-      c  = coercePass typ
-    , hs = Translation.inContext ctx typ
-    }
+  -> DM l (Translated f TranslateTypes)
+processType ctx typ = do
+    refTarget <- asks (.refTarget)
+    pure Translated{
+        c  = coercePass typ
+      , hs = Translation.inContext refTarget ctx typ
+      }
+
+topLevel :: C.Type MangleNames -> DM l Hs.Type
+topLevel typ = do
+    refTarget <- asks (.refTarget)
+    pure $ Translation.topLevel refTarget typ
 
 {-------------------------------------------------------------------------------
   FFI types
@@ -385,15 +398,18 @@ withEnv f (M k) = M (withReaderT f k)
 withDeclEnv :: DeclIdPair -> DM l a -> GM l a
 withDeclEnv declIdPair = withEnv $ \ge -> DeclEnv {
       macroLang  = ge.macroLang
+    , refTarget  = ge.refTarget
     , declIdPair = declIdPair
     }
 
 data GlobalEnv l = GlobalEnv {
     macroLang :: Macro.Lang l
+  , refTarget :: Translation.RefTarget
   }
 
 data DeclEnv l = DeclEnv {
     macroLang  :: Macro.Lang l
+  , refTarget  :: Translation.RefTarget
   , declIdPair :: DeclIdPair
   }
 
@@ -417,7 +433,7 @@ addMessage ::
 addMessage msg = do
     declIdPair <- asks (.declIdPair)
     modify $ \st -> st {
-        messages = (declIdPair.cName, msg) : st.messages
+        messages = (declIdPair.declId, msg) : st.messages
       }
 
 registerSugarInfoM ::

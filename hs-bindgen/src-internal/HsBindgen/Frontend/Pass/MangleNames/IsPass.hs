@@ -5,6 +5,9 @@ module HsBindgen.Frontend.Pass.MangleNames.IsPass (
   , FlamNames(..)
   , NewtypeNames(..)
   , AuxNames(..)
+  , TypedefNewtype(ref)
+  , typedefNewtypeOwn
+  , typedefNewtypeAux
   , IndirectFieldNames(..)
     -- * Trace messages
   , MangleNamesMsg(..)
@@ -18,6 +21,7 @@ import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass
 import HsBindgen.Frontend.Pass.TypecheckMacros.IsPass
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
+import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.IR.Pass
 import HsBindgen.IR.Translation
 import HsBindgen.Language.Haskell qualified as Hs
@@ -48,9 +52,9 @@ instance IsPass MangleNames
 instance PassId MangleNames where
   type Id MangleNames = DeclIdPair
 
-  idNameKind     _ namePair = namePair.cName.name.kind
-  idSourceName   _ namePair = C.declIdSourceName namePair.cName
-  idLocationInfo _ namePair = C.declIdLocationInfo namePair.cName
+  idNameKind     _ namePair = namePair.declId.name.kind
+  idSourceName   _ namePair = C.declIdSourceName namePair.declId
+  idLocationInfo _ namePair = C.declIdLocationInfo namePair.declId
 
 instance PassScopedName MangleNames where
   type ScopedName MangleNames = ScopedNamePair
@@ -67,7 +71,7 @@ instance PassMacro MangleNames where
 instance PassExtBinding MangleNames where
   type ExtBinding MangleNames = BindingSpec.ResolvedExtBinding
 
-  extBindingDeclId _ = (.cName)
+  extBindingDeclId _ = (.declId)
 
 instance PassCommentDecl MangleNames where
   type CommentDecl MangleNames = Maybe (C.Comment MangleNames)
@@ -120,6 +124,32 @@ data AuxNames = AuxNames {
     , newtypeNames :: NewtypeNames
     }
   deriving stock (Show, Eq, Ord, Generic)
+
+-- | The newtype of a typedef, or its auxiliary newtype
+--
+-- The reference names the newtype of the typedef itself
+-- ('typedefNewtypeOwn'), or the auxiliary newtype of a typedef of a pointer to
+-- a function type ('typedefNewtypeAux'), never another auxiliary type. The
+-- constructor is not exported, so that only these two can build one.
+newtype TypedefNewtype = TypedefNewtype { ref :: Hs.TypeRef }
+  deriving stock (Show, Eq, Ord)
+
+-- | The newtype of the typedef itself
+typedefNewtypeOwn :: DeclIdPair -> TypedefNewtype
+typedefNewtypeOwn = TypedefNewtype . Hs.TypeRefDecl
+
+-- | The auxiliary newtype of a typedef of a pointer to a function type (e.g.,
+-- @F_Aux@ for @typedef void (*F)(T)@)
+--
+-- The auxiliary newtype is defined next to the typedef.
+typedefNewtypeAux ::
+     Hs.Identifier -- ^ The typedef
+  -> AuxNames
+  -> TypedefNewtype
+typedefNewtypeAux typedef names = TypedefNewtype $ Hs.TypeRefAux Hs.Identifier{
+      baseModule = typedef.baseModule
+    , name       = Hs.demoteNs names.typeConstr
+    }
 
 -- | Names for Haskell code generation for indirect fields
 --

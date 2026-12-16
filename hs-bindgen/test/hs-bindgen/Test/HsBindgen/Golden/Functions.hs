@@ -47,6 +47,7 @@ testCases = [
     , test_decls_in_signature
     , test_fun_attributes
     , test_fun_attributes_conflict
+    , test_fun_ptr_instances_array_typedef_param
     , test_fun_ptr_instances_deselected
     , test_fun_ptr_instances_struct_result
     , test_fun_ptr_instances_void_typedef_result
@@ -117,6 +118,19 @@ test_fun_attributes_conflict =
   where
     declsWithMsgs :: [C.DeclName]
     declsWithMsgs = []
+
+-- | A function type with an array typedef argument does not get instances for
+-- itself, but the newtype of a typedef of it does
+test_fun_ptr_instances_array_typedef_param :: TestCase
+test_fun_ptr_instances_array_typedef_param =
+    testTraceMulti "functions/fun_ptr_instances/array_typedef_param" declsWithMsgs $ \case
+      MatchFunPtrInstances name FunPtrInstancesTypeFamily{} ->
+        Just $ Expected name
+      _otherwise ->
+        Nothing
+  where
+    declsWithMsgs :: [C.DeclName]
+    declsWithMsgs = ["a"]
 
 -- | Deselected declarations contribute no @ToFunPtr@ and @FromFunPtr@
 -- instances, and no messages about them

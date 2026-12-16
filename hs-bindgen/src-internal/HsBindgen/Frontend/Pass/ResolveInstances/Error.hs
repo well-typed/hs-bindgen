@@ -27,21 +27,21 @@ data ResolveInstancesError = ResolveInstancesError{
 
 -- | Why we cannot resolve a reference
 data RefError =
-    -- | The reference names a dependency that is not selected or unusable, or
+    -- | The reference names a declaration that is not selected or unusable, or
     -- whose squash target is; the declaration that is
     RefUnavailable C.DeclId
-    -- | The reference names none of the dependencies
-  | RefUnknown
-    -- | The reference names several dependencies with distinct targets; two
-    -- of them
-  | RefAmbiguous C.DeclId C.DeclId
-    -- | The reference names a dependency without an entry, or whose squash
+    -- | The reference names a declaration without an entry, or whose squash
     -- target has none
   | RefNoEntry C.DeclId
-    -- | The reference names a dependency that is not a type
+    -- | The reference names a declaration that an external binding replaces,
+    -- or whose squash target one replaces
+  | RefExternal C.DeclId
+    -- | The reference names a declaration that is not a type
   | RefNotAType C.DeclId
-    -- | The reference names a dependency whose instances are not known yet
+    -- | The reference names a declaration whose instances are not known yet
   | RefNotVisited C.DeclId
+    -- | The reference names an auxiliary type
+  | RefAux
   deriving stock (Show, Generic)
 
 instance PrettyForTrace ResolveInstancesError where
@@ -52,19 +52,17 @@ instance PrettyForTrace ResolveInstancesError where
         , prettyForTrace declId
         , "which is not selected or unusable"
         ]
-      RefUnknown -> PP.hsep [
-          intro
-        , "names no dependency"
-        ]
-      RefAmbiguous declId1 declId2 -> PP.hang
-        (PP.hsep [intro, "is ambiguous; candidates include:"])
-        2
-        (PP.vcat [prettyForTrace declId1, prettyForTrace declId2])
       RefNoEntry declId -> PP.hsep [
           intro
         , "names"
         , prettyForTrace declId
         , "which has no entry"
+        ]
+      RefExternal declId -> PP.hsep [
+          intro
+        , "names"
+        , prettyForTrace declId
+        , "which an external binding replaces"
         ]
       RefNotAType declId -> PP.hsep [
           intro
@@ -78,6 +76,10 @@ instance PrettyForTrace ResolveInstancesError where
         , prettyForTrace declId
         , "whose instances are not known yet"
         ]
+      RefAux -> PP.hsep [
+          intro
+        , "names an auxiliary type"
+        ]
     where
       intro :: PP.CtxDoc
       intro = PP.hsep [
@@ -89,10 +91,10 @@ instance IsTrace Level ResolveInstancesError where
   getDefaultLogLevel err = case err.reason of
       -- The dependency is traced at its own level
       RefUnavailable{} -> Info
-      RefUnknown{}     -> Bug
-      RefAmbiguous{}   -> Bug
       RefNoEntry{}     -> Bug
+      RefExternal{}    -> Bug
       RefNotAType{}    -> Bug
       RefNotVisited{}  -> Bug
+      RefAux{}         -> Bug
   getSource  = const HsBindgen
   getTraceId = const "resolve-instances"

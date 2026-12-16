@@ -18,6 +18,7 @@ import HsBindgen.Frontend.Pass.TranslateTypes.IsPass.Msg
 import HsBindgen.Frontend.Pass.TranslateTypes.SugarInfo
 import HsBindgen.Frontend.Pass.TranslateTypes.Translation (Pointee (..))
 import HsBindgen.IR.Hs qualified as Hs
+import HsBindgen.IR.Translation (DeclIdPair (..))
 
 type M = ReaderT SugarInfos (Writer [FFITypesMsg])
 
@@ -38,11 +39,12 @@ toFFITypeWithMsgs = go
     go :: Hs.Type -> M (Maybe Hs.FFIType)
     go = \case
       Hs.PrimType pt          -> goPrim pt
-      Hs.TypRef ref           ->
-        lookupSugarInfoM ref >>= \case
+      Hs.TypRef (Hs.TypeRefDecl ref) ->
+        lookupSugarInfoM ref.hsIdent >>= \case
           MissingSugarInfo        -> no
           RegSugarInfo NotSugar   -> no
           RegSugarInfo (Sugar t') -> go t'
+      Hs.TypRef Hs.TypeRefAux{} -> no
       Hs.ConstArray{}         -> no
       Hs.IncompleteArray{}    -> no
       Hs.PtrArrayElem {}      -> yes Hs.FFIPtrVoid
