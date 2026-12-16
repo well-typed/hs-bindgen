@@ -7,6 +7,7 @@ module HsBindgen.Backend.HsModule.Pretty.Expr (
 import Data.ByteString qualified as BS
 import Data.Char qualified
 import Data.List qualified as List
+import Data.List.Compat (unsnoc)
 import Data.Word
 import DeBruijn (Add (..), EmptyCtx, Env (..), lookupEnv)
 import GHC.Float (castDoubleToWord64, castFloatToWord32)
@@ -261,11 +262,6 @@ getInfixSpecialCase env = \case
 {-------------------------------------------------------------------------------
   Helpers
 -------------------------------------------------------------------------------}
-
--- | In "Data.List" from @base-4.19.0.0@
-unsnoc :: [a] -> Maybe ([a], a)
-unsnoc = foldr (\x -> Just . maybe ([], x) (\(~(a, b)) -> (x : a, b))) Nothing
-{-# INLINABLE unsnoc #-}
 
 -- | Pretty-print a 'HsBindgen.Backend.HsModule.Names.ResolvedName' in infix notation
 --
