@@ -2,6 +2,7 @@
 module HsBindgen.Frontend.Pass.Parse.Msg (
     -- * Immediate parse messages
     ImmediateParseMsg(..)
+  , ParseMacroUndefsMsg(..)
 
     -- * Delayed parse messages
   , DelayedParseMsg(..)
@@ -24,6 +25,7 @@ import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.Macro.Error
 import HsBindgen.Util.Tracer
+import HsBindgen.Util.Tracer qualified as PP
 
 {-------------------------------------------------------------------------------
   Immediate parse messages
@@ -71,7 +73,9 @@ data ImmediateParseMsg =
     -- The payload contains the names of the failed macros.
   | ParseMacroDefinitionAnalysisFailed (NonEmpty Text)
 
-  deriving stock (Show, Eq, Ord, Generic)
+    -- | Messages related to macro @#undef@ parsing
+  | ParseMacroUndefs ParseMacroUndefsMsg
+  deriving stock (Show, Eq, Generic)
 
 instance PrettyForTrace ImmediateParseMsg where
   prettyForTrace = \case
@@ -99,20 +103,57 @@ instance PrettyForTrace ImmediateParseMsg where
           "Failed to analyse these macro definitions for ambiguity:"
         , PP.string (show names)
         ]
+      ParseMacroUndefs msg ->
+        PP.hang "While parsing macro #undef's:" 2 (prettyForTrace msg)
 
 instance IsTrace Level ImmediateParseMsg where
   getDefaultLogLevel = \case
-      ParseGetMacroExpansionsMultipleFiles{}       -> Warning
-      ParseMacroExpansionNoMacroName{}             -> Bug
-      ParseOfDeclarationRequiredForScopingFailed{} -> Info
-      ParseSourceOrderPopulated{}                  -> Info
-      ParseSourceOrderUnavailable{}                -> Info
-      ParseMacroDefinitionAnalysisFailed{}         -> Bug
+      ParseGetMacroExpansionsMultipleFiles{}                  -> Warning
+      ParseMacroExpansionNoMacroName{}                        -> Bug
+      ParseOfDeclarationRequiredForScopingFailed{}            -> Info
+      ParseSourceOrderPopulated{}                             -> Info
+      ParseSourceOrderUnavailable{}                           -> Info
+      ParseMacroDefinitionAnalysisFailed{}                    -> Bug
+      ParseMacroUndefs ParseMacroUndefsNoSourceRangeForFile{} -> Bug
+      ParseMacroUndefs ParseMacroUndefsParseError{}           -> Bug
   getSource  = const HsBindgen
   getTraceId = \case
     ParseMacroExpansionNoMacroName       -> "parse-immediate-macro"
     ParseMacroDefinitionAnalysisFailed{} -> "parse-immediate-macro"
+    ParseMacroUndefs{}                   -> "parse-immediate-macro"
     _otherwise                           -> "parse-immediate"
+
+-- | Immediate parse messages related to macro @#undef@ parsing
+--
+-- See also 'ParseMacroUndefs'.
+data ParseMacroUndefsMsg =
+    -- | We could not compute the full source range of a file
+    --
+    -- This can only ever happen if the file is not loaded in the translation
+    -- unit, which should be impossible. If it does happen, it's a bug.
+    ParseMacroUndefsNoSourceRangeForFile
+      -- | The file name
+      Text
+    -- | We failed to parse macro @#undef@'s from a file
+    --
+    -- The parser should not be able to fail. If it does happen, it's a bug.
+  | ParseMacroUndefsParseError
+      -- | The file name
+      Text
+      MacroParseError
+  deriving stock (Show, Eq, Generic)
+
+instance PrettyForTrace ParseMacroUndefsMsg where
+  prettyForTrace = \case
+      ParseMacroUndefsNoSourceRangeForFile fileName -> PP.hsep [
+          "We could not compute the full source range of file"
+        , PP.text fileName
+        ]
+      ParseMacroUndefsParseError fileName parseError -> PP.hsep [
+          "Failed to parse macro #undef's in file"
+        , PP.text fileName PP.>< ":"
+        , PP.prettyForTrace parseError
+        ]
 
 {-------------------------------------------------------------------------------
   Delayed parse messages
