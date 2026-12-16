@@ -82,6 +82,32 @@ resolveInstances :: forall l.
 resolveInstances sugars unit = unit{
       C.db = runIdentity $
         DeclDB.traverseActiveWithDeps
+          -- When resolving the instances of a declaration, we must have
+          -- already resolved the instances of all dependencies:
+          --
+          -- * A type requires the instances of the types it contains by value,
+          --   its 'NeedsShape' dependencies. A C type cannot contain itself
+          --   by value, so the 'NeedsShape' edges form no cycle, and
+          --   'ShapeEdges' puts every such dependency first.
+          --
+          -- * A function reads the instances of the types it passes by value,
+          --   but it needs only their names ('NeedsNameOnly'), so
+          --   'ShapeEdges' does not put them first. The key ('isFunction')
+          --   puts the functions last instead.
+          --
+          -- In particular, 'AllEdges' does not work: 'NeedsNameOnly' edges can
+          -- close a cycle, and 'Data.Digraph.sortBy' orders the declarations
+          -- within a cycle by the key alone. For example,
+          --
+          -- > struct B { struct A *a; };  // B needs only the name of A
+          -- > struct A { struct B  b; };  // A needs the shape of B
+          --
+          -- form a cycle along 'AllEdges', and so, we may visit @A@ before
+          -- @B@, when the instances of @B@ are not resolved yet.
+          --
+          -- This order relies on functions being the only declarations that
+          -- read instances along 'NeedsNameOnly' edges. Revisit it if
+          -- another declaration or class comes to read them.
           (DeclDB.DependencyOrder DeclDB.ShapeEdges isFunction)
           (\lookupUse -> pure . step lookupUse)
           unit.db
