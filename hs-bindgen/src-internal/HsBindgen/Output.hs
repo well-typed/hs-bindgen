@@ -1,6 +1,5 @@
 module HsBindgen.Output (
     BindingOutput(..)
-  , Plan(..)
   , UnitPlan(..)
   , unitOutputs
   , categoryIncluded
@@ -8,7 +7,6 @@ module HsBindgen.Output (
   , checkOutputPaths
     -- * Output files
   , planOutputs
-  , globalCallbackOutput
   , OutputFile(..)
   , OutputRoot(..)
   , OutputOrigin(..)
@@ -22,7 +20,6 @@ import Data.Char qualified as Char
 import Data.List qualified as List
 import Data.List.NonEmpty qualified as NonEmpty
 import Data.Map.Strict qualified as Map
-import Data.Maybe (maybeToList)
 import Data.Set qualified as Set
 import Text.SimplePrettyPrint (hsep, nest, string, text, vcat, ($$))
 import Text.SimplePrettyPrint qualified as PP
@@ -37,7 +34,6 @@ import HsBindgen.Config.Prelims
 import HsBindgen.Frontend.Placement
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
-import HsBindgen.IR.FunPtrInstance
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Util.Tracer
 
@@ -51,18 +47,6 @@ data BindingOutput (m :: Mode) where
   CategoryFiles :: FilePath -> Maybe FilePath -> BindingOutput Single
   -- | Split each library unit into category modules with an optional spec.
   LibraryFiles  :: FilePath -> Maybe FilePath -> BindingOutput Library
-
--- | The units of a library
---
-data Plan l = Plan {
-      -- | The units that write at least one file: the units of library headers
-      -- in header path order, then the unit of the vendor declarations
-      units          :: [UnitPlan l]
-      -- | The global callback module, if the @hs-bindgen@ run writes it, with
-      -- the instances for raw function types ('HeadFunType') that it holds,
-      -- in output order
-    , globalCallback :: Maybe (Hs.ModuleName, NonEmpty FunPtrInstance)
-    }
 
 -- | The plan for one unit (see the module header)
 data UnitPlan l = UnitPlan {
@@ -175,6 +159,7 @@ checkModuleNames units =
                  $ Map.fromListWith (++)
                  [ (unitPlan.bindings.plan.baseModule, [unitPlan])
                  | unitPlan <- units
+                 , unitPlan.unit /= CallbackUnit
                  ]
 
 {-------------------------------------------------------------------------------
@@ -186,20 +171,9 @@ checkModuleNames units =
 -- The collision check and the comparison with the files actually written use
 -- this list. A dry run lists the files written, which that comparison keeps
 -- equal to this list.
-planOutputs :: Plan l -> [OutputFile]
+planOutputs :: [UnitPlan l] -> [OutputFile]
 planOutputs plan =
-    concatMap (NonEmpty.toList . (.outputs)) plan.units
-    ++ maybeToList (globalCallbackOutput plan)
-
--- | The 'OutputFile' for the global callback module, if the plan has one
-globalCallbackOutput :: Plan l -> Maybe OutputFile
-globalCallbackOutput plan = do
-    (modName, _insts) <- plan.globalCallback
-    pure OutputFile {
-        root   = HsOutputDir
-      , path   = Hs.moduleNamePath modName
-      , origin = GlobalCallbackModule
-      }
+    concatMap (NonEmpty.toList . (.outputs)) plan
 
 -- | The directory an output file is relative to
 data OutputRoot =
@@ -215,9 +189,6 @@ data OutputOrigin =
     UnitModule (Unit Library) Category
     -- | The boot file of the types module of a unit
   | UnitBootFile (Unit Library)
-    -- | The module of the callbacks of raw function types, shared by every
-    -- unit
-  | GlobalCallbackModule
     -- | The binding specification of the module of a unit
   | BindingSpecFile (Unit Library)
   deriving stock (Show, Eq, Ord)
@@ -333,25 +304,27 @@ instance PrettyForTrace PlanError where
     where
       prettyOutputOrigin :: OutputOrigin -> PP.CtxDoc
       prettyOutputOrigin = \case
+        UnitModule CallbackUnit _ ->
+          "global callback module"
         UnitModule unit cat ->
           PP.hsep [categoryModule cat, "of", prettyUnit unit]
         UnitBootFile unit ->
           PP.hsep ["boot file of", prettyUnit unit]
-        GlobalCallbackModule ->
-          "global callback module"
         BindingSpecFile unit ->
           PP.hsep ["binding specification of", prettyUnit unit]
 
       prettyUnit :: Unit Library -> PP.CtxDoc
       prettyUnit = \case
         LibraryUnit header -> PP.string (getRealPath header)
-        VendorUnit           -> "the vendor declarations"
+        VendorUnit         -> "the vendor declarations"
+        CallbackUnit       -> "the global callback module"
 
       -- The verb after 'prettyUnit', in agreement with it
       writes :: Unit Library -> PP.CtxDoc
       writes = \case
         LibraryUnit _ -> "writes"
-        VendorUnit      -> "write"
+        VendorUnit    -> "write"
+        CallbackUnit  -> "writes"
 
       categoryModule :: Category -> PP.CtxDoc
       categoryModule = \case

@@ -52,6 +52,9 @@ data Unit (m :: Mode) where
   LibraryUnit  :: RealPath -> Unit Library
   -- | Declarations outside the library directories, including root macros.
   VendorUnit   :: Unit Library
+  -- | Instances for raw function types shared across the library.
+  -- Only the backend knows whether the selected declarations need them.
+  CallbackUnit :: Unit Library
 
 deriving stock instance Eq   (Unit m)
 deriving stock instance Ord  (Unit m)
@@ -59,7 +62,7 @@ deriving stock instance Show (Unit m)
 
 -- | One value per unit. Single-header mode always has a root, even when
 -- selection drops every declaration. Library traversal visits headers in
--- path order, then the vendor.
+-- path order, then the vendor and finally the shared callbacks.
 --
 -- The backend uses 'mapWithUnit' to turn each 'BaseModuleName' into a
 -- @BindingPlan@, then 'traverse' to set up the cached @Bindings@. Both
@@ -78,7 +81,8 @@ mapWithUnit f (SingleUnit x)    = SingleUnit (f RootUnit x)
 mapWithUnit f (LibraryUnits xs) = LibraryUnits (Map.mapWithKey f xs)
 
 -- | Name mangling and the backend must agree on where a declaration belongs.
--- 'placeDecls' fixes this assignment before selection.
+-- 'placeDecls' fixes this assignment before selection. No C declaration
+-- belongs to 'CallbackUnit'.
 newtype Placement m = Placement (ByUnit m BaseModuleName)
 
 -- | The name of each unit's family of modules, including units that

@@ -36,7 +36,8 @@ import HsBindgen.Language.Haskell qualified as Hs
 data BindingPlan l = BindingPlan {
       -- | The name shared by the unit's family of modules.
       baseModule       :: BaseModuleName
-      -- | Selected declarations in output order.
+      -- | Selected declarations in output order. The shared callback unit
+      -- has no C declarations of its own.
     , decls            :: [C.Decl l Final]
       -- | @ToFunPtr@ and @FromFunPtr@ instances in frontend order.
     , instances        :: [FunPtrInstance]
@@ -55,21 +56,33 @@ data BindingPlan l = BindingPlan {
       -- equations that callback conversions need. Emit the conversions
       -- and instances in a separate callback module in that case.
     , callbackCategory :: Category
-      -- | Which bindings to keep.
+      -- | Which bindings to keep. The shared callback unit always includes
+      -- its callback category.
     , categoryChoice   :: ByCategory Choice
     }
 
 -- | Group declarations and instances after selection. Keep the frontend's
 -- order within each unit and retain empty units for library diagnostics.
 planBindings ::
-     forall m l. ByCategory Choice
+     forall m l. BaseModuleName
+  -> ByCategory Choice
   -> Placement m
   -> C.TranslationUnit l Final
   -> [FunPtrInstance]
   -> ByUnit m (BindingPlan l)
-planBindings choice placement tu insts =
-    mapWithUnit planFor (baseModules placement)
+planBindings runBase choice placement tu insts =
+    mapWithUnit planFor units
   where
+    -- Only shared callbacks can add a unit after selection. Several headers
+    -- can use the same raw function type, so group the instances under the
+    -- run's base name. With --module Geometry the usual category naming
+    -- gives Geometry.Callback. In single mode they stay with the root.
+    units :: ByUnit m BaseModuleName
+    units = case baseModules placement of
+      LibraryUnits bases | not (null raw) ->
+        LibraryUnits (Map.insert CallbackUnit runBase bases)
+      modules -> modules
+
     -- TODO <https://github.com/well-typed/hs-bindgen/issues/2058>
     -- Keep dependency order, refined by source order, until we switch to
     -- source order for all generated code.
@@ -90,13 +103,19 @@ planBindings choice placement tu insts =
         , omitted          = omissionsFor unit
         , squashedIn       = DeclDB.getSquashed tu.db $
             Set.fromList (map (.id.declId) decls)
-        , callbackCategory = if Set.null sourcePeers then CType else CTerm CCallback
-        , categoryChoice   = choice
+        , callbackCategory = case unit of
+            CallbackUnit -> CTerm CCallback
+            _ | Set.null sourcePeers -> CType
+              | otherwise            -> CTerm CCallback
+        , categoryChoice   = case unit of
+            CallbackUnit -> choice{cCallback = IncludeTermCategory def}
+            _            -> choice
         }
       where
         decls = Map.findWithDefault [] unit declsByUnit
         sourcePeers = case unit of
           RootUnit     -> Set.empty
+          CallbackUnit -> Set.empty
           _            -> Map.findWithDefault Set.empty base peers
 
     -- A newtype's instances belong to its defining module. Raw function
@@ -104,17 +123,20 @@ planBindings choice placement tu insts =
     -- they share the root.
     instancesFor :: Unit m -> BaseModuleName -> [FunPtrInstance]
     instancesFor RootUnit     _    = insts
+    instancesFor CallbackUnit _    = raw
     instancesFor _            base = Map.findWithDefault [] base newtypes
 
     newtypes = groupInOrder [
         ((Hs.typeRefIdent nt.ref).baseModule, inst)
       | inst@FunPtrInstance{head = HeadNewtype nt _} <- insts
       ]
+    raw = [inst | inst@FunPtrInstance{head = HeadFunType} <- insts]
 
     omissionsFor :: Unit m -> Map C.DeclId RealPath
     omissionsFor RootUnit             = omitted
     omissionsFor (LibraryUnit header) = Map.findWithDefault Map.empty header byHeader
     omissionsFor VendorUnit           = Map.empty
+    omissionsFor CallbackUnit         = Map.empty
 
     omitted = DeclDB.getOmitted tu.db
 
