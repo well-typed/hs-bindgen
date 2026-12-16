@@ -158,6 +158,9 @@
 * We now emit a "not implemented" warning if the `typealias` representation is
   specified in a prescriptive binding specification.
 
+* Record constructors specified via a prescriptive binding specification are
+  now used.
+
 ### Bug fixes
 
 * An untagged `enum` whose underlying type is a `typedef` (C23, e.g.,
