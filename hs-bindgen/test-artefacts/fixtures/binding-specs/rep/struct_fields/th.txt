@@ -1,0 +1,52 @@
+-- addDependentFile test-artefacts/headers/golden/binding-specs/rep/struct_fields.h
+{-| __C declaration:__ @struct pt@
+
+    __defined at:__ @binding-specs\/rep\/struct_fields.h 1:8@
+
+    __exported by:__ @binding-specs\/rep\/struct_fields.h@
+-}
+data Pt
+    = Pt {xVal :: CDouble
+          {- ^ __C declaration:__ @x@
+
+               __defined at:__ @binding-specs\/rep\/struct_fields.h 1:20@
+
+               __exported by:__ @binding-specs\/rep\/struct_fields.h@
+          -},
+          yVal :: CDouble
+          {- ^ __C declaration:__ @y@
+
+               __defined at:__ @binding-specs\/rep\/struct_fields.h 1:23@
+
+               __exported by:__ @binding-specs\/rep\/struct_fields.h@
+          -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Pt
+    where staticSizeOf = \_ -> 16 :: Int
+          staticAlignment = \_ -> 8 :: Int
+instance ReadRaw Pt
+    where readRaw = \ptr_0 -> (pure Pt <*> readRaw (Proxy @"xVal") ptr_0) <*> readRaw (Proxy @"yVal") ptr_0
+instance WriteRaw Pt
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Pt xVal_2
+                                          yVal_3 -> writeRaw (Proxy @"xVal") ptr_0 xVal_2 >> writeRaw (Proxy @"yVal") ptr_0 yVal_3
+deriving via (EquivStorable Pt) instance Storable Pt
+deriving via (IsStructViaReadRaw Pt) instance IsStruct Pt
+instance (~) ty CDouble => HasField "xVal" Pt ty
+    where hasField = \x_0 -> (\y_1 -> Pt{xVal = y_1,
+                                         yVal = getField @"yVal" x_0},
+                              getField @"xVal" x_0)
+instance (~) ty CDouble => HasField "xVal" (Ptr Pt) (Ptr ty)
+    where getField = fromPtr (Proxy @"xVal")
+instance HasCField Pt "xVal"
+    where type CFieldType Pt "xVal" = CDouble
+          offset# = \_ -> \_ -> 0
+instance (~) ty CDouble => HasField "yVal" Pt ty
+    where hasField = \x_0 -> (\y_1 -> Pt{yVal = y_1,
+                                         xVal = getField @"xVal" x_0},
+                              getField @"yVal" x_0)
+instance (~) ty CDouble => HasField "yVal" (Ptr Pt) (Ptr ty)
+    where getField = fromPtr (Proxy @"yVal")
+instance HasCField Pt "yVal"
+    where type CFieldType Pt "yVal" = CDouble
+          offset# = \_ -> \_ -> 8

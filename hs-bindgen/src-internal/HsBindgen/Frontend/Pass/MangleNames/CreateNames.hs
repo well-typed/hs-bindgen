@@ -16,6 +16,7 @@ import Control.Monad.Except (ExceptT, MonadError (..), liftEither, runExcept,
 import Control.Monad.Reader (Reader, asks, runReader)
 import Control.Monad.State (StateT (runStateT), modify)
 import Data.Foldable qualified as Foldable
+import Data.List.Compat (unsnoc)
 import Data.List.NonEmpty (nonEmpty)
 import Data.Map qualified as Map
 import Data.Proxy
@@ -436,7 +437,7 @@ createDeclKind ::
   -> CreateE (C.DeclKind l CreateNames)
 createDeclKind hsName pdSpec = \case
     C.DeclStruct               x -> C.DeclStruct               <$> createStruct hsName pdSpec x
-    C.DeclUnion                x -> C.DeclUnion                <$> createUnion hsName x
+    C.DeclUnion                x -> C.DeclUnion                <$> createUnion hsName pdSpec x
     C.DeclEnum                 x -> C.DeclEnum                 <$> createEnum hsName x
     C.DeclUntaggedEnumConstant x -> C.DeclUntaggedEnumConstant <$> createUntaggedEnumConstant x
     C.DeclTypedef              x -> C.DeclTypedef              <$> createTypedef hsName x
@@ -465,10 +466,14 @@ createStructNames name pdSpec = do
 -- and carried inside the 'C.Flam' constructor alongside the field, so that name
 -- creation cannot diverge from code generation
 -- (<https://github.com/well-typed/hs-bindgen/issues/1925>).
-createFlam :: Text -> C.Flam ResolveBindingSpecs -> CreateE (C.Flam CreateNames)
-createFlam _      C.NoFlam        = pure C.NoFlam
-createFlam hsName (C.Flam field _) = do
-    field'  <- createRegularField hsName field
+createFlam ::
+     Text
+  -> Maybe (Hs.Name Hs.NsVar)
+  -> C.Flam ResolveBindingSpecs
+  -> CreateE (C.Flam CreateNames)
+createFlam _      _          C.NoFlam        = pure C.NoFlam
+createFlam hsName mNameSpec (C.Flam field _) = do
+    field'  <- createRegularField hsName mNameSpec field
     auxName <- mkName (Proxy @Hs.NsTypeConstr) (hsName <> "_Aux")
     pure $ C.Flam field' FlamNames{ aux = auxName }
 
@@ -501,17 +506,22 @@ createAuxNames strategy name = do
   Traversal 1b: scoped names
 -------------------------------------------------------------------------------}
 
-createFieldName :: Text -> C.ScopedName -> CreateE ScopedNamePair
-createFieldName hsName fieldCName = do
-    strategy <- asks (.fieldNamingStrategy)
-    let candidate :: Text
-        candidate = case strategy of
+createFieldName ::
+     Text
+  -> Maybe (Hs.Name Hs.NsVar)
+  -> C.ScopedName
+  -> CreateE ScopedNamePair
+createFieldName hsName mNameSpec fieldCName = do
+    fieldHsName <- case mNameSpec of
+      Just name -> return name
+      Nothing   -> do
+        strategy <- asks (.fieldNamingStrategy)
+        mkName Proxy $ case strategy of
           AddFieldPrefixes  -> hsName <> "_" <> fieldCName.text
           OmitFieldPrefixes -> fieldCName.text
-    name <- mkName (Proxy @Hs.NsVar) candidate
     let scopedNamePair = ScopedNamePair{
         cName  = fieldCName
-      , hsName = Hs.demoteNs name
+      , hsName = Hs.demoteNs fieldHsName
       }
     modify $ #scopedNames %~ (scopedNamePair:)
     pure scopedNamePair
@@ -555,8 +565,17 @@ createStruct ::
   -> C.Struct ResolveBindingSpecs
   -> CreateE (C.Struct CreateNames)
 createStruct hsName pdSpec struct = do
-    fields <- mapM (createField hsName) struct.fields
-    flam   <- createFlam hsName struct.flam
+    let (fieldSpecs, flamSpec) = case struct.flam of
+          C.NoFlam -> (, Nothing) . maybe (repeat Nothing) (map Just) $
+            case pdSpec.hsSpec >>= (.hsRep) of
+              Just (BindingSpec.HsTypeRepRecord rep) -> rep.fields
+              _otherwise                             -> Nothing
+          C.Flam{} -> maybe (repeat Nothing, Nothing) (bimap (map Just) Just) $
+            case pdSpec.hsSpec >>= (.hsRep) of
+              Just (BindingSpec.HsTypeRepRecord rep) -> unsnoc =<< rep.fields
+              _otherwise                             -> Nothing
+    fields <- mapM (createField hsName) (zip fieldSpecs struct.fields)
+    flam   <- createFlam hsName flamSpec struct.flam
     names  <- createStructNames hsName pdSpec
     pure C.Struct{
         fields    = fields
@@ -568,11 +587,19 @@ createStruct hsName pdSpec struct = do
       }
 
 createUnion ::
-     Text -> C.Union ResolveBindingSpecs -> CreateE (C.Union CreateNames)
-createUnion hsName union = do
+     Text
+  -> PrescriptiveDeclSpec
+  -> C.Union ResolveBindingSpecs
+  -> CreateE (C.Union CreateNames)
+createUnion hsName pdSpec union = do
+    let fieldSpecs = maybe (repeat Nothing) (map Just) $
+          case pdSpec.hsSpec >>= (.hsRep) of
+            Just (BindingSpec.HsTypeRepRecord rep) -> rep.fields
+            _otherwise                             -> Nothing
+
     strategy <- asks (.fieldNamingStrategy)
     names    <- createNewtypeNames strategy hsName
-    fields   <- mapM (createField hsName) union.fields
+    fields   <- mapM (createField hsName) (zip fieldSpecs union.fields)
     pure C.Union{
         fields    = fields
       , instances = InstancesNotResolved
@@ -583,16 +610,21 @@ createUnion hsName union = do
 
 createField ::
      Text
-  -> C.Field ResolveBindingSpecs
+  -> (Maybe (Hs.Name Hs.NsVar), C.Field ResolveBindingSpecs)
   -> CreateE (C.Field CreateNames)
-createField hsName = C.mapMField (createRegularField hsName) (createImplicitField hsName)
+createField hsName (mNameSpec, field) =
+    C.mapMField
+      (createRegularField  hsName mNameSpec)
+      (createImplicitField hsName mNameSpec)
+      field
 
 createRegularField ::
      Text
+  -> Maybe (Hs.Name Hs.NsVar)
   -> C.RegularField ResolveBindingSpecs
   -> CreateE (C.RegularField CreateNames)
-createRegularField hsName field = do
-    name' <- createFieldName hsName field.info.name
+createRegularField hsName mNameSpec field = do
+    name' <- createFieldName hsName mNameSpec field.info.name
     pure C.RegularField{
         info   = C.FieldInfo{
                      loc     = field.info.loc
@@ -608,10 +640,11 @@ createRegularField hsName field = do
 
 createImplicitField ::
      Text
+  -> Maybe (Hs.Name Hs.NsVar)
   -> C.ImplicitField ResolveBindingSpecs
   -> CreateE (C.ImplicitField CreateNames)
-createImplicitField hsName field = do
-    name'     <- createFieldName hsName field.info.name
+createImplicitField hsName mNameSpec field = do
+    name'     <- createFieldName hsName mNameSpec field.info.name
     indirect' <- mapM (createIndirectField hsName) field.indirect
     pure C.ImplicitField{
         info = C.FieldInfo{
@@ -631,7 +664,7 @@ createIndirectField ::
   -> C.IndirectField ResolveBindingSpecs
   -> CreateE (C.IndirectField CreateNames)
 createIndirectField hsName field = do
-    name' <- createFieldName hsName field.info.name
+    name' <- createFieldName hsName Nothing field.info.name
     pure C.IndirectField{
         info = C.FieldInfo{
                    loc     = field.info.loc
