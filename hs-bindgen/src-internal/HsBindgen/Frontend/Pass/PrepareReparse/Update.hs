@@ -25,7 +25,6 @@ import Data.Map.Lazy qualified as Map
 import Clang.HighLevel.Types qualified as Clang
 
 import HsBindgen.Errors
-import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.DelayedMsg
 import HsBindgen.Frontend.Pass.ApplyMacroFallback.IsPass
@@ -37,7 +36,7 @@ import HsBindgen.Frontend.Pass.PrepareReparse.IsPass.Msg
 import HsBindgen.Frontend.Pass.PrepareReparse.Simplifier
 import HsBindgen.Frontend.Pass.TypecheckMacros.IsPass
 import HsBindgen.Frontend.TranslationUnit qualified as C
-import HsBindgen.Imports (Map, mapMaybe)
+import HsBindgen.Imports (Identity (..), Map, mapMaybe)
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Pass
 import HsBindgen.Macro.Flip
@@ -59,19 +58,18 @@ update ::
      UpdateMode
   -> C.TranslationUnit l ApplyMacroFallback
   -> C.TranslationUnit l PrepareReparse
-update mode unit = unit{C.db = db'}
+update mode unit = unit{
+      C.db = runIdentity $
+        DeclDB.traverseActiveWithMsgs DeclDB.AnyOrder (Identity . step) unit.db
+    }
   where
-    (db, delayedMsgs) =
-      runM env $
-        DeclDB.traverseActive DeclDB.AnyOrder
-          (fmap DeclDB.Advanced . updateIt ())
-          unit.db
-
-    db' :: DeclDB l PrepareReparse
-    db' =
-      DeclDB.addDelayedMsgs
-        (map (fmap DelayedPrepareReparse) delayedMsgs)
-        db
+    step :: C.Decl l ApplyMacroFallback -> DeclDB.Step l PrepareReparse
+    step decl = DeclDB.Step{
+          result = DeclDB.Advanced decl'
+        , msgs   = map DelayedPrepareReparse msgs
+        }
+      where
+        (decl', msgs) = runM env $ updateIt () decl
 
     env :: Env
     env = Env{
@@ -95,7 +93,7 @@ class Update a where
 -- | Run the monad
 --
 -- Delayed trace messages are returned in the order they were recorded
-runM :: Env -> M a -> (a, [(C.DeclId, DelayedPrepareReparseMsg)])
+runM :: Env -> M a -> (a, [DelayedPrepareReparseMsg])
 runM m (M k) = fmap (reverse . (.messages)) $ runState (runReaderT k m) (St [])
 
 newtype M a = M (ReaderT Env (State St) a)
@@ -111,7 +109,7 @@ data Env = Env {
 
 newtype St = St {
     -- | Delayed trace messages in reverse order that they were recorded
-    messages :: [(C.DeclId, DelayedPrepareReparseMsg)]
+    messages :: [DelayedPrepareReparseMsg]
   }
 
 {-------------------------------------------------------------------------------
@@ -172,7 +170,7 @@ instance Update C.Field where
 
 instance Update C.RegularField where
   updateIt declId field = do
-      ann' <- updateReparseInfo declId (fieldTag declId field.info) field.ann
+      ann' <- updateReparseInfo (fieldTag declId field.info) field.ann
       pure C.RegularField {
           info      = coercePass field.info
         , typ       = coercePass field.typ
@@ -196,7 +194,7 @@ instance Update C.ImplicitField where
 
 instance Update C.IndirectField where
   updateIt declId field = do
-      ann' <- updateReparseInfo declId (fieldTag declId field.info) field.ann
+      ann' <- updateReparseInfo (fieldTag declId field.info) field.ann
       pure C.IndirectField {
           info      = coercePass field.info
         , typ       = coercePass field.typ
@@ -209,7 +207,7 @@ instance Update C.IndirectField where
 
 instance Update C.Typedef where
   updateIt declId typedef = do
-      ann' <- updateReparseInfo declId (typedefTag declId) typedef.ann
+      ann' <- updateReparseInfo (typedefTag declId) typedef.ann
       pure C.Typedef {
           typ = coercePass typedef.typ
         , instances = InstancesNotResolved
@@ -227,7 +225,7 @@ instance Update (Flip TypecheckedMacro l) where
 
 instance Update C.Function where
   updateIt declId function = do
-      ann' <- updateReparseInfo declId (functionTag declId) function.ann
+      ann' <- updateReparseInfo (functionTag declId) function.ann
       pure C.Function {
           sig = bimap coercePass coercePass function.sig
         , attrs = function.attrs
@@ -236,7 +234,7 @@ instance Update C.Function where
 
 instance Update C.Global where
   updateIt declId global = do
-      ann' <- updateReparseInfo declId (variableTag declId) global.ann
+      ann' <- updateReparseInfo (variableTag declId) global.ann
       pure C.Global {
           typ = coercePass global.typ
         , instances = InstancesNotResolved
@@ -244,11 +242,10 @@ instance Update C.Global where
         }
 
 updateReparseInfo ::
-     C.DeclId
-  -> Tag
+     Tag
   -> ReparseInfo Tokens
   -> M (ReparseInfo FlatTokens)
-updateReparseInfo declId tag@(Tag typ _) reparseInfo = do
+updateReparseInfo tag@(Tag typ _) reparseInfo = do
     case reparseInfo of
       ReparseNotNeeded -> pure ReparseNotNeeded
       ReparseNeeded tokens macroInvs -> goReparseNeeded tokens macroInvs
@@ -260,20 +257,20 @@ updateReparseInfo declId tag@(Tag typ _) reparseInfo = do
           UpdateOnlyFlatten -> pure fallback
           UpdatePreprocessAndFlatten preprocessedMap -> do
             forM_ failuresMay $ \failures ->
-              addMessage declId (PrepareReparseMacroInvocationParseFailures failures)
+              addMessage (PrepareReparseMacroInvocationParseFailures failures)
             if all (isExpansionUnique env.ambiguityOf) parseResults then do
               case Map.lookup tag preprocessedMap of
                 Nothing -> do
-                  addMessage declId PrepareReparseNoPreprocessorOutput
+                  addMessage PrepareReparseNoPreprocessorOutput
                   pure fallback
                 Just (Decl preppedTokens :| []) ->
                   pure $ ReparseNeeded (mkFlatTokens preppedTokens) macroInvs
                 Just decls -> do
-                  addMessage declId $
+                  addMessage $
                     PrepareReparseDuplicateTag tag (length decls)
                   pure fallback
             else do
-              addMessage declId $
+              addMessage $
                 PrepareReparseExpansionNotUnique fallbackTokens.locStart fallbackTokens.flatten
               pure fallback
       where
@@ -305,7 +302,7 @@ getLocation :: [Clang.Token Clang.SourcePath a] -> Clang.MultiLoc Clang.SourcePa
 getLocation []    = panicPure "Unexpected empty list of tokens"
 getLocation (t:_) = Clang.rangeStart $ Clang.tokenExtent t
 
-addMessage :: C.DeclId -> DelayedPrepareReparseMsg -> M ()
-addMessage did msg = modify $ \st -> st {
-      messages = (did, msg) : st.messages
+addMessage :: DelayedPrepareReparseMsg -> M ()
+addMessage msg = modify $ \st -> st {
+      messages = msg : st.messages
     }

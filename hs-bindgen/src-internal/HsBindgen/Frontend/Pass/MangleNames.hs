@@ -81,9 +81,8 @@ mangleNames ::
   -> (C.TranslationUnit l MangleNames, [AnnMsg MangleNames])
 mangleNames lookupBaseModule fieldNaming unit = (
       unit{C.db =
-          DeclDB.addDelayedMsgs (map (second DelayedMangleNames) msgs1) $
-            runIdentity $
-              DeclDB.traverseActive DeclDB.AnyOrder (pure . result) unit.db
+          runIdentity $
+            DeclDB.traverseActiveWithMsgs DeclDB.AnyOrder (pure . step) unit.db
         }
     , catMaybes [
           Just $ debugMsg $ MangleNamesNameMap nameMap
@@ -128,7 +127,7 @@ mangleNames lookupBaseModule fieldNaming unit = (
     nameMap     :: NameMap
     nameMapDups :: Maybe (NonEmpty DupAssign)
     failures1   :: [MangleNamesFailure]
-    msgs1       :: [(C.DeclId, DelayedMangleNamesMsg)]
+    msgs1       :: Map C.DeclId (NonEmpty DelayedMangleNamesMsg)
     (declsC, squashes, nameMap, nameMapDups, failures1, msgs1) =
       createNames typedefAnalysis mangleCandidateConfig fieldNaming decls
 
@@ -172,10 +171,14 @@ mangleNames lookupBaseModule fieldNaming unit = (
     results :: Map C.DeclId (DeclDB.PassResult l MangleNames)
     results = mangleResults decls3 squashes (failures1 ++ failures2 ++ failures3)
 
-    result :: C.Decl l ResolveBindingSpecs -> DeclDB.PassResult l MangleNames
-    result decl = case Map.lookup decl.id results of
-      Just r  -> r
-      Nothing -> panicPure $ "mangleNames: no result for " ++ show decl.id
+    step :: C.Decl l ResolveBindingSpecs -> DeclDB.Step l MangleNames
+    step decl = DeclDB.Step{
+          result = case Map.lookup decl.id results of
+            Just r  -> r
+            Nothing -> panicPure $ "mangleNames: no result for " ++ show decl.id
+        , msgs   =
+            map DelayedMangleNames $ foldMap toList $ Map.lookup decl.id msgs1
+        }
 
 -- | Panics if a declaration has more than one result
 mangleResults ::

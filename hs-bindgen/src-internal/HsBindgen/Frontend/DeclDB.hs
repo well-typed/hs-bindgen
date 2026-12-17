@@ -28,12 +28,13 @@ module HsBindgen.Frontend.DeclDB (
   , Edges(..)
   , outputOrder
   , PassResult(..)
+  , Step(..)
   , traverseActive
+  , traverseActiveWithMsgs
   , traverseActiveWithDeps
   , active
     -- * Transitions
   , externalize
-  , addDelayedMsgs
     -- * Dependency edges
   , deleteDeps
   , insertDepsOfDecl
@@ -63,6 +64,7 @@ import Control.Monad.Trans.Class (lift)
 import Data.Digraph qualified as Digraph
 import Data.Foldable qualified as Foldable
 import Data.Functor.Const (Const (..))
+import Data.List.NonEmpty (nonEmpty)
 import Data.Map.Strict qualified as Map
 import Data.Ord (comparing)
 import Data.Set qualified as Set
@@ -709,6 +711,14 @@ data PassResult l p' =
     -- ^ 'Omitted' only in @ResolveBindingSpecs@, 'Deselected' only in @Select@
   | Fail       PassFailure
 
+-- | The outcome of processing one active declaration, with the delayed messages
+-- about it
+data Step l p' = Step{
+      result :: PassResult l p'
+      -- | Appended to the delayed messages of the declaration, in list order
+    , msgs   :: [DelayedMsg]
+    }
+
 -- | Advance the active declarations; other entries are rewrapped unchanged
 --
 -- Keeps every dependency edge.
@@ -718,10 +728,21 @@ traverseActive ::
   -> (C.Decl l p -> f (PassResult l p'))
   -> DeclDB l p
   -> f (DeclDB l p')
-traverseActive order f = traverseActiveWithId order (const f)
+traverseActive order f =
+    traverseActiveWithMsgs order (fmap (\r -> Step r []) . f)
 
--- | Advance the active declarations, like 'traverseActive'; the step also sees
--- the entries advanced so far
+-- | Advance the active declarations, like 'traverseActive', and record the
+-- delayed messages of each step
+traverseActiveWithMsgs ::
+     forall f l p p'. (HasCallStack, Applicative f)
+  => Order l p
+  -> (C.Decl l p -> f (Step l p'))
+  -> DeclDB l p
+  -> f (DeclDB l p')
+traverseActiveWithMsgs order f = traverseActiveWithId order (const f)
+
+-- | Advance the active declarations, like 'traverseActiveWithMsgs'; the step
+-- also sees the entries advanced so far
 --
 -- The step gets 'lookupUse' over the entries advanced so far (see
 -- 'UseSoFar').
@@ -733,7 +754,7 @@ traverseActive order f = traverseActiveWithId order (const f)
 traverseActiveWithDeps ::
      forall m l p p'. (HasCallStack, Monad m)
   => Order l p
-  -> ((C.DeclId -> Maybe (UseSoFar l p')) -> C.Decl l p -> m (PassResult l p'))
+  -> ((C.DeclId -> Maybe (UseSoFar l p')) -> C.Decl l p -> m (Step l p'))
   -> DeclDB l p
   -> m (DeclDB l p')
 traverseActiveWithDeps order f db =
@@ -742,12 +763,12 @@ traverseActiveWithDeps order f db =
     step ::
          C.DeclId
       -> C.Decl l p
-      -> StateT (Map C.DeclId (Entry l p')) m (PassResult l p')
+      -> StateT (Map C.DeclId (Entry l p')) m (Step l p')
     step declId decl = do
       visited <- get
-      result  <- lift $ f (lookupUseSoFar visited) decl
-      modify' $ Map.insert declId (advanceEntry decl result)
-      pure result
+      s       <- lift $ f (lookupUseSoFar visited) decl
+      modify' $ Map.insert declId (advanceEntry decl s.result)
+      pure s
 
     lookupUseSoFar ::
          Map C.DeclId (Entry l p')
@@ -771,21 +792,32 @@ traverseActiveWithDeps order f db =
 traverseActiveWithId ::
      forall f l p p'. (HasCallStack, Applicative f)
   => Order l p
-  -> (C.DeclId -> C.Decl l p -> f (PassResult l p'))
+  -> (C.DeclId -> C.Decl l p -> f (Step l p'))
   -> DeclDB l p
   -> f (DeclDB l p')
 traverseActiveWithId order f db = case order of
-    AnyOrder                  -> traverseAll step db
+    AnyOrder                  -> finish <$> Map.traverseWithKey step db.entries
     DependencyOrder edges key ->
       -- 'Nothing' sorts first
       inOrder $ Digraph.sortBy
         (comparing $ \declId -> key <$> lookup declId db)
         (graph edges)
   where
-    step :: C.DeclId -> Entry l p -> f (Entry l p')
+    step :: C.DeclId -> Entry l p -> f (Entry l p', [DelayedMsg])
     step declId e = case splitActive e of
-      Left decl    -> advanceEntry decl <$> f declId decl
-      Right entry' -> pure entry'
+      Left decl    ->
+        (\s -> (advanceEntry decl s.result, s.msgs)) <$> f declId decl
+      Right entry' -> pure (entry', [])
+
+    finish :: Map C.DeclId (Entry l p', [DelayedMsg]) -> DeclDB l p'
+    finish results = db'{
+          delayedMsgs =
+            Map.unionWith (<>) db'.delayedMsgs $
+              Map.mapMaybe (nonEmpty . snd) results
+        }
+      where
+        db' :: DeclDB l p'
+        db' = withEntries db (fst <$> results)
 
     graph :: Edges -> Digraph.Digraph Dependency C.DeclId
     graph = \case
@@ -805,7 +837,7 @@ traverseActiveWithId order f db = case order of
       | length declIds /= Map.size db.entries =
           panicPure "traverseActive: the vertices are not the keys"
       | otherwise =
-          withEntries db . Map.fromList <$>
+          finish . Map.fromList <$>
             traverse (\declId -> (declId,) <$> step declId (entry declId)) declIds
 
 -- | An active declaration, or the entry, which a traversal does not change
@@ -927,27 +959,6 @@ externalize bindings db
           panicPure $
             "externalize: unexpected " ++ entryKind entry ++ " entry "
               ++ show declId
-
--- | Append delayed messages, in list order
---
--- Precondition: every 'C.DeclId' has an entry.
-addDelayedMsgs ::
-     HasCallStack
-  => [(C.DeclId, DelayedMsg)]
-  -> DeclDB l p
-  -> DeclDB l p
-addDelayedMsgs msgs db =
-    db{delayedMsgs = Foldable.foldl' aux db.delayedMsgs msgs}
-  where
-    aux ::
-         Map C.DeclId (NonEmpty DelayedMsg)
-      -> (C.DeclId, DelayedMsg)
-      -> Map C.DeclId (NonEmpty DelayedMsg)
-    aux acc (declId, msg)
-      | Map.member declId db.entries =
-          Map.insertWith (\new old -> old <> new) declId (msg :| []) acc
-      | otherwise =
-          panicPure $ "addDelayedMsgs: unknown declaration " ++ show declId
 
 {-------------------------------------------------------------------------------
   Dependency edges
