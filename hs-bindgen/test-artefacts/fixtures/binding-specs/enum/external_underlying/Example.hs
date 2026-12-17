@@ -23,6 +23,8 @@ module Example
     , Example.G(..)
     , pattern Example.X
     , pattern Example.Y
+    , pattern Example.R
+    , pattern Example.S
     )
   where
 
@@ -217,3 +219,21 @@ pattern X = G 1
 -}
 pattern Y :: G
 pattern Y = G 4
+
+{-| __C declaration:__ @R@
+
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 22:1@
+
+    __exported by:__ @binding-specs\/enum\/external_underlying.h@
+-}
+pattern R :: M.U
+pattern R = 0
+
+{-| __C declaration:__ @S@
+
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 22:1@
+
+    __exported by:__ @binding-specs\/enum\/external_underlying.h@
+-}
+pattern S :: M.U
+pattern S = 1

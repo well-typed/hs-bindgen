@@ -25,7 +25,8 @@
 -- of an enum needs @Integral@ of its underlying type; see
 -- 'Inst.DependentOn'). Without them, we generate no @CEnum@ instance with a
 -- warning; without the classes that pattern synonyms need, not even pattern
--- synonyms for the constants.
+-- synonyms for the constants. We fail an untagged enum constant whose type
+-- lacks them.
 --
 -- A Haskell type refers to another type by its t'C.DeclId', and we look up
 -- what users of that declaration see. The walk looks up every 'NeedsShape'
@@ -35,8 +36,7 @@
 -- declaration with a dangling reference; "HsBindgen.Frontend.Pass.Select"
 -- computes the consequences. A reference to a declaration that is not selected
 -- or unusable is expected (e.g., a declaration that an earlier pass failed);
--- any other is a bug. Value macros, untagged enum constants and opaque types
--- resolve nothing.
+-- any other is a bug. Value macros and opaque types resolve nothing.
 --
 -- A function has no instances, but its binding serialises the arguments and the
 -- result it passes by value (see "HsBindgen.IR.PassingMethod"), and the
@@ -212,8 +212,9 @@ processDecl sugars lookupUse decl = do
     (kind', msgs) <- processDeclKind sugars (lookupRef lookupUse) decl.kind
     pure (C.coercePassDeclWith kind' decl.ann decl, msgs)
 
--- | Only the declarations whose instances depend on references, and the
--- functions, whose serialised types need instances, resolve them
+-- | Only the declarations whose instances depend on references, the functions,
+-- whose serialised types need instances, and the untagged enum constants,
+-- whose pattern synonyms need instances, resolve them
 processDeclKind ::
      SugarInfos
   -> LookupRef
@@ -224,7 +225,7 @@ processDeclKind sugars lookupRef' = \case
     C.DeclUnion                union    -> noMsgs $ C.DeclUnion    <$> processUnion            lookupRef' union
     C.DeclTypedef              typedef  -> noMsgs $ C.DeclTypedef  <$> processTypedef sugars   lookupRef' typedef
     C.DeclEnum                 enum     -> first C.DeclEnum        <$> processEnum    sugars   lookupRef' enum
-    C.DeclUntaggedEnumConstant cnst     -> noMsgs $ pure $ C.DeclUntaggedEnumConstant $ coercePass cnst
+    C.DeclUntaggedEnumConstant cnst     -> noMsgs $ C.DeclUntaggedEnumConstant <$> processEnumConstant     lookupRef' cnst
     C.DeclOpaque               opaque   -> noMsgs $ pure $ C.DeclOpaque $ processOpaque opaque
     C.DeclMacro                macro    -> noMsgs $ C.DeclMacro    <$> processMacro            lookupRef' macro
     C.DeclFunction             function -> noMsgs $ C.DeclFunction <$> processFunction         lookupRef' function
@@ -516,6 +517,18 @@ processEnum sugars lookupRef' enum = do
 
     values :: Set Integer
     values = Set.fromList $ map (.value) enum.constants
+
+-- | Fail an untagged enum constant whose type lacks the instances its pattern
+-- synonym needs
+processEnumConstant ::
+     LookupRef
+  -> C.UntaggedEnumConstant In
+  -> M (C.UntaggedEnumConstant Out)
+processEnumConstant lookupRef' cnst = do
+    insts <- resolve lookupRef' (toSet Inst.enumConstantNeeds) [cnst.typ.hs]
+    case lacking insts Inst.enumConstantNeeds of
+      Nothing      -> pure $ coercePass cnst
+      Just missing -> Left $ ResolveInstancesEnumConstant missing
 
 {-------------------------------------------------------------------------------
   Opaque types

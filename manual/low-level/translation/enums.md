@@ -125,7 +125,9 @@ instances that its underlying type supports:
 - Most instances, such as `Eq`, `Prim` or `ReadRaw`, need the same instance of
   the underlying type; `Storable` needs `ReadRaw` and `WriteRaw`.
 - The pattern synonyms of the constants need `Eq` and `Num` instances. Without
-  them, `hs-bindgen` generates no pattern synonyms, and issues a warning.
+  them, `hs-bindgen` generates no pattern synonyms, and issues a warning. The
+  constants of an untagged `enum` without use sites, which become pattern
+  synonyms of the underlying type, are then not generated.
 - The `CEnum` and `SequentialCEnum` instances need `Eq`, `Num`, `Integral`,
   `Show` and `Read` instances. Without them, `hs-bindgen` generates neither,
   nor the `Show` and `Read` instances defined via `CEnum`, and issues a
