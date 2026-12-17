@@ -49,7 +49,6 @@ module HsBindgen.Frontend.Pass.ResolveInstances (
     resolveInstances
   ) where
 
-import Control.Monad.Writer.Strict (Writer, runWriter, tell)
 import Data.List.NonEmpty (nonEmpty)
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
@@ -90,12 +89,7 @@ resolveInstances :: forall l.
   -> C.TranslationUnit l In
   -> C.TranslationUnit l Out
 resolveInstances sugars unit = unit{
-      C.db = DeclDB.addDelayedMsgs (map (second DelayedResolveInstances) msgs) db
-    }
-  where
-    db   :: DeclDB.DeclDB l Out
-    msgs :: [(C.DeclId, DelayedResolveInstancesMsg)]
-    (db, msgs) = runWriter $
+      C.db = runIdentity $
         DeclDB.traverseActiveWithDeps
           -- A C type cannot contain itself by value, so the 'NeedsShape'
           -- edges form no cycle. No declaration needs the shape of a
@@ -103,24 +97,25 @@ resolveInstances sugars unit = unit{
           -- 'NeedsNameOnly' edges, which can close cycles; it holds only while
           -- functions are the only declarations that read instances along them.
           (DeclDB.DependencyOrder DeclDB.ShapeEdges isFunction)
-          step
+          (\lookupUse -> Identity . step lookupUse)
           unit.db
-
+    }
+  where
     isFunction :: C.Decl l In -> Bool
     isFunction decl = case decl.kind of
       C.DeclFunction{} -> True
       _otherwise       -> False
 
-    step ::
-         LookupUse l
-      -> C.Decl l In
-      -> Writer [(C.DeclId, DelayedResolveInstancesMsg)] (DeclDB.PassResult l Out)
+    step :: LookupUse l -> C.Decl l In -> DeclDB.Step l Out
     step lookupUse decl = case processDecl sugars lookupUse decl of
-      Left err ->
-        pure $ DeclDB.Fail $ DeclDB.ResolveInstancesFailed err
-      Right (decl', declMsgs) -> do
-        tell $ map (decl.id.declId,) declMsgs
-        pure $ DeclDB.Advanced decl'
+      Left err -> DeclDB.Step{
+          result = DeclDB.Fail $ DeclDB.ResolveInstancesFailed err
+        , msgs   = []
+        }
+      Right (decl', msgs) -> DeclDB.Step{
+          result = DeclDB.Advanced decl'
+        , msgs   = map DelayedResolveInstances msgs
+        }
 
 {-------------------------------------------------------------------------------
   Monad

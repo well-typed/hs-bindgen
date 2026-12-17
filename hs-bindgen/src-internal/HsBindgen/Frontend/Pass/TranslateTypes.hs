@@ -46,17 +46,12 @@ translateTypes ::
   => Macro.Lang l
   -> C.TranslationUnit l MangleNames
   -> (C.TranslationUnit l TranslateTypes, SugarInfos)
-translateTypes macroLang unit = (unit{C.db = db'}, st.sugars)
+translateTypes macroLang unit = (unit{C.db = db}, st.sugars)
   where
-    db' :: DeclDB l TranslateTypes
-    db' =
-        DeclDB.addDelayedMsgs
-          (map (second DelayedTranslateTypes) st.messages)
-          db
-
+    db :: DeclDB l TranslateTypes
     (db, st) =
       runM globalEnv $
-        DeclDB.traverseActive
+        DeclDB.traverseActiveWithMsgs
           (DeclDB.DependencyOrder DeclDB.AllEdges tieBreaker)
           processDecl
           unit.db
@@ -76,12 +71,16 @@ translateTypes macroLang unit = (unit{C.db = db'}, st.sugars)
 processDecl ::
      Macro.HasTypes l
   => C.Decl l MangleNames
-  -> GM l (DeclDB.PassResult l TranslateTypes)
+  -> GM l (DeclDB.Step l TranslateTypes)
 processDecl decl = do
     eKind' <- withDeclEnv decl.id $ processDeclKind decl.kind
-    pure $ case eKind' of
-      Left  err   -> DeclDB.Fail $ DeclDB.TranslateTypesFailed err
-      Right kind' -> DeclDB.Advanced $ C.coercePassDeclWith kind' decl.ann decl
+    msgs   <- takeMessages
+    pure DeclDB.Step{
+        result = case eKind' of
+          Left  err   -> DeclDB.Fail $ DeclDB.TranslateTypesFailed err
+          Right kind' -> DeclDB.Advanced $ C.coercePassDeclWith kind' decl.ann decl
+      , msgs   = map DelayedTranslateTypes msgs
+      }
 
 processDeclKind ::
      Macro.HasTypes l
@@ -364,13 +363,8 @@ runFFITypeM mkMsg action = do
 -------------------------------------------------------------------------------}
 
 -- | Run the monad
---
--- Delayed trace messages are returned in the order they were recorded
 runM :: env -> M env a -> (a, St)
-runM m (M k) = fmap reverseMessages $ runState (runReaderT k m) initSt
-  where
-    reverseMessages :: St -> St
-    reverseMessages st = st { messages = reverse st.messages }
+runM m (M k) = runState (runReaderT k m) initSt
 
 newtype M env a = M (ReaderT env (State St) a)
   deriving newtype (Functor, Applicative, Monad)
@@ -413,8 +407,9 @@ data DeclEnv l = DeclEnv {
 -------------------------------------------------------------------------------}
 
 data St = St {
-    -- | Delayed trace messages in reverse order that they were recorded
-    messages :: [(C.DeclId, DelayedTranslateTypesMsg)]
+    -- | Delayed trace messages of the current declaration, in reverse order
+    -- (see 'takeMessages')
+    messages :: [DelayedTranslateTypesMsg]
     -- | Sugar info
   , sugars   :: SugarInfos
   }
@@ -422,14 +417,16 @@ data St = St {
 initSt :: St
 initSt = St { messages = [], sugars = emptySugarInfos }
 
-addMessage ::
-     (MonadReader (DeclEnv l) m, MonadState St m)
-  => DelayedTranslateTypesMsg -> m ()
-addMessage msg = do
-    declIdPair <- asks (.declIdPair)
-    modify $ \st -> st {
-        messages = (declIdPair.declId, msg) : st.messages
-      }
+addMessage :: MonadState St m => DelayedTranslateTypesMsg -> m ()
+addMessage msg = modify $ \st -> st{messages = msg : st.messages}
+
+-- | Take the delayed trace messages of the current declaration, in the order
+-- they were recorded
+takeMessages :: MonadState St m => m [DelayedTranslateTypesMsg]
+takeMessages = do
+    msgs <- gets (.messages)
+    modify $ \st -> st{messages = []}
+    pure $ reverse msgs
 
 registerSugarInfoM ::
      (MonadReader (DeclEnv l) m, MonadState St m)
