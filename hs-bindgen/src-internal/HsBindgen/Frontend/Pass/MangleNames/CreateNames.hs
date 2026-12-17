@@ -481,12 +481,15 @@ createNewtypeNames ::
      FieldNamingStrategy
   -> Text
   -> Maybe (Hs.Name Hs.NsConstr)
+  -> Maybe (Hs.Name Hs.NsVar)
   -> CreateE NewtypeNames
-createNewtypeNames strategy name mConstrSpec = do
+createNewtypeNames strategy name mConstrSpec mFieldSpec = do
     dataConstr <- maybe (mkName Proxy name) return mConstrSpec
-    field      <- mkName (Proxy @Hs.NsVar) $ case strategy of
-                    AddFieldPrefixes  -> "unwrap" <> name
-                    OmitFieldPrefixes -> "unwrap"
+    field      <- case mFieldSpec of
+      Just fieldSpec -> return fieldSpec
+      Nothing        -> mkName Proxy $ case strategy of
+        AddFieldPrefixes  -> "unwrap" <> name
+        OmitFieldPrefixes -> "unwrap"
     pure NewtypeNames{
         dataConstr = dataConstr
       , field      = field
@@ -499,7 +502,7 @@ createNewtypeNames strategy name mConstrSpec = do
 createAuxNames :: FieldNamingStrategy -> Text -> CreateE AuxNames
 createAuxNames strategy name = do
     typeConstr   <- mkName (Proxy @Hs.NsTypeConstr) $ name <> "_Aux"
-    newtypeNames <- createNewtypeNames strategy typeConstr.text Nothing
+    newtypeNames <- createNewtypeNames strategy typeConstr.text Nothing Nothing
     pure AuxNames{
         typeConstr   = typeConstr
       , newtypeNames = newtypeNames
@@ -597,7 +600,7 @@ createUnion hsName pdSpec union = do
         fieldSpecs  = maybe (repeat Nothing) (map Just) $
           (.fields) =<< mRecordRep
     strategy <- asks (.fieldNamingStrategy)
-    names    <- createNewtypeNames strategy hsName mConstrSpec
+    names    <- createNewtypeNames strategy hsName mConstrSpec Nothing
     fields   <- mapM (createField hsName) (zip fieldSpecs union.fields)
     pure C.Union{
         fields    = fields
@@ -686,8 +689,9 @@ createEnum ::
 createEnum hsName pdSpec enum = do
     let mNewtypeRep = getNewtypeRep pdSpec
         mConstrSpec = (.constructor) =<< mNewtypeRep
+        mFieldSpec  = (.field) =<< mNewtypeRep
     strategy  <- asks (.fieldNamingStrategy)
-    names     <- createNewtypeNames strategy hsName mConstrSpec
+    names     <- createNewtypeNames strategy hsName mConstrSpec mFieldSpec
     constants <- mapM createEnumConstant enum.constants
     pure C.Enum{
         typ       = coercePass enum.typ
@@ -730,8 +734,9 @@ createTypedef ::
 createTypedef hsName pdSpec typedef = do
     let mNewtypeRep = getNewtypeRep pdSpec
         mConstrSpec = (.constructor) =<< mNewtypeRep
+        mFieldSpec  = (.field) =<< mNewtypeRep
     strategy <- asks (.fieldNamingStrategy)
-    names    <- createNewtypeNames strategy hsName mConstrSpec
+    names    <- createNewtypeNames strategy hsName mConstrSpec mFieldSpec
     typ'     <- case typedef.typ of
       C.TypedefFun sig NoAnn ->
         pure $ C.TypedefFun (C.coerceTypeFunSig sig) NoAnn
@@ -809,8 +814,9 @@ createMacroType ::
 createMacroType hsName pdSpec macroType = do
     let mNewtypeRep = getNewtypeRep pdSpec
         mConstrSpec = (.constructor) =<< mNewtypeRep
+        mFieldSpec  = (.field) =<< mNewtypeRep
     strategy <- asks (.fieldNamingStrategy)
-    names    <- createNewtypeNames strategy hsName mConstrSpec
+    names    <- createNewtypeNames strategy hsName mConstrSpec mFieldSpec
     pure TypecheckedMacroType{
         body = macroType.body
       , deps = macroType.deps
