@@ -1,0 +1,16 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+
+hsmodule: Example
+
+ctypes:
+  - headers: binding-specs/rep/union_constructor/union_constructor.h
+    cname: union addr
+    hsname: Addr
+
+hstypes:
+  - hsname: Addr
+    representation:
+      record:
+        constructor: MkAddr
