@@ -51,8 +51,11 @@ testCases = [
     , test_rep_union_fields
       -- * Representation: newtype
     , test_rep_typedef_constructor
+    , test_rep_typedef_field
     , test_rep_enum_constructor
+    , test_rep_enum_field
     , test_rep_macro_constructor
+    , test_rep_macro_field
       -- * Representation: emptydata
     , test_rep_emptydata_staticsize
       -- * Representation mismatch
@@ -267,17 +270,35 @@ test_rep_typedef_constructor =
       & #specPrescriptive .~
           Just "test-artefacts/headers/golden/binding-specs/rep/typedef_constructor/typedef_constructor_p.yaml"
 
+test_rep_typedef_field :: TestCase
+test_rep_typedef_field =
+    defaultTest "binding-specs/rep/typedef_field/typedef_field"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/typedef_field/typedef_field_p.yaml"
+
 test_rep_enum_constructor :: TestCase
 test_rep_enum_constructor =
     defaultTest "binding-specs/rep/enum_constructor/enum_constructor"
       & #specPrescriptive .~
           Just "test-artefacts/headers/golden/binding-specs/rep/enum_constructor/enum_constructor_p.yaml"
 
+test_rep_enum_field :: TestCase
+test_rep_enum_field =
+    defaultTest "binding-specs/rep/enum_field/enum_field"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/enum_field/enum_field_p.yaml"
+
 test_rep_macro_constructor :: TestCase
 test_rep_macro_constructor =
     defaultTest "binding-specs/rep/macro_constructor/macro_constructor"
       & #specPrescriptive .~
           Just "test-artefacts/headers/golden/binding-specs/rep/macro_constructor/macro_constructor_p.yaml"
+
+test_rep_macro_field :: TestCase
+test_rep_macro_field =
+    defaultTest "binding-specs/rep/macro_field/macro_field"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/macro_field/macro_field_p.yaml"
 
 {-------------------------------------------------------------------------------
   Representation: emptydata

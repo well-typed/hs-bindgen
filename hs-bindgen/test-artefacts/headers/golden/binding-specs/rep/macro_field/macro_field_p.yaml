@@ -1,0 +1,17 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+
+hsmodule: Example
+
+ctypes:
+  - headers: binding-specs/rep/macro_field/macro_field.h
+    cname: macro sym
+    hsname: Sym
+
+hstypes:
+  - hsname: Sym
+    representation:
+      newtype:
+        fields:
+          - toChar
