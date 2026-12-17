@@ -154,6 +154,10 @@ translateDefineInstanceDecl currentBase defInst =
         DInst $ translateCEnumInstanceShow struct defInst.comment
       Hs.InstanceCEnumRead struct ->
         DInst $ translateCEnumInstanceRead struct defInst.comment
+      Hs.InstanceWrappedShow struct ->
+        DInst $ translateWrappedInstanceShow currentBase struct defInst.comment
+      Hs.InstanceWrappedRead struct ->
+        DInst $ translateWrappedInstanceRead struct defInst.comment
       Hs.InstanceToFunPtr inst ->
         DInst Instance{
             clss    = Inst.ToFunPtr
@@ -898,7 +902,7 @@ translateCEnumInstance currentBase struct fTyp vMap isSequential mbComment = Ins
     , comment = mbComment
     , decs    = map (first bindgenGlobalTerm) [
           (CEnum_toCEnum            , ECon struct.constr)
-        , (CEnum_fromCEnum          , fromCEnumE)
+        , (CEnum_fromCEnum          , unwrapEnumE currentBase struct)
         , (CEnum_declaredValues     , EUnusedLam declaredValuesE)
         , (CEnum_showsUndeclared    , EApp (eBindgenGlobal CEnum_showsWrappedUndeclared) dconStrE)
         , (CEnum_readPrecUndeclared , EApp (eBindgenGlobal CEnum_readPrecWrappedUndeclared) dconStrE)
@@ -909,18 +913,7 @@ translateCEnumInstance currentBase struct fTyp vMap isSequential mbComment = Ins
     tcon = TCon struct.name
 
     dconStrE :: SExpr ctx
-    dconStrE = EString $ Hs.nameToStr struct.constr
-
-    fname :: Hs.Name Hs.NsVar
-    fname = case struct.fields of
-        (f : _) -> f.name
-        []      -> panicPure "translateCEnumInstance: empty fields"
-
-    fnameStr :: String
-    fnameStr = Hs.nameToStr fname
-
-    fromCEnumE :: ClosedExpr
-    fromCEnumE = eBindgenGlobal HasField_getField `ETypeApp` translateType currentBase (Hs.StrLit fnameStr)
+    dconStrE = enumConstrStrE struct
 
     declaredValuesE :: SExpr ctx
     declaredValuesE = EApp (eBindgenGlobal CEnum_declaredValuesFromList) $ EList [
@@ -965,6 +958,65 @@ translateSequentialCEnum struct nameMin nameMax mbComment = Instance {
   where
     tcon :: ClosedType
     tcon = TCon struct.name
+
+-- | The name of the constructor of the newtype of an enum, as a string
+enumConstrStrE :: Hs.Struct -> SExpr ctx
+enumConstrStrE struct = EString $ Hs.nameToStr struct.constr
+
+-- | The accessor of the field of the newtype of an enum
+unwrapEnumE :: BaseModuleName -> Hs.Struct -> ClosedExpr
+unwrapEnumE currentBase struct =
+    eBindgenGlobal HasField_getField
+      `ETypeApp` translateType currentBase (Hs.StrLit $ Hs.nameToStr fname)
+  where
+    fname :: Hs.Name Hs.NsVar
+    fname = case struct.fields of
+        (f : _) -> f.name
+        []      -> panicPure "unwrapEnumE: empty fields"
+
+translateWrappedInstanceShow ::
+     BaseModuleName
+  -> Hs.Struct
+  -> Maybe HsDoc.Comment
+  -> Instance
+translateWrappedInstanceShow currentBase struct mbComment = Instance {
+      clss    = Inst.Show
+    , args    = [TCon struct.name]
+    , super   = []
+    , types   = []
+    , comment = mbComment
+    , decs    = [
+          ( bindgenGlobalTerm Show_showsPrec
+          , appManyExpr (eBindgenGlobal CEnum_showsWrapped) [
+                enumConstrStrE struct
+              , unwrapEnumE currentBase struct
+              ]
+          )
+        ]
+    }
+
+translateWrappedInstanceRead ::
+     Hs.Struct
+  -> Maybe HsDoc.Comment
+  -> Instance
+translateWrappedInstanceRead struct mbComment = Instance {
+      clss    = Inst.Read
+    , args    = [TCon struct.name]
+    , super   = []
+    , types   = []
+    , comment = mbComment
+    , decs    = (bindgenGlobalTerm Read_readPrec, readPrecE)
+        : map (bimap bindgenGlobalTerm eBindgenGlobal) [
+              (Read_readList     , Read_readListDefault)
+            , (Read_readListPrec , Read_readListPrecDefault)
+            ]
+    }
+  where
+    readPrecE :: ClosedExpr
+    readPrecE = appManyExpr (eBindgenGlobal CEnum_readPrecWrapped) [
+          enumConstrStrE struct
+        , ECon struct.constr
+        ]
 
 translateCEnumInstanceShow ::
      Hs.Struct

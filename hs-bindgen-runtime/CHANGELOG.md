@@ -18,6 +18,12 @@
 
 ### New features
 
+* `HsBindgen.Runtime.CEnum` exports `showsWrapped` and `readPrecWrapped`,
+  which define the `Show` and `Read` instances of the newtype of an `enum` that
+  has no `CEnum` instance. See [issue #2434][is-2434].
+
+[is-2434]: https://github.com/well-typed/hs-bindgen/issues/2434
+
 ### Minor changes
 
 ### Bug fixes

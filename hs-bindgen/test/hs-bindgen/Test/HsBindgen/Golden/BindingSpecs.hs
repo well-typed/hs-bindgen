@@ -209,6 +209,10 @@ test_enum_external_underlying =
               , toList x.instances == [Inst.CEnum, Inst.SequentialCEnum]
               , x.constants == PatternSynonyms ->
                   Just $ Expected name
+              | name == "enum H"
+              , toList x.instances == [Inst.CEnum]
+              , x.constants == PatternSynonyms ->
+                  Just $ Expected name
             MatchPassFailed name (ResolveInstancesFailed (ResolveInstancesEnumConstant _)) ->
               Just $ Expected name
             _otherwise ->
@@ -216,7 +220,7 @@ test_enum_external_underlying =
           )
   where
     declsWithMsgs :: [C.DeclName]
-    declsWithMsgs = ["enum E", "enum F", "K", "L"]
+    declsWithMsgs = ["enum E", "enum F", "enum H", "K", "L"]
 
 test_enum_mismatch :: TestCase
 test_enum_mismatch =
