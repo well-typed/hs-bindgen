@@ -50,7 +50,12 @@ testCases = [
       -- * Representation: record
     , test_rep_struct_constructor
     , test_rep_struct_fields
+    , test_rep_union_constructor
     , test_rep_union_fields
+      -- * Representation: newtype
+    , test_rep_typedef_constructor
+    , test_rep_enum_constructor
+    , test_rep_macro_constructor
       -- * Representation: emptydata
     , test_rep_emptydata_staticsize
       -- * Representation mismatch
@@ -267,11 +272,39 @@ test_rep_struct_fields =
       & #specPrescriptive .~
           Just "test-artefacts/headers/golden/binding-specs/rep/struct_fields_p.yaml"
 
+test_rep_union_constructor :: TestCase
+test_rep_union_constructor =
+    defaultTest "binding-specs/rep/union_constructor"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/union_constructor_p.yaml"
+
 test_rep_union_fields :: TestCase
 test_rep_union_fields =
     defaultTest "binding-specs/rep/union_fields"
       & #specPrescriptive .~
           Just "test-artefacts/headers/golden/binding-specs/rep/union_fields_p.yaml"
+
+{-------------------------------------------------------------------------------
+  Representation: newtype
+-------------------------------------------------------------------------------}
+
+test_rep_typedef_constructor :: TestCase
+test_rep_typedef_constructor =
+    defaultTest "binding-specs/rep/typedef_constructor"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/typedef_constructor_p.yaml"
+
+test_rep_enum_constructor :: TestCase
+test_rep_enum_constructor =
+    defaultTest "binding-specs/rep/enum_constructor"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/enum_constructor_p.yaml"
+
+test_rep_macro_constructor :: TestCase
+test_rep_macro_constructor =
+    defaultTest "binding-specs/rep/macro_constructor"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/macro_constructor_p.yaml"
 
 {-------------------------------------------------------------------------------
   Representation: emptydata

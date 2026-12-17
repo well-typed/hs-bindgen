@@ -1,0 +1,38 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+hsmodule: Example
+ctypes:
+- headers: binding-specs/rep/enum_constructor.h
+  cname: enum foo
+  hsname: Foo
+hstypes:
+- hsname: Foo
+  representation:
+    newtype:
+      constructor: MkFoo
+      fields:
+      - unwrapFoo
+  instances:
+  - Bitfield
+  - CEnum
+  - Eq
+  - Generic
+  - HasCField
+  - class: HasFFIType
+    associated:
+    - type: FFIType
+      hsmodule: HsBindgen.Runtime.Support
+      hsname: CUInt
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - Ord
+  - Prim
+  - Read
+  - ReadRaw
+  - SequentialCEnum
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
