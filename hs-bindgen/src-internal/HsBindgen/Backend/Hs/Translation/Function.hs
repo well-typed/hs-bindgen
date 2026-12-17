@@ -446,7 +446,7 @@ getRestoreFunBody originalC wrapperImportName =
     --
     -- >  \x0 -> \x1 -> \x2 -> \x3 ->
     -- >    with x0 $ \y4 -> with x2 $ \y5 ->
-    -- >      allocaAndPeek $ \z6 ->
+    -- >      allocaAndReadRaw $ \z6 ->
     -- >        foo y4 x1 (unsafeFromPtr y5) x3 z6
     --
     bodyExpr :: SHs.ClosedExpr
@@ -502,7 +502,7 @@ getRestoreFunBody originalC wrapperImportName =
     passArgsSerializedIfNecessary ::
          -- | Context of in-scope variables
          Env ctx (C.FunctionArg Final)
-         -- | Construct the body of the string of 'Foreign.Marshal.Utils.with's
+         -- | Construct the body of the string of 'HsBindgen.Runtime.Marshal.with's
       -> (forall ctx'. [(Var ctx')] -> SHs.SExpr ctx')
       -> SHs.SExpr ctx
     passArgsSerializedIfNecessary env0 kont =
@@ -512,7 +512,7 @@ getRestoreFunBody originalC wrapperImportName =
             envIdxs = reverseEnv (tabulateEnv (sizeEnv env0) id)
         in go envTypes envIdxs []
       where
-        --  | Run down the context of in-scope variables, and include a 'Foreign.Marshal.Utils.with' if
+        --  | Run down the context of in-scope variables, and include a 'HsBindgen.Runtime.Marshal.with' if
         -- if the variable is a 'PassSerialized'.
         go ::
              Env ctx' (C.FunctionArg Final)
@@ -522,7 +522,7 @@ getRestoreFunBody originalC wrapperImportName =
         go EmptyEnv EmptyEnv zs = kont (reverse zs) -- reverse again!
         go (xs :> x) (ys :> y) zs
           | Just isPtrConst <- argSerialized x
-          = SHs.eAppMany (SHs.eBindgenGlobal Capi_with) $
+          = SHs.eAppMany (SHs.eBindgenGlobal Marshal_with) $
               let wrapPtrConst = isPtrConst in
               [ SHs.EBound y
               , SHs.ELam (mkNameHint x) $
@@ -535,7 +535,7 @@ getRestoreFunBody originalC wrapperImportName =
     --
     -- For example:
     --
-    -- > ... allocaAndPeek $ \z6 -> ...
+    -- > ... allocaAndReadRaw $ \z6 -> ...
     --
     -- We do this only if the function result requires restoration (see
     -- 'requiresRestore')
@@ -554,7 +554,7 @@ getRestoreFunBody originalC wrapperImportName =
       | isJust $ resSerialized originalC.sig.res
       = let zs' = fmap succVar zs ++ [Var IZ False] in
         SHs.EApp
-          (SHs.eBindgenGlobal Capi_allocaAndPeek)
+          (SHs.eBindgenGlobal Capi_allocaAndReadRaw)
           (SHs.ELam (NameHint "res") $ kont zs')
       | otherwise
       = kont zs
@@ -582,7 +582,7 @@ data Var ctx = Var {
     name :: Idx ctx
     -- | Whether to wrap the variable in a 'HsBindgen.Runtime.PtrConst.PtrConst'
     --
-    -- 'Foreign.Marshal.Utils.with' and 'HsBindgen.Runtime.IncompleteArray.allocaAndPeek' always use 'Foreign.Ptr.Ptr' rather than 'HsBindgen.Runtime.PtrConst.PtrConst', hence
+    -- 'HsBindgen.Runtime.Marshal.with' and 'HsBindgen.Runtime.Support.allocaAndReadRaw' always use 'Foreign.Ptr.Ptr' rather than 'HsBindgen.Runtime.PtrConst.PtrConst', hence
     -- the need to convert 'Foreign.Ptr.Ptr' to 'HsBindgen.Runtime.PtrConst.PtrConst' manually.
   , wrapPtrConst :: Bool
   }

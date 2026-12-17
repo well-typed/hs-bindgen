@@ -7,6 +7,7 @@ import HsBindgen.Config.Internal
 import HsBindgen.Frontend.DeclDB (PassFailure (..), UnusableReason (..))
 import HsBindgen.Frontend.Pass.FunPtrInstances.IsPass.Msg
 import HsBindgen.Frontend.Pass.Parse.Result (NotAttemptedReason (..))
+import HsBindgen.Frontend.Pass.ResolveInstances.Error (ResolveInstancesError (..))
 import HsBindgen.Frontend.Pass.Select.IsPass
 import HsBindgen.Frontend.Pass.TranslateTypes.Error
 import HsBindgen.Frontend.Predicate
@@ -55,6 +56,7 @@ testCases = [
     , test_hash_defines_select_all
     , test_libc_builtins
     , test_not_visible_decl
+    , test_serialized_missing_instances
     , test_simple_func
     , test_simple_func_rename
     , test_varargs
@@ -256,6 +258,24 @@ test_varargs =
   where
     declsWithMsgs :: [C.DeclName]
     declsWithMsgs = ["f", "g"]
+
+-- | We cannot serialise a value whose type lacks the instances
+test_serialized_missing_instances :: TestCase
+test_serialized_missing_instances =
+    testTraceMulti "functions/serialized_missing_instances" declsWithMsgs $ \case
+      MatchPassFailed name (ResolveInstancesFailed (ResolveInstancesNotSerializable (_ :| []))) ->
+        Just $ Expected name
+      _otherwise ->
+        Nothing
+  where
+    declsWithMsgs :: [C.DeclName]
+    declsWithMsgs = [
+        "opaque_res"
+      , "opaque_arg"
+      , "flam_res"
+      , "flam_arg"
+      , "tm_arg"
+      ]
 
 -- | A typedef of @void@ as result type has no FFI type
 test_void_typedef_result :: TestCase

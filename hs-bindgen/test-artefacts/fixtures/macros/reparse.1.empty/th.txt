@@ -5023,7 +5023,7 @@ ret_struct_safe :: CInt -> IO Some_struct
 
     __exported by:__ @macros\/reparse.h@
 -}
-ret_struct_safe = \arg1_0 -> allocaAndPeek (\res_1 -> hs_bindgen_8f19d5621a4f3e92 arg1_0 res_1)
+ret_struct_safe = \arg1_0 -> allocaAndReadRaw (\res_1 -> hs_bindgen_8f19d5621a4f3e92 arg1_0 res_1)
 -- __unique:__ @test_macrosreparse_1_empty_Example_Safe_ret_union@
 foreign import ccall safe "hs_bindgen_e93cfabcefb5051b" hs_bindgen_e93cfabcefb5051b_base ::
     CInt
@@ -5046,7 +5046,7 @@ ret_union_safe :: CInt -> IO Some_union
 
     __exported by:__ @macros\/reparse.h@
 -}
-ret_union_safe = \arg1_0 -> allocaAndPeek (\res_1 -> hs_bindgen_e93cfabcefb5051b arg1_0 res_1)
+ret_union_safe = \arg1_0 -> allocaAndReadRaw (\res_1 -> hs_bindgen_e93cfabcefb5051b arg1_0 res_1)
 -- __unique:__ @test_macrosreparse_1_empty_Example_Safe_ret_enum@
 foreign import ccall safe "hs_bindgen_f672d8d1020b037f" hs_bindgen_f672d8d1020b037f_base ::
     CInt
@@ -5249,7 +5249,7 @@ ret_complex_float_safe :: CInt -> IO (Complex CFloat)
 
     __exported by:__ @macros\/reparse.h@
 -}
-ret_complex_float_safe = \arg1_0 -> allocaAndPeek (\res_1 -> hs_bindgen_7fa01b9c64606663 arg1_0 res_1)
+ret_complex_float_safe = \arg1_0 -> allocaAndReadRaw (\res_1 -> hs_bindgen_7fa01b9c64606663 arg1_0 res_1)
 -- __unique:__ @test_macrosreparse_1_empty_Example_Safe_ret_complex_double@
 foreign import ccall safe "hs_bindgen_81ad2d3ffe70c3a9" hs_bindgen_81ad2d3ffe70c3a9_base ::
     CInt
@@ -5273,7 +5273,7 @@ ret_complex_double_safe :: CInt -> IO (Complex CDouble)
 
     __exported by:__ @macros\/reparse.h@
 -}
-ret_complex_double_safe = \arg1_0 -> allocaAndPeek (\res_1 -> hs_bindgen_81ad2d3ffe70c3a9 arg1_0 res_1)
+ret_complex_double_safe = \arg1_0 -> allocaAndReadRaw (\res_1 -> hs_bindgen_81ad2d3ffe70c3a9 arg1_0 res_1)
 -- __unique:__ @test_macrosreparse_1_empty_Example_Safe_bespoke_args1@
 foreign import ccall safe "hs_bindgen_1c3c1f6f6a7e2bc8" hs_bindgen_1c3c1f6f6a7e2bc8_base ::
     CInt
@@ -7597,7 +7597,7 @@ ret_struct_unsafe :: CInt -> IO Some_struct
 
     __exported by:__ @macros\/reparse.h@
 -}
-ret_struct_unsafe = \arg1_0 -> allocaAndPeek (\res_1 -> hs_bindgen_75308badf37284ce arg1_0 res_1)
+ret_struct_unsafe = \arg1_0 -> allocaAndReadRaw (\res_1 -> hs_bindgen_75308badf37284ce arg1_0 res_1)
 -- __unique:__ @test_macrosreparse_1_empty_Example_Unsafe_ret_union@
 foreign import ccall unsafe "hs_bindgen_b9ab05b4990fb8dd" hs_bindgen_b9ab05b4990fb8dd_base ::
     CInt
@@ -7620,7 +7620,7 @@ ret_union_unsafe :: CInt -> IO Some_union
 
     __exported by:__ @macros\/reparse.h@
 -}
-ret_union_unsafe = \arg1_0 -> allocaAndPeek (\res_1 -> hs_bindgen_b9ab05b4990fb8dd arg1_0 res_1)
+ret_union_unsafe = \arg1_0 -> allocaAndReadRaw (\res_1 -> hs_bindgen_b9ab05b4990fb8dd arg1_0 res_1)
 -- __unique:__ @test_macrosreparse_1_empty_Example_Unsafe_ret_enum@
 foreign import ccall unsafe "hs_bindgen_c46aafe01e3abbca" hs_bindgen_c46aafe01e3abbca_base ::
     CInt
@@ -7823,7 +7823,7 @@ ret_complex_float_unsafe :: CInt -> IO (Complex CFloat)
 
     __exported by:__ @macros\/reparse.h@
 -}
-ret_complex_float_unsafe = \arg1_0 -> allocaAndPeek (\res_1 -> hs_bindgen_0dc01ff2cd8fc565 arg1_0 res_1)
+ret_complex_float_unsafe = \arg1_0 -> allocaAndReadRaw (\res_1 -> hs_bindgen_0dc01ff2cd8fc565 arg1_0 res_1)
 -- __unique:__ @test_macrosreparse_1_empty_Example_Unsafe_ret_complex_double@
 foreign import ccall unsafe "hs_bindgen_8f2ebb486a336f80" hs_bindgen_8f2ebb486a336f80_base ::
     CInt
@@ -7847,7 +7847,7 @@ ret_complex_double_unsafe :: CInt -> IO (Complex CDouble)
 
     __exported by:__ @macros\/reparse.h@
 -}
-ret_complex_double_unsafe = \arg1_0 -> allocaAndPeek (\res_1 -> hs_bindgen_8f2ebb486a336f80 arg1_0 res_1)
+ret_complex_double_unsafe = \arg1_0 -> allocaAndReadRaw (\res_1 -> hs_bindgen_8f2ebb486a336f80 arg1_0 res_1)
 -- __unique:__ @test_macrosreparse_1_empty_Example_Unsafe_bespoke_args1@
 foreign import ccall unsafe "hs_bindgen_26be4a823dc56e01" hs_bindgen_26be4a823dc56e01_base ::
     CInt

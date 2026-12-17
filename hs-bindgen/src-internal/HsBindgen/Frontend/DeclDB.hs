@@ -229,7 +229,7 @@ data PassFailure =
     -- | For a function
   | TranslateTypesFailed   TranslateTypesError
     -- | For a declaration whose instances depend on a reference we cannot
-    -- resolve
+    -- resolve, or a function with an argument or result we cannot serialise
   | ResolveInstancesFailed ResolveInstancesError
   deriving stock (Show, Generic)
 

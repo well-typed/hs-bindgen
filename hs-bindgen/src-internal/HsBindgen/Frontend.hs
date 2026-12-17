@@ -249,7 +249,9 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 -- It visits the declarations in dependency order over the
 -- 'HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsShape' edges. It fails a
 -- declaration whose instances depend on a reference it cannot resolve, such as
--- a dependency that is not selected or unusable. The backend generates the
+-- a dependency that is not selected or unusable, and a function with an
+-- argument or result passed by value whose type lacks the instances its
+-- serialisation needs; it visits the functions last. The backend generates the
 -- instances the annotations name.
 --
 -- Constraints:

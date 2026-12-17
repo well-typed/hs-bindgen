@@ -1,0 +1,338 @@
+-- addDependentFile musl-include/x86_64/features.h
+-- addDependentFile musl-include/x86_64/bits/alltypes.h
+-- addDependentFile musl-include/x86_64/time.h
+-- addDependentFile test-artefacts/headers/golden/functions/serialized_missing_instances.h
+-- #include <functions/serialized_missing_instances.h>
+-- void hs_bindgen_83c515f60b57a4c4 (
+--   struct tm *arg1
+-- )
+-- {
+--   *arg1 = (tm_res)();
+-- }
+-- void hs_bindgen_d2f8da2fdc12bad4 (
+--   struct complete *arg1
+-- )
+-- {
+--   *arg1 = (complete_res)();
+-- }
+-- void hs_bindgen_53a888f3995fba16 (
+--   struct complete *arg1
+-- )
+-- {
+--   (complete_arg)(*arg1);
+-- }
+-- void hs_bindgen_a692c3196b8e5437 (
+--   struct tm *arg1
+-- )
+-- {
+--   *arg1 = (tm_res)();
+-- }
+-- void hs_bindgen_b74ad9d752f679b2 (
+--   struct complete *arg1
+-- )
+-- {
+--   *arg1 = (complete_res)();
+-- }
+-- void hs_bindgen_344e761d4a69a9bb (
+--   struct complete *arg1
+-- )
+-- {
+--   (complete_arg)(*arg1);
+-- }
+-- /* test_functionsserialized_missing_i_Example_get_tm_res */
+-- __attribute__ ((const))
+-- struct tm (*hs_bindgen_4ac8d71870d1a8f8 (void)) (void)
+-- {
+--   return &tm_res;
+-- }
+-- /* test_functionsserialized_missing_i_Example_get_complete_res */
+-- __attribute__ ((const))
+-- struct complete (*hs_bindgen_21e17ddf7ac37623 (void)) (void)
+-- {
+--   return &complete_res;
+-- }
+-- /* test_functionsserialized_missing_i_Example_get_complete_arg */
+-- __attribute__ ((const))
+-- void (*hs_bindgen_e9b07d06d5ec1a88 (void)) (
+--   struct complete arg1
+-- )
+-- {
+--   return &complete_arg;
+-- }
+{-| __C declaration:__ @struct opaque@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 8:8@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+data Opaque
+{-| __C declaration:__ @struct flam@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 16:8@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+data Flam_Aux
+    = Flam {flam_len :: CInt
+            {- ^ __C declaration:__ @len@
+
+                 __defined at:__ @functions\/serialized_missing_instances.h 17:7@
+
+                 __exported by:__ @functions\/serialized_missing_instances.h@
+            -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Flam_Aux
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Flam_Aux
+    where readRaw = \ptr_0 -> pure Flam <*> readRaw (Proxy @"flam_len") ptr_0
+instance WriteRaw Flam_Aux
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Flam flam_len_2 -> writeRaw (Proxy @"flam_len") ptr_0 flam_len_2
+deriving via (EquivStorable Flam_Aux) instance Storable Flam_Aux
+deriving via (IsStructViaReadRaw Flam_Aux) instance IsStruct Flam_Aux
+instance (~) ty CInt => HasField "flam_len" Flam_Aux ty
+    where hasField = \x_0 -> (\y_1 -> Flam{flam_len = y_1},
+                              getField @"flam_len" x_0)
+instance (~) ty CInt => HasField "flam_len" (Ptr Flam_Aux) (Ptr ty)
+    where getField = fromPtr (Proxy @"flam_len")
+instance HasCField Flam_Aux "flam_len"
+    where type CFieldType Flam_Aux "flam_len" = CInt
+          offset# = \_ -> \_ -> 0
+instance Offset CInt Flam_Aux
+    where offset = \_proxy_0 -> 4
+type Flam = WithFlam CInt Flam_Aux
+{-| __C declaration:__ @struct complete@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 31:8@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+data Complete
+    = Complete {complete_x :: CInt
+                {- ^ __C declaration:__ @x@
+
+                     __defined at:__ @functions\/serialized_missing_instances.h 32:7@
+
+                     __exported by:__ @functions\/serialized_missing_instances.h@
+                -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Complete
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Complete
+    where readRaw = \ptr_0 -> pure Complete <*> readRaw (Proxy @"complete_x") ptr_0
+instance WriteRaw Complete
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Complete complete_x_2 -> writeRaw (Proxy @"complete_x") ptr_0 complete_x_2
+deriving via (EquivStorable Complete) instance Storable Complete
+deriving via (IsStructViaReadRaw Complete) instance IsStruct Complete
+instance (~) ty CInt => HasField "complete_x" Complete ty
+    where hasField = \x_0 -> (\y_1 -> Complete{complete_x = y_1},
+                              getField @"complete_x" x_0)
+instance (~) ty CInt =>
+         HasField "complete_x" (Ptr Complete) (Ptr ty)
+    where getField = fromPtr (Proxy @"complete_x")
+instance HasCField Complete "complete_x"
+    where type CFieldType Complete "complete_x" = CInt
+          offset# = \_ -> \_ -> 0
+-- __unique:__ @test_functionsserialized_missing_i_Example_Safe_tm_res@
+foreign import ccall safe "hs_bindgen_83c515f60b57a4c4" hs_bindgen_83c515f60b57a4c4_base ::
+    Ptr Void
+ -> IO ()
+-- __unique:__ @test_functionsserialized_missing_i_Example_Safe_tm_res@
+hs_bindgen_83c515f60b57a4c4 :: Ptr HsBindgen.Runtime.LibC.CTm ->
+                               IO ()
+-- __unique:__ @test_functionsserialized_missing_i_Example_Safe_tm_res@
+hs_bindgen_83c515f60b57a4c4 = \x_0 -> hs_bindgen_83c515f60b57a4c4_base (toFFIType x_0)
+{-| __C declaration:__ @tm_res@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 27:11@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+tm_res_safe :: IO HsBindgen.Runtime.LibC.CTm
+{-| __C declaration:__ @tm_res@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 27:11@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+tm_res_safe = allocaAndReadRaw (\res_0 -> hs_bindgen_83c515f60b57a4c4 res_0)
+-- __unique:__ @test_functionsserialized_missing_i_Example_Safe_complete_res@
+foreign import ccall safe "hs_bindgen_d2f8da2fdc12bad4" hs_bindgen_d2f8da2fdc12bad4_base ::
+    Ptr Void
+ -> IO ()
+-- __unique:__ @test_functionsserialized_missing_i_Example_Safe_complete_res@
+hs_bindgen_d2f8da2fdc12bad4 :: Ptr Complete -> IO ()
+-- __unique:__ @test_functionsserialized_missing_i_Example_Safe_complete_res@
+hs_bindgen_d2f8da2fdc12bad4 = \x_0 -> hs_bindgen_d2f8da2fdc12bad4_base (toFFIType x_0)
+{-| __C declaration:__ @complete_res@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 35:17@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+complete_res_safe :: IO Complete
+{-| __C declaration:__ @complete_res@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 35:17@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+complete_res_safe = allocaAndReadRaw (\res_0 -> hs_bindgen_d2f8da2fdc12bad4 res_0)
+-- __unique:__ @test_functionsserialized_missing_i_Example_Safe_complete_arg@
+foreign import ccall safe "hs_bindgen_53a888f3995fba16" hs_bindgen_53a888f3995fba16_base ::
+    Ptr Void
+ -> IO ()
+-- __unique:__ @test_functionsserialized_missing_i_Example_Safe_complete_arg@
+hs_bindgen_53a888f3995fba16 :: Ptr Complete -> IO ()
+-- __unique:__ @test_functionsserialized_missing_i_Example_Safe_complete_arg@
+hs_bindgen_53a888f3995fba16 = \x_0 -> hs_bindgen_53a888f3995fba16_base (toFFIType x_0)
+{-| __C declaration:__ @complete_arg@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 36:6@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+complete_arg_safe :: Complete -> IO ()
+{-| __C declaration:__ @complete_arg@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 36:6@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+complete_arg_safe = \x_0 -> with x_0 (\x_1 -> hs_bindgen_53a888f3995fba16 x_1)
+-- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_tm_res@
+foreign import ccall unsafe "hs_bindgen_a692c3196b8e5437" hs_bindgen_a692c3196b8e5437_base ::
+    Ptr Void
+ -> IO ()
+-- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_tm_res@
+hs_bindgen_a692c3196b8e5437 :: Ptr HsBindgen.Runtime.LibC.CTm ->
+                               IO ()
+-- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_tm_res@
+hs_bindgen_a692c3196b8e5437 = \x_0 -> hs_bindgen_a692c3196b8e5437_base (toFFIType x_0)
+{-| __C declaration:__ @tm_res@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 27:11@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+tm_res_unsafe :: IO HsBindgen.Runtime.LibC.CTm
+{-| __C declaration:__ @tm_res@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 27:11@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+tm_res_unsafe = allocaAndReadRaw (\res_0 -> hs_bindgen_a692c3196b8e5437 res_0)
+-- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_complete_res@
+foreign import ccall unsafe "hs_bindgen_b74ad9d752f679b2" hs_bindgen_b74ad9d752f679b2_base ::
+    Ptr Void
+ -> IO ()
+-- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_complete_res@
+hs_bindgen_b74ad9d752f679b2 :: Ptr Complete -> IO ()
+-- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_complete_res@
+hs_bindgen_b74ad9d752f679b2 = \x_0 -> hs_bindgen_b74ad9d752f679b2_base (toFFIType x_0)
+{-| __C declaration:__ @complete_res@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 35:17@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+complete_res_unsafe :: IO Complete
+{-| __C declaration:__ @complete_res@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 35:17@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+complete_res_unsafe = allocaAndReadRaw (\res_0 -> hs_bindgen_b74ad9d752f679b2 res_0)
+-- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_complete_arg@
+foreign import ccall unsafe "hs_bindgen_344e761d4a69a9bb" hs_bindgen_344e761d4a69a9bb_base ::
+    Ptr Void
+ -> IO ()
+-- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_complete_arg@
+hs_bindgen_344e761d4a69a9bb :: Ptr Complete -> IO ()
+-- __unique:__ @test_functionsserialized_missing_i_Example_Unsafe_complete_arg@
+hs_bindgen_344e761d4a69a9bb = \x_0 -> hs_bindgen_344e761d4a69a9bb_base (toFFIType x_0)
+{-| __C declaration:__ @complete_arg@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 36:6@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+complete_arg_unsafe :: Complete -> IO ()
+{-| __C declaration:__ @complete_arg@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 36:6@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+complete_arg_unsafe = \x_0 -> with x_0 (\x_1 -> hs_bindgen_344e761d4a69a9bb x_1)
+-- __unique:__ @test_functionsserialized_missing_i_Example_get_tm_res@
+foreign import ccall unsafe "hs_bindgen_4ac8d71870d1a8f8" hs_bindgen_4ac8d71870d1a8f8_base ::
+    IO (FunPtr Void)
+-- __unique:__ @test_functionsserialized_missing_i_Example_get_tm_res@
+hs_bindgen_4ac8d71870d1a8f8 :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CTm))
+-- __unique:__ @test_functionsserialized_missing_i_Example_get_tm_res@
+hs_bindgen_4ac8d71870d1a8f8 = fmap fromFFIType hs_bindgen_4ac8d71870d1a8f8_base
+{-# NOINLINE tm_res_funptr #-}
+{-| __C declaration:__ @tm_res@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 27:11@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+tm_res_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CTm)
+{-| __C declaration:__ @tm_res@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 27:11@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+tm_res_funptr = unsafePerformIO hs_bindgen_4ac8d71870d1a8f8
+-- __unique:__ @test_functionsserialized_missing_i_Example_get_complete_res@
+foreign import ccall unsafe "hs_bindgen_21e17ddf7ac37623" hs_bindgen_21e17ddf7ac37623_base ::
+    IO (FunPtr Void)
+-- __unique:__ @test_functionsserialized_missing_i_Example_get_complete_res@
+hs_bindgen_21e17ddf7ac37623 :: IO (FunPtr (IO Complete))
+-- __unique:__ @test_functionsserialized_missing_i_Example_get_complete_res@
+hs_bindgen_21e17ddf7ac37623 = fmap fromFFIType hs_bindgen_21e17ddf7ac37623_base
+{-# NOINLINE complete_res_funptr #-}
+{-| __C declaration:__ @complete_res@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 35:17@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+complete_res_funptr :: FunPtr (IO Complete)
+{-| __C declaration:__ @complete_res@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 35:17@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+complete_res_funptr = unsafePerformIO hs_bindgen_21e17ddf7ac37623
+-- __unique:__ @test_functionsserialized_missing_i_Example_get_complete_arg@
+foreign import ccall unsafe "hs_bindgen_e9b07d06d5ec1a88" hs_bindgen_e9b07d06d5ec1a88_base ::
+    IO (FunPtr Void)
+-- __unique:__ @test_functionsserialized_missing_i_Example_get_complete_arg@
+hs_bindgen_e9b07d06d5ec1a88 :: IO (FunPtr (Complete -> IO ()))
+-- __unique:__ @test_functionsserialized_missing_i_Example_get_complete_arg@
+hs_bindgen_e9b07d06d5ec1a88 = fmap fromFFIType hs_bindgen_e9b07d06d5ec1a88_base
+{-# NOINLINE complete_arg_funptr #-}
+{-| __C declaration:__ @complete_arg@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 36:6@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+complete_arg_funptr :: FunPtr (Complete -> IO ())
+{-| __C declaration:__ @complete_arg@
+
+    __defined at:__ @functions\/serialized_missing_instances.h 36:6@
+
+    __exported by:__ @functions\/serialized_missing_instances.h@
+-}
+complete_arg_funptr = unsafePerformIO hs_bindgen_e9b07d06d5ec1a88

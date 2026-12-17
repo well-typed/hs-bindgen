@@ -35,8 +35,7 @@ module HsBindgen.Runtime.Support (
   , setUnionPayload
   , getUnionPayloadBits
   , setUnionPayloadBits
-  , with
-  , allocaAndPeek
+  , allocaAndReadRaw
   , Generic
 
     -- * 'Storable'
@@ -121,7 +120,7 @@ import Data.Proxy (Proxy (Proxy))
 import Data.Void (Void)
 import Data.Word (Word16, Word32, Word64, Word8)
 import Foreign (Storable (alignment, peek, peekByteOff, poke, pokeByteOff, sizeOf),
-                castFunPtr, with)
+                castFunPtr)
 import Foreign.C (CBool (CBool), CChar (CChar), CDouble (CDouble),
                   CFloat (CFloat), CInt (CInt), CLLong (CLLong), CLong (CLong),
                   CPtrdiff, CSChar (CSChar), CShort (CShort), CUChar (CUChar),
@@ -145,7 +144,7 @@ import HsBindgen.Runtime.Support.ByteArray (getUnionPayload,
                                             getUnionPayloadBits,
                                             setUnionPayload,
                                             setUnionPayloadBits)
-import HsBindgen.Runtime.Support.CAPI (allocaAndPeek)
+import HsBindgen.Runtime.Support.CAPI (allocaAndReadRaw)
 import HsBindgen.Runtime.Support.FunPtr (FromFunPtr (fromFunPtr),
                                          ToFunPtr (toFunPtr))
 import HsBindgen.Runtime.Support.SizedByteArray (SizedByteArray (SizedByteArray))

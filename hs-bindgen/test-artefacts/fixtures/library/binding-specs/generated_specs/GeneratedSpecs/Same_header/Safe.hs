@@ -8,6 +8,7 @@ module GeneratedSpecs.Same_header.Safe
     )
   where
 
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import GeneratedSpecs.Same_header
@@ -48,4 +49,5 @@ same_header_get ::
   -> IO BG.CDouble
 same_header_get =
   \s0 ->
-    BG.with s0 (\s1 -> hs_bindgen_10e267b555bbb621 s1)
+    Marshal.with s0 (\s1 ->
+                       hs_bindgen_10e267b555bbb621 s1)

@@ -5,6 +5,8 @@ module HsBindgen.Frontend.Pass.TranslateTypes.Position (
     -- * Positions
     FunPosition (..)
   , FunArgPosition (..)
+  , declArgPositions
+  , typeArgPositions
     -- * Function type locations
   , FunTypeLocation (..)
   , UseSite (..)
@@ -18,6 +20,8 @@ import Data.List (intersperse)
 import Text.SimplePrettyPrint qualified as PP
 
 import HsBindgen.IR.C qualified as C
+import HsBindgen.IR.Pass
+import HsBindgen.IR.Translation
 import HsBindgen.Util.Tracer
 
 {-------------------------------------------------------------------------------
@@ -43,6 +47,23 @@ data FunArgPosition = FunArgPosition {
     , name  :: Maybe C.ScopedName
     }
   deriving stock (Show, Eq)
+
+-- | The positions of the arguments of a function declaration
+declArgPositions ::
+     ScopedName p ~ ScopedNamePair
+  => [C.FunctionArg p] -> [FunPosition]
+declArgPositions = argPositions . map (fmap (.cName) . (.name))
+
+-- | The positions of the arguments of a function type, which have no names
+typeArgPositions :: [a] -> [FunPosition]
+typeArgPositions = argPositions . map (const Nothing)
+
+-- | The positions of arguments with the given names
+argPositions :: [Maybe C.ScopedName] -> [FunPosition]
+argPositions = zipWith argPosition [1..]
+  where
+    argPosition :: Int -> Maybe C.ScopedName -> FunPosition
+    argPosition i name = FunPositionArg FunArgPosition{index = i, name = name}
 
 {-------------------------------------------------------------------------------
   Function type locations

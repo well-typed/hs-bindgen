@@ -199,8 +199,8 @@ data BindgenGlobalTerm =
   | ByteArray_getUnionPayload
   | ByteArray_getUnionPayloadBits
   | ByteArray_setUnionPayloadBits
-  | Capi_with
-  | Capi_allocaAndPeek
+  | Marshal_with
+  | Capi_allocaAndReadRaw
 
     -- StaticSize
   | StaticSize_staticSizeOf
@@ -444,8 +444,8 @@ bindgenGlobalTerm = globalExpr . \case
     ByteArray_setUnionPayload     -> (IRuntime Runtime.Support, GVar, 'BG.setUnionPayload)
     ByteArray_getUnionPayloadBits -> (IRuntime Runtime.Support, GVar, 'BG.getUnionPayloadBits)
     ByteArray_setUnionPayloadBits -> (IRuntime Runtime.Support, GVar, 'BG.setUnionPayloadBits)
-    Capi_with                     -> (IRuntime Runtime.Support, GVar, 'BG.with)
-    Capi_allocaAndPeek            -> (IRuntime Runtime.Support, GVar, 'BG.allocaAndPeek)
+    Marshal_with                  -> (IRuntime Runtime.Marshal, GVar, 'Marshal.with)
+    Capi_allocaAndReadRaw         -> (IRuntime Runtime.Support, GVar, 'BG.allocaAndReadRaw)
 
     -- StaticSize
     StaticSize_staticSizeOf    -> (IRuntime Runtime.Marshal, GVar, 'Marshal.staticSizeOf)

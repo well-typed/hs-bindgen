@@ -40,6 +40,21 @@
 
 [is-2368]: https://github.com/well-typed/hs-bindgen/issues/2368
 
+* A function that passes an argument or returns a result by value is now bound
+  only if their types have the instances the serialisation needs: `StaticSize`
+  and `WriteRaw` for an argument, and `StaticSize` and `ReadRaw` for a result,
+  instead of `Storable`. Otherwise, it is not bound, with a warning ("Cannot
+  serialise function arguments or result"). Previously, `hs-bindgen` did not
+  check, and the generated code did not compile; for example, for an opaque
+  `struct`, or a `struct` with a flexible array member. Since `Storable` is no
+  longer needed, functions returning the read-only `struct tm` of the standard
+  library binding specification are now bound. To keep binding such functions,
+  list these instances in the external binding specifications of their types;
+  previously, the Haskell type having `Storable` sufficed. See [issue
+  #786][is-786].
+
+[is-786]: https://github.com/well-typed/hs-bindgen/issues/786
+
 ### New features
 
 - Macro fallback: macros that the macro language fails to handle can be

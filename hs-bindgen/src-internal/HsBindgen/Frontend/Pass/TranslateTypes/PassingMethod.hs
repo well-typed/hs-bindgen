@@ -2,6 +2,7 @@ module HsBindgen.Frontend.Pass.TranslateTypes.PassingMethod (
     Classified
   , classifyResPassingMethod
   , classifyArgPassingMethod
+  , renderCType
   ) where
 
 import Data.Bifunctor (second)

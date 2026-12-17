@@ -8,6 +8,7 @@ module Example.Safe
     )
   where
 
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.PtrConst as PtrConst
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
@@ -53,6 +54,6 @@ fun ::
   -> IO T
 fun =
   \x0 ->
-    BG.with x0 (\x1 ->
-                  BG.allocaAndPeek (\res2 ->
-                                      hs_bindgen_8a303cd5b4f7787b (PtrConst.unsafeFromPtr x1) res2))
+    Marshal.with x0 (\x1 ->
+                       BG.allocaAndReadRaw (\res2 ->
+                                              hs_bindgen_8a303cd5b4f7787b (PtrConst.unsafeFromPtr x1) res2))

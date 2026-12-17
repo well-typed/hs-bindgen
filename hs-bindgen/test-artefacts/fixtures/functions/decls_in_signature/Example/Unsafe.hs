@@ -8,6 +8,7 @@ module Example.Unsafe
     )
   where
 
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
@@ -62,5 +63,5 @@ normal =
   \ptr_to_opaque0 ->
     \ptr_to_defined1 ->
       \by_value2 ->
-        BG.with by_value2 (\by_value3 ->
-                             hs_bindgen_247ee31a29b7e5a8 ptr_to_opaque0 ptr_to_defined1 by_value3)
+        Marshal.with by_value2 (\by_value3 ->
+                                  hs_bindgen_247ee31a29b7e5a8 ptr_to_opaque0 ptr_to_defined1 by_value3)

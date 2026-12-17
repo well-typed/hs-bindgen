@@ -57,8 +57,7 @@ char32_t  char32_t_fun();
 // Time types
 time_t  time_t_fun();
 clock_t clock_t_fun();
-// TODO https://github.com/well-typed/hs-bindgen/issues/786
-// struct tm struct_tm_fun();
+struct tm struct_tm_fun();
 
 // File types
 FILE   *FILE_fun();

@@ -52,5 +52,5 @@ other_header_make ::
   -> IO Other_header
 other_header_make =
   \value0 ->
-    BG.allocaAndPeek (\res1 ->
-                        hs_bindgen_ae90947491835d95 value0 res1)
+    BG.allocaAndReadRaw (\res1 ->
+                           hs_bindgen_ae90947491835d95 value0 res1)

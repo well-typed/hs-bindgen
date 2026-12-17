@@ -123,6 +123,7 @@ import qualified HsBindgen.Runtime.ConstantArray as CA
 import qualified HsBindgen.Runtime.IncompleteArray as IA
 import qualified HsBindgen.Runtime.IsArray as IsA
 import qualified HsBindgen.Runtime.LibC
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.PtrConst as PtrConst
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
@@ -1367,8 +1368,8 @@ args_struct ::
 args_struct =
   \arg10 ->
     \arg21 ->
-      BG.with arg21 (\arg22 ->
-                       hs_bindgen_24f835bba72f92a3 arg10 arg22)
+      Marshal.with arg21 (\arg22 ->
+                            hs_bindgen_24f835bba72f92a3 arg10 arg22)
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_union@
 foreign import ccall safe "hs_bindgen_d06661c0e9399cf0" hs_bindgen_d06661c0e9399cf0_base ::
@@ -1401,8 +1402,8 @@ args_union ::
 args_union =
   \arg10 ->
     \arg21 ->
-      BG.with arg21 (\arg22 ->
-                       hs_bindgen_d06661c0e9399cf0 arg10 arg22)
+      Marshal.with arg21 (\arg22 ->
+                            hs_bindgen_d06661c0e9399cf0 arg10 arg22)
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_enum@
 foreign import ccall safe "hs_bindgen_d37243b7a8d9d58d" hs_bindgen_d37243b7a8d9d58d_base ::
@@ -1945,8 +1946,8 @@ ret_struct ::
   -> IO Some_struct
 ret_struct =
   \arg10 ->
-    BG.allocaAndPeek (\res1 ->
-                        hs_bindgen_e6010e994241dd23 arg10 res1)
+    BG.allocaAndReadRaw (\res1 ->
+                           hs_bindgen_e6010e994241dd23 arg10 res1)
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_ret_union@
 foreign import ccall safe "hs_bindgen_00be97ea5e3606e4" hs_bindgen_00be97ea5e3606e4_base ::
@@ -1976,8 +1977,8 @@ ret_union ::
   -> IO Some_union
 ret_union =
   \arg10 ->
-    BG.allocaAndPeek (\res1 ->
-                        hs_bindgen_00be97ea5e3606e4 arg10 res1)
+    BG.allocaAndReadRaw (\res1 ->
+                           hs_bindgen_00be97ea5e3606e4 arg10 res1)
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_ret_enum@
 foreign import ccall safe "hs_bindgen_7ad2540b7cf6b817" hs_bindgen_7ad2540b7cf6b817_base ::
@@ -2153,8 +2154,8 @@ args_complex_float ::
 args_complex_float =
   \arg10 ->
     \arg21 ->
-      BG.with arg21 (\arg22 ->
-                       hs_bindgen_ddfc5cefdbda545b arg10 arg22)
+      Marshal.with arg21 (\arg22 ->
+                            hs_bindgen_ddfc5cefdbda545b arg10 arg22)
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_args_complex_double@
 foreign import ccall safe "hs_bindgen_cbf4ca3c6e7f80aa" hs_bindgen_cbf4ca3c6e7f80aa_base ::
@@ -2187,8 +2188,8 @@ args_complex_double ::
 args_complex_double =
   \arg10 ->
     \arg21 ->
-      BG.with arg21 (\arg22 ->
-                       hs_bindgen_cbf4ca3c6e7f80aa arg10 arg22)
+      Marshal.with arg21 (\arg22 ->
+                            hs_bindgen_cbf4ca3c6e7f80aa arg10 arg22)
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_ret_complex_float@
 foreign import ccall safe "hs_bindgen_0f1f6ea0917ce0ca" hs_bindgen_0f1f6ea0917ce0ca_base ::
@@ -2218,8 +2219,8 @@ ret_complex_float ::
   -> IO (BG.Complex BG.CFloat)
 ret_complex_float =
   \arg10 ->
-    BG.allocaAndPeek (\res1 ->
-                        hs_bindgen_0f1f6ea0917ce0ca arg10 res1)
+    BG.allocaAndReadRaw (\res1 ->
+                           hs_bindgen_0f1f6ea0917ce0ca arg10 res1)
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_ret_complex_double@
 foreign import ccall safe "hs_bindgen_955f1c0b383d9a7c" hs_bindgen_955f1c0b383d9a7c_base ::
@@ -2249,8 +2250,8 @@ ret_complex_double ::
   -> IO (BG.Complex BG.CDouble)
 ret_complex_double =
   \arg10 ->
-    BG.allocaAndPeek (\res1 ->
-                        hs_bindgen_955f1c0b383d9a7c arg10 res1)
+    BG.allocaAndReadRaw (\res1 ->
+                           hs_bindgen_955f1c0b383d9a7c arg10 res1)
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_bespoke_args1@
 foreign import ccall safe "hs_bindgen_61695282305a53ac" hs_bindgen_61695282305a53ac_base ::
@@ -2953,8 +2954,8 @@ const_withoutSign_before4 ::
 const_withoutSign_before4 =
   \arg10 ->
     \arg21 ->
-      BG.with arg21 (\arg22 ->
-                       hs_bindgen_445a2c238c734060 arg10 (PtrConst.unsafeFromPtr arg22))
+      Marshal.with arg21 (\arg22 ->
+                            hs_bindgen_445a2c238c734060 arg10 (PtrConst.unsafeFromPtr arg22))
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before5@
 foreign import ccall safe "hs_bindgen_b5a05c2c1589c243" hs_bindgen_b5a05c2c1589c243_base ::
@@ -2987,8 +2988,8 @@ const_withoutSign_before5 ::
 const_withoutSign_before5 =
   \arg10 ->
     \arg21 ->
-      BG.with arg21 (\arg22 ->
-                       hs_bindgen_b5a05c2c1589c243 arg10 (PtrConst.unsafeFromPtr arg22))
+      Marshal.with arg21 (\arg22 ->
+                            hs_bindgen_b5a05c2c1589c243 arg10 (PtrConst.unsafeFromPtr arg22))
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_before6@
 foreign import ccall safe "hs_bindgen_8217e6e9e19e7627" hs_bindgen_8217e6e9e19e7627_base ::
@@ -3207,8 +3208,8 @@ const_withoutSign_after4 ::
 const_withoutSign_after4 =
   \arg10 ->
     \arg21 ->
-      BG.with arg21 (\arg22 ->
-                       hs_bindgen_eb4880610136c7bb arg10 (PtrConst.unsafeFromPtr arg22))
+      Marshal.with arg21 (\arg22 ->
+                            hs_bindgen_eb4880610136c7bb arg10 (PtrConst.unsafeFromPtr arg22))
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after5@
 foreign import ccall safe "hs_bindgen_c0478c5f65c7e32e" hs_bindgen_c0478c5f65c7e32e_base ::
@@ -3241,8 +3242,8 @@ const_withoutSign_after5 ::
 const_withoutSign_after5 =
   \arg10 ->
     \arg21 ->
-      BG.with arg21 (\arg22 ->
-                       hs_bindgen_c0478c5f65c7e32e arg10 (PtrConst.unsafeFromPtr arg22))
+      Marshal.with arg21 (\arg22 ->
+                            hs_bindgen_c0478c5f65c7e32e arg10 (PtrConst.unsafeFromPtr arg22))
 
 -- __unique:__ @test_macrosreparse_2_raw_Example_Safe_const_withoutSign_after6@
 foreign import ccall safe "hs_bindgen_764dd29ada03ac05" hs_bindgen_764dd29ada03ac05_base ::

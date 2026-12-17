@@ -64,6 +64,9 @@ hstypes:
   - HasField
   - HasFieldCompat
   - HasFieldPtr
+  - ReadRaw
+  - StaticSize
+  - WriteRaw
 - hsname: MyStruct
   representation:
     record:

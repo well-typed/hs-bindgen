@@ -14,7 +14,6 @@ and the details of each bug can be found there also.
 ## Missing type class instances can result in invalid generated code
 
 > https://github.com/well-typed/hs-bindgen/issues/2253
-> https://github.com/well-typed/hs-bindgen/issues/786
 > https://github.com/well-typed/hs-bindgen/issues/1621
 > https://github.com/well-typed/hs-bindgen/issues/2200
 

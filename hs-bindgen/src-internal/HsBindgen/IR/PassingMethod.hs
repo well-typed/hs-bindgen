@@ -5,10 +5,15 @@ module HsBindgen.IR.PassingMethod (
   , isResSerialized
   , serializedFFIType
   , passingMethodFFIType
+  , serializedArgInstances
+  , serializedResInstances
   ) where
 
 import Data.Proxy (Proxy (Proxy))
+import Data.Set (Set)
+import Data.Set qualified as Set
 
+import HsBindgen.Instances qualified as Inst
 import HsBindgen.IR.Hs qualified as Hs
 import HsBindgen.IR.Pass (CoercePass (coercePass), IsPass)
 import HsBindgen.IR.Pass.Types (CoercePassTypes (coercePassTypes),
@@ -73,6 +78,16 @@ isResSerialized = \case
 -- | FFI type of a serialised value
 serializedFFIType :: Hs.FFIType
 serializedFFIType = Hs.FFIPtrVoid
+
+-- | Instances of the type of a serialised argument: the constraints of
+-- 'HsBindgen.Runtime.Marshal.with', which writes it to a buffer
+serializedArgInstances :: Set Inst.TypeClass
+serializedArgInstances = Set.fromList [Inst.StaticSize, Inst.WriteRaw]
+
+-- | Instances of the type of a serialised result: the constraints of
+-- 'HsBindgen.Runtime.Support.allocaAndReadRaw', which reads it from a buffer
+serializedResInstances :: Set Inst.TypeClass
+serializedResInstances = Set.fromList [Inst.StaticSize, Inst.ReadRaw]
 
 -- | FFI type of a value in the foreign import of the C wrapper
 passingMethodFFIType :: PassingMethod p -> Hs.FFIType

@@ -30,6 +30,7 @@ module Example.FunPtr
     , Example.FunPtr.char32_t_fun
     , Example.FunPtr.time_t_fun
     , Example.FunPtr.clock_t_fun
+    , Example.FunPtr.struct_tm_fun
     , Example.FunPtr.fILE_fun
     , Example.FunPtr.fpos_t_fun
     , Example.FunPtr.sig_atomic_t_fun
@@ -198,6 +199,12 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "clock_t (*hs_bindgen_509d092c2afe1ddc (void)) (void)"
   , "{"
   , "  return &clock_t_fun;"
+  , "}"
+  , "/* test_bindingspecsstdlibreturn_va_Example_get_struct_tm_fun */"
+  , "__attribute__ ((const))"
+  , "struct tm (*hs_bindgen_4e3dbcbdbf5bc0ed (void)) (void)"
+  , "{"
+  , "  return &struct_tm_fun;"
   , "}"
   , "/* test_bindingspecsstdlibreturn_va_Example_get_FILE_fun */"
   , "__attribute__ ((const))"
@@ -739,6 +746,26 @@ clock_t_fun :: BG.FunPtr (IO HsBindgen.Runtime.LibC.CClock)
 clock_t_fun =
   BG.unsafePerformIO hs_bindgen_509d092c2afe1ddc
 
+-- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_struct_tm_fun@
+foreign import ccall unsafe "hs_bindgen_4e3dbcbdbf5bc0ed" hs_bindgen_4e3dbcbdbf5bc0ed_base ::
+     IO (BG.FunPtr BG.Void)
+
+-- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_struct_tm_fun@
+hs_bindgen_4e3dbcbdbf5bc0ed :: IO (BG.FunPtr (IO HsBindgen.Runtime.LibC.CTm))
+hs_bindgen_4e3dbcbdbf5bc0ed =
+  fmap BG.fromFFIType hs_bindgen_4e3dbcbdbf5bc0ed_base
+
+{-# NOINLINE struct_tm_fun #-}
+{-| __C declaration:__ @struct_tm_fun@
+
+    __defined at:__ @binding-specs\/stdlib\/return_values.h 60:11@
+
+    __exported by:__ @binding-specs\/stdlib\/return_values.h@
+-}
+struct_tm_fun :: BG.FunPtr (IO HsBindgen.Runtime.LibC.CTm)
+struct_tm_fun =
+  BG.unsafePerformIO hs_bindgen_4e3dbcbdbf5bc0ed
+
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_FILE_fun@
 foreign import ccall unsafe "hs_bindgen_8f5880570a38b5dd" hs_bindgen_8f5880570a38b5dd_base ::
      IO (BG.FunPtr BG.Void)
@@ -751,7 +778,7 @@ hs_bindgen_8f5880570a38b5dd =
 {-# NOINLINE fILE_fun #-}
 {-| __C declaration:__ @FILE_fun@
 
-    __defined at:__ @binding-specs\/stdlib\/return_values.h 64:9@
+    __defined at:__ @binding-specs\/stdlib\/return_values.h 63:9@
 
     __exported by:__ @binding-specs\/stdlib\/return_values.h@
 -}
@@ -771,7 +798,7 @@ hs_bindgen_8b563cc85422e790 =
 {-# NOINLINE fpos_t_fun #-}
 {-| __C declaration:__ @fpos_t_fun@
 
-    __defined at:__ @binding-specs\/stdlib\/return_values.h 65:9@
+    __defined at:__ @binding-specs\/stdlib\/return_values.h 64:9@
 
     __exported by:__ @binding-specs\/stdlib\/return_values.h@
 -}
@@ -791,7 +818,7 @@ hs_bindgen_9fcd36cfaa3ea373 =
 {-# NOINLINE sig_atomic_t_fun #-}
 {-| __C declaration:__ @sig_atomic_t_fun@
 
-    __defined at:__ @binding-specs\/stdlib\/return_values.h 68:14@
+    __defined at:__ @binding-specs\/stdlib\/return_values.h 67:14@
 
     __exported by:__ @binding-specs\/stdlib\/return_values.h@
 -}

@@ -12,6 +12,7 @@ module Example.Unsafe
     )
   where
 
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
@@ -80,9 +81,9 @@ fun ::
   -> IO T
 fun =
   \x0 ->
-    BG.with x0 (\x1 ->
-                  BG.allocaAndPeek (\res2 ->
-                                      hs_bindgen_c4af6bb824712c6a x1 res2))
+    Marshal.with x0 (\x1 ->
+                       BG.allocaAndReadRaw (\res2 ->
+                                              hs_bindgen_c4af6bb824712c6a x1 res2))
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_Unsafe_param_underscore@
 foreign import ccall unsafe "hs_bindgen_80a83be02e40bf03" hs_bindgen_80a83be02e40bf03_base ::
@@ -109,7 +110,8 @@ param_underscore ::
   -> IO ()
 param_underscore =
   \_0 ->
-    BG.with _0 (\_1 -> hs_bindgen_80a83be02e40bf03 _1)
+    Marshal.with _0 (\_1 ->
+                       hs_bindgen_80a83be02e40bf03 _1)
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_Unsafe_param_uppercase@
 foreign import ccall unsafe "hs_bindgen_bda30535ff7fd9f4" hs_bindgen_bda30535ff7fd9f4_base ::
@@ -136,8 +138,8 @@ param_uppercase ::
   -> IO ()
 param_uppercase =
   \type'0 ->
-    BG.with type'0 (\type'1 ->
-                      hs_bindgen_bda30535ff7fd9f4 type'1)
+    Marshal.with type'0 (\type'1 ->
+                           hs_bindgen_bda30535ff7fd9f4 type'1)
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_Unsafe_param_undersore_capital@
 foreign import ccall unsafe "hs_bindgen_7b5f5cbdd8a5ff0e" hs_bindgen_7b5f5cbdd8a5ff0e_base ::
@@ -164,7 +166,8 @@ param_undersore_capital ::
   -> IO ()
 param_undersore_capital =
   \_T0 ->
-    BG.with _T0 (\_T1 -> hs_bindgen_7b5f5cbdd8a5ff0e _T1)
+    Marshal.with _T0 (\_T1 ->
+                        hs_bindgen_7b5f5cbdd8a5ff0e _T1)
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_Unsafe_param_haskell_reserved_name@
 foreign import ccall unsafe "hs_bindgen_5b71629b3ccc3fa8" hs_bindgen_5b71629b3ccc3fa8_base ::
@@ -191,5 +194,5 @@ param_haskell_reserved_name ::
   -> IO ()
 param_haskell_reserved_name =
   \type'0 ->
-    BG.with type'0 (\type'1 ->
-                      hs_bindgen_5b71629b3ccc3fa8 type'1)
+    Marshal.with type'0 (\type'1 ->
+                           hs_bindgen_5b71629b3ccc3fa8 type'1)

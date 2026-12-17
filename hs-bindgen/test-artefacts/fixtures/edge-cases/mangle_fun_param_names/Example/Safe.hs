@@ -11,6 +11,7 @@ module Example.Safe
     )
   where
 
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
@@ -69,7 +70,8 @@ param_underscore ::
   -> IO ()
 param_underscore =
   \_0 ->
-    BG.with _0 (\_1 -> hs_bindgen_32fb10fccaa5c64b _1)
+    Marshal.with _0 (\_1 ->
+                       hs_bindgen_32fb10fccaa5c64b _1)
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_uppercase@
 foreign import ccall safe "hs_bindgen_5888c48ab8bc55c6" hs_bindgen_5888c48ab8bc55c6_base ::
@@ -96,8 +98,8 @@ param_uppercase ::
   -> IO ()
 param_uppercase =
   \type'0 ->
-    BG.with type'0 (\type'1 ->
-                      hs_bindgen_5888c48ab8bc55c6 type'1)
+    Marshal.with type'0 (\type'1 ->
+                           hs_bindgen_5888c48ab8bc55c6 type'1)
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_undersore_capital@
 foreign import ccall safe "hs_bindgen_330a5861a2d663d1" hs_bindgen_330a5861a2d663d1_base ::
@@ -124,7 +126,8 @@ param_undersore_capital ::
   -> IO ()
 param_undersore_capital =
   \_T0 ->
-    BG.with _T0 (\_T1 -> hs_bindgen_330a5861a2d663d1 _T1)
+    Marshal.with _T0 (\_T1 ->
+                        hs_bindgen_330a5861a2d663d1 _T1)
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_haskell_reserved_name@
 foreign import ccall safe "hs_bindgen_8db88cfd2f21fdb1" hs_bindgen_8db88cfd2f21fdb1_base ::
@@ -151,5 +154,5 @@ param_haskell_reserved_name ::
   -> IO ()
 param_haskell_reserved_name =
   \type'0 ->
-    BG.with type'0 (\type'1 ->
-                      hs_bindgen_8db88cfd2f21fdb1 type'1)
+    Marshal.with type'0 (\type'1 ->
+                           hs_bindgen_8db88cfd2f21fdb1 type'1)

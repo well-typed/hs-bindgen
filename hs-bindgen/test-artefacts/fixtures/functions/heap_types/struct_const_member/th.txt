@@ -77,7 +77,7 @@ fun_safe :: T -> IO T
 
     __exported by:__ @functions\/heap_types\/struct_const_member.h@
 -}
-fun_safe = \x_0 -> with x_0 (\x_1 -> allocaAndPeek (\res_2 -> hs_bindgen_67465eb5641985dc x_1 res_2))
+fun_safe = \x_0 -> with x_0 (\x_1 -> allocaAndReadRaw (\res_2 -> hs_bindgen_67465eb5641985dc x_1 res_2))
 -- __unique:__ @test_functionsheap_typesstruct_co_Example_Unsafe_fun@
 foreign import ccall unsafe "hs_bindgen_4351e21e32969011" hs_bindgen_4351e21e32969011_base ::
     Ptr Void
@@ -100,7 +100,7 @@ fun_unsafe :: T -> IO T
 
     __exported by:__ @functions\/heap_types\/struct_const_member.h@
 -}
-fun_unsafe = \x_0 -> with x_0 (\x_1 -> allocaAndPeek (\res_2 -> hs_bindgen_4351e21e32969011 x_1 res_2))
+fun_unsafe = \x_0 -> with x_0 (\x_1 -> allocaAndReadRaw (\res_2 -> hs_bindgen_4351e21e32969011 x_1 res_2))
 -- __unique:__ @test_functionsheap_typesstruct_co_Example_get_fun@
 foreign import ccall unsafe "hs_bindgen_564814e9ac709cad" hs_bindgen_564814e9ac709cad_base ::
     IO (FunPtr Void)

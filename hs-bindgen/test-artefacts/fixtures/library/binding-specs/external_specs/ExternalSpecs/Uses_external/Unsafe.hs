@@ -10,6 +10,7 @@ module ExternalSpecs.Uses_external.Unsafe
 
 import qualified GeneratedSpecs.Other_header
 import qualified GeneratedSpecs.Same_header
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import ExternalSpecs.Uses_external
@@ -61,7 +62,7 @@ uses_external_make ::
 uses_external_make =
   \a0 ->
     \b1 ->
-      BG.with a0 (\a2 ->
-                    BG.with b1 (\b3 ->
-                                  BG.allocaAndPeek (\res4 ->
-                                                      hs_bindgen_95305bf47186e5c9 a2 b3 res4)))
+      Marshal.with a0 (\a2 ->
+                         Marshal.with b1 (\b3 ->
+                                            BG.allocaAndReadRaw (\res4 ->
+                                                                   hs_bindgen_95305bf47186e5c9 a2 b3 res4)))

@@ -60,6 +60,9 @@ hstypes:
   - HasField
   - HasFieldCompat
   - HasFieldPtr
+  - ReadRaw
+  - StaticSize
+  - WriteRaw
 - hsname: MyUnion
   representation:
     newtype:
