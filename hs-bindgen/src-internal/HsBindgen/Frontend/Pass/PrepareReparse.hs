@@ -77,7 +77,7 @@ prepareReparse tr clangExeMay setup root unit = do
           res <- preprocess tr clangExe setup headerPath
           case res of
             -- When the preprocessor failed to run, return the fallback value.
-            Left _e -> do
+            Left _errs -> do
               traceImmediate tr PrepareReparsePreprocessorFailed
               returnFallback
             Right preprocessedContents -> do

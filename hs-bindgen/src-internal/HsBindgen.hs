@@ -111,14 +111,12 @@ hsBindgenMacroLang ::
   -> Artefact l a
   -> IO a
 hsBindgenMacroLang mkMacroLang tu ts b m i a = do
-    eRes <- hsBindgenEMacroLang mkMacroLang tu ts b m i a `catch` \e ->
-      case fromException e of
-        Just (LibclangException msg) -> do
-          print $ PP.string msg
-          -- We specifically use exit code 3 here; it means that the call to
-          -- `libclang` has failed.
-          exitWith (ExitFailure 3)
-        _ -> throwIO e
+    eRes <- hsBindgenEMacroLang mkMacroLang tu ts b m i a
+      `catch` \(LibclangException msg) -> do
+        print $ PP.string msg
+        -- We specifically use exit code 3 here; it means that the call to
+        -- `libclang` has failed.
+        exitWith (ExitFailure 3)
     case eRes of
       Left err -> do
         print $ prettyForTrace err

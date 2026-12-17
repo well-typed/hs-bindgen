@@ -33,8 +33,10 @@ import Control.Monad.Reader (MonadReader (..), ReaderT (..))
 import Control.Monad.State (StateT (..), gets, modify)
 import Data.ByteString (ByteString)
 import Data.ByteString qualified as BSS
+import Data.ByteString.Builder qualified as BSB
 import System.Directory qualified as Dir
 import System.FilePath (takeDirectory, (</>))
+import System.IO qualified as IO
 import Text.SimplePrettyPrint ((<+>))
 import Text.SimplePrettyPrint qualified as PP
 
@@ -187,7 +189,9 @@ executeDelayedIOActions ::
 executeDelayedIOActions tracer mode as =
   forM_ as $ \case
     WriteToStdOut x -> case x of
-      StringContent     s  -> putStrLn s
+      StringContent     s  ->
+        -- Always write UTF-8, not using locale settings
+        BSB.hPutBuilder IO.stdout (BSB.stringUtf8 s <> BSB.charUtf8 '\n')
       ByteStringContent bs -> BSS.putStr bs
     WriteToFile  fd -> do
       let path = fileLocationToPath fd.location
@@ -201,7 +205,9 @@ executeDelayedIOActions tracer mode as =
           -- Creating the directory is justified by checking the policy first.
           Dir.createDirectoryIfMissing True (takeDirectory path)
           case fd.content of
-            StringContent     s  -> writeFile path s
+            StringContent     s  ->
+              -- Always write UTF-8, not using locale settings
+              BSB.writeFile path (BSB.stringUtf8 s)
             ByteStringContent bs -> BSS.writeFile path bs
 
 {-------------------------------------------------------------------------------
