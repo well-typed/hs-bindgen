@@ -31,6 +31,9 @@ data ResolveInstancesError =
     -- | The arguments and the result of a function whose values we cannot
     -- serialise, in signature order
   | ResolveInstancesNotSerializable (NonEmpty NotSerializable)
+    -- | The instances that the pattern synonym of an untagged enum constant
+    -- needs, and that its type lacks
+  | ResolveInstancesEnumConstant (NonEmpty Inst.TypeClass)
   deriving stock (Show, Generic)
 
 -- | A reference we cannot resolve
@@ -76,6 +79,11 @@ instance PrettyForTrace ResolveInstancesError where
       ResolveInstancesNotSerializable xs ->
         PP.hang "Cannot serialise function arguments or result:" 2 $
           PP.vcat $ map prettyForTrace (toList xs)
+      ResolveInstancesEnumConstant missing -> PP.hsep [
+          "The type of the enum constant has no"
+        , Inst.prettyInstances missing PP.>< ","
+        , "which its pattern synonym needs"
+        ]
 
 instance PrettyForTrace NotSerializable where
   prettyForTrace x = PP.hsep [
@@ -134,6 +142,7 @@ instance IsTrace Level ResolveInstancesError where
   getDefaultLogLevel = \case
       ResolveInstancesUnresolvedRef err -> refLevel err.reason
       ResolveInstancesNotSerializable{} -> Warning
+      ResolveInstancesEnumConstant{}    -> Warning
   getSource  = const HsBindgen
   getTraceId = const "resolve-instances"
 

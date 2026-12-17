@@ -15,3 +15,8 @@ enum F : U { C, D };
 // All instances
 typedef int V;
 enum G : V { X = 1, Y = 4 };
+
+// The constants of an untagged enum need 'Eq' and 'Num' of its underlying
+// type: we fail 'K' and 'L', but not 'R' and 'S'
+enum : T { K, L };
+enum : U { R, S };
