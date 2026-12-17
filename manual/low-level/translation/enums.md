@@ -130,8 +130,10 @@ instances that its underlying type supports:
   synonyms of the underlying type, are then not generated.
 - The `CEnum` and `SequentialCEnum` instances need `Eq`, `Num`, `Integral`,
   `Show` and `Read` instances. Without them, `hs-bindgen` generates neither,
-  nor the `Show` and `Read` instances defined via `CEnum`, and issues a
-  warning.
+  and issues a warning. The `Show` and `Read` instances, which still need
+  `Show` and `Read` of the underlying type, then use the constructor applied
+  to the value for every value (e.g., `Mode 1`), as `CEnum` does for an
+  undeclared value.
 
 ## The `CEnum` class
 

@@ -305,13 +305,11 @@ supportedInstances =
           , mkDef HasFieldPtr     Independent HsBindgen []
           , mkDef Ord             Dependent   Stock     []
           , mkDef Prim            Dependent   HsBindgen []
-            -- Via @CEnum@
-          , mkDef Read            cEnumDep    HsBindgen [Newtype, Stock]
+          , mkDef Read            Dependent   HsBindgen [Newtype, Stock]
           , mkDef ReadRaw         Dependent   HsBindgen []
             -- Only if the values of the constants are contiguous
           , mkDef SequentialCEnum cEnumDep    HsBindgen []
-            -- Via @CEnum@
-          , mkDef Show            cEnumDep    HsBindgen [Newtype, Stock]
+          , mkDef Show            Dependent   HsBindgen [Newtype, Stock]
           , mkDef StaticSize      Independent HsBindgen []
             -- Via @EquivStorable@
           , mkDef Storable        (DependentOn (ReadRaw :| [WriteRaw])) HsBindgen []

@@ -12,6 +12,9 @@ ctypes:
 - headers: binding-specs/enum/external_underlying.h
   cname: V
   hsname: V
+- headers: binding-specs/enum/external_underlying.h
+  cname: W
+  hsname: W
 hstypes:
 - hsname: T
 - hsname: U
@@ -30,3 +33,9 @@ hstypes:
   - StaticSize
   - Storable
   - WriteRaw
+- hsname: W
+  instances:
+  - Eq
+  - Num
+  - Read
+  - Show

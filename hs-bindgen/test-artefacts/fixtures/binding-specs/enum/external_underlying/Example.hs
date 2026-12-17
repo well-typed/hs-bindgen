@@ -23,6 +23,9 @@ module Example
     , Example.G(..)
     , pattern Example.X
     , pattern Example.Y
+    , Example.H(..)
+    , pattern Example.P
+    , pattern Example.Q
     , pattern Example.R
     , pattern Example.S
     )
@@ -38,7 +41,7 @@ import Prelude ((<*>), Eq, Int, Read, Show, pure, type (~))
 
 {-| __C declaration:__ @enum E@
 
-    __defined at:__ @binding-specs\/enum\/external_underlying.h 9:6@
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 10:6@
 
     __exported by:__ @binding-specs\/enum\/external_underlying.h@
 -}
@@ -71,7 +74,7 @@ instance HasCField.HasCField E "unwrapE" where
 
 {-| __C declaration:__ @enum F@
 
-    __defined at:__ @binding-specs\/enum\/external_underlying.h 13:6@
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 14:6@
 
     __exported by:__ @binding-specs\/enum\/external_underlying.h@
 -}
@@ -104,7 +107,7 @@ instance HasCField.HasCField F "unwrapF" where
 
 {-| __C declaration:__ @C@
 
-    __defined at:__ @binding-specs\/enum\/external_underlying.h 13:14@
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 14:14@
 
     __exported by:__ @binding-specs\/enum\/external_underlying.h@
 -}
@@ -113,7 +116,7 @@ pattern C = F 0
 
 {-| __C declaration:__ @D@
 
-    __defined at:__ @binding-specs\/enum\/external_underlying.h 13:17@
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 14:17@
 
     __exported by:__ @binding-specs\/enum\/external_underlying.h@
 -}
@@ -122,7 +125,7 @@ pattern D = F 1
 
 {-| __C declaration:__ @enum G@
 
-    __defined at:__ @binding-specs\/enum\/external_underlying.h 17:6@
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 18:6@
 
     __exported by:__ @binding-specs\/enum\/external_underlying.h@
 -}
@@ -204,7 +207,7 @@ instance HasCField.HasCField G "unwrapG" where
 
 {-| __C declaration:__ @X@
 
-    __defined at:__ @binding-specs\/enum\/external_underlying.h 17:14@
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 18:14@
 
     __exported by:__ @binding-specs\/enum\/external_underlying.h@
 -}
@@ -213,16 +216,80 @@ pattern X = G 1
 
 {-| __C declaration:__ @Y@
 
-    __defined at:__ @binding-specs\/enum\/external_underlying.h 17:21@
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 18:21@
 
     __exported by:__ @binding-specs\/enum\/external_underlying.h@
 -}
 pattern Y :: G
 pattern Y = G 4
 
+{-| __C declaration:__ @enum H@
+
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 23:6@
+
+    __exported by:__ @binding-specs\/enum\/external_underlying.h@
+-}
+newtype H = H
+  { unwrapH :: M.W
+  }
+  deriving stock (Eq, BG.Generic)
+
+instance Marshal.StaticSize H where
+
+  staticSizeOf = \_ -> (4 :: Int)
+
+  staticAlignment = \_ -> (4 :: Int)
+
+instance Show H where
+
+  showsPrec =
+    CEnum.showsWrapped "H" (BG.getField @"unwrapH")
+
+instance Read H where
+
+  readPrec = CEnum.readPrecWrapped "H" H
+
+  readList = BG.readListDefault
+
+  readListPrec = BG.readListPrecDefault
+
+instance (ty ~ M.W) => BG.CompatHasField.HasField "unwrapH" H ty where
+
+  hasField =
+    \x0 ->
+      (\y1 -> H {unwrapH = y1}, BG.getField @"unwrapH" x0)
+
+instance (ty ~ M.W) => BG.HasField "unwrapH" (BG.Ptr H) (BG.Ptr ty) where
+
+  getField = HasCField.fromPtr (BG.Proxy @"unwrapH")
+
+instance HasCField.HasCField H "unwrapH" where
+
+  type CFieldType H "unwrapH" = M.W
+
+  offset# = \_ -> \_ -> 0
+
+{-| __C declaration:__ @P@
+
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 23:14@
+
+    __exported by:__ @binding-specs\/enum\/external_underlying.h@
+-}
+pattern P :: H
+pattern P = H 1
+
+{-| __C declaration:__ @Q@
+
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 23:21@
+
+    __exported by:__ @binding-specs\/enum\/external_underlying.h@
+-}
+pattern Q :: H
+pattern Q = H 4
+
 {-| __C declaration:__ @R@
 
-    __defined at:__ @binding-specs\/enum\/external_underlying.h 22:1@
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 28:1@
 
     __exported by:__ @binding-specs\/enum\/external_underlying.h@
 -}
@@ -231,7 +298,7 @@ pattern R = 0
 
 {-| __C declaration:__ @S@
 
-    __defined at:__ @binding-specs\/enum\/external_underlying.h 22:1@
+    __defined at:__ @binding-specs\/enum\/external_underlying.h 28:1@
 
     __exported by:__ @binding-specs\/enum\/external_underlying.h@
 -}

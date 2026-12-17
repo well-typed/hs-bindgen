@@ -416,13 +416,20 @@ enumDecs sugars decl enum spec =
                     Hs.InstanceCEnum hsStruct $
                       Hs.CEnumInstance nt.field.typ valueNames (has Inst.SequentialCEnum)
                 }
-              cEnumShowDecl = Hs.DeclDefineInstance Hs.DefineInstance{
+              -- Without @CEnum@, we cannot show the names of the constants
+              showDecl = Hs.DeclDefineInstance Hs.DefineInstance{
                   comment      = Nothing
-                , instanceDecl = Hs.InstanceCEnumShow hsStruct
+                , instanceDecl =
+                    if has Inst.CEnum
+                      then Hs.InstanceCEnumShow hsStruct
+                      else Hs.InstanceWrappedShow hsStruct
                 }
-              cEnumReadDecl = Hs.DeclDefineInstance Hs.DefineInstance{
+              readDecl = Hs.DeclDefineInstance Hs.DefineInstance{
                   comment      = Nothing
-                , instanceDecl = Hs.InstanceCEnumRead hsStruct
+                , instanceDecl =
+                    if has Inst.CEnum
+                      then Hs.InstanceCEnumRead hsStruct
+                      else Hs.InstanceWrappedRead hsStruct
                 }
               sequentialCEnumDecl = case mSeqBounds of
                 Just (nameMin, nameMax) | has Inst.SequentialCEnum -> List.singleton $
@@ -436,8 +443,8 @@ enumDecs sugars decl enum spec =
           in  concat [
                   [cEnumDecl     | has Inst.CEnum]
                 , sequentialCEnumDecl
-                , [cEnumShowDecl | has Inst.Show]
-                , [cEnumReadDecl | has Inst.Read]
+                , [showDecl      | has Inst.Show]
+                , [readDecl      | has Inst.Read]
                 ]
 
         valueDecls :: [Hs.Decl l]

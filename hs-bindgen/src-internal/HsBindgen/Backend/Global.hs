@@ -300,6 +300,8 @@ data BindgenGlobalTerm =
   | CEnum_readPrecWrappedUndeclared
   | CEnum_seqIsDeclared
   | CEnum_seqMkDeclared
+  | CEnum_showsWrapped
+  | CEnum_readPrecWrapped
 
     -- ByteString
   | ByteString_pack
@@ -545,6 +547,8 @@ bindgenGlobalTerm = globalExpr . \case
     CEnum_readPrecWrappedUndeclared  -> (IRuntime Runtime.CEnum, GVar, 'CEnum.readPrecWrappedUndeclared)
     CEnum_seqIsDeclared              -> (IRuntime Runtime.CEnum, GVar, 'CEnum.seqIsDeclared)
     CEnum_seqMkDeclared              -> (IRuntime Runtime.CEnum, GVar, 'CEnum.seqMkDeclared)
+    CEnum_showsWrapped               -> (IRuntime Runtime.CEnum, GVar, 'CEnum.showsWrapped)
+    CEnum_readPrecWrapped            -> (IRuntime Runtime.CEnum, GVar, 'CEnum.readPrecWrapped)
 
     -- ByteString
     ByteString_pack -> (IRuntime Runtime.Support, GVar, 'BS.pack)

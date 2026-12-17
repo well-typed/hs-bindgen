@@ -15,6 +15,10 @@ ctypes:
   cname: enum G
   hsname: G
   enum: open
+- headers: binding-specs/enum/external_underlying.h
+  cname: enum H
+  hsname: H
+  enum: open
 hstypes:
 - hsname: E
   representation:
@@ -64,3 +68,19 @@ hstypes:
   - StaticSize
   - Storable
   - WriteRaw
+- hsname: H
+  representation:
+    newtype:
+      constructor: H
+      fields:
+      - unwrapH
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - Read
+  - Show
+  - StaticSize

@@ -174,7 +174,9 @@
   the `CEnum` and `SequentialCEnum` instances need `Integral`, `Read` and
   `Show` as well. If these are missing, `hs-bindgen` generates no `CEnum`
   instance, and perhaps no pattern synonyms, with a warning ("The underlying
-  type of the enum has no ..."). The constants of an untagged `enum` (e.g.,
+  type of the enum has no ..."); `Show` then shows, and `Read` reads, the
+  constructor applied to the value (e.g., `E 1`), as `CEnum` does for an
+  undeclared value. The constants of an untagged `enum` (e.g.,
   `enum : T { A };`) whose underlying type lacks `Eq` or `Num` are not
   generated, with a warning. Previously, the generated code did not compile.
   See [issue #2434][is-2434].

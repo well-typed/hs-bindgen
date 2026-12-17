@@ -22,6 +22,9 @@ module HsBindgen.Runtime.CEnum (
   , readEither
   , readPrec
   , readPrecWrappedUndeclared
+    -- * Newtypes without a 'CEnum' instance
+  , showsWrapped
+  , readPrecWrapped
   , seqIsDeclared
   , seqMkDeclared
     -- ** Exceptions
@@ -248,10 +251,7 @@ readEither s =
 showsWrappedUndeclared ::
      Show (CEnumZ a)
   => String -> proxy a -> Int -> CEnumZ a -> ShowS
-showsWrappedUndeclared constructorName _ p x = showParen (p >= appPrec1) $
-     showString constructorName
-   . showSpace
-   . showsPrec appPrec1 x
+showsWrappedUndeclared constructorName _ = showsConstructorApp constructorName
 
 -- | Read a declared 'CEnum' value
 readPrecDeclaredValue :: forall proxy a. CEnum a => proxy a -> ReadPrec a
@@ -266,10 +266,8 @@ readPrecDeclaredValue proxy = Read.parens $ ReadPrec.prec appPrec1 $ do
 -- the underlying @CEnumZ a@.
 readPrecWrappedUndeclared
   :: forall a. (CEnum a, Read (CEnumZ a)) => String -> ReadPrec a
-readPrecWrappedUndeclared constructorName = Read.parens $ ReadPrec.prec appPrec $ do
-  ReadPrec.lift $ expect $ Ident constructorName
-  n <- Read.step (Read.readPrec :: ReadPrec (CEnumZ a))
-  pure $ toCEnum n
+readPrecWrappedUndeclared constructorName =
+    toCEnum <$> readPrecConstructorApp constructorName
 
 -- | Read a 'CEnum' from string
 --
@@ -300,6 +298,41 @@ seqMkDeclared i
     minZ, maxZ :: CEnumZ a
     minZ = fromCEnum (minDeclaredValue @a)
     maxZ = fromCEnum (maxDeclaredValue @a)
+
+{-------------------------------------------------------------------------------
+  Newtypes without a 'CEnum' instance
+-------------------------------------------------------------------------------}
+
+-- | Show a newtype wrapper of an enumeration that has no 'CEnum' instance
+--
+-- This function may be used in the definition of a 'Show' instance. It shows
+-- every value as 'showsWrappedUndeclared' shows an undeclared value.
+--
+-- > showsWrapped "StatusCode" unwrapStatusCode 0 (StatusCode 200) "" == "StatusCode 200"
+showsWrapped :: Show z => String -> (a -> z) -> Int -> a -> ShowS
+showsWrapped constructorName unwrap p =
+    showsConstructorApp constructorName p . unwrap
+
+-- | Read a newtype wrapper of an enumeration that has no 'CEnum' instance
+--
+-- This function may be used in the definition of a 'Read' instance. It reads
+-- what 'showsWrapped' shows.
+readPrecWrapped :: Read z => String -> (z -> a) -> ReadPrec a
+readPrecWrapped constructorName wrap =
+    wrap <$> readPrecConstructorApp constructorName
+
+-- | Show a constructor applied to a value
+showsConstructorApp :: Show z => String -> Int -> z -> ShowS
+showsConstructorApp constructorName p x = showParen (p >= appPrec1) $
+     showString constructorName
+   . showSpace
+   . showsPrec appPrec1 x
+
+-- | Read a constructor applied to a value
+readPrecConstructorApp :: Read z => String -> ReadPrec z
+readPrecConstructorApp constructorName = Read.parens $ ReadPrec.prec appPrec $ do
+  ReadPrec.lift $ expect $ Ident constructorName
+  Read.step Read.readPrec
 
 {-------------------------------------------------------------------------------
   Deriving via support
