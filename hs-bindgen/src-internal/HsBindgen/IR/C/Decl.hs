@@ -361,6 +361,8 @@ data Enum (p :: Pass) = Enum {
       typ       :: Types p
     , sizeof    :: Int
     , alignment :: Int
+      -- | From @ResolveInstances@ on, empty if the underlying type lacks the
+      -- instances the pattern synonyms of the constants need
     , constants :: [EnumConstant p]
     , instances :: Instances p
     , ann       :: Ann "Enum" p

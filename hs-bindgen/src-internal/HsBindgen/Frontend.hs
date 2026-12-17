@@ -251,8 +251,10 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 -- declaration whose instances depend on a reference it cannot resolve, such as
 -- a dependency that is not selected or unusable, and a function with an
 -- argument or result passed by value whose type lacks the instances its
--- serialisation needs; it visits the functions last. The backend generates the
--- instances the annotations name.
+-- serialisation needs; it visits the functions last. An enum whose underlying
+-- type lacks instances its bindings need gets no @CEnum@ instance, perhaps no
+-- pattern synonyms, and a warning. The backend generates the instances the
+-- annotations name.
 --
 -- Constraints:
 --

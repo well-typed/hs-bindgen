@@ -6,7 +6,11 @@
 module HsBindgen.Instances (
     -- * Core types
     TypeClass(..)
+  , prettyInstances
   , Dependency(..)
+  , dependencyNeeds
+  , enumConstantNeeds
+  , enumCEnumNeeds
   , Strategy(..)
   , Constraint(..)
   , AssociatedType(.., FFIType)
@@ -94,15 +98,55 @@ instance Ord TypeClass where
 instance PrettyForTrace TypeClass where
   prettyForTrace = PP.show
 
+-- | Render instances of the given classes, e.g., "Eq instance", "Eq and Num
+-- instances"
+prettyInstances :: NonEmpty TypeClass -> PP.CtxDoc
+prettyInstances clss = PP.hsep [
+      enumerate $ map prettyForTrace (toList clss)
+    , if length clss == 1 then "instance" else "instances"
+    ]
+  where
+    enumerate :: [PP.CtxDoc] -> PP.CtxDoc
+    enumerate = \case
+      []     -> PP.empty
+      [x]    -> x
+      [x, y] -> PP.hsep [x, "and", y]
+      x : xs -> x PP.>< "," PP.<+> enumerate xs
+
 --------------------------------------------------------------------------------
 
 -- | Relationship between an instance and dependencies of a type
 data Dependency =
-    -- | An instance depends on instances of dependencies
+    -- | An instance needs the same instance of every dependency
     Dependent
+  | -- | An instance needs instances of these classes of every dependency
+    DependentOn (NonEmpty TypeClass)
   | -- | An instance does not depend on instances of dependencies
     Independent
   deriving stock (Eq, Generic, Show)
+
+-- | The classes of every dependency that an instance of the given class needs
+--
+-- 'Nothing' if the instance does not depend on instances of dependencies.
+dependencyNeeds :: TypeClass -> Dependency -> Maybe (Set TypeClass)
+dependencyNeeds clss = \case
+    Dependent         -> Just $ Set.singleton clss
+    DependentOn needs -> Just $ Set.fromList $ toList needs
+    Independent       -> Nothing
+
+-- | The instances of its type that the pattern synonym of an enum constant
+-- needs
+enumConstantNeeds :: NonEmpty TypeClass
+enumConstantNeeds = Eq :| [Num]
+
+-- | The instances of the underlying type that the @CEnum@ instance of an enum
+-- needs
+--
+-- @CEnum@ needs the constants, which make up its declared values (and
+-- @SequentialCEnum@ refers to their pattern synonyms), and so, what their
+-- pattern synonyms need.
+enumCEnumNeeds :: NonEmpty TypeClass
+enumCEnumNeeds = enumConstantNeeds <> (Integral :| [Read, Show])
 
 --------------------------------------------------------------------------------
 
@@ -250,7 +294,7 @@ supportedInstances =
       , enum = Map.fromList [
             mkDef Bitfield        Dependent   Newtype   []
           , mkOpt Bounded         Independent           [HsBindgen, Newtype]
-          , mkDef CEnum           Independent HsBindgen []
+          , mkDef CEnum           cEnumDep    HsBindgen []
           , mkOpt Enum            Independent           [HsBindgen, Newtype]
           , mkDef Eq              Dependent   Stock     []
           , mkDef Generic         Independent Stock     []
@@ -260,14 +304,18 @@ supportedInstances =
           , mkDef HasFieldCompat  Independent HsBindgen []
           , mkDef HasFieldPtr     Independent HsBindgen []
           , mkDef Ord             Dependent   Stock     []
-          , mkDef Prim            Independent HsBindgen []
-          , mkDef Read            Independent HsBindgen [Newtype, Stock]
-          , mkDef ReadRaw         Independent HsBindgen []
-          , mkDef SequentialCEnum Independent HsBindgen []
-          , mkDef Show            Independent HsBindgen [Newtype, Stock]
+          , mkDef Prim            Dependent   HsBindgen []
+            -- Via @CEnum@
+          , mkDef Read            cEnumDep    HsBindgen [Newtype, Stock]
+          , mkDef ReadRaw         Dependent   HsBindgen []
+            -- Only if the values of the constants are contiguous
+          , mkDef SequentialCEnum cEnumDep    HsBindgen []
+            -- Via @CEnum@
+          , mkDef Show            cEnumDep    HsBindgen [Newtype, Stock]
           , mkDef StaticSize      Independent HsBindgen []
-          , mkDef Storable        Independent HsBindgen []
-          , mkDef WriteRaw        Independent HsBindgen []
+            -- Via @EquivStorable@
+          , mkDef Storable        (DependentOn (ReadRaw :| [WriteRaw])) HsBindgen []
+          , mkDef WriteRaw        Dependent   HsBindgen []
           ]
       , typedef = Map.fromList [
             mkDef Bitfield        Dependent   Newtype   []
@@ -310,6 +358,9 @@ supportedInstances =
           ]
       }
   where
+    cEnumDep :: Dependency
+    cEnumDep = DependentOn enumCEnumNeeds
+
     mkDef ::
          TypeClass
       -> Dependency

@@ -23,6 +23,8 @@ module Test.Common.HsBindgen.Trace.Patterns (
   , pattern MatchDelayedMangleNames
     -- * TranslateTypes
   , pattern MatchDelayedTranslateTypes
+    -- * ResolveInstances
+  , pattern MatchDelayedResolveInstances
     -- * Select
   , pattern MatchNoDeclarations
   , pattern MatchMacrosDropped
@@ -51,6 +53,7 @@ import HsBindgen.Frontend.Pass.PrepareReparse.IsPass.Msg (DelayedPrepareReparseM
                                                           PrepareReparseMsg)
 import HsBindgen.Frontend.Pass.ReparseMacroExpansions.IsPass (ReparseMacroExpansions)
 import HsBindgen.Frontend.Pass.ReparseMacroExpansions.IsPass.Msg (DelayedReparseMacroExpansionsMsg)
+import HsBindgen.Frontend.Pass.ResolveInstances.IsPass.Msg (DelayedResolveInstancesMsg)
 import HsBindgen.Frontend.Pass.Select.IsPass
 import HsBindgen.Frontend.Pass.TranslateTypes.IsPass.Msg (DelayedTranslateTypesMsg)
 import HsBindgen.Imports
@@ -188,6 +191,13 @@ pattern MatchDelayedMangleNames name x <- MatchSelect name (SelectDelayedMsg (De
 
 pattern MatchDelayedTranslateTypes :: C.DeclName -> DelayedTranslateTypesMsg -> TraceMsg
 pattern MatchDelayedTranslateTypes name x <- MatchSelect name (SelectDelayedMsg (DelayedTranslateTypes x))
+
+{-------------------------------------------------------------------------------
+  ResolveInstances
+-------------------------------------------------------------------------------}
+
+pattern MatchDelayedResolveInstances :: C.DeclName -> DelayedResolveInstancesMsg -> TraceMsg
+pattern MatchDelayedResolveInstances name x <- MatchSelect name (SelectDelayedMsg (DelayedResolveInstances x))
 
 {-------------------------------------------------------------------------------
   Select

@@ -167,10 +167,17 @@
 [is-2404]: https://github.com/well-typed/hs-bindgen/issues/2404
 
 * An `enum` whose fixed underlying type comes from an external binding
-  specification (C23, e.g., `enum E : T { A };`) derives `Eq`, `Ord`,
-  `Bitfield` and `HasFFIType` only if `T` has them. Previously it derived them
-  regardless, and the generated code did not compile if `T` lacked `Bitfield`
-  or `HasFFIType`.
+  specification (C23, e.g., `enum E : T { A };`) now gets only the instances
+  that `T` supports. Most instances need the same instance of `T` (e.g., `Eq`,
+  `Bitfield`, `HasFFIType` or `Prim`), and `Storable` needs `ReadRaw` and
+  `WriteRaw`. The pattern synonyms of the constants need `Eq` and `Num`, and
+  the `CEnum` and `SequentialCEnum` instances need `Integral`, `Read` and
+  `Show` as well. If these are missing, `hs-bindgen` generates no `CEnum`
+  instance, and perhaps no pattern synonyms, with a warning ("The underlying
+  type of the enum has no ..."). Previously, the generated code did not
+  compile. See [issue #2434][is-2434].
+
+[is-2434]: https://github.com/well-typed/hs-bindgen/issues/2434
 
 * A tagged `enum` now depends on the `typedef` that fixes its underlying type
   (C23, e.g., `enum E : T { A };`). Previously, if `T` was not selected,
