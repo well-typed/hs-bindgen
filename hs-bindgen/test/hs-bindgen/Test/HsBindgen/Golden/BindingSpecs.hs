@@ -46,6 +46,8 @@ testCases = [
     , test_enum_external_underlying
       -- * Representation: record
     , test_rep_struct_constructor
+    , test_rep_struct_fields
+    , test_rep_union_fields
       -- * Representation: emptydata
     , test_rep_emptydata_staticsize
       -- * Representation mismatch
@@ -231,6 +233,18 @@ test_rep_struct_constructor =
     defaultTest "binding-specs/rep/struct_constructor/struct_constructor"
       & #specPrescriptive .~
           Just "test-artefacts/headers/golden/binding-specs/rep/struct_constructor/struct_constructor_p.yaml"
+
+test_rep_struct_fields :: TestCase
+test_rep_struct_fields =
+    defaultTest "binding-specs/rep/struct_fields/struct_fields"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/struct_fields/struct_fields_p.yaml"
+
+test_rep_union_fields :: TestCase
+test_rep_union_fields =
+    defaultTest "binding-specs/rep/union_fields/union_fields"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/union_fields/union_fields_p.yaml"
 
 {-------------------------------------------------------------------------------
   Representation: emptydata

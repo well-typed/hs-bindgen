@@ -1,0 +1,45 @@
+-- addDependentFile musl-include/x86_64/bits/alltypes.h
+-- addDependentFile musl-include/x86_64/bits/stdint.h
+-- addDependentFile musl-include/x86_64/stdint.h
+-- addDependentFile test-artefacts/headers/golden/binding-specs/rep/union_fields/union_fields.h
+{-| __C declaration:__ @union addr@
+
+    __defined at:__ @binding-specs\/rep\/union_fields\/union_fields.h 3:7@
+
+    __exported by:__ @binding-specs\/rep\/union_fields\/union_fields.h@
+-}
+newtype Addr
+    = Addr {unwrapAddr :: ByteArray}
+    deriving stock Generic
+deriving via (SizedByteArray 8 8) instance StaticSize Addr
+deriving via (SizedByteArray 8 8) instance ReadRaw Addr
+deriving via (SizedByteArray 8 8) instance WriteRaw Addr
+deriving via (EquivStorable Addr) instance Storable Addr
+deriving via (SizedByteArray 8 8) instance IsUnion Addr
+instance (~) ty HsBindgen.Runtime.LibC.Word64 =>
+         HasField "asInt" Addr ty
+    where getField = getUnionPayload
+instance (~) ty HsBindgen.Runtime.LibC.Word64 =>
+         HasField "asInt" Addr ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"asInt" x_0)
+instance (~) ty HsBindgen.Runtime.LibC.Word64 =>
+         HasField "asInt" (Ptr Addr) (Ptr ty)
+    where getField = fromPtr (Proxy @"asInt")
+instance HasCField Addr "asInt"
+    where type CFieldType Addr "asInt" = HsBindgen.Runtime.LibC.Word64
+          offset# = \_ -> \_ -> 0
+instance (~) ty (ConstantArray 8 HsBindgen.Runtime.LibC.Word8) =>
+         HasField "asBytes" Addr ty
+    where getField = getUnionPayload
+instance (~) ty (ConstantArray 8 HsBindgen.Runtime.LibC.Word8) =>
+         HasField "asBytes" Addr ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"asBytes" x_0)
+instance (~) ty (ConstantArray 8 HsBindgen.Runtime.LibC.Word8) =>
+         HasField "asBytes" (Ptr Addr) (Ptr ty)
+    where getField = fromPtr (Proxy @"asBytes")
+instance HasCField Addr "asBytes"
+    where type CFieldType Addr "asBytes" = ConstantArray 8
+                                                         HsBindgen.Runtime.LibC.Word8
+          offset# = \_ -> \_ -> 0
