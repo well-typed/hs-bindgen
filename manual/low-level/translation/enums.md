@@ -110,6 +110,27 @@ newtype Vote = Vote {
   }
 ```
 
+### Fixed underlying types
+
+Since C23, an `enum` can fix its underlying type, for example
+
+```c
+enum mode : uint8_t { read = 1, write = 2 };
+```
+
+The newtype then wraps the Haskell type of the underlying type. If that type
+comes from an external binding specification, the `enum` gets only the
+instances that its underlying type supports:
+
+- Most instances, such as `Eq`, `Prim` or `ReadRaw`, need the same instance of
+  the underlying type; `Storable` needs `ReadRaw` and `WriteRaw`.
+- The pattern synonyms of the constants need `Eq` and `Num` instances. Without
+  them, `hs-bindgen` generates no pattern synonyms, and issues a warning.
+- The `CEnum` and `SequentialCEnum` instances need `Eq`, `Num`, `Integral`,
+  `Show` and `Read` instances. Without them, `hs-bindgen` generates neither,
+  nor the `Show` and `Read` instances defined via `CEnum`, and issues a
+  warning.
+
 ## The `CEnum` class
 
 At first glance it would seem obvious that the Haskell type defined for C

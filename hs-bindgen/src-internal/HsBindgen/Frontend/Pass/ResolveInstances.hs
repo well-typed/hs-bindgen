@@ -21,6 +21,12 @@
 -- 'HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsShape' dependencies first,
 -- and so, we visit the declarations in dependency order.
 --
+-- Some instances need other classes than their own (e.g., the @CEnum@ instance
+-- of an enum needs @Integral@ of its underlying type; see
+-- 'Inst.DependentOn'). Without them, we generate no @CEnum@ instance with a
+-- warning; without the classes that pattern synonyms need, not even pattern
+-- synonyms for the constants.
+--
 -- A Haskell type refers to another type by its t'C.DeclId', and we look up
 -- what users of that declaration see. The walk looks up every 'NeedsShape'
 -- dependency, also once no candidate remains, so that whether we fail does not
@@ -43,12 +49,16 @@ module HsBindgen.Frontend.Pass.ResolveInstances (
     resolveInstances
   ) where
 
+import Control.Monad.Writer.Strict (Writer, runWriter, tell)
 import Data.List.NonEmpty (nonEmpty)
+import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
 
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
+import HsBindgen.Frontend.DelayedMsg (DelayedMsg (DelayedResolveInstances))
 import HsBindgen.Frontend.Pass.ResolveInstances.Error
 import HsBindgen.Frontend.Pass.ResolveInstances.IsPass
+import HsBindgen.Frontend.Pass.ResolveInstances.IsPass.Msg
 import HsBindgen.Frontend.Pass.ResolveInstances.Resolve qualified as Resolve
 import HsBindgen.Frontend.Pass.TranslateTypes.FFIType qualified as FFIType
 import HsBindgen.Frontend.Pass.TranslateTypes.IsPass (AuxTypes (..),
@@ -80,7 +90,12 @@ resolveInstances :: forall l.
   -> C.TranslationUnit l In
   -> C.TranslationUnit l Out
 resolveInstances sugars unit = unit{
-      C.db = runIdentity $
+      C.db = DeclDB.addDelayedMsgs (map (second DelayedResolveInstances) msgs) db
+    }
+  where
+    db   :: DeclDB.DeclDB l Out
+    msgs :: [(C.DeclId, DelayedResolveInstancesMsg)]
+    (db, msgs) = runWriter $
         DeclDB.traverseActiveWithDeps
           -- A C type cannot contain itself by value, so the 'NeedsShape'
           -- edges form no cycle. No declaration needs the shape of a
@@ -88,25 +103,36 @@ resolveInstances sugars unit = unit{
           -- 'NeedsNameOnly' edges, which can close cycles; it holds only while
           -- functions are the only declarations that read instances along them.
           (DeclDB.DependencyOrder DeclDB.ShapeEdges isFunction)
-          (\lookupUse -> pure . step lookupUse)
+          step
           unit.db
-    }
-  where
+
     isFunction :: C.Decl l In -> Bool
     isFunction decl = case decl.kind of
       C.DeclFunction{} -> True
       _otherwise       -> False
 
-    step :: LookupUse l -> C.Decl l In -> DeclDB.PassResult l Out
+    step ::
+         LookupUse l
+      -> C.Decl l In
+      -> Writer [(C.DeclId, DelayedResolveInstancesMsg)] (DeclDB.PassResult l Out)
     step lookupUse decl = case processDecl sugars lookupUse decl of
-      Left  err   -> DeclDB.Fail $ DeclDB.ResolveInstancesFailed err
-      Right decl' -> DeclDB.Advanced decl'
+      Left err ->
+        pure $ DeclDB.Fail $ DeclDB.ResolveInstancesFailed err
+      Right (decl', declMsgs) -> do
+        tell $ map (decl.id.declId,) declMsgs
+        pure $ DeclDB.Advanced decl'
 
 {-------------------------------------------------------------------------------
   Monad
 -------------------------------------------------------------------------------}
 
 type M = Either ResolveInstancesError
+
+-- | A result, with the delayed messages about the declaration
+type WithMsgs a = (a, [DelayedResolveInstancesMsg])
+
+noMsgs :: Functor f => f a -> f (WithMsgs a)
+noMsgs = fmap (, [])
 
 {-------------------------------------------------------------------------------
   References
@@ -186,10 +212,10 @@ processDecl ::
      SugarInfos
   -> LookupUse l
   -> C.Decl l In
-  -> M (C.Decl l Out)
+  -> M (WithMsgs (C.Decl l Out))
 processDecl sugars lookupUse decl = do
-    kind' <- processDeclKind sugars (lookupRef lookupUse) decl.kind
-    pure $ C.coercePassDeclWith kind' decl.ann decl
+    (kind', msgs) <- processDeclKind sugars (lookupRef lookupUse) decl.kind
+    pure (C.coercePassDeclWith kind' decl.ann decl, msgs)
 
 -- | Only the declarations whose instances depend on references, and the
 -- functions, whose serialised types need instances, resolve them
@@ -197,17 +223,17 @@ processDeclKind ::
      SugarInfos
   -> LookupRef
   -> C.DeclKind l In
-  -> M (C.DeclKind l Out)
+  -> M (WithMsgs (C.DeclKind l Out))
 processDeclKind sugars lookupRef' = \case
-    C.DeclStruct               struct   -> C.DeclStruct   <$> processStruct           lookupRef' struct
-    C.DeclUnion                union    -> C.DeclUnion    <$> processUnion            lookupRef' union
-    C.DeclTypedef              typedef  -> C.DeclTypedef  <$> processTypedef sugars   lookupRef' typedef
-    C.DeclEnum                 enum     -> C.DeclEnum     <$> processEnum    sugars   lookupRef' enum
-    C.DeclUntaggedEnumConstant cnst     -> pure $ C.DeclUntaggedEnumConstant $ coercePass cnst
-    C.DeclOpaque               opaque   -> pure $ C.DeclOpaque $ processOpaque opaque
-    C.DeclMacro                macro    -> C.DeclMacro    <$> processMacro            lookupRef' macro
-    C.DeclFunction             function -> C.DeclFunction <$> processFunction         lookupRef' function
-    C.DeclGlobal               global   -> C.DeclGlobal   <$> processGlobal           lookupRef' global
+    C.DeclStruct               struct   -> noMsgs $ C.DeclStruct   <$> processStruct           lookupRef' struct
+    C.DeclUnion                union    -> noMsgs $ C.DeclUnion    <$> processUnion            lookupRef' union
+    C.DeclTypedef              typedef  -> noMsgs $ C.DeclTypedef  <$> processTypedef sugars   lookupRef' typedef
+    C.DeclEnum                 enum     -> first C.DeclEnum        <$> processEnum    sugars   lookupRef' enum
+    C.DeclUntaggedEnumConstant cnst     -> noMsgs $ pure $ C.DeclUntaggedEnumConstant $ coercePass cnst
+    C.DeclOpaque               opaque   -> noMsgs $ pure $ C.DeclOpaque $ processOpaque opaque
+    C.DeclMacro                macro    -> noMsgs $ C.DeclMacro    <$> processMacro            lookupRef' macro
+    C.DeclFunction             function -> noMsgs $ C.DeclFunction <$> processFunction         lookupRef' function
+    C.DeclGlobal               global   -> noMsgs $ C.DeclGlobal   <$> processGlobal           lookupRef' global
 
 {-------------------------------------------------------------------------------
   Structs
@@ -219,7 +245,7 @@ processStruct ::
   -> M (C.Struct Out)
 processStruct lookupRef' struct = do
     resolved <-
-      resolve lookupRef'
+      Resolve.resolveCandidates lookupRef'
         (Resolve.getCandidateInsts Inst.supportedInstances.struct)
         (map (.typ.hs) struct.fields)
     let insts :: Set Inst.TypeClass
@@ -280,7 +306,7 @@ processUnion ::
   -> M (C.Union Out)
 processUnion lookupRef' union = do
     -- A union has no candidate instances: all its instances are known
-    insts <- newtypeInsts lookupRef' Nothing Set.empty knownInsts Hs.ByteArray
+    insts <- newtypeInsts lookupRef' Nothing Map.empty knownInsts Hs.ByteArray
     fields' <- mapM (processField fieldStorable) union.fields
     pure C.Union{
         sizeof    = union.sizeof
@@ -418,15 +444,15 @@ processTypedef sugars lookupRef' typedef = do
         newtypeInsts lookupRef'
           (FFIType.toFFIType sugars hsType)
           (Resolve.getCandidateInsts Inst.supportedInstances.typedef)
-          knownTypedefInsts
+          knownNewtypeInsts
           hsType
 
--- | Instances known for the newtype of a typedef or a macro type
+-- | Instances known for the newtype of a typedef, a macro type or an enum
 --
 -- Without @ToFunPtr@ and @FromFunPtr@: see
 -- "HsBindgen.Frontend.Pass.FunPtrInstances".
-knownTypedefInsts :: Set Inst.TypeClass
-knownTypedefInsts = Set.fromList [
+knownNewtypeInsts :: Set Inst.TypeClass
+knownNewtypeInsts = Set.fromList [
       Inst.Generic
     , Inst.HasCField
     , Inst.HasField
@@ -438,45 +464,55 @@ knownTypedefInsts = Set.fromList [
   Enums
 -------------------------------------------------------------------------------}
 
+-- | Resolve the instances of an enum, and decide whether we bind its constants
 processEnum ::
      SugarInfos
   -> LookupRef
   -> C.Enum In
-  -> M (C.Enum Out)
+  -> M (WithMsgs (C.Enum Out))
 processEnum sugars lookupRef' enum = do
-    insts <-
+    resolved <-
       newtypeInsts lookupRef'
         (FFIType.toFFIType sugars enum.typ.hs)
         (Resolve.getCandidateInsts Inst.supportedInstances.enum)
-        knownInsts
+        (Set.insert Inst.StaticSize knownNewtypeInsts)
         enum.typ.hs
-    pure C.Enum{
-        typ       = coercePass enum.typ
-      , sizeof    = enum.sizeof
-      , alignment = enum.alignment
-      , constants = map coercePass enum.constants
-      , instances = insts
-      , ann       = enum.ann
-      }
-  where
-    knownInsts :: Set Inst.TypeClass
-    knownInsts = Set.fromList $ catMaybes [
-        Just Inst.CEnum
-      , Just Inst.Generic
-      , Just Inst.HasCField
-      , Just Inst.HasField
-      , Just Inst.HasFieldCompat
-      , Just Inst.HasFieldPtr
-      , Just Inst.Prim
-      , Just Inst.Read
-      , Just Inst.ReadRaw
-      , Inst.SequentialCEnum <$ guard isSequential
-      , Just Inst.Show
-      , Just Inst.StaticSize
-      , Just Inst.Storable
-      , Just Inst.WriteRaw
-      ]
+    -- 'Inst.enumCEnumNeeds' includes 'Inst.enumConstantNeeds'
+    underlying <- resolve lookupRef' (toSet Inst.enumCEnumNeeds) [enum.typ.hs]
+    let patSyns :: EnumConstants
+        patSyns
+          | null enum.constants                                 = PatternSynonyms
+          | isNothing (lacking underlying Inst.enumConstantNeeds) = PatternSynonyms
+          | otherwise                                           = NoPatternSynonyms
 
+        msgs :: [DelayedResolveInstancesMsg]
+        msgs = case lacking underlying Inst.enumCEnumNeeds of
+          Nothing      -> []
+          Just missing -> [
+              ResolveInstancesEnumUnderlying EnumUnderlyingMissing{
+                  missing   = missing
+                , instances =
+                    Inst.CEnum :| [Inst.SequentialCEnum | isSequential]
+                , constants = patSyns
+                }
+            ]
+    pure (
+        C.Enum{
+            typ       = coercePass enum.typ
+          , sizeof    = enum.sizeof
+          , alignment = enum.alignment
+          , constants = case patSyns of
+              PatternSynonyms   -> map coercePass enum.constants
+              NoPatternSynonyms -> []
+          , instances =
+              if isSequential
+                then resolved
+                else Set.delete Inst.SequentialCEnum resolved
+          , ann       = enum.ann
+          }
+      , msgs
+      )
+  where
     -- The values of the constants are contiguous
     isSequential :: Bool
     isSequential = case (Set.lookupMin values, Set.lookupMax values) of
@@ -519,7 +555,7 @@ processMacro lookupRef' = \case
         newtypeInsts lookupRef'
           macroType.ffiType
           (Resolve.getCandidateInsts Inst.supportedInstances.typedef)
-          knownTypedefInsts
+          knownNewtypeInsts
           macroType.typ
       pure $ TMacroType TranslatedMacroType{
           typ       = macroType.typ
@@ -614,14 +650,24 @@ processGlobal lookupRef' global = do
 newtypeInsts ::
      LookupRef
   -> Maybe Hs.FFIType   -- ^ FFI type of the wrapped type
-  -> Set Inst.TypeClass -- ^ Candidate instances
+  -> Resolve.Candidates -- ^ Candidate instances
   -> Set Inst.TypeClass -- ^ Known instances
   -> Hs.Type            -- ^ The wrapped type
   -> M (Set Inst.TypeClass)
 newtypeInsts lookupRef' ffiType candidateInsts knownInsts hsType = do
-    resolved <- resolve lookupRef' candidateInsts [hsType]
+    resolved <- Resolve.resolveCandidates lookupRef' candidateInsts [hsType]
     let insts = knownInsts <> resolved
     pure $
       if Inst.HasFFIType `elem` insts && isJust ffiType
         then insts
         else Inst.HasFFIType `Set.delete` insts
+
+toSet :: NonEmpty Inst.TypeClass -> Set Inst.TypeClass
+toSet = Set.fromList . toList
+
+-- | The given classes that are not among the instances
+lacking ::
+     Set Inst.TypeClass
+  -> NonEmpty Inst.TypeClass
+  -> Maybe (NonEmpty Inst.TypeClass)
+lacking insts = nonEmpty . filter (`Set.notMember` insts) . toList

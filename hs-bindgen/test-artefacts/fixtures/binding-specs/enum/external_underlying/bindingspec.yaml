@@ -7,6 +7,14 @@ ctypes:
   cname: enum E
   hsname: E
   enum: open
+- headers: binding-specs/enum/external_underlying.h
+  cname: enum F
+  hsname: F
+  enum: open
+- headers: binding-specs/enum/external_underlying.h
+  cname: enum G
+  hsname: G
+  enum: open
 hstypes:
 - hsname: E
   representation:
@@ -15,7 +23,35 @@ hstypes:
       fields:
       - unwrapE
   instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - StaticSize
+- hsname: F
+  representation:
+    newtype:
+      constructor: F
+      fields:
+      - unwrapF
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - StaticSize
+- hsname: G
+  representation:
+    newtype:
+      constructor: G
+      fields:
+      - unwrapG
+  instances:
   - CEnum
+  - Eq
   - Generic
   - HasCField
   - HasField
@@ -24,7 +60,6 @@ hstypes:
   - Prim
   - Read
   - ReadRaw
-  - SequentialCEnum
   - Show
   - StaticSize
   - Storable

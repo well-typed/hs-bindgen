@@ -13,7 +13,9 @@
 --
 -- > import HsBindgen.Frontend.Pass.ResolveInstances.Resolve qualified as Resolve
 module HsBindgen.Frontend.Pass.ResolveInstances.Resolve (
-    getCandidateInsts
+    Candidates
+  , getCandidateInsts
+  , resolveCandidates
   , getInstances
   ) where
 
@@ -29,18 +31,35 @@ import HsBindgen.IR.Hs qualified as Hs
   Candidates
 -------------------------------------------------------------------------------}
 
+-- | Candidate instances, each with the classes it needs of the types it is
+-- built from (see 'Inst.dependencyNeeds')
+type Candidates = Map Inst.TypeClass (Set Inst.TypeClass)
+
 -- | Get candidate instances for instance resolution
 --
 -- This function returns all instances that /may/ be generated/derived for a
--- type.
+-- type, and that depend on instances of the types it is built from.
 getCandidateInsts ::
      Map Inst.TypeClass Inst.SupportedStrategies
-  -> Set Inst.TypeClass
-getCandidateInsts supInsts = Set.fromList $ catMaybes [
-      clss <$ supStrats.defStrategy
+  -> Candidates
+getCandidateInsts supInsts = Map.fromList [
+      (clss, needs)
     | (clss, supStrats) <- Map.assocs supInsts
-    , supStrats.dependency == Inst.Dependent
+    , isJust supStrats.defStrategy
+    , Just needs <- [Inst.dependencyNeeds clss supStrats.dependency]
     ]
+
+-- | Restrict the candidate instances to those whose needs the given types and
+-- the types they are built from meet (see 'getInstances')
+resolveCandidates :: forall m.
+     Monad m
+  => (Hs.TypeRef -> m (Set Inst.TypeClass)) -- ^ Instances of a referenced type
+  -> Candidates
+  -> [Hs.Type]                              -- ^ Types we need the shape of
+  -> m (Set Inst.TypeClass)
+resolveCandidates lookupRef candidates hsTypes = do
+    insts <- getInstances lookupRef (Set.unions candidates) hsTypes
+    pure $ Map.keysSet $ Map.filter (`Set.isSubsetOf` insts) candidates
 
 {-------------------------------------------------------------------------------
   Resolution
