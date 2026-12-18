@@ -7,8 +7,6 @@ module HsBindgen.Backend
   , BackendMsg(..)
   ) where
 
-import Control.Monad.Except (ExceptT (..), runExceptT)
-
 import HsBindgen.Backend.Category
 import HsBindgen.Backend.Category.ApplyChoice
 import HsBindgen.Backend.Hs.AST qualified as Hs
@@ -40,7 +38,7 @@ data Bindings l = Bindings {
 
 -- | All binding requests in one run share these caches.
 newtype BackendArtefact (m :: Mode) l = BackendArtefact {
-      bindings :: ExceptT PlacementError Cached (ByUnit m (Bindings l))
+      bindings :: Cached (ByUnit m (Bindings l))
     }
 
 -- | Plan the entire run before translating the units independently.
@@ -52,7 +50,7 @@ runBackend ::
   -> FrontendArtefact m l
   -> IO (BackendArtefact m l)
 runBackend tracer config boot frontend = do
-    bindings <- cache "units" $ runExceptT $ do
+    bindings <- cache "units" $ do
       placement <- frontend.placement
       result    <- frontend.funPtrInstances
       sugars    <- frontend.sugars
@@ -69,7 +67,7 @@ runBackend tracer config boot frontend = do
           SHs.simplifySHs . SHs.translateDecls macroLang plan.baseModule
             <$> hsDecls
         pure Bindings{plan = plan, hsDecls = hsDecls, finalDecls = finalDecls}
-    pure BackendArtefact{bindings = ExceptT bindings}
+    pure BackendArtefact{bindings = bindings}
   where
     cache :: String -> Cached a -> IO (Cached a)
     cache = cacheWith (contramap BackendCache tracer) . Just

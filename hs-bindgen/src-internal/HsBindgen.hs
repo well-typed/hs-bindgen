@@ -39,7 +39,7 @@ module HsBindgen (
   , hsBindgenEMacroLang
   ) where
 
-import Control.Exception (catch)
+import Control.Exception (catch, try)
 import Control.Monad.Except (liftEither, runExceptT, throwError, withExceptT)
 import System.Exit (ExitCode (..), exitWith)
 import Text.SimplePrettyPrint qualified as PP
@@ -64,7 +64,8 @@ import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
-import HsBindgen.Output (BindingOutput (..), FileLocation (..), PlanError)
+import HsBindgen.Output (BindingOutput (..), FileLocation (..),
+                         PlanError (PlacementFailed))
 import HsBindgen.TraceMsg
 import HsBindgen.Util.Tracer
 
@@ -140,7 +141,9 @@ hsBindgenEMacroLang
       -- 4. Artefacts.
       let tracerConfigArtefact :: TracerConfig SafeLevel ArtefactMsg
           tracerConfigArtefact = contramap SafeArtefactMsg tracerConfigSafe
-      withTracerSafe tracerConfigArtefact $ \tracerSafe ->
+      -- The frontend runs on demand. Catch placement failures inside
+      -- 'withTracer' so that an earlier error trace still takes precedence.
+      try $ withTracerSafe tracerConfigArtefact $ \tracerSafe ->
         runArtefacts
           tracerSafe
           config
@@ -154,7 +157,8 @@ hsBindgenEMacroLang
     runExceptT $ withTracerSafe tracerConfigDelayedIO $ \tracerSafe ->
       case eRes of
         Left er               -> throwError $ BindgenErrorReported er
-        Right (Left err)      -> throwError $ BindgenPlanError err
+        Right (Left err)      ->
+          throwError $ BindgenPlanError (PlacementFailed err)
         Right (Right (r, as)) -> do
           liftEither $ first BindgenPlanError (checkPlan as)
           withExceptT BindgenDelayedIOError $ mapM_ checkPolicy as
