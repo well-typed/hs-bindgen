@@ -47,8 +47,9 @@ jobs:
           # the oldest. All versions are covered by comprehensive-ci.
           echo '{"runner": "${{ env.ubuntu_version }}", "ghc": "9.4.8", "llvm": "14"},'
           echo '{"runner": "${{ env.ubuntu_version }}", "ghc": "9.4.8", "llvm": "23"},'
-          echo '{"runner": "macos-latest"             , "ghc": "9.4.8", "llvm": "14"},'
-          echo '{"runner": "macos-latest"             , "ghc": "9.4.8", "llvm": "23"},'
+          # TODO <https://github.com/well-typed/hs-bindgen/issues/2449>: re-enable MacOS CI jobs in 2027
+          # echo '{"runner": "macos-latest"             , "ghc": "9.4.8", "llvm": "14"},'
+          # echo '{"runner": "macos-latest"             , "ghc": "9.4.8", "llvm": "23"},'
           echo EOF
         } >> "$GITHUB_ENV"
 
@@ -60,8 +61,9 @@ jobs:
           # the oldest. The middle versions are covered by comprehensive-ci.
           echo '{"runner": "${{ env.ubuntu_version }}", "ghc": "9.4.8", "llvm": "14"},'
           echo '{"runner": "${{ env.ubuntu_version }}", "ghc": "9.4.8", "llvm": "23"},'
-          echo '{"runner": "macos-latest"             , "ghc": "9.4.8", "llvm": "14"},'
-          echo '{"runner": "macos-latest"             , "ghc": "9.4.8", "llvm": "23"},'
+          # TODO <https://github.com/well-typed/hs-bindgen/issues/2449>: re-enable MacOS CI jobs in 2027
+          # echo '{"runner": "macos-latest"             , "ghc": "9.4.8", "llvm": "14"},'
+          # echo '{"runner": "macos-latest"             , "ghc": "9.4.8", "llvm": "23"},'
           # Vary GHC version from 9.4 to 9.14.
           echo '{"runner": "${{ env.ubuntu_version }}", "ghc": "9.6.7", "llvm": "14"},'
           echo '{"runner": "${{ env.ubuntu_version }}", "ghc": "9.8.4", "llvm": "14"},'
