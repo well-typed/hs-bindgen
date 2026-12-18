@@ -48,10 +48,12 @@ import Data.List.NonEmpty (nonEmpty)
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
 
+import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.Errors (panicPure)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.DelayedMsg (DelayedMsg (DelayedResolveInstances))
 import HsBindgen.Frontend.Pass.MangleNames.IsPass (IndirectFieldNames (..))
+import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass
 import HsBindgen.Frontend.Pass.ResolveInstances.Error
 import HsBindgen.Frontend.Pass.ResolveInstances.IsPass
 import HsBindgen.Frontend.Pass.ResolveInstances.IsPass.Msg
@@ -232,24 +234,41 @@ processDecl ::
   -> C.Decl l In
   -> M (WithMsgs (C.Decl l Out))
 processDecl sugars lookupUse decl = do
-    (kind', msgs) <- processDeclKind sugars lookupUse decl.kind
+    let mSpecInstanceMap = (.instances) <$> decl.ann.hsSpec
+    (kind', msgs) <- processDeclKind sugars lookupUse mSpecInstanceMap decl.kind
     pure (C.coercePassDeclWith kind' decl.ann decl, msgs)
 
+type SpecInstanceMap =
+  Map Inst.TypeClass (BindingSpec.Omittable BindingSpec.InstanceSpec)
+
+-- | Only the declarations whose instances depend on references, the functions,
+-- whose serialised types need instances, and the untagged enum constants,
+-- whose pattern synonyms need instances, resolve them
 processDeclKind ::
      SugarInfos
   -> LookupUse l
+  -> Maybe SpecInstanceMap
   -> C.DeclKind l In
   -> M (WithMsgs (C.DeclKind l Out))
-processDeclKind sugars lookupUse = \case
-    C.DeclStruct               struct   -> first C.DeclStruct      <$> processStruct  lookupAnonFields' lookupRef' struct
-    C.DeclUnion                union    -> first C.DeclUnion       <$> processUnion   lookupAnonFields' lookupRef' union
-    C.DeclTypedef              typedef  -> noMsgs $ C.DeclTypedef  <$> processTypedef sugars   lookupRef' typedef
-    C.DeclEnum                 enum     -> first C.DeclEnum        <$> processEnum    sugars   lookupRef' enum
-    C.DeclUntaggedEnumConstant cnst     -> noMsgs $ C.DeclUntaggedEnumConstant <$> processEnumConstant     lookupRef' cnst
-    C.DeclOpaque               opaque   -> noMsgs $ pure $ C.DeclOpaque $ processOpaque opaque
-    C.DeclMacro                macro    -> noMsgs $ C.DeclMacro    <$> processMacro            lookupRef' macro
-    C.DeclFunction             function -> noMsgs $ C.DeclFunction <$> processFunction         lookupRef' function
-    C.DeclGlobal               global   -> noMsgs $ C.DeclGlobal   <$> processGlobal           lookupRef' global
+processDeclKind sugars lookupUse mSpecInstanceMap = \case
+    C.DeclStruct struct ->
+      first C.DeclStruct <$> processStruct lookupAnonFields' lookupRef' mSpecInstanceMap struct
+    C.DeclUnion union ->
+      first C.DeclUnion <$> processUnion lookupAnonFields' lookupRef' mSpecInstanceMap union
+    C.DeclTypedef typedef ->
+      first C.DeclTypedef <$> processTypedef sugars lookupRef' mSpecInstanceMap typedef
+    C.DeclEnum enum ->
+      first C.DeclEnum <$> processEnum sugars lookupRef' mSpecInstanceMap enum
+    C.DeclUntaggedEnumConstant cnst ->
+      noMsgs $ C.DeclUntaggedEnumConstant <$> processEnumConstant lookupRef' cnst
+    C.DeclOpaque opaque ->
+      noMsgs $ pure $ C.DeclOpaque $ processOpaque opaque
+    C.DeclMacro macro ->
+      first C.DeclMacro <$> processMacro lookupRef' mSpecInstanceMap macro
+    C.DeclFunction function ->
+      noMsgs $ C.DeclFunction <$> processFunction lookupRef' function
+    C.DeclGlobal global ->
+      noMsgs $ C.DeclGlobal <$> processGlobal lookupRef' global
   where
     lookupRef' :: LookupRef
     lookupRef' = lookupRef lookupUse
@@ -264,9 +283,10 @@ processDeclKind sugars lookupUse = \case
 processStruct ::
      LookupAnonFields
   -> LookupRef
+  -> Maybe SpecInstanceMap
   -> C.Struct In
   -> M (WithMsgs (C.Struct Out))
-processStruct lookupAnonFields' lookupRef' struct = do
+processStruct lookupAnonFields' lookupRef' mSpecInstanceMap struct = do
     resolved <-
       Resolve.resolveCandidates lookupRef'
         (Resolve.getCandidateInsts Inst.supportedInstances.struct)
@@ -301,7 +321,7 @@ processStruct lookupAnonFields' lookupRef' struct = do
           , instances = insts'
           , ann       = struct.ann
           }
-      , msgs
+      , msgs ++ checkSpec Inst.supportedInstances.struct insts' mSpecInstanceMap
       )
   where
     -- The bit-fields of the struct itself; those of an anonymous member are
@@ -353,9 +373,10 @@ processStruct lookupAnonFields' lookupRef' struct = do
 processUnion ::
      LookupAnonFields
   -> LookupRef
+  -> Maybe SpecInstanceMap
   -> C.Union In
   -> M (WithMsgs (C.Union Out))
-processUnion lookupAnonFields' lookupRef' union = do
+processUnion lookupAnonFields' lookupRef' mSpecInstanceMap union = do
     (fields', lacks) <-
       unzip <$> mapM (processField lookupAnonFields' lookupRef' unionField) union.fields
     insts <-
@@ -370,7 +391,7 @@ processUnion lookupAnonFields' lookupRef' union = do
           , instances = insts
           , ann       = union.ann
           }
-      , msgs
+      , msgs ++ checkSpec Inst.supportedInstances.union insts mSpecInstanceMap
       )
   where
     knownInsts :: [C.Field Out] -> Set Inst.TypeClass
@@ -553,9 +574,10 @@ processIndirectField anonFields implicitAccessors field = C.IndirectField{
 processTypedef ::
      SugarInfos
   -> LookupRef
+  -> Maybe SpecInstanceMap
   -> C.Typedef In
-  -> M (C.Typedef Out)
-processTypedef sugars lookupRef' typedef = do
+  -> M (WithMsgs (C.Typedef Out))
+processTypedef sugars lookupRef' mSpecInstanceMap typedef = do
     (typ', insts) <- case typedef.typ of
       C.TypedefFun sig hsType -> do
         insts <- typedefInsts hsType
@@ -574,12 +596,15 @@ processTypedef sugars lookupRef' typedef = do
       C.TypedefOther typ -> do
         insts <- typedefInsts typ.hs
         pure (C.TypedefOther (coercePass typ), insts)
-    pure C.Typedef{
-        typ       = typ'
-      , alignment = typedef.alignment
-      , instances = insts
-      , ann       = typedef.ann
-      }
+    pure (
+        C.Typedef{
+            typ       = typ'
+          , alignment = typedef.alignment
+          , instances = insts
+          , ann       = typedef.ann
+          }
+      , checkSpec Inst.supportedInstances.typedef insts mSpecInstanceMap
+      )
   where
     typedefInsts :: Hs.Type -> M (Set Inst.TypeClass)
     typedefInsts hsType =
@@ -610,9 +635,10 @@ knownNewtypeInsts = Set.fromList [
 processEnum ::
      SugarInfos
   -> LookupRef
+  -> Maybe SpecInstanceMap
   -> C.Enum In
   -> M (WithMsgs (C.Enum Out))
-processEnum sugars lookupRef' enum = do
+processEnum sugars lookupRef' mSpecInstanceMap enum = do
     resolved <-
       newtypeInsts lookupRef'
         (FFIType.toFFIType sugars enum.typ.hs)
@@ -638,6 +664,10 @@ processEnum sugars lookupRef' enum = do
                 , constants = patSyns
                 }
             ]
+        insts =
+          if isSequential
+            then resolved
+            else Set.delete Inst.SequentialCEnum resolved
     pure (
         C.Enum{
             typ       = coercePass enum.typ
@@ -646,13 +676,10 @@ processEnum sugars lookupRef' enum = do
           , constants = case patSyns of
               PatternSynonyms   -> map coercePass enum.constants
               NoPatternSynonyms -> []
-          , instances =
-              if isSequential
-                then resolved
-                else Set.delete Inst.SequentialCEnum resolved
+          , instances = insts
           , ann       = enum.ann
           }
-      , msgs
+      , msgs ++ checkSpec Inst.supportedInstances.enum insts mSpecInstanceMap
       )
   where
     -- The values of the constants are contiguous
@@ -698,9 +725,10 @@ processOpaque opaque = C.Opaque{
 
 processMacro ::
      LookupRef
+  -> Maybe SpecInstanceMap
   -> TranslatedMacro In l
-  -> M (TranslatedMacro Out l)
-processMacro lookupRef' = \case
+  -> M (WithMsgs (TranslatedMacro Out l))
+processMacro lookupRef' mSpecInstanceMap = \case
     TMacroType macroType -> do
       insts <-
         newtypeInsts lookupRef'
@@ -708,14 +736,17 @@ processMacro lookupRef' = \case
           (Resolve.getCandidateInsts Inst.supportedInstances.typedef)
           knownNewtypeInsts
           macroType.typ
-      pure $ TMacroType TranslatedMacroType{
-          typ       = macroType.typ
-        , ffiType   = macroType.ffiType
-        , instances = insts
-        , ann       = macroType.ann
-        }
-    TMacroValue val -> pure $ TMacroValue $ coercePass val
-    TMacroRaw   raw -> pure $ TMacroRaw raw
+      pure (
+          TMacroType TranslatedMacroType{
+              typ       = macroType.typ
+            , ffiType   = macroType.ffiType
+            , instances = insts
+            , ann       = macroType.ann
+            }
+        , checkSpec Inst.supportedInstances.typedef insts mSpecInstanceMap
+        )
+    TMacroValue val -> pure (TMacroValue (coercePass val), [])
+    TMacroRaw   raw -> pure (TMacroRaw raw, [])
 
 {-------------------------------------------------------------------------------
   Functions
@@ -824,3 +855,34 @@ lacking ::
   -> NonEmpty Inst.TypeClass
   -> Maybe (NonEmpty Inst.TypeClass)
 lacking insts = nonEmpty . filter (`Set.notMember` insts) . toList
+
+checkSpec ::
+     Map Inst.TypeClass Inst.SupportedStrategies
+  -> Set Inst.TypeClass
+  -> Maybe SpecInstanceMap
+  -> [DelayedResolveInstancesMsg]
+checkSpec supStratsMap insts = \case
+    Nothing -> []
+    Just instanceMap ->
+      flip concatMap (Map.toAscList instanceMap) $ \(typeClass, oInstSpec) ->
+        case Map.lookup typeClass supStratsMap of
+          Nothing ->
+            [ResolveInstancesTypeClassNotSupported typeClass]
+          Just supStrats -> case oInstSpec of
+            BindingSpec.Omit
+              | Set.member typeClass insts ->
+                  [ResolveInstancesOmitNotImplemented typeClass]
+              | otherwise -> []
+            BindingSpec.Require instSpec -> catMaybes [
+                case instSpec.strategy of
+                  Just strat | Set.notMember strat supStrats.strategies -> Just $
+                    ResolveInstancesStrategyNotSupported typeClass strat
+                  Just strat | supStrats.defStrategy /= Just strat -> Just $
+                    ResolveInstancesStrategyNotImplemented typeClass strat
+                  _otherwise | Set.notMember typeClass insts -> Just $
+                    ResolveInstancesRequireNotImplemented typeClass
+                  _otherwise -> Nothing
+              , if null instSpec.constraints
+                  then Nothing
+                  else Just $ ResolveInstancesConstraintsNotImplemented typeClass
+              ]

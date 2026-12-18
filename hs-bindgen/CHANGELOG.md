@@ -187,11 +187,21 @@
   fields in a record representation specification does not match the number of
   fields in the declaration.
 
-* We now emit a "not implemented" warning if the `typealias` representation is
+* A "not implemented" warning is emitted if the `typealias` representation is
   specified in a prescriptive binding specification.
 
 * Record/`newtype` constructor and field names specified via a prescriptive
   binding specification are now used.
+
+* A warning is emitted if a prescriptive binding specification specifies a
+  type class or strategy that is not supported for declaration kind.
+
+* A "not implemented" warning is emitted if a prescriptive binding specification
+  requires an instance that is not generated, omits an instance that is
+  generated, or specifies a strategy that is not used to generate the instance.
+
+* A "not implemented" warning is emitted if a prescriptive binding specification
+  specifies instance constraints.
 
 ### Bug fixes
 

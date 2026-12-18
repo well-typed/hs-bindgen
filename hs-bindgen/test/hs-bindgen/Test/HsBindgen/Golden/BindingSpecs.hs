@@ -70,6 +70,13 @@ testCases = [
     , test_rep_union_fields_mismatch
       -- * Not implemented
     , test_rep_not_impl_typealias
+      -- * Instances
+    , test_inst_class_not_supported
+    , test_inst_omit_not_impl
+    , test_inst_strat_not_supported
+    , test_inst_strat_not_impl
+    , test_inst_require_not_impl
+    , test_inst_constraints_not_impl
       -- * Function arguments with typedefs
     , test_fun_arg_typedef_array
     , test_fun_arg_typedef_array_known_size
@@ -466,6 +473,108 @@ test_rep_not_impl_typealias =
           Just name
         _otherwise -> Nothing
       guard $ name == "point"
+      return $ Expected ()
+
+{-------------------------------------------------------------------------------
+  Instances
+-------------------------------------------------------------------------------}
+
+test_inst_class_not_supported :: TestCase
+test_inst_class_not_supported =
+    testTraceSimple "binding-specs/instances/class_not_supported" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/instances/class_not_supported_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      (name, typeClass) <- case traceMsg of
+        MatchDelayedResolveInstances name (ResolveInstancesTypeClassNotSupported typeClass) ->
+          Just (name, typeClass)
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      guard $ typeClass == Inst.Prim
+      return $ Expected ()
+
+test_inst_omit_not_impl :: TestCase
+test_inst_omit_not_impl =
+    testTraceSimple "binding-specs/instances/omit_not_impl" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/instances/omit_not_impl_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      (name, typeClass) <- case traceMsg of
+        MatchDelayedResolveInstances name (ResolveInstancesOmitNotImplemented typeClass) ->
+          Just (name, typeClass)
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      guard $ typeClass == Inst.Show
+      return $ Expected ()
+
+test_inst_strat_not_supported :: TestCase
+test_inst_strat_not_supported =
+    testTraceSimple "binding-specs/instances/strat_not_supported" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/instances/strat_not_supported_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      (name, typeClass, strat) <- case traceMsg of
+        MatchDelayedResolveInstances name (ResolveInstancesStrategyNotSupported typeClass strat) ->
+          Just (name, typeClass, strat)
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      guard $ typeClass == Inst.Storable
+      guard $ strat == Inst.Stock
+      return $ Expected ()
+
+test_inst_strat_not_impl :: TestCase
+test_inst_strat_not_impl =
+    testTraceSimple "binding-specs/instances/strat_not_impl" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/instances/strat_not_impl_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      (name, typeClass, strat) <- case traceMsg of
+        MatchDelayedResolveInstances name (ResolveInstancesStrategyNotImplemented typeClass strat) ->
+          Just (name, typeClass, strat)
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      guard $ typeClass == Inst.Ord
+      guard $ strat == Inst.Stock
+      return $ Expected ()
+
+test_inst_require_not_impl :: TestCase
+test_inst_require_not_impl =
+    testTraceSimple "binding-specs/instances/require_not_impl" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/instances/require_not_impl_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      (name, typeClass) <- case traceMsg of
+        MatchDelayedResolveInstances name (ResolveInstancesRequireNotImplemented typeClass) ->
+          Just (name, typeClass)
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      guard $ typeClass == Inst.Ord
+      return $ Expected ()
+
+test_inst_constraints_not_impl :: TestCase
+test_inst_constraints_not_impl =
+    testTraceSimple "binding-specs/instances/constraints_not_impl" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/instances/constraints_not_impl_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      (name, typeClass) <- case traceMsg of
+        MatchDelayedResolveInstances name (ResolveInstancesConstraintsNotImplemented typeClass) ->
+          Just (name, typeClass)
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      guard $ typeClass == Inst.Show
       return $ Expected ()
 
 {-------------------------------------------------------------------------------
