@@ -30,7 +30,10 @@ import HsBindgen.ArtefactM (DirPolicy (..), FilePolicy (..))
 import HsBindgen.Config.Internal (ModuleRenderConfig (..))
 import HsBindgen.Imports
 import HsBindgen.Output (PlanError)
+import HsBindgen.Util.Tracer (Contravariant (..), SafeTrace (..),
+                              TracerConfig (..))
 
+import Test.Common.HsBindgen.Trace.Predicate (withTraceConfigPredicate)
 import Test.Common.Util.AnsiDiff (ansidiff)
 import Test.Common.Util.Tasty.Golden
 import Test.HsBindgen.Golden.Infra.LibraryTest
@@ -76,15 +79,21 @@ runLibrary report getTestResources lib outputDir = do
     let dirs   = fmap (resources.packageRoot </>) lib.libraryDirs
         output = LibraryFiles outputDir ((outputDir </>) <$> lib.bindingSpecDir)
         mrc    = ModuleRenderConfig { qualifiedStyle = lib.test.qualifiedStyle }
-    runTestHsBindgen report getTestResources lib.test
-      (LibraryMode dirs) RealRun $
-        writeBindings mrc AllowFileOverwrite CreateOutputDirs output
-          >>= getDryRunListing
+    withTraceConfigPredicate report lib.libraryTraces $ \traceConfig -> do
+      -- Let the predicate collect safe messages without changing their levels.
+      let traceConfigSafe = def {
+              verbosity    = traceConfig.verbosity
+            , outputConfig = contramap SafeTrace traceConfig.outputConfig
+            }
+      runTestHsBindgenWith traceConfigSafe report getTestResources lib.test
+        (LibraryMode dirs) RealRun $
+          writeBindings mrc AllowFileOverwrite CreateOutputDirs output
+            >>= getDryRunListing
 
 -- | The run writes exactly the files of the golden directory
 --
--- The library file artefact checks that it generates the files of the library plan. It
--- reports a difference as a bug, which the trace predicate rejects.
+-- If a renderer omits a planned file, the CLI reports a notice.
+-- The trace predicate treats that notice as a test failure.
 checkGolden :: IO TestResources -> LibraryTest -> TestTree
 checkGolden getTestResources libraryTest' =
     goldenTestSteps

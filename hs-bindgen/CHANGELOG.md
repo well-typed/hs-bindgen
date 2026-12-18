@@ -117,8 +117,10 @@
 ### Minor changes
 
 * Single-header mode and library mode now share a pipeline for generating
-  bindings. The generated code is unchanged. See [issue #2420][is-2420]
-  and [issue #2421][is-2421].
+  bindings. Library output messages now have fixed log levels, so
+  `--log-as-error library` no longer stops generation. If the generated
+  files differ from the plan, hs-bindgen reports a notice.
+  See [issue #2420][is-2420] and [issue #2421][is-2421].
 
 [is-2420]: https://github.com/well-typed/hs-bindgen/issues/2420
 [is-2421]: https://github.com/well-typed/hs-bindgen/issues/2421

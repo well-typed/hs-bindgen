@@ -160,13 +160,13 @@ instance PrettyForTrace LibraryMsg where
         , not (null paths)
         ])
 
-instance IsTrace Level LibraryMsg where
+instance IsTrace SafeLevel LibraryMsg where
   getDefaultLogLevel = \case
-    LibraryEmptyUnit{}              -> Notice
-    LibraryAutoBootFiles            -> Info
-    LibraryVendorModule{}           -> Notice
-    LibraryVendorDecls{}            -> Info
-    LibraryOutputMismatch{}         -> Bug
+    LibraryEmptyUnit{}              -> SafeNotice
+    LibraryAutoBootFiles            -> SafeInfo
+    LibraryVendorModule{}           -> SafeNotice
+    LibraryVendorDecls{}            -> SafeInfo
+    LibraryOutputMismatch{}         -> SafeNotice
   getSource = const HsBindgen
   getTraceId = const "library"
 
