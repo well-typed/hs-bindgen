@@ -145,8 +145,14 @@ writeBindings ::
   -> Artefact m l [BindingPlan l]
 writeBindings mrc fp dp request = do
     checkRootDirectivesEarly request
-    byUnit  <- BindingsA
-    outputs <- either RejectPlan pure $ planOutput request byUnit
+    byUnit <- BindingsA
+    -- Leave the error for the driver and skip rendering both sides of
+    -- the collision. Later requests can still use the cached bindings.
+    outputs <- case planOutput request byUnit of
+      Left err -> do
+        Lift $ delay $ ReportPlanError err
+        pure []
+      Right planned -> pure planned
     reportPlanDiagnostics request outputs
 
     rendered <- concat <$> traverse (renderUnitFiles mrc) outputs
@@ -285,15 +291,18 @@ renderSpec location bindings = case location of
 -- | Report the files queued so far and the headers contributing to each unit.
 getDryRunListing :: [BindingPlan l] -> Artefact m l DryRunListing
 getDryRunListing plans = do
-    dirs  <- IncludeDirs
-    db    <- getDeclDB
-    files <- Lift $ delayedFiles <$> delayedSoFar
-    pure DryRunListing {
-        modules = [
-            moduleHeaders dirs db plan.baseModule plan.decls | plan <- plans
-          ]
-      , files   = files
-      }
+    actions <- Lift delayedSoFar
+    case checkPlan actions of
+      Left _   -> pure DryRunListing{modules = [], files = []}
+      Right () -> do
+        dirs <- IncludeDirs
+        db   <- getDeclDB
+        pure DryRunListing {
+            modules = [
+                moduleHeaders dirs db plan.baseModule plan.decls | plan <- plans
+              ]
+          , files   = delayedFiles actions
+          }
 
 -- | The Haddock of the vendor module (see "HsBindgen.Frontend.Placement")
 --
