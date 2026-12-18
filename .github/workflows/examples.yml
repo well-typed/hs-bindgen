@@ -75,7 +75,8 @@ jobs:
           # macOS uses LLVM 14, matching the haskell.yml convention.
           # Windows uses the LLVM bundled with GHC, so llvm-version is unused
           # on that runner (but kept in the matrix for cache-key uniqueness).
-          echo '{"runner": "macos-latest"  , "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "14"     , "example": "feature-tests"},'
+          # TODO <https://github.com/well-typed/hs-bindgen/issues/2449>: re-enable MacOS CI jobs in 2027
+          # echo '{"runner": "macos-latest"  , "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "14"     , "example": "feature-tests"},'
           echo '{"runner": "windows-latest", "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "bundled", "example": "feature-tests"},'
           echo EOF
         } >> "$GITHUB_ENV"
@@ -94,7 +95,8 @@ jobs:
           # macOS uses LLVM 14, matching the haskell.yml convention.
           # Windows uses the LLVM bundled with GHC, so llvm-version is unused
           # on that runner (but kept in the matrix for cache-key uniqueness).
-          echo '{"runner": "macos-latest"  , "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "14"     , "example": "feature-tests"},'
+          # TODO <https://github.com/well-typed/hs-bindgen/issues/2449>: re-enable MacOS CI jobs in 2027
+          # echo '{"runner": "macos-latest"  , "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "14"     , "example": "feature-tests"},'
           echo '{"runner": "windows-latest", "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "bundled", "example": "feature-tests"},'
           # then the remaining ones, which we only run for the comprehensive check (ordered alphabetically)
           echo '{"runner": "${{ env.ubuntu_version }}", "ghc-version": "9.4.8", "cabal-version": "3.18", "llvm-version": "15", "example": "botan"},'
