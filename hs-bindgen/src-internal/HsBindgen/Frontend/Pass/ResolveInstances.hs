@@ -46,7 +46,10 @@ module HsBindgen.Frontend.Pass.ResolveInstances (
 import Data.List.NonEmpty (nonEmpty)
 import Data.Set qualified as Set
 
+import HsBindgen.Frontend.DeclDB (DeclDB)
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
+import HsBindgen.Frontend.DelayedMsg
+import HsBindgen.Frontend.Pass.ResolveInstances.CheckSpec (checkSpec)
 import HsBindgen.Frontend.Pass.ResolveInstances.Error
 import HsBindgen.Frontend.Pass.ResolveInstances.IsPass
 import HsBindgen.Frontend.Pass.ResolveInstances.Resolve qualified as Resolve
@@ -79,19 +82,21 @@ resolveInstances :: forall l.
      SugarInfos
   -> C.TranslationUnit l In
   -> C.TranslationUnit l Out
-resolveInstances sugars unit = unit{
-      C.db = runIdentity $
-        DeclDB.traverseActiveWithDeps
-          -- A C type cannot contain itself by value, so the 'NeedsShape'
-          -- edges form no cycle. No declaration needs the shape of a
-          -- function, so the key puts the functions last. The order ignores
-          -- 'NeedsNameOnly' edges, which can close cycles; it holds only while
-          -- functions are the only declarations that read instances along them.
-          (DeclDB.DependencyOrder DeclDB.ShapeEdges isFunction)
-          (\lookupUse -> pure . step lookupUse)
-          unit.db
-    }
+resolveInstances sugars unit = unit{ C.db = db' }
   where
+    -- Pass 1: resolve instances
+    db :: DeclDB l ResolveInstances
+    db = runIdentity $
+      DeclDB.traverseActiveWithDeps
+        -- A C type cannot contain itself by value, so the 'NeedsShape' edges
+        -- form no cycle. No declaration needs the shape of a function, so the
+        -- key puts the functions last. The order ignores 'NeedsNameOnly' edges,
+        -- which can close cycles; it holds only while functions are the only
+        -- declarations that read instances along them.
+        (DeclDB.DependencyOrder DeclDB.ShapeEdges isFunction)
+        (\lookupUse -> pure . step lookupUse)
+        unit.db
+
     isFunction :: C.Decl l In -> Bool
     isFunction decl = case decl.kind of
       C.DeclFunction{} -> True
@@ -101,6 +106,13 @@ resolveInstances sugars unit = unit{
     step lookupUse decl = case processDecl sugars lookupUse decl of
       Left  err   -> DeclDB.Fail $ DeclDB.ResolveInstancesFailed err
       Right decl' -> DeclDB.Advanced decl'
+
+    -- Pass 2: prescriptive binding specification warnings (temporary)
+    db' :: DeclDB l ResolveInstances
+    db' =
+      DeclDB.addDelayedMsgs
+        (map (second DelayedResolveInstances) (checkSpec db))
+        db
 
 {-------------------------------------------------------------------------------
   Monad
