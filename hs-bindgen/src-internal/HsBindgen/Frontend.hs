@@ -254,7 +254,9 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 -- argument or result passed by value whose type lacks the instances its
 -- serialisation needs; it visits the functions last. An enum whose underlying
 -- type lacks instances its bindings need gets no @CEnum@ instance, perhaps no
--- pattern synonyms, and a warning. The backend generates the instances the
+-- pattern synonyms, and a warning. A struct with a bit-field whose type lacks
+-- @Bitfield@ gets no marshalling instances, a union no value accessors for the
+-- bit-field, both with a warning. The backend generates the instances the
 -- annotations name.
 --
 -- Constraints:

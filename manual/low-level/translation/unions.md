@@ -70,7 +70,7 @@ introduce or eliminate union values. For the same reason, we _only_ provide a
 The `HsBindgen.Runtime.Union` module from the `hs-bindgen-runtime` package
 provides getters and setters via the `get` and `set` function respectively.
 Getters and setters are only available for union fields of which the type is
-`Storable`. For example, the `student` field[^1] of the `occupation` union can
+`Storable` (for a bit-field, see [Bit-fields](#bit-fields)). For example, the `student` field[^1] of the `occupation` union can
 be get and set like so:
 
 ```hs
@@ -160,6 +160,10 @@ members may be packed to share and straddle the individual bytes. In unions,
 adjacent bit-field members share the same memory area, and are therefore not
 packed. This makes bit-fields in unions less useful than in structs. Still,
 there are a few cases where bit-fields in unions may still be useful.
+
+The getter and setter of a bit-field need a `Bitfield` instance of its Haskell
+type, instead of `Storable`. If the type lacks it, `hs-bindgen` generates no
+getter and setter for the bit-field, and warns.
 
 ### Example 1: anonymous struct
 
