@@ -15,7 +15,7 @@ module HsBindgen.Artefact (
 where
 
 import Control.Monad (liftM)
-import Control.Monad.Except (ExceptT (..), runExceptT, throwError)
+import Control.Monad.Except (ExceptT (..), runExceptT)
 import Control.Monad.Trans.Class (lift)
 import Text.SimplePrettyPrint ((<+>), (><))
 import Text.SimplePrettyPrint qualified as PP
@@ -115,7 +115,6 @@ data Artefact (m :: Mode) l a where
   BindingsA      :: Artefact m l (ByUnit m (Bindings l))
   -- * Control flow
   EmitTrace      :: ArtefactMsg -> Artefact m l ()
-  RejectPlan     :: PlanError -> Artefact m l a
   Lift           :: ArtefactM a -> Artefact m l a
   Bind           :: Artefact m l b -> (b -> Artefact m l a) -> Artefact m l a
 
@@ -175,7 +174,6 @@ runArtefacts tracer config boot frontend backend artefact = do
         BindingsA       -> placed backend.bindings
         -- Control flow
         EmitTrace x     -> lift $ emitTrace tracer x
-        RejectPlan err  -> throwError err
         Lift f          -> lift f
         Bind x f        -> runArtefact x >>= runArtefact . f
 

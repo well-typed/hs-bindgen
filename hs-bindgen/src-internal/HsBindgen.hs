@@ -40,8 +40,7 @@ module HsBindgen (
   ) where
 
 import Control.Exception (catch)
-import Control.Monad.Except (MonadError (..), withExceptT)
-import Control.Monad.Trans.Except (runExceptT)
+import Control.Monad.Except (liftEither, runExceptT, throwError, withExceptT)
 import System.Exit (ExitCode (..), exitWith)
 import Text.SimplePrettyPrint qualified as PP
 
@@ -157,8 +156,7 @@ hsBindgenEMacroLang
         Left er               -> throwError $ BindgenErrorReported er
         Right (Left err)      -> throwError $ BindgenPlanError err
         Right (Right (r, as)) -> do
-          -- Before creating directories or writing output files, we verify
-          -- adherence to the provided policies.
+          liftEither $ first BindgenPlanError (checkPlan as)
           withExceptT BindgenDelayedIOError $ mapM_ checkPolicy as
           liftIO $ executeDelayedIOActions tracerSafe executionMode as
           pure r
