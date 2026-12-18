@@ -6,5 +6,36 @@ ctypes:
 - headers: binding-specs/enum/external_underlying.h
   cname: T
   hsname: T
+- headers: binding-specs/enum/external_underlying.h
+  cname: U
+  hsname: U
+- headers: binding-specs/enum/external_underlying.h
+  cname: V
+  hsname: V
+- headers: binding-specs/enum/external_underlying.h
+  cname: W
+  hsname: W
 hstypes:
 - hsname: T
+- hsname: U
+  instances:
+  - Eq
+  - Num
+- hsname: V
+  instances:
+  - Eq
+  - Integral
+  - Num
+  - Prim
+  - Read
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: W
+  instances:
+  - Eq
+  - Num
+  - Read
+  - Show

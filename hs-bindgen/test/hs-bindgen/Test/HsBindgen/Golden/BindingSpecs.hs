@@ -4,8 +4,10 @@ module Test.HsBindgen.Golden.BindingSpecs (testCases) where
 import System.FilePath ((<.>), (</>))
 
 import HsBindgen.Config.Internal
-import HsBindgen.Frontend.DeclDB (PassFailure (TranslateTypesFailed))
+import HsBindgen.Frontend.DeclDB (PassFailure (ResolveInstancesFailed, TranslateTypesFailed))
 import HsBindgen.Frontend.Pass.FunPtrInstances.IsPass.Msg
+import HsBindgen.Frontend.Pass.ResolveInstances.Error (ResolveInstancesError (ResolveInstancesEnumConstant))
+import HsBindgen.Frontend.Pass.ResolveInstances.IsPass.Msg
 import HsBindgen.Frontend.Pass.Select.IsPass
 import HsBindgen.Frontend.Pass.TranslateTypes.Error (FunPositionError (FunPositionNoFFIType),
                                                      TranslateTypesError (TranslateTypesFunctionError))
@@ -13,6 +15,7 @@ import HsBindgen.Frontend.Pass.TranslateTypes.IsPass.Msg (DelayedTranslateTypesM
                                                           FFITypesMsg (FFITypesExtBindingNotSpecified))
 import HsBindgen.Frontend.Predicate
 import HsBindgen.Imports
+import HsBindgen.Instances qualified as Inst
 import HsBindgen.IR.C qualified as C
 import HsBindgen.TraceMsg
 
@@ -187,14 +190,37 @@ test_enum_open =
       & #specPrescriptive .~
           Just "test-artefacts/headers/golden/binding-specs/enum/open_p.yaml"
 
--- | The newtype of an enum derives 'Eq', 'Ord', 'Bitfield' and 'HasFFIType'
--- only if its underlying type has them
+-- | An enum gets the instances, and pattern synonyms, that its underlying type
+-- supports, with a warning if we do not generate a @CEnum@ instance; we fail
+-- an untagged enum constant whose type does not support a pattern synonym
 test_enum_external_underlying :: TestCase
 test_enum_external_underlying =
     defaultTest "binding-specs/enum/external_underlying"
       & #specExternal .~
           [ "test-artefacts/headers/golden/binding-specs/enum/external_underlying.yaml"
           ]
+      & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
+            MatchDelayedResolveInstances name (ResolveInstancesEnumUnderlying x)
+              | name == "enum E"
+              , toList x.instances == [Inst.CEnum, Inst.SequentialCEnum]
+              , x.constants == NoPatternSynonyms ->
+                  Just $ Expected name
+              | name == "enum F"
+              , toList x.instances == [Inst.CEnum, Inst.SequentialCEnum]
+              , x.constants == PatternSynonyms ->
+                  Just $ Expected name
+              | name == "enum H"
+              , toList x.instances == [Inst.CEnum]
+              , x.constants == PatternSynonyms ->
+                  Just $ Expected name
+            MatchPassFailed name (ResolveInstancesFailed (ResolveInstancesEnumConstant _)) ->
+              Just $ Expected name
+            _otherwise ->
+              Nothing
+          )
+  where
+    declsWithMsgs :: [C.DeclName]
+    declsWithMsgs = ["enum E", "enum F", "enum H", "K", "L"]
 
 test_enum_mismatch :: TestCase
 test_enum_mismatch =

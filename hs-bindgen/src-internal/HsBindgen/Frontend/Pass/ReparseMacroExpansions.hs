@@ -3,7 +3,7 @@ module HsBindgen.Frontend.Pass.ReparseMacroExpansions (
   ) where
 
 import Control.Monad.Reader (MonadReader (..), Reader, runReader)
-import Control.Monad.State (MonadState, StateT, modify, runStateT)
+import Control.Monad.State (MonadState, StateT, evalStateT, gets, modify)
 import Data.Foldable qualified as Foldable
 import Data.Map qualified as Map
 import Data.Set qualified as Set
@@ -44,26 +44,32 @@ reparseMacroExpansions ::
   -> C.TranslationUnit l PrepareReparse
   -> C.TranslationUnit l ReparseMacroExpansions
 reparseMacroExpansions cStd knownNonMacroTypes knownMacros unit =
-    let (reparsedDB, reparseWarnings) =
-          runM
-            cStd
-            (Map.map coercePass knownNonMacroTypes)
-            knownMacros
-            (DeclDB.traverseActive DeclDB.AnyOrder
-               (fmap DeclDB.Advanced . reparseDecl)
-               unit.db)
-    in  unit{C.db = updateDB reparseWarnings reparsedDB}
+    unit{C.db = updateDB reparsedDB}
+  where
+    reparsedDB :: DeclDB l ReparseMacroExpansions
+    reparsedDB =
+        runM
+          cStd
+          (Map.map coercePass knownNonMacroTypes)
+          knownMacros
+          (DeclDB.traverseActiveWithMsgs DeclDB.AnyOrder step unit.db)
+
+    step :: C.Decl l PrepareReparse -> M (DeclDB.Step l ReparseMacroExpansions)
+    step decl = do
+        decl' <- reparseDecl decl
+        msgs  <- takeWarnings
+        pure DeclDB.Step{
+            result = DeclDB.Advanced decl'
+          , msgs   = map DelayedReparseMacroExpansions msgs
+          }
 
 updateDB ::
-     [(C.DeclId, DelayedReparseMacroExpansionsMsg)]
+     DeclDB l ReparseMacroExpansions
   -> DeclDB l ReparseMacroExpansions
-  -> DeclDB l ReparseMacroExpansions
-updateDB msgs db =
+updateDB db =
     Foldable.foldl'
       (flip updateDeps)
-      (DeclDB.addDelayedMsgs
-         (map (fmap DelayedReparseMacroExpansions) msgs)
-         db)
+      db
       (DeclDB.active DeclDB.AnyOrder db)
 
 -- | Dependencies before reparse may point to underlying types. These have to be
@@ -133,8 +139,8 @@ processStruct ::
   -> M (C.Decl l ReparseMacroExpansions)
 processStruct decl struct = do
     mkDecl
-      <$> mapM (processField decl.id) struct.fields
-      <*> C.traverseFlamField (processRegularField decl.id) struct.flam
+      <$> mapM processField struct.fields
+      <*> C.traverseFlamField processRegularField struct.flam
   where
     mkDecl ::
          [C.Field ReparseMacroExpansions]
@@ -155,7 +161,7 @@ processUnion ::
   -> C.Union PrepareReparse
   -> M (C.Decl l ReparseMacroExpansions)
 processUnion decl union = do
-    combineFields <$> mapM (processField decl.id) union.fields
+    combineFields <$> mapM processField union.fields
   where
     combineFields ::
          [C.Field ReparseMacroExpansions]
@@ -183,19 +189,17 @@ mkFieldInfo info mName = C.FieldInfo{
     }
 
 processField ::
-     C.DeclId
-  -> C.Field PrepareReparse
+     C.Field PrepareReparse
   -> M (C.Field ReparseMacroExpansions)
-processField declId = \case
-    C.FieldRegular  field -> C.FieldRegular  <$> processRegularField declId field
-    C.FieldImplicit field -> C.FieldImplicit <$> processImplicitField declId field
+processField = \case
+    C.FieldRegular  field -> C.FieldRegular  <$> processRegularField field
+    C.FieldImplicit field -> C.FieldImplicit <$> processImplicitField field
 
 processRegularField ::
-     C.DeclId
-  -> C.RegularField PrepareReparse
+     C.RegularField PrepareReparse
   -> M (C.RegularField ReparseMacroExpansions)
-processRegularField declId field =
-    reparseWith declId LanC.reparseField field.ann withoutReparse withReparse
+processRegularField field =
+    reparseWith LanC.reparseField field.ann withoutReparse withReparse
   where
     withoutReparse :: C.RegularField PrepareReparse
     withoutReparse = field
@@ -211,11 +215,10 @@ processRegularField declId field =
         }
 
 processImplicitField ::
-     C.DeclId
-  -> C.ImplicitField PrepareReparse
+     C.ImplicitField PrepareReparse
   -> M (C.ImplicitField ReparseMacroExpansions)
-processImplicitField declId field = do
-    indirect' <- mapM (processIndirectField declId) field.indirect
+processImplicitField field = do
+    indirect' <- mapM processIndirectField field.indirect
     pure C.ImplicitField {
         info      = coercePass field.info
       , typRef    = coercePass field.typRef
@@ -226,11 +229,10 @@ processImplicitField declId field = do
       }
 
 processIndirectField ::
-     C.DeclId
-  -> C.IndirectField PrepareReparse
+     C.IndirectField PrepareReparse
   -> M (C.IndirectField ReparseMacroExpansions)
-processIndirectField declId field =
-    reparseWith declId LanC.reparseField field.ann withoutReparse withReparse
+processIndirectField field =
+    reparseWith LanC.reparseField field.ann withoutReparse withReparse
   where
     withoutReparse :: C.IndirectField PrepareReparse
     withoutReparse = field
@@ -307,7 +309,7 @@ processTypedef ::
   -> C.Typedef PrepareReparse
   -> M (C.Decl l ReparseMacroExpansions)
 processTypedef decl typedef = do
-    typedef' <- reparseWith decl.id LanC.reparseTypedef typedef.ann withoutReparse withReparse
+    typedef' <- reparseWith LanC.reparseTypedef typedef.ann withoutReparse withReparse
     pure $ reparsedDecl decl $ C.DeclTypedef typedef'
   where
     withoutReparse :: C.Typedef PrepareReparse
@@ -327,7 +329,7 @@ processFunction ::
   -> C.Function PrepareReparse
   -> M (C.Decl l ReparseMacroExpansions)
 processFunction decl function = do
-    function' <- reparseWith decl.id LanC.reparseFunDecl function.ann withoutReparse withReparse
+    function' <- reparseWith LanC.reparseFunDecl function.ann withoutReparse withReparse
     pure $ reparsedDecl decl $ C.DeclFunction function'
   where
     withoutReparse :: C.Function PrepareReparse
@@ -361,7 +363,7 @@ processGlobal ::
   -> C.Global PrepareReparse
   -> M (C.Decl l ReparseMacroExpansions)
 processGlobal decl global = do
-    global' <- reparseWith decl.id LanC.reparseGlobal global.ann withoutReparse withReparse
+    global' <- reparseWith LanC.reparseGlobal global.ann withoutReparse withReparse
     pure $ reparsedDecl decl $ C.DeclGlobal global'
   where
     withoutReparse :: C.Global PrepareReparse
@@ -398,24 +400,20 @@ data ReparseEnv = ReparseEnv {
     }
 
 data ReparseState = ReparseState {
-      -- | Delayed parse messages collected during reparse
-      --
-      -- Stored in reverse order.
-      reparseWarnings :: [(C.DeclId, DelayedReparseMacroExpansionsMsg)]
+      -- | Delayed parse messages of the current declaration, in reverse order
+      -- (see 'takeWarnings')
+      reparseWarnings :: [DelayedReparseMacroExpansionsMsg]
     }
   deriving stock (Generic)
 
 -- | Run the monad
---
--- Delayed trace messages are returned in the order they were recorded
 runM ::
      ClangCStandard
   -> Map LanC.CName (C.Type LanC)
   -> Set LanC.CName
   -> M a
-  -> (a, [(C.DeclId, DelayedReparseMacroExpansionsMsg)])
-runM cStd knownTypes knownMacros (WrapM ma) =
-    fmap (reverse . (.reparseWarnings)) $ runReader (runStateT ma s) e
+  -> a
+runM cStd knownTypes knownMacros (WrapM ma) = runReader (evalStateT ma s) e
   where
     e :: ReparseEnv
     e = ReparseEnv {
@@ -430,28 +428,34 @@ runM cStd knownTypes knownMacros (WrapM ma) =
         reparseWarnings  = []
       }
 
+-- | Take the delayed parse messages of the current declaration, in the order
+-- they were recorded
+takeWarnings :: M [DelayedReparseMacroExpansionsMsg]
+takeWarnings = do
+    msgs <- gets (.reparseWarnings)
+    modify $ #reparseWarnings .~ []
+    pure $ reverse msgs
+
 {-------------------------------------------------------------------------------
   Reparsing declarations with macro expansions
 -------------------------------------------------------------------------------}
 
 -- | Run reparser if needed; use fallback on failure or if not needed.
 --
--- On reparsing failure, records @(declId, ReparseMacroExpansionsLanC e)@ in
+-- On reparsing failure, records @ReparseMacroExpansionsLanC e@ in
 -- 'ReparseState.reparseWarnings' and uses the fallback value.
 --
--- On reparsing success and zip failure, records @(declId,
--- ReparseMacroExpansionsZip e)@ in 'ReparseState.reparseWarnings' and uses the
--- fallback value.
+-- On reparsing success and zip failure, records @ReparseMacroExpansionsZip e@
+-- in 'ReparseState.reparseWarnings' and uses the fallback value.
 --
 reparseWith ::
      forall a r. (ZipReparsed r, ForgetAnn r)
-  => C.DeclId
-  -> LanC.Parser a
+  => LanC.Parser a
   -> ReparseInfo FlatTokens
   -> r PrepareReparse
   -> (a -> M (r LanC))
   -> M (r ReparseMacroExpansions)
-reparseWith declId parser reparseInfo fallback onSuccess = case reparseInfo of
+reparseWith parser reparseInfo fallback onSuccess = case reparseInfo of
     ReparseNotNeeded ->
       pure fallback'
     ReparseNeeded tokens macroInvs -> do
@@ -465,7 +469,7 @@ reparseWith declId parser reparseInfo fallback onSuccess = case reparseInfo of
           usedUnknownMacros = Set.difference usedMacros env.knownMacros
       forM_ usedUnknownMacros $ \u ->
           modify $ #reparseWarnings %~
-            ((declId, ReparseMacroExpansionUnknownType u) :)
+            (ReparseMacroExpansionUnknownType u :)
 
       let reparseEnv :: LanC.ReparseEnv
           reparseEnv = LanC.ReparseEnv env.knownTypes usedKnownMacros
@@ -475,11 +479,11 @@ reparseWith declId parser reparseInfo fallback onSuccess = case reparseInfo of
             case zipEither fallback b of
               Left es -> do
                 forM_ es $ \e ->
-                  modify $ #reparseWarnings %~ ((declId, e) :)
+                  modify $ #reparseWarnings %~ (e :)
                 pure fallback'
               Right c -> pure c
         Left  e -> do
-          modify $ #reparseWarnings %~ ((declId, ReparseMacroExpansionsLanC e) :)
+          modify $ #reparseWarnings %~ (ReparseMacroExpansionsLanC e :)
           pure fallback'
   where
     fallback' :: r ReparseMacroExpansions

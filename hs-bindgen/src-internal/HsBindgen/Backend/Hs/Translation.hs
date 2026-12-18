@@ -329,7 +329,7 @@ enumDecs sugars decl enum spec =
         Hs.DeclNewtype nt
         : marshalDecls
         ++ primDecl
-        : optDecls
+        ++ optDecls
         ++ cEnumInstanceDecls
         ++ Hs.hasFieldCompatDecs (Hs.TypRef (Hs.TypeRefDecl decl.id)) nt
         ++ Hs.hasFieldPtrDecs (Hs.TypRef (Hs.TypeRefDecl decl.id)) nt
@@ -348,9 +348,12 @@ enumDecs sugars decl enum spec =
             , comment   = Nothing
             }
 
+        has :: Inst.TypeClass -> Bool
+        has = (`Set.member` nt.instances)
+
         marshalDecls :: [Hs.Decl l]
-        marshalDecls = [
-            Hs.DeclDefineInstance Hs.DefineInstance{
+        marshalDecls = concat [
+            [ Hs.DeclDefineInstance Hs.DefineInstance{
                 comment      = Nothing
               , instanceDecl =
                   Hs.InstanceStaticSize hsStruct.name Hs.StaticSizeInstance{
@@ -358,7 +361,9 @@ enumDecs sugars decl enum spec =
                     , staticAlignment = enum.alignment
                     }
               }
-          , Hs.DeclDefineInstance Hs.DefineInstance{
+            | has Inst.StaticSize
+            ]
+          , [ Hs.DeclDefineInstance Hs.DefineInstance{
                 comment      = Nothing
               , instanceDecl =
                   Hs.InstanceReadRaw hsStruct Hs.ReadRawInstance{
@@ -366,7 +371,9 @@ enumDecs sugars decl enum spec =
                         Hs.Ap (Hs.StructCon hsStruct) [ Hs.ReadRawByteOff IZ 0 ]
                     }
               }
-          , Hs.DeclDefineInstance Hs.DefineInstance{
+            | has Inst.ReadRaw
+            ]
+          , [ Hs.DeclDefineInstance Hs.DefineInstance{
                 comment      = Nothing
               , instanceDecl =
                   Hs.InstanceWriteRaw hsStruct Hs.WriteRawInstance{
@@ -375,21 +382,28 @@ enumDecs sugars decl enum spec =
                           Hs.Seq [ Hs.WriteRawByteOff I2 0 IZ ]
                     }
               }
-          , Hs.DeclDeriveInstance Hs.DeriveInstance{
+            | has Inst.WriteRaw
+            ]
+          , [ Hs.DeclDeriveInstance Hs.DeriveInstance{
                 strategy = Hs.DeriveVia (Hs.EquivStorable (Hs.TypRef (Hs.TypeRefDecl decl.id)))
               , clss     = Inst.Storable
               , name     = nt.name
               , comment  = Nothing
               }
+            | has Inst.Storable
+            ]
           ]
 
-        primDecl :: Hs.Decl l
-        primDecl = Hs.DeclDeriveInstance Hs.DeriveInstance{
-              strategy = Hs.DeriveVia nt.field.typ
-            , clss     = Inst.Prim
-            , name     = nt.name
-            , comment  = Nothing
-            }
+        primDecl :: [Hs.Decl l]
+        primDecl = [
+            Hs.DeclDeriveInstance Hs.DeriveInstance{
+                strategy = Hs.DeriveVia nt.field.typ
+              , clss     = Inst.Prim
+              , name     = nt.name
+              , comment  = Nothing
+              }
+          | has Inst.Prim
+          ]
 
         optDecls :: [Hs.Decl l]
         optDecls = Hs.deriveDecls Inst.supportedInstances.enum nt.instances nt.name
@@ -400,26 +414,38 @@ enumDecs sugars decl enum spec =
                   comment      = Nothing
                 , instanceDecl =
                     Hs.InstanceCEnum hsStruct $
-                      Hs.CEnumInstance nt.field.typ valueNames (isJust mSeqBounds)
+                      Hs.CEnumInstance nt.field.typ valueNames (has Inst.SequentialCEnum)
                 }
-              cEnumShowDecl = Hs.DeclDefineInstance Hs.DefineInstance{
+              -- Without @CEnum@, we cannot show the names of the constants
+              showDecl = Hs.DeclDefineInstance Hs.DefineInstance{
                   comment      = Nothing
-                , instanceDecl = Hs.InstanceCEnumShow hsStruct
+                , instanceDecl =
+                    if has Inst.CEnum
+                      then Hs.InstanceCEnumShow hsStruct
+                      else Hs.InstanceWrappedShow hsStruct
                 }
-              cEnumReadDecl = Hs.DeclDefineInstance Hs.DefineInstance{
+              readDecl = Hs.DeclDefineInstance Hs.DefineInstance{
                   comment      = Nothing
-                , instanceDecl = Hs.InstanceCEnumRead hsStruct
+                , instanceDecl =
+                    if has Inst.CEnum
+                      then Hs.InstanceCEnumRead hsStruct
+                      else Hs.InstanceWrappedRead hsStruct
                 }
               sequentialCEnumDecl = case mSeqBounds of
-                Just (nameMin, nameMax) -> List.singleton $
+                Just (nameMin, nameMax) | has Inst.SequentialCEnum -> List.singleton $
                   Hs.DeclDefineInstance Hs.DefineInstance{
                       comment      = Nothing
                     , instanceDecl =
                         Hs.InstanceSequentialCEnum hsStruct $
                           Hs.SequentialCEnumInstance nameMin nameMax
                     }
-                Nothing -> []
-          in  cEnumDecl : sequentialCEnumDecl ++ [cEnumShowDecl, cEnumReadDecl]
+                _otherwise -> []
+          in  concat [
+                  [cEnumDecl     | has Inst.CEnum]
+                , sequentialCEnumDecl
+                , [showDecl      | has Inst.Show]
+                , [readDecl      | has Inst.Read]
+                ]
 
         valueDecls :: [Hs.Decl l]
         valueDecls = [
@@ -439,6 +465,7 @@ enumDecs sugars decl enum spec =
           cSpec     <- spec.cSpec
           cEnumSpec <- cSpec.enum
           guard $ cEnumSpec == BindingSpec.CEnumClosed
+          guard $ not (null enum.constants)
           let pragma = Hs.CompletePragma{
                   patterns = [
                       Hs.assertNs (Proxy @Hs.NsConstr) constant.info.name.hsName

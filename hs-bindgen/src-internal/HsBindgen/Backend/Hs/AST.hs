@@ -299,6 +299,9 @@ data InstanceDecl where
     InstanceSequentialCEnum :: Struct -> SequentialCEnumInstance -> InstanceDecl
     InstanceCEnumShow       :: Struct -> InstanceDecl
     InstanceCEnumRead       :: Struct -> InstanceDecl
+    -- | 'Show' and 'Read' of the newtype of an enum without a 'CEnum' instance
+    InstanceWrappedShow     :: Struct -> InstanceDecl
+    InstanceWrappedRead     :: Struct -> InstanceDecl
     InstanceToFunPtr        :: ToFunPtrInstance -> InstanceDecl
     InstanceFromFunPtr      :: FromFunPtrInstance -> InstanceDecl
 

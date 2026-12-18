@@ -16,6 +16,7 @@ import Control.Monad.Except (ExceptT, MonadError (..), liftEither, runExcept,
 import Control.Monad.Reader (Reader, asks, runReader)
 import Control.Monad.State (StateT (runStateT), modify)
 import Data.Foldable qualified as Foldable
+import Data.List.NonEmpty (nonEmpty)
 import Data.Map qualified as Map
 import Data.Proxy
 
@@ -212,7 +213,7 @@ createNames ::
      , NameMap
      , Maybe (NonEmpty DupAssign)
      , [MangleNamesFailure]
-     , [(C.DeclId, DelayedMangleNamesMsg)]
+     , Map C.DeclId (NonEmpty DelayedMangleNamesMsg)
      )
 createNames td mc strategy decls = (
       [ decl | (_cName, _hsName, (_scopedNamePairs, decl)) <- successes ]
@@ -237,13 +238,16 @@ createNames td mc strategy decls = (
       }
 
     results :: [CreateNamesResult ([ScopedNamePair], C.Decl l CreateNames)]
-    messages :: [(C.DeclId, DelayedMangleNamesMsg)]
-    (results, messages) = second concat $ unzip $ map perDecl decls
+    messages :: Map C.DeclId (NonEmpty DelayedMangleNamesMsg)
+    (results, messages) =
+        second (Map.fromList . catMaybes) $ unzip $ map perDecl decls
 
     perDecl ::
          C.Decl l ResolveBindingSpecs
-      -> (CreateNamesResult ([ScopedNamePair], C.Decl l CreateNames), [(C.DeclId, DelayedMangleNamesMsg)])
-    perDecl decl = (,map (decl.id,) msgs) $ case nameResult of
+      -> ( CreateNamesResult ([ScopedNamePair], C.Decl l CreateNames)
+         , Maybe (C.DeclId, NonEmpty DelayedMangleNamesMsg)
+         )
+    perDecl decl = (,(decl.id,) <$> nonEmpty msgs) $ case nameResult of
         CnFailure err      -> CnFailure err
         CnSquashed nC nH s -> CnSquashed nC nH s
         CnMangled _ nH ()  -> createNamesWithin env nH decl
