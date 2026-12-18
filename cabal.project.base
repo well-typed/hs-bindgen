@@ -1,5 +1,12 @@
 index-state: 2026-10-16T07:11:47Z
 
+-- temporary pin of libclang-bindings with unreleased features
+source-repository-package
+  type: git
+  location: https://github.com/well-typed/libclang
+  tag: 2f86d0595fc0cfccbf7160ea2ec4e795d009bb2e
+  subdir: libclang-bindings
+
 --
 -- Temporary package bounds overrides for ghc 9.14
 --

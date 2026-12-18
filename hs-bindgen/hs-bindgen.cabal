@@ -218,6 +218,7 @@ library internal
     HsBindgen.Frontend.Pass.Parse.Decl.Field
     HsBindgen.Frontend.Pass.Parse.Decl.ImplicitFields
     HsBindgen.Frontend.Pass.Parse.Decl.Macro
+    HsBindgen.Frontend.Pass.Parse.Decl.MacroUndef
     HsBindgen.Frontend.Pass.Parse.Decl.Members
     HsBindgen.Frontend.Pass.Parse.IsPass
     HsBindgen.Frontend.Pass.Parse.Monad.Decl

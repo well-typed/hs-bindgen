@@ -17,6 +17,9 @@ module HsBindgen.Frontend.Pass.Parse.Monad.Decl (
     -- ** "State"
   , recordMacroDefinition
   , getMacroDefinitions
+  , MacroUndefinition(..)
+  , recordMacroUndefinitions
+  , getMacroUndefinitions
   , recordMacroExpansionAt
   , getMacroExpansions
   , getMacroExpansionsAt
@@ -118,9 +121,18 @@ evalGetMainHeadersAndInclude realPath = wrapEff $ \support ->
 data ParseState = ParseState {
       -- | Macro definitions
       --
-      -- Once parsing is done, macro definitions are analysed for ambiguity; see
-      -- "HsBindgen.Macro.UniqueExpansion".
+      -- These definitions are stored in reverse order
+      --
+      -- Once parsing is done, macro definitions and undefinitions are analysed
+      -- for ambiguity; see "HsBindgen.Macro.UniqueExpansion".
       macroDefinitions :: [MacroDefinition]
+      -- | Macro undefinitions
+      --
+      -- These undefinitions are stored in order that they are parsed
+      --
+      -- Once parsing is done, macro definitions and undefinitions are analysed
+      -- for ambiguity; see "HsBindgen.Macro.UniqueExpansion".
+    , macroUndefinitions :: [MacroUndefinition]
       -- | Where did Clang expand macros, and what are their names?
       --
       -- Declarations with expanded macros need to be reparsed.
@@ -130,8 +142,9 @@ data ParseState = ParseState {
 
 initParseState :: ParseState
 initParseState = ParseState{
-      macroDefinitions = []
-    , macroExpansions = initSourceRangeMap
+      macroDefinitions   = []
+    , macroUndefinitions = []
+    , macroExpansions    = initSourceRangeMap
     }
 
 getParseState :: ParseDecl ParseState
@@ -155,6 +168,22 @@ recordMacroDefinition macroName macro =
 
 getMacroDefinitions :: ParseDecl [MacroDefinition]
 getMacroDefinitions = reverse . (.macroDefinitions) <$> getParseState
+
+data MacroUndefinition = MacroUndefinition {
+    name :: Text
+  }
+  deriving stock Show
+
+recordMacroUndefinitions ::
+     Text -- ^ File name
+  -> Either MacroParseError [MacroUndefinition]
+  -> ParseDecl ()
+recordMacroUndefinitions fileName = \case
+    Left e       -> traceImmediateGlobal (ParseMacroUndefs (ParseMacroUndefsParseError fileName e))
+    Right undefs -> modifyParseState $ #macroUndefinitions %~ (++undefs)
+
+getMacroUndefinitions :: ParseDecl [MacroUndefinition]
+getMacroUndefinitions = reverse . (.macroUndefinitions) <$> getParseState
 
 recordMacroExpansionAt ::
      Text

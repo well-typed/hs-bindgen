@@ -10,6 +10,14 @@ module HsBindgen.Macro.Parse (
   , identifierOrKeyword
   , isIdentifierOrKeyword
   , spelling
+    -- * Predicates
+  , isOfCursorKind
+  , isOfSpellingExact
+  , isOfSpellingNormal
+  , isOfTokenKind
+  , isIdentifier
+  , isPreprocessingDirective
+  , isPunctuation
     -- * Punctuation
   , punctuation
   , parens
@@ -28,9 +36,10 @@ import Text.Parsec.Pos (newPos)
 import Clang.Enum.Simple (fromSimpleEnum)
 import Clang.HighLevel.Types (MultiLoc (multiLocExpansion), Range (rangeStart),
                               SingleLoc (singleLocColumn, singleLocLine, singleLocPath),
-                              Token (tokenExtent, tokenKind, tokenSpelling),
+                              Token (tokenCursorKind, tokenExtent, tokenKind, tokenSpelling),
                               TokenSpelling (getTokenSpelling))
-import Clang.LowLevel.Core (CXTokenKind (CXToken_Identifier, CXToken_Keyword, CXToken_Punctuation))
+import Clang.LowLevel.Core (CXCursorKind (CXCursor_PreprocessingDirective),
+                            CXTokenKind (CXToken_Identifier, CXToken_Keyword, CXToken_Punctuation))
 import Clang.Paths (SourcePath, getSourcePath)
 
 import HsBindgen.Errors
@@ -95,23 +104,12 @@ token = Parsec.token tokenPretty tokenSourcePos
 
 tokenOfKind :: CXTokenKind -> (Text -> Maybe a) -> Parser a
 tokenOfKind kind f = token $ \t ->
-    if isOfKind kind t
+    if isOfTokenKind kind t
       then f $ getTokenSpelling (tokenSpelling t)
       else Nothing
 
 tokenOfKind' :: CXTokenKind -> (Text -> Bool) -> Parser ()
 tokenOfKind' kind cmp = tokenOfKind kind (\actual -> guard $ cmp actual)
-
-isOfKind :: CXTokenKind -> Token SourcePath TokenSpelling -> Bool
-isOfKind kind t = fromSimpleEnum (tokenKind t) == Right kind
-
--- | Is this token a name?
---
--- See 'identifierOrKeyword' for why we check for both token kinds, identifier
--- and keyword.
-isIdentifierOrKeyword :: Token SourcePath TokenSpelling -> Bool
-isIdentifierOrKeyword t =
-    isOfKind CXToken_Identifier t || isOfKind CXToken_Keyword t
 
 -- | The spelling of a token
 spelling :: Token SourcePath TokenSpelling -> Text
@@ -126,6 +124,43 @@ spelling = getTokenSpelling . tokenSpelling
 -- under C17; that distinction must not reach the macro grammar.
 identifierOrKeyword :: Parser (Token SourcePath TokenSpelling)
 identifierOrKeyword = token $ \t -> t <$ guard (isIdentifierOrKeyword t)
+
+{-------------------------------------------------------------------------------
+  Predicates
+-------------------------------------------------------------------------------}
+
+isOfCursorKind :: CXCursorKind -> Token SourcePath TokenSpelling -> Bool
+isOfCursorKind kind t = fromSimpleEnum (tokenCursorKind t) == Right kind
+
+isOfSpellingExact :: Text -> Token SourcePath TokenSpelling -> Bool
+isOfSpellingExact spel t = spelling t == spel
+
+-- | Like 'isOfSpellingExact', but with 'removeMultilines' applied
+isOfSpellingNormal :: String -> Token SourcePath TokenSpelling -> Bool
+isOfSpellingNormal spel t =
+    removeMultilines (Text.unpack (spelling t)) == removeMultilines spel
+
+isOfTokenKind :: CXTokenKind -> Token SourcePath TokenSpelling -> Bool
+isOfTokenKind kind t = fromSimpleEnum (tokenKind t) == Right kind
+
+isIdentifier :: Token SourcePath TokenSpelling -> Bool
+isIdentifier = isOfTokenKind CXToken_Identifier
+
+-- | Is this token a name?
+--
+-- See 'identifierOrKeyword' for why we check for both token kinds, identifier
+-- and keyword.
+isIdentifierOrKeyword :: Token SourcePath TokenSpelling -> Bool
+isIdentifierOrKeyword t = isIdentifier t || isKeyword t
+
+isKeyword :: Token SourcePath TokenSpelling -> Bool
+isKeyword = isOfTokenKind CXToken_Keyword
+
+isPreprocessingDirective :: Token SourcePath TokenSpelling -> Bool
+isPreprocessingDirective = isOfCursorKind CXCursor_PreprocessingDirective
+
+isPunctuation :: Token SourcePath TokenSpelling -> Bool
+isPunctuation = isOfTokenKind CXToken_Punctuation
 
 {-------------------------------------------------------------------------------
   Punctuation
