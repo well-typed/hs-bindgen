@@ -1,12 +1,14 @@
 {-# LANGUAGE DataKinds #-}
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE DerivingStrategies #-}
+{-# LANGUAGE DerivingVia #-}
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE MagicHash #-}
 {-# LANGUAGE MultiParamTypeClasses #-}
 {-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE StandaloneDeriving #-}
 {-# LANGUAGE TypeApplications #-}
 {-# LANGUAGE TypeFamilies #-}
 {-# LANGUAGE TypeOperators #-}
@@ -21,9 +23,11 @@ module Example
 
 import qualified HsBindgen.Runtime.Block as Block
 import qualified HsBindgen.Runtime.HasCField as HasCField
+import qualified HsBindgen.Runtime.Marshal as Marshal
+import qualified HsBindgen.Runtime.Struct as Struct
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CompatHasField as BG.CompatHasField
-import Prelude (IO, type (~))
+import Prelude ((<*>), Eq, IO, Int, Ord, Show, pure, type (~))
 
 {-| Auxiliary type used by 'B'
 
@@ -67,8 +71,14 @@ instance HasCField.HasCField B_Aux "unwrapB_Aux" where
 newtype B = B
   { unwrapB :: Block.Block B_Aux
   }
-  deriving stock (BG.Generic)
-  deriving newtype (BG.HasFFIType)
+  deriving stock (Eq, BG.Generic, Ord, Show)
+  deriving newtype
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
+    , Marshal.StaticSize
+    , BG.Storable
+    , Marshal.WriteRaw
+    )
 
 instance ( ty ~ Block.Block B_Aux
          ) => BG.CompatHasField.HasField "unwrapB" B ty where
@@ -103,7 +113,33 @@ data S = S
          __exported by:__ @edge-cases\/block_typedef_parent.h@
     -}
   }
-  deriving stock (BG.Generic)
+  deriving stock (Eq, BG.Generic, Show)
+
+instance Marshal.StaticSize S where
+
+  staticSizeOf = \_ -> (8 :: Int)
+
+  staticAlignment = \_ -> (8 :: Int)
+
+instance Marshal.ReadRaw S where
+
+  readRaw =
+    \ptr0 ->
+          pure S
+      <*> HasCField.readRaw (BG.Proxy @"s_b") ptr0
+
+instance Marshal.WriteRaw S where
+
+  writeRaw =
+    \ptr0 ->
+      \s1 ->
+        case s1 of
+          S s_b2 ->
+            HasCField.writeRaw (BG.Proxy @"s_b") ptr0 s_b2
+
+deriving via Marshal.EquivStorable S instance BG.Storable S
+
+deriving via Struct.IsStructViaReadRaw S instance Struct.IsStruct S
 
 {-| __C declaration:__ @b@
 

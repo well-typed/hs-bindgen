@@ -17,6 +17,7 @@ hstypes:
       fields:
       - unwrapB
   instances:
+  - Eq
   - Generic
   - HasCField
   - class: HasFFIType
@@ -27,6 +28,12 @@ hstypes:
   - HasField
   - HasFieldCompat
   - HasFieldPtr
+  - Ord
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
 - hsname: S
   representation:
     record:
@@ -34,8 +41,15 @@ hstypes:
       fields:
       - s_b
   instances:
+  - Eq
   - Generic
   - HasCField
   - HasField
   - HasFieldCompat
   - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw

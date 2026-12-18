@@ -1,0 +1,339 @@
+-- addDependentFile test-artefacts/headers/golden/types/structs/block_field.h
+-- #include <types/structs/block_field.h>
+-- void hs_bindgen_2ee1fe0358f8da7d (
+--   struct S *arg1
+-- )
+-- {
+--   (f)(*arg1);
+-- }
+-- void hs_bindgen_6534033203a30ddd (
+--   struct T *arg1
+-- )
+-- {
+--   *arg1 = (g)();
+-- }
+-- void hs_bindgen_07befec05d3e59de (
+--   struct S *arg1
+-- )
+-- {
+--   (f)(*arg1);
+-- }
+-- void hs_bindgen_aa787416b5571adf (
+--   struct T *arg1
+-- )
+-- {
+--   *arg1 = (g)();
+-- }
+-- /* test_typesstructsblock_field_Example_get_f */
+-- __attribute__ ((const))
+-- void (*hs_bindgen_93b7af1dda738c1e (void)) (
+--   struct S arg1
+-- )
+-- {
+--   return &f;
+-- }
+-- /* test_typesstructsblock_field_Example_get_g */
+-- __attribute__ ((const))
+-- struct T (*hs_bindgen_25fc1bdf542b1847 (void)) (void)
+-- {
+--   return &g;
+-- }
+{-| Auxiliary type used by 'B'
+
+    __C declaration:__ @B@
+
+    __defined at:__ @types\/structs\/block_field.h 8:16@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+newtype B_Aux
+    = B_Aux {unwrapB_Aux :: (CInt -> IO ())}
+    deriving stock Generic
+instance (~) ty (CInt -> IO ()) => HasField "unwrapB_Aux" B_Aux ty
+    where hasField = \x_0 -> (\y_1 -> B_Aux{unwrapB_Aux = y_1},
+                              getField @"unwrapB_Aux" x_0)
+instance (~) ty (CInt -> IO ()) =>
+         HasField "unwrapB_Aux" (Ptr B_Aux) (Ptr ty)
+    where getField = fromPtr (Proxy @"unwrapB_Aux")
+instance HasCField B_Aux "unwrapB_Aux"
+    where type CFieldType B_Aux "unwrapB_Aux" = CInt -> IO ()
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @B@
+
+    __defined at:__ @types\/structs\/block_field.h 8:16@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+newtype B
+    = B {unwrapB :: (Block B_Aux)}
+    deriving stock (Eq, Generic, Ord, Show)
+    deriving newtype (HasFFIType,
+                      ReadRaw,
+                      StaticSize,
+                      Storable,
+                      WriteRaw)
+instance (~) ty (Block B_Aux) => HasField "unwrapB" B ty
+    where hasField = \x_0 -> (\y_1 -> B{unwrapB = y_1},
+                              getField @"unwrapB" x_0)
+instance (~) ty (Block B_Aux) =>
+         HasField "unwrapB" (Ptr B) (Ptr ty)
+    where getField = fromPtr (Proxy @"unwrapB")
+instance HasCField B "unwrapB"
+    where type CFieldType B "unwrapB" = Block B_Aux
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct S@
+
+    __defined at:__ @types\/structs\/block_field.h 11:8@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+data S
+    = S {s_b :: B
+         {- ^ __C declaration:__ @b@
+
+              __defined at:__ @types\/structs\/block_field.h 11:14@
+
+              __exported by:__ @types\/structs\/block_field.h@
+         -},
+         s_x :: CInt
+         {- ^ __C declaration:__ @x@
+
+              __defined at:__ @types\/structs\/block_field.h 11:21@
+
+              __exported by:__ @types\/structs\/block_field.h@
+         -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize S
+    where staticSizeOf = \_ -> 16 :: Int
+          staticAlignment = \_ -> 8 :: Int
+instance ReadRaw S
+    where readRaw = \ptr_0 -> (pure S <*> readRaw (Proxy @"s_b") ptr_0) <*> readRaw (Proxy @"s_x") ptr_0
+instance WriteRaw S
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       S s_b_2
+                                         s_x_3 -> writeRaw (Proxy @"s_b") ptr_0 s_b_2 >> writeRaw (Proxy @"s_x") ptr_0 s_x_3
+deriving via (EquivStorable S) instance Storable S
+deriving via (IsStructViaReadRaw S) instance IsStruct S
+instance (~) ty B => HasField "s_b" S ty
+    where hasField = \x_0 -> (\y_1 -> S{s_b = y_1,
+                                        s_x = getField @"s_x" x_0},
+                              getField @"s_b" x_0)
+instance (~) ty B => HasField "s_b" (Ptr S) (Ptr ty)
+    where getField = fromPtr (Proxy @"s_b")
+instance HasCField S "s_b"
+    where type CFieldType S "s_b" = B
+          offset# = \_ -> \_ -> 0
+instance (~) ty CInt => HasField "s_x" S ty
+    where hasField = \x_0 -> (\y_1 -> S{s_x = y_1,
+                                        s_b = getField @"s_b" x_0},
+                              getField @"s_x" x_0)
+instance (~) ty CInt => HasField "s_x" (Ptr S) (Ptr ty)
+    where getField = fromPtr (Proxy @"s_x")
+instance HasCField S "s_x"
+    where type CFieldType S "s_x" = CInt
+          offset# = \_ -> \_ -> 8
+{-| __C declaration:__ @struct T@
+
+    __defined at:__ @types\/structs\/block_field.h 14:8@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+data T
+    = T {t_b :: (Block (CInt -> IO ()))
+         {- ^ __C declaration:__ @b@
+
+              __defined at:__ @types\/structs\/block_field.h 14:19@
+
+              __exported by:__ @types\/structs\/block_field.h@
+         -},
+         t_x :: CInt
+         {- ^ __C declaration:__ @x@
+
+              __defined at:__ @types\/structs\/block_field.h 14:32@
+
+              __exported by:__ @types\/structs\/block_field.h@
+         -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize T
+    where staticSizeOf = \_ -> 16 :: Int
+          staticAlignment = \_ -> 8 :: Int
+instance ReadRaw T
+    where readRaw = \ptr_0 -> (pure T <*> readRaw (Proxy @"t_b") ptr_0) <*> readRaw (Proxy @"t_x") ptr_0
+instance WriteRaw T
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       T t_b_2
+                                         t_x_3 -> writeRaw (Proxy @"t_b") ptr_0 t_b_2 >> writeRaw (Proxy @"t_x") ptr_0 t_x_3
+deriving via (EquivStorable T) instance Storable T
+deriving via (IsStructViaReadRaw T) instance IsStruct T
+instance (~) ty (Block (CInt -> IO ())) => HasField "t_b" T ty
+    where hasField = \x_0 -> (\y_1 -> T{t_b = y_1,
+                                        t_x = getField @"t_x" x_0},
+                              getField @"t_b" x_0)
+instance (~) ty (Block (CInt -> IO ())) =>
+         HasField "t_b" (Ptr T) (Ptr ty)
+    where getField = fromPtr (Proxy @"t_b")
+instance HasCField T "t_b"
+    where type CFieldType T "t_b" = Block (CInt -> IO ())
+          offset# = \_ -> \_ -> 0
+instance (~) ty CInt => HasField "t_x" T ty
+    where hasField = \x_0 -> (\y_1 -> T{t_x = y_1,
+                                        t_b = getField @"t_b" x_0},
+                              getField @"t_x" x_0)
+instance (~) ty CInt => HasField "t_x" (Ptr T) (Ptr ty)
+    where getField = fromPtr (Proxy @"t_x")
+instance HasCField T "t_x"
+    where type CFieldType T "t_x" = CInt
+          offset# = \_ -> \_ -> 8
+-- __unique:__ @toB_Aux@
+foreign import ccall safe "wrapper" hs_bindgen_41bcbb73cdb9f2b7_base ::
+    CInt -> IO ()
+ -> IO (FunPtr (CInt -> IO ()))
+-- __unique:__ @toB_Aux@
+hs_bindgen_41bcbb73cdb9f2b7 :: B_Aux -> IO (FunPtr B_Aux)
+-- __unique:__ @toB_Aux@
+hs_bindgen_41bcbb73cdb9f2b7 = \fun_0 -> fmap castFunPtr (hs_bindgen_41bcbb73cdb9f2b7_base (\x_1 -> getField @"unwrapB_Aux" fun_0 (fromFFIType x_1)))
+-- __unique:__ @fromB_Aux@
+foreign import ccall safe "dynamic" hs_bindgen_d974ccffb3d4d0d5_base ::
+    FunPtr (CInt -> IO ())
+ -> CInt
+ -> IO ()
+-- __unique:__ @fromB_Aux@
+hs_bindgen_d974ccffb3d4d0d5 :: FunPtr B_Aux -> B_Aux
+-- __unique:__ @fromB_Aux@
+hs_bindgen_d974ccffb3d4d0d5 = \funPtr_0 -> B_Aux (\x_1 -> hs_bindgen_d974ccffb3d4d0d5_base (castFunPtr funPtr_0) (toFFIType x_1))
+instance ToFunPtr B_Aux
+    where toFunPtr = hs_bindgen_41bcbb73cdb9f2b7
+instance FromFunPtr B_Aux
+    where fromFunPtr = hs_bindgen_d974ccffb3d4d0d5
+-- __unique:__ @test_typesstructsblock_field_Example_Safe_f@
+foreign import ccall safe "hs_bindgen_2ee1fe0358f8da7d" hs_bindgen_2ee1fe0358f8da7d_base ::
+    Ptr Void
+ -> IO ()
+-- __unique:__ @test_typesstructsblock_field_Example_Safe_f@
+hs_bindgen_2ee1fe0358f8da7d :: Ptr S -> IO ()
+-- __unique:__ @test_typesstructsblock_field_Example_Safe_f@
+hs_bindgen_2ee1fe0358f8da7d = \x_0 -> hs_bindgen_2ee1fe0358f8da7d_base (toFFIType x_0)
+{-| __C declaration:__ @f@
+
+    __defined at:__ @types\/structs\/block_field.h 16:6@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+f_safe :: S -> IO ()
+{-| __C declaration:__ @f@
+
+    __defined at:__ @types\/structs\/block_field.h 16:6@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+f_safe = \s_0 -> with s_0 (\s_1 -> hs_bindgen_2ee1fe0358f8da7d s_1)
+-- __unique:__ @test_typesstructsblock_field_Example_Safe_g@
+foreign import ccall safe "hs_bindgen_6534033203a30ddd" hs_bindgen_6534033203a30ddd_base ::
+    Ptr Void
+ -> IO ()
+-- __unique:__ @test_typesstructsblock_field_Example_Safe_g@
+hs_bindgen_6534033203a30ddd :: Ptr T -> IO ()
+-- __unique:__ @test_typesstructsblock_field_Example_Safe_g@
+hs_bindgen_6534033203a30ddd = \x_0 -> hs_bindgen_6534033203a30ddd_base (toFFIType x_0)
+{-| __C declaration:__ @g@
+
+    __defined at:__ @types\/structs\/block_field.h 17:10@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+g_safe :: IO T
+{-| __C declaration:__ @g@
+
+    __defined at:__ @types\/structs\/block_field.h 17:10@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+g_safe = allocaAndReadRaw (\res_0 -> hs_bindgen_6534033203a30ddd res_0)
+-- __unique:__ @test_typesstructsblock_field_Example_Unsafe_f@
+foreign import ccall unsafe "hs_bindgen_07befec05d3e59de" hs_bindgen_07befec05d3e59de_base ::
+    Ptr Void
+ -> IO ()
+-- __unique:__ @test_typesstructsblock_field_Example_Unsafe_f@
+hs_bindgen_07befec05d3e59de :: Ptr S -> IO ()
+-- __unique:__ @test_typesstructsblock_field_Example_Unsafe_f@
+hs_bindgen_07befec05d3e59de = \x_0 -> hs_bindgen_07befec05d3e59de_base (toFFIType x_0)
+{-| __C declaration:__ @f@
+
+    __defined at:__ @types\/structs\/block_field.h 16:6@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+f_unsafe :: S -> IO ()
+{-| __C declaration:__ @f@
+
+    __defined at:__ @types\/structs\/block_field.h 16:6@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+f_unsafe = \s_0 -> with s_0 (\s_1 -> hs_bindgen_07befec05d3e59de s_1)
+-- __unique:__ @test_typesstructsblock_field_Example_Unsafe_g@
+foreign import ccall unsafe "hs_bindgen_aa787416b5571adf" hs_bindgen_aa787416b5571adf_base ::
+    Ptr Void
+ -> IO ()
+-- __unique:__ @test_typesstructsblock_field_Example_Unsafe_g@
+hs_bindgen_aa787416b5571adf :: Ptr T -> IO ()
+-- __unique:__ @test_typesstructsblock_field_Example_Unsafe_g@
+hs_bindgen_aa787416b5571adf = \x_0 -> hs_bindgen_aa787416b5571adf_base (toFFIType x_0)
+{-| __C declaration:__ @g@
+
+    __defined at:__ @types\/structs\/block_field.h 17:10@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+g_unsafe :: IO T
+{-| __C declaration:__ @g@
+
+    __defined at:__ @types\/structs\/block_field.h 17:10@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+g_unsafe = allocaAndReadRaw (\res_0 -> hs_bindgen_aa787416b5571adf res_0)
+-- __unique:__ @test_typesstructsblock_field_Example_get_f@
+foreign import ccall unsafe "hs_bindgen_93b7af1dda738c1e" hs_bindgen_93b7af1dda738c1e_base ::
+    IO (FunPtr Void)
+-- __unique:__ @test_typesstructsblock_field_Example_get_f@
+hs_bindgen_93b7af1dda738c1e :: IO (FunPtr (S -> IO ()))
+-- __unique:__ @test_typesstructsblock_field_Example_get_f@
+hs_bindgen_93b7af1dda738c1e = fmap fromFFIType hs_bindgen_93b7af1dda738c1e_base
+{-# NOINLINE f_funptr #-}
+{-| __C declaration:__ @f@
+
+    __defined at:__ @types\/structs\/block_field.h 16:6@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+f_funptr :: FunPtr (S -> IO ())
+{-| __C declaration:__ @f@
+
+    __defined at:__ @types\/structs\/block_field.h 16:6@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+f_funptr = unsafePerformIO hs_bindgen_93b7af1dda738c1e
+-- __unique:__ @test_typesstructsblock_field_Example_get_g@
+foreign import ccall unsafe "hs_bindgen_25fc1bdf542b1847" hs_bindgen_25fc1bdf542b1847_base ::
+    IO (FunPtr Void)
+-- __unique:__ @test_typesstructsblock_field_Example_get_g@
+hs_bindgen_25fc1bdf542b1847 :: IO (FunPtr (IO T))
+-- __unique:__ @test_typesstructsblock_field_Example_get_g@
+hs_bindgen_25fc1bdf542b1847 = fmap fromFFIType hs_bindgen_25fc1bdf542b1847_base
+{-# NOINLINE g_funptr #-}
+{-| __C declaration:__ @g@
+
+    __defined at:__ @types\/structs\/block_field.h 17:10@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+g_funptr :: FunPtr (IO T)
+{-| __C declaration:__ @g@
+
+    __defined at:__ @types\/structs\/block_field.h 17:10@
+
+    __exported by:__ @types\/structs\/block_field.h@
+-}
+g_funptr = unsafePerformIO hs_bindgen_25fc1bdf542b1847

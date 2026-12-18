@@ -74,8 +74,14 @@ instance HasCField.HasCField T_Aux "unwrapT_Aux" where
 newtype T = T
   { unwrapT :: Block.Block T_Aux
   }
-  deriving stock (BG.Generic)
-  deriving newtype (BG.HasFFIType)
+  deriving stock (Eq, BG.Generic, Ord, Show)
+  deriving newtype
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
+    , Marshal.StaticSize
+    , BG.Storable
+    , Marshal.WriteRaw
+    )
 
 instance ( ty ~ Block.Block T_Aux
          ) => BG.CompatHasField.HasField "unwrapT" T ty where

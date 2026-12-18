@@ -88,6 +88,7 @@ testCases = [
     , test_small_floats
     , test_special_parse_failure_long_double
     , test_structs_bitfields
+    , test_structs_block_field
     , test_structs_omit_field_prefixes
     , test_structs_post_qualified
     , test_structs_tagged_vs_untagged
@@ -339,6 +340,11 @@ test_structs_bitfields :: TestCase
 test_structs_bitfields =
     defaultTest "types/structs/bitfields"
       & #cStandard .~ c99  -- C99 required for inline functions
+
+test_structs_block_field :: TestCase
+test_structs_block_field =
+    defaultTest "types/structs/block_field"
+      & #onBoot .~ ( #clangArgs % #enableBlocks .~ True )
 
 test_structs_omit_field_prefixes :: TestCase
 test_structs_omit_field_prefixes =

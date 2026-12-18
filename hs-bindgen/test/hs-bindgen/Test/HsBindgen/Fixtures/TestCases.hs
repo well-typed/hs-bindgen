@@ -90,8 +90,8 @@ commonFixtureStatus tc
     || "binding-specs/relative_include/" `isPrefixOf` tc.name
     || tc.name == "binding-specs/enum/external_underlying"
       = Just $ FixtureSkip "Generated bindings reference intentionally-missing module"
-  -- Apple block extension requires clang
-  | tc.name == "edge-cases/iterator"
+  -- Apple block extension requires clang (in the C stubs)
+  | tc.name `elem` ["edge-cases/iterator", "types/structs/block_field"]
       = Just $ FixtureSkip "Apple block extension requires clang (issue #913)"
   -- Unusable struct
   | tc.name == "functions/decls_in_signature"

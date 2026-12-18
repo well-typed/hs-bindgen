@@ -109,6 +109,8 @@ getInstances lookupRef = aux
         Hs.Ptr{} -> aux (acc /\ ptrInsts) hsTypes
         Hs.FunPtr{} -> aux (acc /\ ptrInsts) hsTypes
         Hs.PtrConst{} -> aux (acc /\ ptrInsts) hsTypes
+        -- A block is a pointer to a block literal
+        Hs.Block{} -> aux (acc /\ ptrInsts) hsTypes
         -- A function type needs the name of its argument and result types only
         -- ('NeedsNameOnly')
         Hs.IO{} -> aux (acc /\ ioInsts) hsTypes
@@ -119,8 +121,6 @@ getInstances lookupRef = aux
           aux (acc /\ Set.fromList [Inst.Eq, Inst.Ord, Inst.Show]) hsTypes
         Hs.SizedByteArray{} ->
           aux (acc /\ Set.fromList [Inst.Eq, Inst.Show]) hsTypes
-        Hs.Block{} ->
-          aux (blockInsts /\ acc) hsTypes
         Hs.ComplexType primType -> aux (acc /\ getHsPrimTypeInsts primType) hsTypes
         Hs.StrLit{} -> aux Set.empty hsTypes
         -- TODO <https://github.com/well-typed/hs-bindgen/issues/1572>
@@ -137,9 +137,6 @@ getInstances lookupRef = aux
 
     funInsts :: Set Inst.TypeClass
     funInsts = Set.empty
-
-    blockInsts :: Set Inst.TypeClass
-    blockInsts = Set.singleton Inst.HasFFIType
 
     ptrInsts :: Set Inst.TypeClass
     ptrInsts = Set.fromList [

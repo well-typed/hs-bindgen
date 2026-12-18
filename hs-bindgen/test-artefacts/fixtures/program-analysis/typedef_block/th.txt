@@ -62,8 +62,12 @@ instance HasCField Blk_Aux "unwrapBlk_Aux"
 -}
 newtype Blk
     = Blk {unwrapBlk :: (Block Blk_Aux)}
-    deriving stock Generic
-    deriving newtype HasFFIType
+    deriving stock (Eq, Generic, Ord, Show)
+    deriving newtype (HasFFIType,
+                      ReadRaw,
+                      StaticSize,
+                      Storable,
+                      WriteRaw)
 instance (~) ty (Block Blk_Aux) => HasField "unwrapBlk" Blk ty
     where hasField = \x_0 -> (\y_1 -> Blk{unwrapBlk = y_1},
                               getField @"unwrapBlk" x_0)
@@ -137,8 +141,12 @@ instance HasCField Blkarg_Aux "unwrapBlkarg_Aux"
 -}
 newtype Blkarg
     = Blkarg {unwrapBlkarg :: (Block Blkarg_Aux)}
-    deriving stock Generic
-    deriving newtype HasFFIType
+    deriving stock (Eq, Generic, Ord, Show)
+    deriving newtype (HasFFIType,
+                      ReadRaw,
+                      StaticSize,
+                      Storable,
+                      WriteRaw)
 instance (~) ty (Block Blkarg_Aux) =>
          HasField "unwrapBlkarg" Blkarg ty
     where hasField = \x_0 -> (\y_1 -> Blkarg{unwrapBlkarg = y_1},
