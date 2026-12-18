@@ -17,7 +17,6 @@ module HsBindgen.TraceMsg (
   , NestedDeclFailure(..)
   , UnsupportedFloatType(..)
   , ResolveBindingSpecsMsg(..)
-  , LibraryMsg(..)
   , ResolveHeaderMsg(..)
   , SelectMsg(..)
   -- * Log level customization
@@ -43,7 +42,6 @@ import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass (ResolveBindingSpecsMs
 import HsBindgen.Frontend.Pass.Select.IsPass (SelectMsg (..))
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
-import HsBindgen.Library.Runner (LibraryMsg (..))
 import HsBindgen.Resolve (ResolveHeaderMsg (..))
 import HsBindgen.Util.Tracer
 
@@ -55,12 +53,11 @@ import HsBindgen.Util.Tracer
 --
 -- Lazy on purpose to avoid evaluation when traces are not reported.
 --
--- Does not include backend messages because, unlike 'TraceMsg', backend
--- messages cannot include 'Error's, or 'Warning's.
+-- The backend and artefacts use 'SafeLevel'. Only boot and the frontend
+-- can emit warnings or errors during binding generation.
 data TraceMsg =
     TraceBoot          BootMsg
   | TraceFrontend      FrontendMsg
-  | TraceLibrary       LibraryMsg
   | TraceResolveHeader ResolveHeaderMsg
   deriving stock    (Show, Generic)
   deriving anyclass (PrettyForTrace, IsTrace Level)

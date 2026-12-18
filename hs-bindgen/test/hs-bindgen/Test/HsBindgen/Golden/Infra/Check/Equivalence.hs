@@ -17,10 +17,11 @@ import HsBindgen.Config.ClangArgs (ClangArgsConfig (..))
 import HsBindgen.Config.Internal (BaseModuleName (..), BootConfig (..),
                                   FrontendConfig (..), ModuleRenderConfig (..))
 import HsBindgen.Frontend.Pass.Select.IsPass (ProgramSlicing (..))
+import HsBindgen.Frontend.Placement (PlacementError (..), baseModuleFromPath)
 import HsBindgen.Frontend.Predicate (Boolean (..), HeaderPathPredicate (..),
                                      SelectionPredicate (..))
 import HsBindgen.Imports
-import HsBindgen.Library qualified as Library
+import HsBindgen.Output (PlanError (..))
 
 import Test.Common.HsBindgen.Trace.Predicate (tolerateAll)
 import Test.Common.Util.Tasty.Golden (Debug (..))
@@ -98,12 +99,15 @@ generateLibrary env = do
           & #onFrontend %~ (\of_ fc -> (of_ fc)
               { selectionPredicate = BIf (SelectHeader FromLibraryHeaders)
               })
-    result <- runTestHsBindgenLibrary
-      env.report env.getTestResources libTest [env.libDir] outputDir Nothing
+        mrc = ModuleRenderConfig { qualifiedStyle = libTest.qualifiedStyle }
+    result <- runTestHsBindgen env.report env.getTestResources libTest
+                (LibraryMode (env.libDir :| [])) RealRun $
+      void $ writeBindings mrc AllowFileOverwrite CreateOutputDirs
+        (LibraryFiles outputDir Nothing)
     case result of
-      Left (BindgenPlanError (Library.NoHeadersFound _)) -> pure Map.empty
+      Left (BindgenPlanError (PlacementFailed (NoHeadersFound _))) -> pure Map.empty
       Left err -> assertFailure ("Library mode failed: " ++ show err)
-      Right _planned -> do
+      Right () -> do
         exists <- doesDirectoryExist outputDir
         if exists then readFiles outputDir else pure Map.empty
 
@@ -118,7 +122,8 @@ generateSingle env = do
           & #onBoot %~ (\ob bc -> ob bc & #baseModule .~ env.unitBaseModule)
     createDirectoryIfMissing True outputDir
     runTestHsBindgenSuccess env.report env.getTestResources singleTest $
-      writeBindingsMultiple mrc AllowFileOverwrite CreateOutputDirs outputDir
+      void $ writeBindings mrc AllowFileOverwrite CreateOutputDirs
+        (CategoryFiles outputDir Nothing)
     exists <- doesDirectoryExist outputDir
     if exists then readFiles outputDir else pure Map.empty
 
@@ -167,7 +172,7 @@ computeUnitBaseModule :: FilePath -> FilePath -> IO BaseModuleName
 computeUnitBaseModule libDir inputHeader = do
     canonicalLibDir <- canonicalizePath libDir
     canonicalHeader <- canonicalizePath (libDir </> inputHeader)
-    pure $ Library.baseModuleFromPath
+    pure $ baseModuleFromPath
       (BaseModuleName "Lib") canonicalLibDir
       (RealPath (Text.pack canonicalHeader))
 

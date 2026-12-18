@@ -3,7 +3,6 @@
 -- | @hs-bindgen@ application common types and functions
 module HsBindgen.App (
     hsBindgen
-  , hsBindgenLibrary
 
     -- * Global options
   , GlobalOpts(..)
@@ -62,35 +61,15 @@ import HsBindgen.Util.Tracer
 
 -- | Convenience entry point using the default C macro language.
 hsBindgen ::
-     TracerConfig Level     TraceMsg
+     TracerConfig Level TraceMsg
   -> TracerConfig SafeLevel SafeTraceMsg
   -> BindgenConfig
+  -> ModeConfig m
   -> ExecutionMode
   -> [C.UncheckedRootDirective]
-  -> Artefact CExpr a
+  -> Artefact m CExpr a
   -> IO a
 hsBindgen = hsBindgenMacroLang (pure . Macro.cExpr)
-
--- | Convenience entry point for library mode using the default C macro
--- language. Parallel to 'hsBindgen'.
---
--- Returns what the @hs-bindgen@ run writes, as a dry run lists it (see
--- 'hsBindgenLibraryMacroLang').
-hsBindgenLibrary ::
-     TracerConfig Level     TraceMsg
-  -> TracerConfig SafeLevel SafeTraceMsg
-  -> BindgenConfig
-  -> ExecutionMode
-  -> [C.UncheckedRootDirective]
-  -> [FilePath]
-  -> ModuleRenderConfig
-  -> FilePolicy
-  -> DirPolicy
-  -> FilePath
-  -> Maybe FilePath
-  -> IO DryRunListing
-hsBindgenLibrary =
-  hsBindgenLibraryMacroLang (pure . Macro.cExpr)
 
 {-------------------------------------------------------------------------------
   Global options

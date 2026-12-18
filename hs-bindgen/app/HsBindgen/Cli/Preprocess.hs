@@ -14,9 +14,10 @@ module HsBindgen.Cli.Preprocess (
   , exec
   ) where
 
+import Data.List.NonEmpty qualified as NonEmpty
 import GHC.Exception (Exception (..))
 import Options.Applicative hiding (info)
-import System.Directory (canonicalizePath, doesDirectoryExist, doesFileExist)
+import System.Directory (doesDirectoryExist, doesFileExist)
 
 import HsBindgen
 import HsBindgen.App
@@ -24,7 +25,6 @@ import HsBindgen.App.Output (OutputMode (..), OutputOptions (..),
                              buildCategoryChoice, parseOutputOptions)
 import HsBindgen.ArtefactM
 import HsBindgen.Config
-import HsBindgen.Config.ClangArgs (ClangArgsConfig (..))
 import HsBindgen.Config.Internal
 import HsBindgen.Errors
 import HsBindgen.Imports
@@ -105,81 +105,24 @@ parseLibraryDirs = many $ strOption $ mconcat [
 -------------------------------------------------------------------------------}
 
 exec :: GlobalOpts -> Opts -> IO ()
-exec global opts
-  | not (null opts.configCLI.libraryDirs) = execLibrary
-  | otherwise                             = execSingle
-  where
-    bindgenConfig :: BindgenConfig
-    bindgenConfig =
-        toBindgenConfig
-          opts.config
-          opts.configCLI.uniqueId
-          opts.configCLI.baseModuleName
-          (buildCategoryChoice opts.configCLI.outputOptions)
-
-    mrc :: ModuleRenderConfig
-    mrc = ModuleRenderConfig {
-        qualifiedStyle = opts.configCLI.qualifiedStyle
-      }
-
-    -- | Single-header mode, without @--library@: one set of modules for all
-    -- the declarations of the @hs-bindgen@ run
-    execSingle :: IO ()
-    execSingle = do
-        forM_ opts.configCLI.bindingSpecDir $ \_ ->
+exec global opts =
+    case NonEmpty.nonEmpty cli.libraryDirs of
+      Nothing -> do
+        forM_ cli.bindingSpecDir $ \_ ->
           throwIO GenBindingSpecDirWithoutLibrary
-        case opts.configCLI.executionMode of
-          RealRun ->
-            run RealRun artefact
-          DryRun -> do
-            includeDirs <-
-              mapM canonicalizePath bindgenConfig.boot.clangArgs.extraIncludeDirs
-            listing <- run DryRun $ artefact *> getDryRunListing includeDirs
-            mapM_ putStrLn $ renderDryRunListing listing
-      where
-        run :: ExecutionMode -> Artefact CExpr a -> IO a
-        run mode =
-          hsBindgen
-            global.unsafe
-            global.safe
-            bindgenConfig
-            mode
-            opts.configCLI.inputs
-
-        artefact :: Artefact CExpr ()
-        artefact = do
-          case opts.configCLI.outputOptions of
-            OutputOptions (SingleFile _) ->
-              writeBindingsSingle
-                mrc
-                opts.configCLI.filePolicy
-                opts.configCLI.dirPolicy
-                opts.configCLI.hsOutputDir
-            _ ->
-              writeBindingsMultiple
-                mrc
-                opts.configCLI.filePolicy
-                opts.configCLI.dirPolicy
-                opts.configCLI.hsOutputDir
-
-          forM_ opts.configCLI.outputBindingSpec $ \path ->
-            writeBindingSpec
-              opts.configCLI.filePolicy
-              opts.configCLI.dirPolicy
-              path
-
-    -- | Library mode: a set of modules for each header under the @--library@
-    -- directories that the @hs-bindgen@ run parses (see "HsBindgen.Library")
-    execLibrary :: IO ()
-    execLibrary = do
-        case opts.configCLI.outputOptions of
+        let output = case cli.outputOptions of
+              OutputOptions (SingleFile _) -> CombinedFile
+              _                            -> CategoryFiles
+        run SingleHeaderMode (output cli.hsOutputDir cli.outputBindingSpec)
+      Just dirs -> do
+        case cli.outputOptions of
           OutputOptions (SingleFile _) ->
             throwIO LibraryWithSingleFile
           _otherwise ->
             pure ()
-        forM_ opts.configCLI.outputBindingSpec $ \_ ->
+        forM_ cli.outputBindingSpec $ \_ ->
           throwIO GenBindingSpecWithLibrary
-        forM_ opts.configCLI.libraryDirs $ \dir -> do
+        forM_ dirs $ \dir -> do
           isDir <- doesDirectoryExist dir
           unless isDir $ do
             isFile <- doesFileExist dir
@@ -187,28 +130,34 @@ exec global opts
               if isFile then LibraryDirIsFile dir
                         else LibraryDirNotFound dir
 
-        listing <- run opts.configCLI.executionMode
+        run (LibraryMode dirs) (LibraryFiles cli.hsOutputDir cli.bindingSpecDir)
+  where
+    cli = opts.configCLI
 
-        case opts.configCLI.executionMode of
-          -- The listing of single-header mode, with one line per unit,
-          -- whatever the verbosity
-          DryRun  -> mapM_ putStrLn $ renderDryRunListing listing
-          RealRun -> pure ()
-      where
-        run :: ExecutionMode -> IO DryRunListing
-        run mode =
-          hsBindgenLibrary
-            global.unsafe
-            global.safe
-            bindgenConfig
-            mode
-            opts.configCLI.inputs
-            opts.configCLI.libraryDirs
-            mrc
-            opts.configCLI.filePolicy
-            opts.configCLI.dirPolicy
-            opts.configCLI.hsOutputDir
-            opts.configCLI.bindingSpecDir
+    bindgenConfig :: BindgenConfig
+    bindgenConfig =
+        toBindgenConfig
+          opts.config
+          cli.uniqueId
+          cli.baseModuleName
+          (buildCategoryChoice cli.outputOptions)
+
+    mrc :: ModuleRenderConfig
+    mrc = ModuleRenderConfig {
+        qualifiedStyle = cli.qualifiedStyle
+      }
+
+    run :: forall m. ModeConfig m -> BindingOutput m -> IO ()
+    run modeConfig request = do
+      let write = writeBindings mrc cli.filePolicy cli.dirPolicy request
+          invoke :: Artefact m CExpr a -> IO a
+          invoke = hsBindgen global.unsafe global.safe bindgenConfig
+                     modeConfig cli.executionMode cli.inputs
+      case cli.executionMode of
+        RealRun -> void $ invoke write
+        DryRun  -> do
+          listing <- invoke (write >>= getDryRunListing)
+          mapM_ putStrLn $ renderDryRunListing listing
 
 {-------------------------------------------------------------------------------
   Exception

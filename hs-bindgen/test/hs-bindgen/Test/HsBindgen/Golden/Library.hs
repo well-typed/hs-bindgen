@@ -7,15 +7,18 @@ module Test.HsBindgen.Golden.Library (testCases, libraryTests) where
 import Data.Text qualified as Text
 import System.FilePath ((</>))
 
+import HsBindgen (SafeTraceMsg (..))
+import HsBindgen.Artefact (ArtefactMsg (..))
 import HsBindgen.Config.Internal
 import HsBindgen.Frontend.Pass.Select.IsPass
+import HsBindgen.Frontend.Placement (PlacementError (..), Unit (..))
 import HsBindgen.Frontend.Predicate
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.Language.Haskell qualified as Hs
-import HsBindgen.Library (PlanError (..), Unit (..))
+import HsBindgen.Output (LibraryMsg (..), PlanError (..))
 import HsBindgen.TraceMsg
-import HsBindgen.Util.Tracer (Level)
+import HsBindgen.Util.Tracer (Level, SafeTrace (..))
 
 import Test.Common.HsBindgen.Trace.Patterns
 import Test.Common.HsBindgen.Trace.Predicate
@@ -86,7 +89,7 @@ libraryTests = [
 walkthroughStep :: String -> LibraryTest
 walkthroughStep name =
     libraryTest "walkthrough" name
-      & #libraryDirs         .~ [headersDir </> "geometry"]
+      & #libraryDirs         .~ ((headersDir </> "geometry") :| [])
       & #test % #onBoot      .~ ( #baseModule .~ geometry )
   where
     headersDir :: FilePath
@@ -100,7 +103,7 @@ test_walkthrough_follows_includes :: LibraryTest
 test_walkthrough_follows_includes =
     walkthroughStep "follows_includes"
       & #bindingSpecDir         .~ Just "bindingspecs"
-      & #test % #tracePredicate .~ expectLibraryTraces []
+      & #libraryTraces          .~ expectLibraryTraces []
 
 -- | @shape.h@ and @_shape.h@ get the same module name
 test_walkthrough_module_name_collision :: LibraryTest
@@ -115,13 +118,13 @@ test_walkthrough_module_name_collision =
 test_walkthrough_uses_without_including :: LibraryTest
 test_walkthrough_uses_without_including =
     walkthroughStep "uses_without_including"
-      & #test % #tracePredicate .~ expectLibraryTraces []
+      & #libraryTraces          .~ expectLibraryTraces []
 
 -- | The types of @layer.h@ and @scene.h@ refer to each other
 test_walkthrough_import_cycle :: LibraryTest
 test_walkthrough_import_cycle =
     walkthroughStep "import_cycle"
-      & #test % #tracePredicate .~ expectLibraryTraces [bootFiles]
+      & #libraryTraces          .~ expectLibraryTraces [bootFiles]
 
 {-------------------------------------------------------------------------------
   Layout
@@ -132,13 +135,13 @@ test_layout_all_output_kinds :: LibraryTest
 test_layout_all_output_kinds =
     libraryTest "layout" "all_output_kinds"
       & #bindingSpecDir      .~ Just "bindingspecs"
-      & #test % #tracePredicate .~ expectLibraryTraces [bootFiles]
+      & #libraryTraces          .~ expectLibraryTraces [bootFiles]
 
 -- | Module names from header paths, and one Haskell name in two modules
 test_layout_module_names :: LibraryTest
 test_layout_module_names =
     libraryTest "layout" "module_names"
-      & #test % #tracePredicate .~ expectLibraryTraces []
+      & #libraryTraces          .~ expectLibraryTraces []
 
 {-------------------------------------------------------------------------------
   Import cycles
@@ -149,13 +152,13 @@ test_layout_module_names =
 test_cycles_boot_files :: LibraryTest
 test_cycles_boot_files =
     libraryTest "cycles" "boot_files"
-      & #test % #tracePredicate .~ expectLibraryTraces [bootFiles]
+      & #libraryTraces          .~ expectLibraryTraces [bootFiles]
 
 -- | Headers that include each other without an import cycle
 test_cycles_include_cycle :: LibraryTest
 test_cycles_include_cycle =
     libraryTest "cycles" "include_cycle"
-      & #test % #tracePredicate .~ expectLibraryTraces []
+      & #libraryTraces          .~ expectLibraryTraces []
 
 -- | The vendor module and the module of a library header refer to each other
 --
@@ -167,7 +170,7 @@ test_cycles_vendor_cycle =
     libraryTest "cycles" "vendor_cycle"
       & #bindingSpecDir         .~ Just "bindingspecs"
       & #test % #onFrontend     %~ (( #programSlicing .~ EnableProgramSlicing ) .)
-      & #test % #tracePredicate .~ expectLibraryTraces [
+      & #libraryTraces          .~ expectLibraryTraces [
             bootFiles
           , vendorModule "VendorCycle.Vendor" 1
           ]
@@ -180,7 +183,7 @@ test_cycles_vendor_cycle =
 test_typedefs_squashed_across_headers :: LibraryTest
 test_typedefs_squashed_across_headers =
     libraryTest "typedefs" "squashed_across_headers"
-      & #test % #tracePredicate .~ expectLibraryTraces [
+      & #libraryTraces          .~ expectLibraryTraces [
             bootFiles
           , emptyUnit "SquashedAcrossHeaders.Fwd"
           ]
@@ -192,7 +195,8 @@ test_typedefs_squashed_across_headers =
 test_typedefs_squashed_into_unusable :: LibraryTest
 test_typedefs_squashed_into_unusable =
     libraryTest "typedefs" "squashed_into_unusable"
-      & #test % #tracePredicate .~ expectLibraryTraces [
+      & #libraryTraces          .~ expectLibraryTraces []
+      & #test % #tracePredicate .~ expectSelectionTraces [
             longDouble "struct ld"
           , notSelected "ld_t"
           ]
@@ -204,7 +208,8 @@ test_typedefs_squashed_into_unusable =
 test_typedefs_clashes_with_unusable :: LibraryTest
 test_typedefs_clashes_with_unusable =
     libraryTest "typedefs" "clashes_with_unusable"
-      & #test % #tracePredicate .~ expectLibraryTraces [
+      & #libraryTraces          .~ expectLibraryTraces []
+      & #test % #tracePredicate .~ expectSelectionTraces [
             longDouble "struct foo"
           , notSelected "foo"
           ]
@@ -217,37 +222,38 @@ test_typedefs_clashes_with_unusable =
 test_callbacks_typedef_and_raw_callbacks :: LibraryTest
 test_callbacks_typedef_and_raw_callbacks =
     libraryTest "callbacks" "typedef_and_raw_callbacks"
-      & #test % #tracePredicate .~ expectLibraryTraces []
+      & #libraryTraces          .~ expectLibraryTraces []
 
 {-------------------------------------------------------------------------------
   Selection
 -------------------------------------------------------------------------------}
+
+vendorDependencies :: LibraryTest
+vendorDependencies = libraryTest "selection" "vendor_dependencies"
 
 -- | Library declarations that use declarations of a vendor header
 --
 -- The selection drops them: their vendor dependencies are not selected.
 test_selection_vendor_dependencies :: LibraryTest
 test_selection_vendor_dependencies =
-    libraryTest "selection" "vendor_dependencies"
-      & #test % #tracePredicate .~ expectLibraryTraces (
-            map notSelected [
-                "struct uses_vendor"
-              , "uses_vendor_take"
-              , "uses_vendor_age"
-              , "struct uses_vendor_indirectly"
-              , "uses_vendor_indirectly_apply"
-              ]
-          ++ vendorEmptyUnits
-          )
+    vendorDependencies
+      & #libraryTraces          .~ expectLibraryTraces vendorEmptyUnits
+      & #test % #tracePredicate .~ expectSelectionTraces (map notSelected [
+            "struct uses_vendor"
+          , "uses_vendor_take"
+          , "uses_vendor_age"
+          , "struct uses_vendor_indirectly"
+          , "uses_vendor_indirectly_apply"
+          ])
 
 -- | With program slicing, the vendor declarations are selected, and they go
 -- to the vendor module
 test_selection_vendor_dependencies_slicing :: LibraryTest
 test_selection_vendor_dependencies_slicing =
-    test_selection_vendor_dependencies
+    vendorDependencies
       & libraryVariant 1 "program_slicing"
       & #test % #onFrontend %~ (( #programSlicing .~ EnableProgramSlicing ) .)
-      & #test % #tracePredicate .~ expectLibraryTraces [
+      & #libraryTraces          .~ expectLibraryTraces [
             vendorModule "VendorDependencies.Vendor" 2
           ]
 
@@ -255,14 +261,14 @@ test_selection_vendor_dependencies_slicing =
 -- a declaration of another header, which lands in the module of that header
 test_selection_vendor_dependencies_select_header :: LibraryTest
 test_selection_vendor_dependencies_select_header =
-    test_selection_vendor_dependencies
+    vendorDependencies
       & libraryVariant 2 "select_by_header_path"
       & #test % #onFrontend %~ ((
               ( #programSlicing     .~ EnableProgramSlicing )
             . ( #selectionPredicate .~
                  BIf (SelectHeader (HeaderPathMatches "selected\\.h$")) )
           ) .)
-      & #test % #tracePredicate .~ expectLibraryTraces vendorEmptyUnits
+      & #libraryTraces          .~ expectLibraryTraces vendorEmptyUnits
 
 -- | A selection predicate that selects the vendor header, without program
 -- slicing
@@ -270,13 +276,13 @@ test_selection_vendor_dependencies_select_header =
 -- The vendor declarations go to the vendor module, as with program slicing.
 test_selection_vendor_dependencies_select_vendor_header :: LibraryTest
 test_selection_vendor_dependencies_select_vendor_header =
-    test_selection_vendor_dependencies
+    vendorDependencies
       & libraryVariant 3 "select_vendor_header"
       & #test % #onFrontend %~ (( #selectionPredicate .~
               BOr (BIf (SelectHeader FromLibraryHeaders))
                   (BIf (SelectHeader (HeaderPathMatches "/vendor/vendor\\.h$")))
           ) .)
-      & #test % #tracePredicate .~ expectLibraryTraces [
+      & #libraryTraces          .~ expectLibraryTraces [
             vendorModule "VendorDependencies.Vendor" 2
           ]
 
@@ -298,7 +304,7 @@ test_binding_specs_generated_specs =
       & #bindingSpecDir .~ Just "bindingspecs"
       & #test % #specPrescriptive .~ Just
           "test-artefacts/headers/library/binding-specs/generated_specs.yaml"
-      & #test % #tracePredicate .~ expectLibraryTraces [
+      & #libraryTraces          .~ expectLibraryTraces [
             emptyUnit "GeneratedSpecs.Fwd"
           ]
 
@@ -314,7 +320,7 @@ test_binding_specs_external_specs =
           , generatedSpec test_binding_specs_generated_specs $
               Hs.ModuleName "GeneratedSpecs.Other_header"
           ]
-      & #test % #tracePredicate .~ expectLibraryTraces []
+      & #libraryTraces          .~ expectLibraryTraces []
 
 -- | Two callbacks with the same raw function type, which mentions a type of
 -- 'test_binding_specs_generated_specs'
@@ -329,7 +335,7 @@ test_binding_specs_external_callbacks =
             generatedSpec test_binding_specs_generated_specs $
               Hs.ModuleName "GeneratedSpecs.Same_header"
           ]
-      & #test % #tracePredicate .~ expectLibraryTraces []
+      & #libraryTraces          .~ expectLibraryTraces []
 
 {-------------------------------------------------------------------------------
   Documentation
@@ -343,7 +349,7 @@ test_binding_specs_external_callbacks =
 test_documentation_doxygen_in_library_headers :: LibraryTest
 test_documentation_doxygen_in_library_headers =
     libraryTest "documentation" "doxygen_in_library_headers"
-      & #test % #tracePredicate .~ expectLibraryTraces []
+      & #libraryTraces          .~ expectLibraryTraces []
 
 {-------------------------------------------------------------------------------
   Plan errors
@@ -371,7 +377,7 @@ test_errors_vendor_module_collision =
     libraryTest "errors" "vendor_module_collision"
       & #test % #onFrontend %~ (( #programSlicing .~ EnableProgramSlicing ) .)
       & #outcome .~ RejectedByPlan (\case
-            ModuleNameCollision _ (LibraryUnit _ _, _) (VendorUnit, _) ->
+            ModuleNameCollision _ (LibraryUnit _, _) (VendorUnit, _) ->
               True
             _otherwise ->
               False
@@ -382,20 +388,18 @@ test_errors_no_headers_found :: LibraryTest
 test_errors_no_headers_found =
     libraryTest "errors" "no_headers_found"
       & #outcome .~ RejectedByPlan (\case
-            NoHeadersFound{} -> True
-            _otherwise       -> False
+            PlacementFailed NoHeadersFound{} -> True
+            _otherwise                       -> False
           )
 
 {-------------------------------------------------------------------------------
   Trace messages
 -------------------------------------------------------------------------------}
 
--- | Expect each of these library and selection traces once
---
--- Any other warning or error is unexpected, as with 'defaultTracePredicate'.
-expectLibraryTraces :: [Text] -> TracePredicate Level TraceMsg
+-- | Count the notices and info messages from the library file request.
+expectLibraryTraces :: [Text] -> TracePredicate Level (SafeTrace SafeTraceMsg)
 expectLibraryTraces expected = multiTracePredicate expected $ \case
-    TraceLibrary msg -> case msg of
+    SafeTrace (SafeArtefactMsg (LibraryMsg msg)) -> case msg of
       LibraryEmptyUnit moduleName _path ->
         Just $ Expected $ emptyUnit moduleName.text
       LibraryAutoBootFiles ->
@@ -406,6 +410,12 @@ expectLibraryTraces expected = multiTracePredicate expected $ \case
         Nothing
       LibraryOutputMismatch{} ->
         Just Unexpected
+    _otherwise ->
+      Nothing
+
+-- | Selection can also issue warnings through the frontend tracer.
+expectSelectionTraces :: [Text] -> TracePredicate Level TraceMsg
+expectSelectionTraces expected = multiTracePredicate expected $ \case
     MatchSelect name (MatchTransMissing _) ->
       Just $ Expected $ notSelected (C.renderDeclName name)
     MatchDelayed name (ParseUnsupportedFloatType UnsupportedLongDouble) ->

@@ -2,12 +2,10 @@ module HsBindgen.ArtefactM (
     -- * Policies
     FilePolicy(..)
   , DirPolicy(..)
+  , checkPlan
   , checkPolicy
     -- * File description
   , FileDescription(..)
-  , FileLocation(..)
-  , fileLocationToPath
-  , RelativeToOutputDir(..)
   , FileContent(..)
     -- * ArtefactM monad
   , ArtefactM -- opaque
@@ -43,6 +41,8 @@ import Text.SimplePrettyPrint qualified as PP
 import HsBindgen.Cache
 import HsBindgen.Config.Internal
 import HsBindgen.Imports
+import HsBindgen.Output (FileLocation (..), PlanError, RelativeToOutputDir (..),
+                         fileLocationToPath)
 import HsBindgen.Util.Tracer
 
 {-------------------------------------------------------------------------------
@@ -59,10 +59,18 @@ data DirPolicy
   | DoNotCreateOutputDirs
   deriving (Show, Eq)
 
+-- | Check the entire queue before inspecting the file system. A failed
+-- plan rules out every write, including those from earlier requests.
+checkPlan :: [DelayedIO] -> Either PlanError ()
+checkPlan actions = case [err | ReportPlanError err <- actions] of
+    []      -> Right ()
+    err : _ -> Left err
+
 checkPolicy :: DelayedIO -> ExceptT DelayedIOError IO ()
 checkPolicy = \case
-  WriteToStdOut{} -> pure ()
-  WriteToFile fd -> case fd.location of
+  ReportPlanError{} -> pure ()
+  WriteToStdOut{}   -> pure ()
+  WriteToFile fd    -> case fd.location of
     UserSpecified path -> do
       let baseDir = takeDirectory path
       dirExists  <- liftIO $ Dir.doesDirectoryExist baseDir
@@ -91,22 +99,6 @@ data FileDescription = FileDescription {
     , dirPolicy   :: DirPolicy
     , content     :: FileContent
     }
-
-data FileLocation =
-      UserSpecified FilePath
-    | RelativeFileLocation RelativeToOutputDir
-  deriving stock (Show, Generic)
-
-data RelativeToOutputDir = RelativeToOutputDir {
-      outputDir :: FilePath
-    , localPath :: FilePath
-    }
-  deriving stock (Show, Generic)
-
-fileLocationToPath :: FileLocation -> FilePath
-fileLocationToPath = \case
-    UserSpecified p -> p
-    RelativeFileLocation relative -> relative.outputDir </> relative.localPath
 
 -- | Content to be written to a file
 --
@@ -149,9 +141,8 @@ runCached = unsafeIO . getCached
   Actions
 -------------------------------------------------------------------------------}
 
--- | Register a delayed IO action. The action will only be performed if the
---   artefacts are obtained without Error traces, and if the output policies
---   are met.
+-- | Register a delayed IO action. The driver checks for errors in the
+--   plan and verifies the output policies before writing any files.
 delay :: DelayedIO -> ArtefactM ()
 delay a = WrapArtefactM $ modify (a :)
 
@@ -161,8 +152,11 @@ delayedSoFar = WrapArtefactM $ gets reverse
 
 -- | Delayed IO action
 data DelayedIO =
-      WriteToStdOut  FileContent
-    | WriteToFile    FileDescription
+      WriteToStdOut   FileContent
+    | WriteToFile     FileDescription
+      -- | Let later requests run. The driver reports the first failure
+      -- found by 'checkPlan', regardless of the user's log settings.
+    | ReportPlanError PlanError
 
 -- | The path of every file that the actions write, in their order
 delayedFiles :: [DelayedIO] -> [FilePath]
@@ -173,8 +167,7 @@ delayedFiles actions = [
 
 -- | Whether an @hs-bindgen@ run writes its output files
 --
--- Before anything is written, every output is checked against the policies
--- (see 'checkPolicy').
+-- Before writing, the driver runs 'checkPlan' and then 'checkPolicy'.
 --
 data ExecutionMode =
     RealRun
@@ -188,6 +181,7 @@ executeDelayedIOActions ::
   -> IO ()
 executeDelayedIOActions tracer mode as =
   forM_ as $ \case
+    ReportPlanError{} -> pure () -- Already handled by 'checkPlan'.
     WriteToStdOut x -> case x of
       StringContent     s  ->
         -- Always write UTF-8, not using locale settings

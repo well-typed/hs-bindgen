@@ -46,13 +46,13 @@ void shape_for_each_point(struct shape *shape, void (*visit)(struct point *point
 int svg_export(const struct shape *shape, const char *path);
 ```
 
-Run this command from the `hs-bindgen` directory of the repository, passing
-the three headers as input:
+Run this command from the repository root. If you have not installed
+`hs-bindgen-cli`, replace it with `cabal run hs-bindgen-cli --`.
 
-```
+```bash
 hs-bindgen-cli preprocess \
-    -I test-artefacts/headers/library/walkthrough \
-    --library test-artefacts/headers/library/walkthrough/geometry \
+    -I hs-bindgen/test-artefacts/headers/library/walkthrough \
+    --library hs-bindgen/test-artefacts/headers/library/walkthrough/geometry \
     --select-from-library-headers \
     --module Geometry \
     --unique-id org.example.geometry \
@@ -78,8 +78,9 @@ Characters that cannot appear in a module name become `_`, as in `Svg_export`.
 The [module name tests][source:headers/library/layout/module_names] show every
 rule. The `hs-bindgen` run also writes `Geometry.Callback` (see [Callback
 modules][t:callback-modules]) and one binding specification per header with
-types. The full output of this example is in its [golden
-files][source:fixtures/library/walkthrough/follows_includes].
+types. The test that produces the [golden
+files][source:fixtures/library/walkthrough/follows_includes] uses
+`follows_includes.h`, which includes all three headers.
 
 ## Headers whose types refer to each other
 
@@ -104,7 +105,8 @@ struct scene {
 };
 ```
 
-Run the command again with `--overwrite-files` and all six headers as input.
+Add `geometry/canvas.h`, `geometry/layer.h` and `geometry/scene.h` to the
+three input headers and run the command again with `--overwrite-files`.
 `canvas.h` uses `struct shape` without including `shape.h`, and `Geometry.Canvas`
 still imports `Geometry.Shape`. With `-v 3`, the `hs-bindgen` run reports the
 import cycle:
@@ -182,6 +184,10 @@ slicing][manual:selecting-and-program-slicing].
 
 ## Checking first with `--dry-run`
 
+Add `--dry-run` to the first command to preview the files. If you already
+generated them, add `--overwrite-files` too. A dry run checks whether it
+could write the files but leaves them untouched.
+
 `--dry-run` prints the same listing as in single-header mode (see
 [Invocation][manual:invocation]). Each header that gets modules has a line of
 its own, and so has the vendor module. The line of a header also lists the
@@ -213,12 +219,13 @@ Module name collision: .../geometry/_shape.h and .../geometry/shape.h both get t
   .../geometry/shape.h writes Geometry.Shape.bindingspec.yaml, Geometry/Shape.hs, Geometry/Shape/FunPtr.hs, Geometry/Shape/Safe.hs, Geometry/Shape/Unsafe.hs
 ```
 
-Only headers that write files count toward a collision, so leaving one of the
-two headers with nothing to generate fixes the error. Add
-`--select-from-library-headers --select-except-by-header-path '/_shape\.h$'`
-to the command, and keep `--overwrite-files` as before. Two headers that would
-write the same file cause an output path collision, which is the same kind of
-error.
+To keep the bindings for `shape.h`, omit `geometry/_shape.h` from the command
+line. None of the other headers in this example includes it. Filtering out
+its declarations alone still leaves a collision because both headers get
+the callback instances for `shape_filter`.
+
+Library mode also rejects two headers that would write the same file,
+even if their module names differ.
 
 The [vendor module][t:types-outside-the-library] takes part too. A header such
 as `vendor.h` directly under the `--library` directory gets the same module

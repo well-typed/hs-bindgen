@@ -7,6 +7,7 @@ module HsBindgen.Boot (
   ) where
 
 import Control.Exception (displayException)
+import System.Directory (canonicalizePath)
 import Text.SimplePrettyPrint (CtxDoc, (><))
 import Text.SimplePrettyPrint qualified as PP
 
@@ -56,6 +57,9 @@ runBoot tracer mkMacroLang config uncheckedRootDirectives = do
         traverse (traverse (C.hashIncludeArgWithTrace tracer'))
           uncheckedRootDirectives
 
+    getIncludeDirs <- cache "includeDirs" $
+      liftIO $ traverse canonicalizePath config.boot.clangArgs.extraIncludeDirs
+
     getClangArtefacts' <- cache "clangArtefacts" $ Cached $
       getClangArtefacts tracer config.boot.clangArgs
 
@@ -90,6 +94,7 @@ runBoot tracer mkMacroLang config uncheckedRootDirectives = do
 
     pure BootArtefact {
           baseModule              = config.boot.baseModule
+        , includeDirs             = getIncludeDirs
         , cStandard               = getCStandard
         , clangExe                = getClangExe
         , clangArgs               = getClangArgs
@@ -179,6 +184,8 @@ getClangCStandard' tracer clangArgs =
 
 data BootArtefact l = BootArtefact {
       baseModule              :: BaseModuleName
+      -- | Canonical -I paths for library specs and dry-run listings.
+    , includeDirs             :: Cached [FilePath]
     , cStandard               :: Cached ClangCStandard
     , clangExe                :: Cached (Maybe ClangExe)
     , clangArgs               :: Cached ClangArgs

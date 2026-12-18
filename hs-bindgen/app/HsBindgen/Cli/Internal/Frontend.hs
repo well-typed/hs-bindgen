@@ -136,11 +136,12 @@ exec global opts = do
           global.unsafe
           global.safe
           bindgenConfig
+          SingleHeaderMode
           RealRun
           opts.inputs
           (artefact pass)
   where
-    artefact :: Show result => FrontendPass CExpr result -> Artefact CExpr ()
+    artefact :: Show result => FrontendPass CExpr result -> Artefact Single CExpr ()
     artefact pass = do
         result <- FrontendPassA pass
         Lift $ delay . WriteToStdOut . StringContent $ show result
