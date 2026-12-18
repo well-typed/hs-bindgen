@@ -298,7 +298,7 @@ getImplicitField encObj decl = do
       , typRef = minCandField.typRef
       , offset = minCandField.offset
       , indirect = indFields
-      , instances = InstancesNotResolved
+      , accessors = InstancesNotResolved
       , ann = minCandField.ann
       }
   where
@@ -440,7 +440,7 @@ getIndirectField encObj _decl anonRef field = do
         , offset = offset
         , width =  either (.width) (.width) field
         , path = either (const [anonRef]) ((anonRef:) . (.path)) field
-        , instances = InstancesNotResolved
+        , accessors = InstancesNotResolved
         , ann = either (.ann) (.ann) field
         }
 

@@ -18,6 +18,7 @@ import HsBindgen.Imports
 import HsBindgen.Instances qualified as Inst
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Hs qualified as Hs
+import HsBindgen.IR.Pass (ValueAccessors (..))
 import HsBindgen.IR.Translation
 import HsBindgen.Language.Haskell qualified as Hs
 
@@ -149,7 +150,7 @@ hasFieldDecs parentType info union field =
           , instanceDecl = Hs.InstanceHasField decl
           }
     | Inst.HasField `elem` union.instances
-    , Inst.Storable `elem` getFieldInstances field
+    , getFieldAccessors field == HasValueAccessors
     ]
   where
 
@@ -212,7 +213,7 @@ hasFieldCompatDecs parentType info union field =
           , instanceDecl = Hs.InstanceHasFieldCompat decl
           }
     | Inst.HasFieldCompat `elem` union.instances
-    , Inst.Storable `elem` getFieldInstances field
+    , getFieldAccessors field == HasValueAccessors
     ]
   where
 

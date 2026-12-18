@@ -83,8 +83,9 @@ instance PassCommentDecl ResolveInstances where
 -- be generalized accordingly.
 instance PassInstances ResolveInstances where
   -- This change from 'InstancesNotResolved' (which is the default) to @Set
-  -- 'Inst.TypeClass'@ defines this pass.
+  -- 'Inst.TypeClass'@ and 'ValueAccessors' defines this pass.
   type Instances ResolveInstances = Set Inst.TypeClass
+  type FieldAccessors ResolveInstances = ValueAccessors
 
 instance PassAnn ResolveInstances where
   type Ann ix ResolveInstances = AnnResolveInstances ix
@@ -94,8 +95,8 @@ instance PassMsg ResolveInstances
 {-------------------------------------------------------------------------------
   CoercePass
 
-  'Instances' changes, so the pass itself rebuilds the records that carry
-  instances; these instances coerce the rest.
+  'Instances' and 'FieldAccessors' change, so the pass itself rebuilds the
+  records that carry them; these instances coerce the rest.
 -------------------------------------------------------------------------------}
 
 instance CoercePassAnonRef TranslateTypes ResolveInstances where

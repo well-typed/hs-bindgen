@@ -22,6 +22,7 @@ module HsBindgen.IR.Pass (
   , PassExtBinding(..)
   , PassCommentDecl(..)
   , PassInstances(..)
+  , ValueAccessors(..)
   , PassAnn(..)
   , PassMsg(..)
   , AnnMsg

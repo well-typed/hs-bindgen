@@ -139,7 +139,7 @@ processRegularField field = do
       , typ       = typ'
       , offset    = field.offset
       , width     = field.width
-      , instances = InstancesNotResolved
+      , accessors = InstancesNotResolved
       , ann       = field.ann
       }
 
@@ -152,7 +152,7 @@ processImplicitField field = do
       , typRef    = typRef'
       , offset    = field.offset
       , indirect  = indirect'
-      , instances = InstancesNotResolved
+      , accessors = InstancesNotResolved
       , ann       = field.ann
       }
 
@@ -166,7 +166,7 @@ processIndirectField field = do
       , offset    = field.offset
       , width     = field.width
       , path      = path'
-      , instances = InstancesNotResolved
+      , accessors = InstancesNotResolved
       , ann       = coercePassAnn (Proxy @'("IndirectField", MangleNames, TranslateTypes)) field.ann
       }
 

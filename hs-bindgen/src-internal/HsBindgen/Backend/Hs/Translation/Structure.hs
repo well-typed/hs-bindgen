@@ -22,6 +22,7 @@ import HsBindgen.Imports
 import HsBindgen.Instances qualified as Inst
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Hs qualified as Hs
+import HsBindgen.IR.Pass (ValueAccessors (..))
 import HsBindgen.IR.Translation
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.NameHint
@@ -281,6 +282,7 @@ hasFieldDecs parentType info struct field = case field of
               , instanceDecl = Hs.InstanceHasField decl
               }
         | Inst.HasField `elem` struct.instances
+        , indField.accessors == HasValueAccessors
         ]
       where
         decl :: Hs.HasFieldInstance
@@ -311,6 +313,7 @@ hasFieldCompatDecs parentType info struct field = [
           , instanceDecl = Hs.InstanceHasFieldCompat decl
           }
     | Inst.HasFieldCompat `elem` struct.instances
+    , getFieldAccessors field == HasValueAccessors
     ]
   where
     fieldComment :: Maybe HsDoc.Comment

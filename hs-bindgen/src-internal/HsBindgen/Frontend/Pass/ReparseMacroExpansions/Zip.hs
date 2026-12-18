@@ -162,7 +162,7 @@ instance ZipReparsed C.RegularField where
         , typ       = typ'
         , offset    = offset'
         , width     = width'
-        , instances = InstancesNotResolved
+        , accessors = InstancesNotResolved
         , ann       = NoAnn
         }
 
@@ -179,7 +179,7 @@ instance ZipReparsed C.IndirectField where
         , offset    = offset'
         , width     = width'
         , path      = path'
-        , instances = InstancesNotResolved
+        , accessors = InstancesNotResolved
         , ann       = NoAnn
         }
     where

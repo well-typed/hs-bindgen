@@ -578,8 +578,8 @@ data RegularField p = RegularField {
       -- | Offset in bits
     , offset    :: Int
     , width     :: Maybe Int
-      -- | Instances the accessors of the field need
-    , instances :: Instances p
+      -- | Whether we generate the value accessors of the field
+    , accessors :: FieldAccessors p
     , ann       :: Ann "RegularField" p
     }
     deriving stock (Generic)
@@ -595,8 +595,8 @@ data ImplicitField p = ImplicitField {
       -- Indirect fields only exist via implicit fields. This is enforced
       -- statically by making indirect fields a sub-tree of an implicit field.
     , indirect  :: [IndirectField p]
-      -- | Instances the accessors of the field need
-    , instances :: Instances p
+      -- | Whether we generate the value accessors of the field
+    , accessors :: FieldAccessors p
     , ann       :: Ann "ImplicitField" p
     }
     deriving stock (Generic)
@@ -629,8 +629,8 @@ data IndirectField p = IndirectField {
       -- NOTE: technically we could make this @[Id p]@ if we disallow external
       -- references
     , path      :: [AnonRef p]
-      -- | Instances the accessors of the field need
-    , instances :: Instances p
+      -- | Whether we generate the value accessors of the field
+    , accessors :: FieldAccessors p
     , ann       :: Ann "IndirectField" p
     }
     deriving stock (Generic)
@@ -820,7 +820,7 @@ instance (
 instance (
       CoercePass FieldInfo p p'
     , CoercePassTypes p p'
-    , Instances p ~ Instances p'
+    , FieldAccessors p ~ FieldAccessors p'
     , Ann "RegularField" p ~ Ann "RegularField" p'
     ) => CoercePass RegularField p p' where
   coercePass field = RegularField {
@@ -828,7 +828,7 @@ instance (
       , typ = coercePassTypes (Proxy @'(p, p')) field.typ
       , offset = field.offset
       , width = field.width
-      , instances = field.instances
+      , accessors = field.accessors
       , ann = field.ann
       }
 
@@ -836,7 +836,7 @@ instance (
       CoercePass FieldInfo p p'
     , CoercePassAnonRef p p'
     , CoercePass IndirectField p p'
-    , Instances p ~ Instances p'
+    , FieldAccessors p ~ FieldAccessors p'
     , Ann "ImplicitField" p ~ Ann "ImplicitField" p'
     ) => CoercePass ImplicitField p p' where
   coercePass field = ImplicitField {
@@ -844,7 +844,7 @@ instance (
       , typRef = coercePassAnonRef (Proxy @'(p, p')) field.typRef
       , offset = field.offset
       , indirect = fmap coercePass field.indirect
-      , instances = field.instances
+      , accessors = field.accessors
       , ann = field.ann
       }
 
@@ -852,7 +852,7 @@ instance (
       CoercePass FieldInfo p p'
     , CoercePassTypes p p'
     , CoercePassAnonRef p p'
-    , Instances p ~ Instances p'
+    , FieldAccessors p ~ FieldAccessors p'
     , CoercePassAnn "IndirectField" p p'
     ) => CoercePass IndirectField p p' where
   coercePass field = IndirectField {
@@ -861,7 +861,7 @@ instance (
       , offset = field.offset
       , width = field.width
       , path = fmap (coercePassAnonRef (Proxy @'(p, p'))) field.path
-      , instances = field.instances
+      , accessors = field.accessors
       , ann = coercePassAnn (Proxy @'("IndirectField", p, p')) field.ann
       }
 
