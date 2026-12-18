@@ -24,6 +24,11 @@
 
 [is-2434]: https://github.com/well-typed/hs-bindgen/issues/2434
 
+* `Block` has `Eq`, `Ord`, `Show`, `Storable`, `StaticSize`, `ReadRaw` and
+  `WriteRaw` instances, like `Ptr`. See [issue #2408][is-2408].
+
+[is-2408]: https://github.com/well-typed/hs-bindgen/issues/2408
+
 ### Minor changes
 
 ### Bug fixes

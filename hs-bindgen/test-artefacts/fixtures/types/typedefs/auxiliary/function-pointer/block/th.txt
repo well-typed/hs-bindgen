@@ -27,8 +27,12 @@ instance HasCField T_Aux "unwrapT_Aux"
 -}
 newtype T
     = T {unwrapT :: (Block T_Aux)}
-    deriving stock Generic
-    deriving newtype HasFFIType
+    deriving stock (Eq, Generic, Ord, Show)
+    deriving newtype (HasFFIType,
+                      ReadRaw,
+                      StaticSize,
+                      Storable,
+                      WriteRaw)
 instance (~) ty (Block T_Aux) => HasField "unwrapT" T ty
     where hasField = \x_0 -> (\y_1 -> T{unwrapT = y_1},
                               getField @"unwrapT" x_0)

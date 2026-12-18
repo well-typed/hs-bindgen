@@ -23,6 +23,7 @@ hstypes:
       fields:
       - unwrapBlk
   instances:
+  - Eq
   - Generic
   - HasCField
   - class: HasFFIType
@@ -33,6 +34,12 @@ hstypes:
   - HasField
   - HasFieldCompat
   - HasFieldPtr
+  - Ord
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
 - hsname: Blk_struct
   representation:
     record:
@@ -59,6 +66,7 @@ hstypes:
       fields:
       - unwrapBlkarg
   instances:
+  - Eq
   - Generic
   - HasCField
   - class: HasFFIType
@@ -69,6 +77,12 @@ hstypes:
   - HasField
   - HasFieldCompat
   - HasFieldPtr
+  - Ord
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
 - hsname: Blkarg_struct
   representation:
     record:

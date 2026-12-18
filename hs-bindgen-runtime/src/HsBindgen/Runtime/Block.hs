@@ -14,7 +14,7 @@ module HsBindgen.Runtime.Block (
     Block(..)
   ) where
 
-import Foreign (Ptr)
+import Foreign (Ptr, Storable)
 
 import HsBindgen.Runtime.HasFFIType (HasFFIType)
 
@@ -36,5 +36,7 @@ import HsBindgen.Runtime.HasFFIType (HasFFIType)
 --
 -- > newtype VarCounter = VarCounter (Block (CInt -> IO CInt))
 newtype Block t = Block (Ptr ())
+  deriving stock (Eq, Ord, Show)
+  deriving newtype Storable
 
 deriving newtype instance HasFFIType (Block t)

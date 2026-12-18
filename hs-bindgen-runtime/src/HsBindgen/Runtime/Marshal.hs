@@ -61,6 +61,7 @@ import Foreign.Storable (Storable)
 import Foreign.Storable qualified as Storable
 import GHC.ForeignPtr (mallocForeignPtrAlignedBytes)
 
+import HsBindgen.Runtime.Block (Block)
 import HsBindgen.Runtime.PtrConst (PtrConst)
 
 {-------------------------------------------------------------------------------
@@ -385,6 +386,10 @@ instance WriteRaw   (PtrConst a)
 instance StaticSize (FunPtr a)
 instance ReadRaw    (FunPtr a)
 instance WriteRaw   (FunPtr a)
+
+instance StaticSize (Block t)
+instance ReadRaw    (Block t)
+instance WriteRaw   (Block t)
 
 instance StaticSize (StablePtr a)
 instance ReadRaw    (StablePtr a)

@@ -25,9 +25,10 @@ module Example
 
 import qualified HsBindgen.Runtime.Block as Block
 import qualified HsBindgen.Runtime.HasCField as HasCField
+import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CompatHasField as BG.CompatHasField
-import Prelude (IO, fmap, type (~))
+import Prelude (Eq, IO, Ord, Show, fmap, type (~))
 
 {-| Auxiliary type used by 'Toggle'
 
@@ -73,8 +74,14 @@ instance HasCField.HasCField Toggle_Aux "unwrapToggle_Aux" where
 newtype Toggle = Toggle
   { unwrapToggle :: Block.Block Toggle_Aux
   }
-  deriving stock (BG.Generic)
-  deriving newtype (BG.HasFFIType)
+  deriving stock (Eq, BG.Generic, Ord, Show)
+  deriving newtype
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
+    , Marshal.StaticSize
+    , BG.Storable
+    , Marshal.WriteRaw
+    )
 
 instance ( ty ~ Block.Block Toggle_Aux
          ) => BG.CompatHasField.HasField "unwrapToggle" Toggle ty where
@@ -141,8 +148,14 @@ instance HasCField.HasCField Counter_Aux "unwrapCounter_Aux" where
 newtype Counter = Counter
   { unwrapCounter :: Block.Block Counter_Aux
   }
-  deriving stock (BG.Generic)
-  deriving newtype (BG.HasFFIType)
+  deriving stock (Eq, BG.Generic, Ord, Show)
+  deriving newtype
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
+    , Marshal.StaticSize
+    , BG.Storable
+    , Marshal.WriteRaw
+    )
 
 instance ( ty ~ Block.Block Counter_Aux
          ) => BG.CompatHasField.HasField "unwrapCounter" Counter ty where
@@ -209,8 +222,14 @@ instance HasCField.HasCField VarCounter_Aux "unwrapVarCounter_Aux" where
 newtype VarCounter = VarCounter
   { unwrapVarCounter :: Block.Block VarCounter_Aux
   }
-  deriving stock (BG.Generic)
-  deriving newtype (BG.HasFFIType)
+  deriving stock (Eq, BG.Generic, Ord, Show)
+  deriving newtype
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
+    , Marshal.StaticSize
+    , BG.Storable
+    , Marshal.WriteRaw
+    )
 
 instance ( ty ~ Block.Block VarCounter_Aux
          ) => BG.CompatHasField.HasField "unwrapVarCounter" VarCounter ty where

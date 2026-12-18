@@ -1,0 +1,79 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+hsmodule: Example
+ctypes:
+- headers: types/structs/block_field.h
+  cname: B
+  hsname: B
+- headers: types/structs/block_field.h
+  cname: struct S
+  hsname: S
+- headers: types/structs/block_field.h
+  cname: struct T
+  hsname: T
+hstypes:
+- hsname: B
+  representation:
+    newtype:
+      constructor: B
+      fields:
+      - unwrapB
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - class: HasFFIType
+    associated:
+    - type: FFIType
+      hsmodule: HsBindgen.Runtime.Support
+      hsname: PtrVoid
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - Ord
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: S
+  representation:
+    record:
+      constructor: S
+      fields:
+      - s_b
+      - s_x
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: T
+  representation:
+    record:
+      constructor: T
+      fields:
+      - t_b
+      - t_x
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw

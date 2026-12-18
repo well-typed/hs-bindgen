@@ -68,6 +68,7 @@ hstypes:
       fields:
       - unwrapT
   instances:
+  - Eq
   - Generic
   - HasCField
   - class: HasFFIType
@@ -78,3 +79,9 @@ hstypes:
   - HasField
   - HasFieldCompat
   - HasFieldPtr
+  - Ord
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw

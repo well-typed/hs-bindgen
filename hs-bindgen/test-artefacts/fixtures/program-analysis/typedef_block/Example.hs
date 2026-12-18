@@ -30,7 +30,7 @@ import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Struct as Struct
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CompatHasField as BG.CompatHasField
-import Prelude ((<*>), Eq, IO, Int, Show, pure, type (~))
+import Prelude ((<*>), Eq, IO, Int, Ord, Show, pure, type (~))
 
 {-| __C declaration:__ @struct blk@
 
@@ -144,8 +144,14 @@ instance HasCField.HasCField Blk_Aux "unwrapBlk_Aux" where
 newtype Blk = Blk
   { unwrapBlk :: Block.Block Blk_Aux
   }
-  deriving stock (BG.Generic)
-  deriving newtype (BG.HasFFIType)
+  deriving stock (Eq, BG.Generic, Ord, Show)
+  deriving newtype
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
+    , Marshal.StaticSize
+    , BG.Storable
+    , Marshal.WriteRaw
+    )
 
 instance ( ty ~ Block.Block Blk_Aux
          ) => BG.CompatHasField.HasField "unwrapBlk" Blk ty where
@@ -281,8 +287,14 @@ instance HasCField.HasCField Blkarg_Aux "unwrapBlkarg_Aux" where
 newtype Blkarg = Blkarg
   { unwrapBlkarg :: Block.Block Blkarg_Aux
   }
-  deriving stock (BG.Generic)
-  deriving newtype (BG.HasFFIType)
+  deriving stock (Eq, BG.Generic, Ord, Show)
+  deriving newtype
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
+    , Marshal.StaticSize
+    , BG.Storable
+    , Marshal.WriteRaw
+    )
 
 instance ( ty ~ Block.Block Blkarg_Aux
          ) => BG.CompatHasField.HasField "unwrapBlkarg" Blkarg ty where

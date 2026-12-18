@@ -215,8 +215,12 @@ instance HasCField Toggle_Aux "unwrapToggle_Aux"
 -}
 newtype Toggle
     = Toggle {unwrapToggle :: (Block Toggle_Aux)}
-    deriving stock Generic
-    deriving newtype HasFFIType
+    deriving stock (Eq, Generic, Ord, Show)
+    deriving newtype (HasFFIType,
+                      ReadRaw,
+                      StaticSize,
+                      Storable,
+                      WriteRaw)
 instance (~) ty (Block Toggle_Aux) =>
          HasField "unwrapToggle" Toggle ty
     where hasField = \x_0 -> (\y_1 -> Toggle{unwrapToggle = y_1},
@@ -256,8 +260,12 @@ instance HasCField Counter_Aux "unwrapCounter_Aux"
 -}
 newtype Counter
     = Counter {unwrapCounter :: (Block Counter_Aux)}
-    deriving stock Generic
-    deriving newtype HasFFIType
+    deriving stock (Eq, Generic, Ord, Show)
+    deriving newtype (HasFFIType,
+                      ReadRaw,
+                      StaticSize,
+                      Storable,
+                      WriteRaw)
 instance (~) ty (Block Counter_Aux) =>
          HasField "unwrapCounter" Counter ty
     where hasField = \x_0 -> (\y_1 -> Counter{unwrapCounter = y_1},
@@ -298,8 +306,12 @@ instance HasCField VarCounter_Aux "unwrapVarCounter_Aux"
 -}
 newtype VarCounter
     = VarCounter {unwrapVarCounter :: (Block VarCounter_Aux)}
-    deriving stock Generic
-    deriving newtype HasFFIType
+    deriving stock (Eq, Generic, Ord, Show)
+    deriving newtype (HasFFIType,
+                      ReadRaw,
+                      StaticSize,
+                      Storable,
+                      WriteRaw)
 instance (~) ty (Block VarCounter_Aux) =>
          HasField "unwrapVarCounter" VarCounter ty
     where hasField = \x_0 -> (\y_1 -> VarCounter{unwrapVarCounter = y_1},

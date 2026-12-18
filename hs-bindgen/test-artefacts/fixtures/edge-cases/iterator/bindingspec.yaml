@@ -20,6 +20,7 @@ hstypes:
       fields:
       - unwrapCounter
   instances:
+  - Eq
   - Generic
   - HasCField
   - class: HasFFIType
@@ -30,6 +31,12 @@ hstypes:
   - HasField
   - HasFieldCompat
   - HasFieldPtr
+  - Ord
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
 - hsname: Toggle
   representation:
     newtype:
@@ -37,6 +44,7 @@ hstypes:
       fields:
       - unwrapToggle
   instances:
+  - Eq
   - Generic
   - HasCField
   - class: HasFFIType
@@ -47,6 +55,12 @@ hstypes:
   - HasField
   - HasFieldCompat
   - HasFieldPtr
+  - Ord
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
 - hsname: VarCounter
   representation:
     newtype:
@@ -54,6 +68,7 @@ hstypes:
       fields:
       - unwrapVarCounter
   instances:
+  - Eq
   - Generic
   - HasCField
   - class: HasFFIType
@@ -64,3 +79,9 @@ hstypes:
   - HasField
   - HasFieldCompat
   - HasFieldPtr
+  - Ord
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw

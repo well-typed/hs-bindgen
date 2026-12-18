@@ -69,6 +69,14 @@
 [is-368]: https://github.com/well-typed/hs-bindgen/issues/368
 [manual-macros]: https://github.com/well-typed/hs-bindgen/blob/main/manual/low-level/translation/macros.md#macro-fallback
 
+* A block now gets the instances of a pointer (`Eq`, `Ord`, `Show`,
+  `Storable`, `StaticSize`, `ReadRaw` and `WriteRaw`), and so do the
+  `typedef`s of block types. A `struct` or `union` with a block field now gets
+  these instances as well, and functions taking or returning it by value are
+  now generated. See [issue #2408][is-2408].
+
+[is-2408]: https://github.com/well-typed/hs-bindgen/issues/2408
+
 * `hs-bindgen-cli preprocess --dry-run` checks the output files as a real
   `hs-bindgen` run does, then writes no files and creates no directories. On
   standard output, it prints one line per base module with the headers that
