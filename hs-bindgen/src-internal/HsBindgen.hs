@@ -144,7 +144,6 @@ hsBindgenEMacroLang
       withTracerSafe tracerConfigArtefact $ \tracerSafe ->
         runArtefacts
           tracerSafe
-          (contramap TraceLibrary tracerUnsafe)
           config
           bootArtefact
           frontendArtefact

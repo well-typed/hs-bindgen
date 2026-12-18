@@ -32,6 +32,7 @@ module Test.HsBindgen.Golden.Infra.TestCase (
   , getTestFrontendConfig
   , getTestBackendConfig
   , runTestHsBindgen
+  , runTestHsBindgenWith
   , runTestHsBindgenSuccess
   ) where
 
@@ -349,7 +350,21 @@ runTestHsBindgen ::
   -> ExecutionMode
   -> (forall l. Macro.HasTypes l => Artefact m l a)
   -> IO (Either BindgenError a)
-runTestHsBindgen report getTestResources test mode executionMode artefacts = do
+runTestHsBindgen = runTestHsBindgenWith quietTracerConfig
+
+-- | Library tests also check the safe messages from the file request.
+runTestHsBindgenWith ::
+     forall m a.
+     TracerConfig SafeLevel SafeTraceMsg
+  -> (String -> IO ())
+  -> IO TestResources
+  -> TestCase
+  -> ModeConfig m
+  -> ExecutionMode
+  -> (forall l. Macro.HasTypes l => Artefact m l a)
+  -> IO (Either BindgenError a)
+runTestHsBindgenWith traceConfigSafe report getTestResources test
+    mode executionMode artefacts = do
     bootConfig <- getTestBootConfig test <$> getTestResources
     let frontendConfig = getTestFrontendConfig test
         backendConfig  = getTestBackendConfig test
@@ -360,7 +375,7 @@ runTestHsBindgen report getTestResources test mode executionMode artefacts = do
           hsBindgenEMacroLang
             (pure . mkMacroLang)
             traceConfigUnsafe
-            quietTracerConfig
+            traceConfigSafe
             bindgenConfig
             mode
             executionMode

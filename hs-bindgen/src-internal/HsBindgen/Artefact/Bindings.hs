@@ -194,14 +194,16 @@ reportLibraryDiagnostics :: [UnitOutput Library l] -> Artefact Library l ()
 reportLibraryDiagnostics outputs = do
     let emitting = filter includeInModuleListing outputs
     unless (all (Set.null . (.bindings.plan.sourcePeers)) emitting) $
-      EmitLibrary LibraryAutoBootFiles
+      EmitTrace $ LibraryMsg LibraryAutoBootFiles
     forM_ [bindings.plan | UnitOutput VendorUnit bindings _ <- emitting] $
       \plan -> forM_ (NonEmpty.nonEmpty plan.decls) $ \decls -> do
-        EmitLibrary $ LibraryVendorModule plan.baseModule (length decls)
-        EmitLibrary $ LibraryVendorDecls plan.baseModule
-          (fmap (.id.declId) decls)
+        EmitTrace $ LibraryMsg $
+          LibraryVendorModule plan.baseModule (length decls)
+        EmitTrace $ LibraryMsg $
+          LibraryVendorDecls plan.baseModule (fmap (.id.declId) decls)
     sequence_
-      [ EmitLibrary $ LibraryEmptyUnit bindings.plan.baseModule header
+      [ EmitTrace $ LibraryMsg $
+          LibraryEmptyUnit bindings.plan.baseModule header
       | UnitOutput (LibraryUnit header) bindings [] <- outputs
       ]
 
@@ -216,7 +218,8 @@ checkGeneratedFiles ::
 checkGeneratedFiles request rendered generated = case request of
     LibraryFiles{} ->
       when (length generated /= length rendered) $
-        EmitLibrary $ LibraryOutputMismatch (paths rendered) (paths generated)
+        EmitTrace $ LibraryMsg $
+          LibraryOutputMismatch (paths rendered) (paths generated)
     _ -> pure ()
   where
     paths :: [(OutputFile, a)] -> [FilePath]
