@@ -174,7 +174,6 @@ getInstances lookupRef = aux
 
 getHsPrimTypeInsts :: Hs.PrimType -> Set Inst.TypeClass
 getHsPrimTypeInsts = \case
-    Hs.PrimVoid    -> voidInsts
     Hs.PrimUnit    -> unitInsts
     Hs.PrimInt     -> integralInsts
     Hs.PrimCChar   -> integralInsts
@@ -248,14 +247,4 @@ getHsPrimTypeInsts = \case
       , Inst.StaticSize
       , Inst.Storable
       , Inst.WriteRaw
-      ]
-
-    voidInsts :: Set Inst.TypeClass
-    voidInsts = Set.fromList [
-        Inst.Eq
-      , Inst.Generic
-      , Inst.Ix
-      , Inst.Ord
-      , Inst.Read
-      , Inst.Show
       ]

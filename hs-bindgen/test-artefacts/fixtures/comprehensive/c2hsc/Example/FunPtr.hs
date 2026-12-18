@@ -56,7 +56,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_function@
 foreign import ccall unsafe "hs_bindgen_37f32218c55b498b" hs_bindgen_37f32218c55b498b_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_function@
 hs_bindgen_37f32218c55b498b :: IO (BG.FunPtr (BG.FunPtr (BG.CInt -> IO BG.CInt) -> IO ()))
@@ -76,7 +76,7 @@ foo_function =
 
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_33_1@
 foreign import ccall unsafe "hs_bindgen_482f80da2191c5d6" hs_bindgen_482f80da2191c5d6_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_33_1@
 hs_bindgen_482f80da2191c5d6 :: IO (BG.FunPtr (BG.CUInt -> IO BG.CUInt))
@@ -96,7 +96,7 @@ foo_33_1 =
 
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_33_2@
 foreign import ccall unsafe "hs_bindgen_c50591bcbfea3260" hs_bindgen_c50591bcbfea3260_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_33_2@
 hs_bindgen_c50591bcbfea3260 :: IO (BG.FunPtr (BG.CUInt -> IO BG.CUInt))
@@ -116,7 +116,7 @@ foo_33_2 =
 
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_33_3@
 foreign import ccall unsafe "hs_bindgen_26b60496f499680a" hs_bindgen_26b60496f499680a_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_33_3@
 hs_bindgen_26b60496f499680a :: IO (BG.FunPtr (BG.CLLong -> IO BG.CLLong))

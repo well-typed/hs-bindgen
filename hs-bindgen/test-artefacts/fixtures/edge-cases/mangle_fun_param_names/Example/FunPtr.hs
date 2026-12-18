@@ -54,7 +54,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_underscore@
 foreign import ccall unsafe "hs_bindgen_2e4a9e3fbd884275" hs_bindgen_2e4a9e3fbd884275_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_underscore@
 hs_bindgen_2e4a9e3fbd884275 :: IO (BG.FunPtr (T -> IO ()))
@@ -74,7 +74,7 @@ param_underscore =
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_uppercase@
 foreign import ccall unsafe "hs_bindgen_3364ddfa127443d9" hs_bindgen_3364ddfa127443d9_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_uppercase@
 hs_bindgen_3364ddfa127443d9 :: IO (BG.FunPtr (T -> IO ()))
@@ -94,7 +94,7 @@ param_uppercase =
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_undersore_capital@
 foreign import ccall unsafe "hs_bindgen_33f2dcd4eac093b3" hs_bindgen_33f2dcd4eac093b3_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_undersore_capital@
 hs_bindgen_33f2dcd4eac093b3 :: IO (BG.FunPtr (T -> IO ()))
@@ -114,7 +114,7 @@ param_undersore_capital =
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_haskell_reserved_name@
 foreign import ccall unsafe "hs_bindgen_89c62efefee0f3b3" hs_bindgen_89c62efefee0f3b3_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_get_param_haskell_reserved_name@
 hs_bindgen_89c62efefee0f3b3 :: IO (BG.FunPtr (T -> IO ()))

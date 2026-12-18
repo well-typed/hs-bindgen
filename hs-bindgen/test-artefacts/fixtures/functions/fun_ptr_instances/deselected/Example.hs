@@ -1,7 +1,6 @@
 {-# LANGUAGE DataKinds #-}
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE DerivingStrategies #-}
-{-# LANGUAGE EmptyDataDecls #-}
 {-# LANGUAGE FlexibleContexts #-}
 {-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE ForeignFunctionInterface #-}
@@ -16,7 +15,7 @@
 {-# LANGUAGE UndecidableInstances #-}
 
 module Example
-    ( Example.V
+    ( Example.V(..)
     , Example.T(..)
     )
   where
@@ -33,7 +32,33 @@ import Prelude (Bounded, Enum, Eq, IO, Integral, Num, Ord, Read, Real, Show, fma
 
     __exported by:__ @functions\/fun_ptr_instances\/deselected.h@
 -}
-data V
+newtype V = V
+  { unwrapV :: ()
+  }
+  deriving stock (Eq, BG.Generic, Ord, Read, Show)
+  deriving newtype
+    ( BG.HasFFIType
+    , Marshal.ReadRaw
+    , Marshal.StaticSize
+    , BG.Storable
+    , Marshal.WriteRaw
+    )
+
+instance (ty ~ ()) => BG.CompatHasField.HasField "unwrapV" V ty where
+
+  hasField =
+    \x0 ->
+      (\y1 -> V {unwrapV = y1}, BG.getField @"unwrapV" x0)
+
+instance (ty ~ ()) => BG.HasField "unwrapV" (BG.Ptr V) (BG.Ptr ty) where
+
+  getField = HasCField.fromPtr (BG.Proxy @"unwrapV")
+
+instance HasCField.HasCField V "unwrapV" where
+
+  type CFieldType V "unwrapV" = ()
+
+  offset# = \_ -> \_ -> 0
 
 {-| __C declaration:__ @T@
 
@@ -91,7 +116,7 @@ hs_bindgen_938f852d69e4b718 ::
 hs_bindgen_938f852d69e4b718 =
   \fun0 ->
     fmap BG.castFunPtr (hs_bindgen_938f852d69e4b718_base (\x1 ->
-                                                            fun0 (BG.fromFFIType x1)))
+                                                            fmap BG.toFFIType (fun0 (BG.fromFFIType x1))))
 
 -- __unique:__ @instance FromFunPtr (T -> IO ())@
 foreign import ccall safe "dynamic" hs_bindgen_aa40e997bef5d441_base ::
@@ -105,7 +130,7 @@ hs_bindgen_aa40e997bef5d441 ::
 hs_bindgen_aa40e997bef5d441 =
   \funPtr0 ->
     \x1 ->
-      hs_bindgen_aa40e997bef5d441_base (BG.castFunPtr funPtr0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_aa40e997bef5d441_base (BG.castFunPtr funPtr0) (BG.toFFIType x1))
 
 instance BG.ToFunPtr (T -> IO ()) where
 

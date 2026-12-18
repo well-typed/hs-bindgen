@@ -28,7 +28,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_typesprimitivesbool_typedef__Example_get_f@
 foreign import ccall unsafe "hs_bindgen_54e8e1ffb47ff670" hs_bindgen_54e8e1ffb47ff670_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesbool_typedef__Example_get_f@
 hs_bindgen_54e8e1ffb47ff670 :: IO (BG.FunPtr (A -> Bool' -> IO ()))

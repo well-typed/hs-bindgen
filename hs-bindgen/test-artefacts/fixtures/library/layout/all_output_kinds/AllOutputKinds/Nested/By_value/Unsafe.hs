@@ -35,7 +35,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Nested.By_value_Unsafe_by_value_sum@
 foreign import ccall unsafe "hs_bindgen_8207a0188de1ef92" hs_bindgen_8207a0188de1ef92_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO BG.CFloat
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Nested.By_value_Unsafe_by_value_sum@
@@ -63,9 +63,9 @@ by_value_sum =
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Nested.By_value_Unsafe_by_value_add@
 foreign import ccall unsafe "hs_bindgen_e30a08896a4de68e" hs_bindgen_e30a08896a4de68e_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Nested.By_value_Unsafe_by_value_add@
@@ -78,7 +78,7 @@ hs_bindgen_e30a08896a4de68e =
   \x0 ->
     \x1 ->
       \x2 ->
-        hs_bindgen_e30a08896a4de68e_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2)
+        fmap BG.fromFFIType (hs_bindgen_e30a08896a4de68e_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2))
 
 {-| __C declaration:__ @by_value_add@
 

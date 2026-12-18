@@ -63,7 +63,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_macrosreparsegnu_attributes_Example_get_foo@
 foreign import ccall unsafe "hs_bindgen_82e23f370cc161df" hs_bindgen_82e23f370cc161df_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsegnu_attributes_Example_get_foo@
 hs_bindgen_82e23f370cc161df :: IO (BG.FunPtr (BOOL -> IO ()))
@@ -82,7 +82,7 @@ foo = BG.unsafePerformIO hs_bindgen_82e23f370cc161df
 
 -- __unique:__ @test_macrosreparsegnu_attributes_Example_get_bar@
 foreign import ccall unsafe "hs_bindgen_30ffbacf53832dc4" hs_bindgen_30ffbacf53832dc4_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsegnu_attributes_Example_get_bar@
 hs_bindgen_30ffbacf53832dc4 :: IO (BG.FunPtr (BOOL -> IO ()))
@@ -101,7 +101,7 @@ bar = BG.unsafePerformIO hs_bindgen_30ffbacf53832dc4
 
 -- __unique:__ @test_macrosreparsegnu_attributes_Example_get_dash@
 foreign import ccall unsafe "hs_bindgen_3cc756628379222d" hs_bindgen_3cc756628379222d_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsegnu_attributes_Example_get_dash@
 hs_bindgen_3cc756628379222d :: IO (BG.FunPtr (BOOL -> IO ()))
@@ -120,7 +120,7 @@ dash = BG.unsafePerformIO hs_bindgen_3cc756628379222d
 
 -- __unique:__ @test_macrosreparsegnu_attributes_Example_get_quux@
 foreign import ccall unsafe "hs_bindgen_c4a1e50d1013ab7d" hs_bindgen_c4a1e50d1013ab7d_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsegnu_attributes_Example_get_quux@
 hs_bindgen_c4a1e50d1013ab7d :: IO (BG.FunPtr (BOOL -> IO ()))
@@ -139,7 +139,7 @@ quux = BG.unsafePerformIO hs_bindgen_c4a1e50d1013ab7d
 
 -- __unique:__ @test_macrosreparsegnu_attributes_Example_get_heq@
 foreign import ccall unsafe "hs_bindgen_646f1f9d97aa3318" hs_bindgen_646f1f9d97aa3318_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparsegnu_attributes_Example_get_heq@
 hs_bindgen_646f1f9d97aa3318 :: IO (BG.FunPtr (BOOL -> IO ()))

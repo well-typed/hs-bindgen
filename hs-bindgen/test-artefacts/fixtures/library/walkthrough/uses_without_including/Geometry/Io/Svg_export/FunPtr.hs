@@ -29,7 +29,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarywalkthroughuses_witho_Geometry.Io.Svg_export_get_svg_export@
 foreign import ccall unsafe "hs_bindgen_7c63051de6eecf56" hs_bindgen_7c63051de6eecf56_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_librarywalkthroughuses_witho_Geometry.Io.Svg_export_get_svg_export@
 hs_bindgen_7c63051de6eecf56 :: IO (BG.FunPtr (PtrConst.PtrConst Geometry.Shape.Shape -> PtrConst.PtrConst BG.CChar -> IO BG.CInt))

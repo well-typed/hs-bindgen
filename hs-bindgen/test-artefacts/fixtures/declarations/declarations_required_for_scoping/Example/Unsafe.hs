@@ -12,7 +12,7 @@ import qualified HsBindgen.Runtime.LibC
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <declarations/declarations_required_for_scoping.h>"
@@ -35,7 +35,7 @@ hs_bindgen_93ed1628a0edf6b0 ::
   -> IO ()
 hs_bindgen_93ed1628a0edf6b0 =
   \x0 ->
-    hs_bindgen_93ed1628a0edf6b0_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_93ed1628a0edf6b0_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @f@
 

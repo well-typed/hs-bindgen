@@ -36,7 +36,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionshash_defines_Example_get_hash_defines_feature@
 foreign import ccall unsafe "hs_bindgen_ebc7bd37f43918fa" hs_bindgen_ebc7bd37f43918fa_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionshash_defines_Example_get_hash_defines_feature@
 hs_bindgen_ebc7bd37f43918fa :: IO (BG.FunPtr (BG.CInt -> IO BG.CInt))
@@ -56,7 +56,7 @@ hash_defines_feature =
 
 -- __unique:__ @test_functionshash_defines_Example_get_hash_defines_empty@
 foreign import ccall unsafe "hs_bindgen_11624d9d43a105dc" hs_bindgen_11624d9d43a105dc_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionshash_defines_Example_get_hash_defines_empty@
 hs_bindgen_11624d9d43a105dc :: IO (BG.FunPtr (IO BG.CInt))

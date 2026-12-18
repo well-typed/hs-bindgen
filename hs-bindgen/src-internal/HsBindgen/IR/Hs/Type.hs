@@ -40,8 +40,7 @@ import HsBindgen.Language.Haskell qualified as Hs
 
 data PrimType =
       -- * Others
-      PrimVoid
-    | PrimUnit
+      PrimUnit
 
       -- * Data.Int
     | PrimInt
@@ -222,8 +221,11 @@ data FFIType =
     FFIExternal (Hs.ExtRef Hs.NsTypeConstr)
 
     -- * Pointers
-  | FFIPtrVoid
-  | FFIFunPtrVoid
+  | FFIPtrUnit
+  | FFIFunPtrUnit
+
+    -- * Unit
+  | FFIPrimUnit
 
     -- * Primitive
   | FFIPrimCChar
@@ -250,8 +252,9 @@ data FFIType =
 ffiExtRef :: FFIType -> Hs.ExtRef Hs.NsTypeConstr
 ffiExtRef = \case
     FFIExternal r  -> r
-    FFIPtrVoid     -> mkExtRef "HsBindgen.Runtime.Support" "PtrVoid"
-    FFIFunPtrVoid  -> mkExtRef "HsBindgen.Runtime.Support" "FunPtrVoid"
+    FFIPtrUnit     -> mkExtRef "HsBindgen.Runtime.Support" "PtrUnit"
+    FFIFunPtrUnit  -> mkExtRef "HsBindgen.Runtime.Support" "FunPtrUnit"
+    FFIPrimUnit    -> mkExtRef "HsBindgen.Runtime.Support" "Unit"
     FFIPrimCChar   -> mkExtRef "HsBindgen.Runtime.Support" "CChar"
     FFIPrimCSChar  -> mkExtRef "HsBindgen.Runtime.Support" "CSChar"
     FFIPrimCUChar  -> mkExtRef "HsBindgen.Runtime.Support" "CUChar"

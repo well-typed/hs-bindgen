@@ -27,7 +27,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarybindingspecsgenerate_GeneratedSpecs.Same_header_get_same_header_get@
 foreign import ccall unsafe "hs_bindgen_e7b74d2f390e763e" hs_bindgen_e7b74d2f390e763e_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_librarybindingspecsgenerate_GeneratedSpecs.Same_header_get_same_header_get@
 hs_bindgen_e7b74d2f390e763e :: IO (BG.FunPtr (Same_header -> IO BG.CDouble))

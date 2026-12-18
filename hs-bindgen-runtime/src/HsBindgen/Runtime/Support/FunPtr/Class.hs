@@ -57,8 +57,8 @@ withFunPtr x = bracket (toFunPtr x) F.freeHaskellFunPtr
 --
 -- onNode :: Ptr Node -> IO Result
 --
--- -- Ptr Node -> IO Result has no instance; Ptr Void -> IO CInt does.
--- withFunPtrAs \@(Ptr Void -> IO CInt) onNode $ \\fp -> c_walk tree fp
+-- -- Ptr Node -> IO Result has no instance; Ptr () -> IO CInt does.
+-- withFunPtrAs \@(Ptr () -> IO CInt) onNode $ \\fp -> c_walk tree fp
 -- @
 --
 withFunPtrAs ::

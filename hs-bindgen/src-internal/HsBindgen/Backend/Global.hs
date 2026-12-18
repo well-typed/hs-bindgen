@@ -154,7 +154,6 @@ data BindgenGlobalType =
   | Complex_type
 
     -- C types
-  | Void_type
   | Int_type
   | Bool_type
   | CChar_type
@@ -361,7 +360,6 @@ bindgenGlobalType = globalType . \case
     Complex_type -> (IRuntime Runtime.Support, ''BG.Complex)
 
     -- C types
-    Void_type       -> (IRuntime Runtime.Support, ''BG.Void)
     Int_type        -> (IHaskellPrelude,          ''Int)
     Bool_type       -> (IHaskellPrelude,          ''Bool)
     CChar_type      -> (IRuntime Runtime.Support, ''BG.CChar)

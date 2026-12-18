@@ -49,7 +49,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Shape_Unsafe_shape_new@
 foreign import ccall unsafe "hs_bindgen_90b83e202c4b50ba" hs_bindgen_90b83e202c4b50ba_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Shape_Unsafe_shape_new@
 hs_bindgen_90b83e202c4b50ba ::
@@ -73,10 +73,10 @@ shape_new = hs_bindgen_90b83e202c4b50ba
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Shape_Unsafe_shape_count_matching@
 foreign import ccall unsafe "hs_bindgen_2bbb7b02b46a479e" hs_bindgen_2bbb7b02b46a479e_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> BG.CInt
-  -> BG.FunPtr BG.Void
-  -> BG.Ptr BG.Void
+  -> BG.FunPtr ()
+  -> BG.Ptr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Shape_Unsafe_shape_count_matching@
@@ -84,7 +84,7 @@ hs_bindgen_2bbb7b02b46a479e ::
      BG.Ptr (BG.Ptr Shape)
   -> BG.CInt
   -> Shape_filter
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO BG.CInt
 hs_bindgen_2bbb7b02b46a479e =
   \x0 ->
@@ -106,29 +106,29 @@ shape_count_matching ::
      -- ^ __C declaration:__ @count@
   -> Shape_filter
      -- ^ __C declaration:__ @filter@
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
      -- ^ __C declaration:__ @user@
   -> IO BG.CInt
 shape_count_matching = hs_bindgen_2bbb7b02b46a479e
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Shape_Unsafe_shape_for_each_point@
 foreign import ccall unsafe "hs_bindgen_d1d8b9d5cfb7a853" hs_bindgen_d1d8b9d5cfb7a853_base ::
-     BG.Ptr BG.Void
-  -> BG.FunPtr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.FunPtr ()
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Shape_Unsafe_shape_for_each_point@
 hs_bindgen_d1d8b9d5cfb7a853 ::
      BG.Ptr Shape
-  -> BG.FunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr BG.Void -> IO ())
-  -> BG.Ptr BG.Void
+  -> BG.FunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr () -> IO ())
+  -> BG.Ptr ()
   -> IO ()
 hs_bindgen_d1d8b9d5cfb7a853 =
   \x0 ->
     \x1 ->
       \x2 ->
-        hs_bindgen_d1d8b9d5cfb7a853_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2)
+        fmap BG.fromFFIType (hs_bindgen_d1d8b9d5cfb7a853_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2))
 
 {-| __C declaration:__ @shape_for_each_point@
 
@@ -139,9 +139,9 @@ hs_bindgen_d1d8b9d5cfb7a853 =
 shape_for_each_point ::
      BG.Ptr Shape
      -- ^ __C declaration:__ @shape@
-  -> BG.FunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr BG.Void -> IO ())
+  -> BG.FunPtr (BG.Ptr Geometry.Point.Point -> BG.Ptr () -> IO ())
      -- ^ __C declaration:__ @visit@
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
      -- ^ __C declaration:__ @user@
   -> IO ()
 shape_for_each_point = hs_bindgen_d1d8b9d5cfb7a853

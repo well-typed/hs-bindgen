@@ -97,34 +97,34 @@ instance HasCField F "unwrapF"
           offset# = \_ -> \_ -> 0
 -- __unique:__ @toF@
 foreign import ccall safe "wrapper" hs_bindgen_ec3947c3928618e6_base ::
-    Ptr Void -> IO ()
- -> IO (FunPtr (Ptr Void -> IO ()))
+    Ptr () -> IO ()
+ -> IO (FunPtr (Ptr () -> IO ()))
 -- __unique:__ @toF@
 hs_bindgen_ec3947c3928618e6 :: F -> IO (FunPtr F)
 -- __unique:__ @toF@
-hs_bindgen_ec3947c3928618e6 = \fun_0 -> fmap castFunPtr (hs_bindgen_ec3947c3928618e6_base (\x_1 -> getField @"unwrapF" fun_0 (fromFFIType x_1)))
+hs_bindgen_ec3947c3928618e6 = \fun_0 -> fmap castFunPtr (hs_bindgen_ec3947c3928618e6_base (\x_1 -> fmap toFFIType (getField @"unwrapF" fun_0 (fromFFIType x_1))))
 -- __unique:__ @fromF@
 foreign import ccall safe "dynamic" hs_bindgen_4de86d83e18d0bbf_base ::
-    FunPtr (Ptr Void -> IO ())
- -> Ptr Void
+    FunPtr (Ptr () -> IO ())
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @fromF@
 hs_bindgen_4de86d83e18d0bbf :: FunPtr F -> F
 -- __unique:__ @fromF@
-hs_bindgen_4de86d83e18d0bbf = \funPtr_0 -> F (\x_1 -> hs_bindgen_4de86d83e18d0bbf_base (castFunPtr funPtr_0) (toFFIType x_1))
+hs_bindgen_4de86d83e18d0bbf = \funPtr_0 -> F (\x_1 -> fmap fromFFIType (hs_bindgen_4de86d83e18d0bbf_base (castFunPtr funPtr_0) (toFFIType x_1)))
 instance ToFunPtr F
     where toFunPtr = hs_bindgen_ec3947c3928618e6
 instance FromFunPtr F
     where fromFunPtr = hs_bindgen_4de86d83e18d0bbf
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_a@
 foreign import ccall safe "hs_bindgen_e18829d03b61c1a3" hs_bindgen_e18829d03b61c1a3_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_a@
 hs_bindgen_e18829d03b61c1a3 :: FunPtr (Ptr (Elem A) -> IO ()) ->
                                IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_a@
-hs_bindgen_e18829d03b61c1a3 = \x_0 -> hs_bindgen_e18829d03b61c1a3_base (toFFIType x_0)
+hs_bindgen_e18829d03b61c1a3 = \x_0 -> fmap fromFFIType (hs_bindgen_e18829d03b61c1a3_base (toFFIType x_0))
 {-| __C declaration:__ @a@
 
     __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 7:6@
@@ -141,13 +141,13 @@ a_safe :: FunPtr (Ptr (Elem A) -> IO ()) -> IO ()
 a_safe = hs_bindgen_e18829d03b61c1a3
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Unsafe_a@
 foreign import ccall unsafe "hs_bindgen_54b0e4d35b7eab53" hs_bindgen_54b0e4d35b7eab53_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Unsafe_a@
 hs_bindgen_54b0e4d35b7eab53 :: FunPtr (Ptr (Elem A) -> IO ()) ->
                                IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Unsafe_a@
-hs_bindgen_54b0e4d35b7eab53 = \x_0 -> hs_bindgen_54b0e4d35b7eab53_base (toFFIType x_0)
+hs_bindgen_54b0e4d35b7eab53 = \x_0 -> fmap fromFFIType (hs_bindgen_54b0e4d35b7eab53_base (toFFIType x_0))
 {-| __C declaration:__ @a@
 
     __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 7:6@
@@ -164,7 +164,7 @@ a_unsafe :: FunPtr (Ptr (Elem A) -> IO ()) -> IO ()
 a_unsafe = hs_bindgen_54b0e4d35b7eab53
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_a@
 foreign import ccall unsafe "hs_bindgen_a00185fdfc403c08" hs_bindgen_a00185fdfc403c08_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_get_a@
 hs_bindgen_a00185fdfc403c08 :: IO (FunPtr (FunPtr (Ptr (Elem A) ->
                                                    IO ()) ->

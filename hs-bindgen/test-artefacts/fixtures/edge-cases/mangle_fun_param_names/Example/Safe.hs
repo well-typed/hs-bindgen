@@ -15,7 +15,7 @@ import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <edge-cases/mangle_fun_param_names.h>"
@@ -47,7 +47,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_underscore@
 foreign import ccall safe "hs_bindgen_32fb10fccaa5c64b" hs_bindgen_32fb10fccaa5c64b_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_underscore@
@@ -56,7 +56,7 @@ hs_bindgen_32fb10fccaa5c64b ::
   -> IO ()
 hs_bindgen_32fb10fccaa5c64b =
   \x0 ->
-    hs_bindgen_32fb10fccaa5c64b_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_32fb10fccaa5c64b_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @param_underscore@
 
@@ -75,7 +75,7 @@ param_underscore =
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_uppercase@
 foreign import ccall safe "hs_bindgen_5888c48ab8bc55c6" hs_bindgen_5888c48ab8bc55c6_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_uppercase@
@@ -84,7 +84,7 @@ hs_bindgen_5888c48ab8bc55c6 ::
   -> IO ()
 hs_bindgen_5888c48ab8bc55c6 =
   \x0 ->
-    hs_bindgen_5888c48ab8bc55c6_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_5888c48ab8bc55c6_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @param_uppercase@
 
@@ -103,7 +103,7 @@ param_uppercase =
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_undersore_capital@
 foreign import ccall safe "hs_bindgen_330a5861a2d663d1" hs_bindgen_330a5861a2d663d1_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_undersore_capital@
@@ -112,7 +112,7 @@ hs_bindgen_330a5861a2d663d1 ::
   -> IO ()
 hs_bindgen_330a5861a2d663d1 =
   \x0 ->
-    hs_bindgen_330a5861a2d663d1_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_330a5861a2d663d1_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @param_undersore_capital@
 
@@ -131,7 +131,7 @@ param_undersore_capital =
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_haskell_reserved_name@
 foreign import ccall safe "hs_bindgen_8db88cfd2f21fdb1" hs_bindgen_8db88cfd2f21fdb1_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesmangle_fun_param_na_Example_Safe_param_haskell_reserved_name@
@@ -140,7 +140,7 @@ hs_bindgen_8db88cfd2f21fdb1 ::
   -> IO ()
 hs_bindgen_8db88cfd2f21fdb1 =
   \x0 ->
-    hs_bindgen_8db88cfd2f21fdb1_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_8db88cfd2f21fdb1_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @param_haskell_reserved_name@
 

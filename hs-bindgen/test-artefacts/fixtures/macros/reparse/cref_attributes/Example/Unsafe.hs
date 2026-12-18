@@ -13,7 +13,7 @@ module Example.Unsafe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <macros/reparse/cref_attributes.h>"
@@ -48,7 +48,7 @@ hs_bindgen_bc0a3a9b7f66fcad ::
   -> IO ()
 hs_bindgen_bc0a3a9b7f66fcad =
   \x0 ->
-    hs_bindgen_bc0a3a9b7f66fcad_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_bc0a3a9b7f66fcad_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @foo@
 
@@ -72,7 +72,7 @@ hs_bindgen_3e07344f1445a945 ::
   -> IO ()
 hs_bindgen_3e07344f1445a945 =
   \x0 ->
-    hs_bindgen_3e07344f1445a945_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_3e07344f1445a945_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @bar@
 
@@ -96,7 +96,7 @@ hs_bindgen_d67e55f386a01958 ::
   -> IO ()
 hs_bindgen_d67e55f386a01958 =
   \x0 ->
-    hs_bindgen_d67e55f386a01958_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_d67e55f386a01958_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @quux@
 

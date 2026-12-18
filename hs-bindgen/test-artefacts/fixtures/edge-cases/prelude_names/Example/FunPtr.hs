@@ -44,7 +44,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_edgecasesprelude_names_Example_get_fmap@
 foreign import ccall unsafe "hs_bindgen_8ec725a8c9df6bc9" hs_bindgen_8ec725a8c9df6bc9_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_edgecasesprelude_names_Example_get_fmap@
 hs_bindgen_8ec725a8c9df6bc9 :: IO (BG.FunPtr (BG.CInt -> IO BG.CInt))
@@ -64,7 +64,7 @@ fmap' =
 
 -- __unique:__ @test_edgecasesprelude_names_Example_get_reverse@
 foreign import ccall unsafe "hs_bindgen_a7d70ec0c8acc7e7" hs_bindgen_a7d70ec0c8acc7e7_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_edgecasesprelude_names_Example_get_reverse@
 hs_bindgen_a7d70ec0c8acc7e7 :: IO (BG.FunPtr (BG.CInt -> IO BG.CInt))
@@ -84,10 +84,10 @@ reverse =
 
 -- __unique:__ @test_edgecasesprelude_names_Example_get_identity@
 foreign import ccall unsafe "hs_bindgen_535374ba193530ae" hs_bindgen_535374ba193530ae_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_edgecasesprelude_names_Example_get_identity@
-hs_bindgen_535374ba193530ae :: IO (BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr BG.Void)))
+hs_bindgen_535374ba193530ae :: IO (BG.FunPtr (BG.Ptr () -> IO (BG.Ptr ())))
 hs_bindgen_535374ba193530ae =
   fmap BG.fromFFIType hs_bindgen_535374ba193530ae_base
 
@@ -98,6 +98,6 @@ hs_bindgen_535374ba193530ae =
 
     __exported by:__ @edge-cases\/prelude_names.h@
 -}
-identity :: BG.FunPtr (BG.Ptr BG.Void -> IO (BG.Ptr BG.Void))
+identity :: BG.FunPtr (BG.Ptr () -> IO (BG.Ptr ()))
 identity =
   BG.unsafePerformIO hs_bindgen_535374ba193530ae

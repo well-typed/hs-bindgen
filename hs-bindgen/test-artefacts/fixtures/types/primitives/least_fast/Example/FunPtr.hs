@@ -130,7 +130,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_least8_t_fun@
 foreign import ccall unsafe "hs_bindgen_0391876bad2745ce" hs_bindgen_0391876bad2745ce_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_least8_t_fun@
 hs_bindgen_0391876bad2745ce :: IO (BG.FunPtr (IO Int_least8_t))
@@ -150,7 +150,7 @@ int_least8_t_fun =
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_least16_t_fun@
 foreign import ccall unsafe "hs_bindgen_0af5d61729271291" hs_bindgen_0af5d61729271291_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_least16_t_fun@
 hs_bindgen_0af5d61729271291 :: IO (BG.FunPtr (IO Int_least16_t))
@@ -170,7 +170,7 @@ int_least16_t_fun =
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_least32_t_fun@
 foreign import ccall unsafe "hs_bindgen_335ec637d8d81f56" hs_bindgen_335ec637d8d81f56_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_least32_t_fun@
 hs_bindgen_335ec637d8d81f56 :: IO (BG.FunPtr (IO Int_least32_t))
@@ -190,7 +190,7 @@ int_least32_t_fun =
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_least64_t_fun@
 foreign import ccall unsafe "hs_bindgen_eedbb79d8eb0ca67" hs_bindgen_eedbb79d8eb0ca67_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_least64_t_fun@
 hs_bindgen_eedbb79d8eb0ca67 :: IO (BG.FunPtr (IO Int_least64_t))
@@ -210,7 +210,7 @@ int_least64_t_fun =
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_least8_t_fun@
 foreign import ccall unsafe "hs_bindgen_cae759b263e9dcdd" hs_bindgen_cae759b263e9dcdd_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_least8_t_fun@
 hs_bindgen_cae759b263e9dcdd :: IO (BG.FunPtr (IO Uint_least8_t))
@@ -230,7 +230,7 @@ uint_least8_t_fun =
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_least16_t_fun@
 foreign import ccall unsafe "hs_bindgen_66a8cb9486f831fe" hs_bindgen_66a8cb9486f831fe_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_least16_t_fun@
 hs_bindgen_66a8cb9486f831fe :: IO (BG.FunPtr (IO Uint_least16_t))
@@ -250,7 +250,7 @@ uint_least16_t_fun =
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_least32_t_fun@
 foreign import ccall unsafe "hs_bindgen_bfc0feef86d3e7d0" hs_bindgen_bfc0feef86d3e7d0_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_least32_t_fun@
 hs_bindgen_bfc0feef86d3e7d0 :: IO (BG.FunPtr (IO Uint_least32_t))
@@ -270,7 +270,7 @@ uint_least32_t_fun =
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_least64_t_fun@
 foreign import ccall unsafe "hs_bindgen_1886bff0b6836087" hs_bindgen_1886bff0b6836087_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_least64_t_fun@
 hs_bindgen_1886bff0b6836087 :: IO (BG.FunPtr (IO Uint_least64_t))
@@ -290,7 +290,7 @@ uint_least64_t_fun =
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_fast8_t_fun@
 foreign import ccall unsafe "hs_bindgen_08f27d79a8ef226d" hs_bindgen_08f27d79a8ef226d_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_fast8_t_fun@
 hs_bindgen_08f27d79a8ef226d :: IO (BG.FunPtr (IO Int_fast8_t))
@@ -310,7 +310,7 @@ int_fast8_t_fun =
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_fast16_t_fun@
 foreign import ccall unsafe "hs_bindgen_1bff6fbb3c56abd5" hs_bindgen_1bff6fbb3c56abd5_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_fast16_t_fun@
 hs_bindgen_1bff6fbb3c56abd5 :: IO (BG.FunPtr (IO Int_fast16_t))
@@ -330,7 +330,7 @@ int_fast16_t_fun =
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_fast32_t_fun@
 foreign import ccall unsafe "hs_bindgen_8a1d629866650da2" hs_bindgen_8a1d629866650da2_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_fast32_t_fun@
 hs_bindgen_8a1d629866650da2 :: IO (BG.FunPtr (IO Int_fast32_t))
@@ -350,7 +350,7 @@ int_fast32_t_fun =
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_fast64_t_fun@
 foreign import ccall unsafe "hs_bindgen_c112b0dedac2cffa" hs_bindgen_c112b0dedac2cffa_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_int_fast64_t_fun@
 hs_bindgen_c112b0dedac2cffa :: IO (BG.FunPtr (IO Int_fast64_t))
@@ -370,7 +370,7 @@ int_fast64_t_fun =
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_fast8_t_fun@
 foreign import ccall unsafe "hs_bindgen_c20e96bd69bdb439" hs_bindgen_c20e96bd69bdb439_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_fast8_t_fun@
 hs_bindgen_c20e96bd69bdb439 :: IO (BG.FunPtr (IO Uint_fast8_t))
@@ -390,7 +390,7 @@ uint_fast8_t_fun =
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_fast16_t_fun@
 foreign import ccall unsafe "hs_bindgen_c4f607ba753f0616" hs_bindgen_c4f607ba753f0616_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_fast16_t_fun@
 hs_bindgen_c4f607ba753f0616 :: IO (BG.FunPtr (IO Uint_fast16_t))
@@ -410,7 +410,7 @@ uint_fast16_t_fun =
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_fast32_t_fun@
 foreign import ccall unsafe "hs_bindgen_c22f26851616c098" hs_bindgen_c22f26851616c098_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_fast32_t_fun@
 hs_bindgen_c22f26851616c098 :: IO (BG.FunPtr (IO Uint_fast32_t))
@@ -430,7 +430,7 @@ uint_fast32_t_fun =
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_fast64_t_fun@
 foreign import ccall unsafe "hs_bindgen_3ee59d750d0d2d2a" hs_bindgen_3ee59d750d0d2d2a_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesleast_fast_Example_get_uint_fast64_t_fun@
 hs_bindgen_3ee59d750d0d2d2a :: IO (BG.FunPtr (IO Uint_fast64_t))

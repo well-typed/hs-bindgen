@@ -899,7 +899,7 @@ hs_bindgen_f15610128336b06a ::
 hs_bindgen_f15610128336b06a =
   \x0 ->
     \x1 ->
-      hs_bindgen_f15610128336b06a_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_f15610128336b06a_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| Function declarations
 
@@ -931,7 +931,7 @@ hs_bindgen_087f45ca0a284a03 ::
 hs_bindgen_087f45ca0a284a03 =
   \x0 ->
     \x1 ->
-      hs_bindgen_087f45ca0a284a03_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_087f45ca0a284a03_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_char2@
 
@@ -961,7 +961,7 @@ hs_bindgen_f6cb5c5a728c2404 ::
 hs_bindgen_f6cb5c5a728c2404 =
   \x0 ->
     \x1 ->
-      hs_bindgen_f6cb5c5a728c2404_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_f6cb5c5a728c2404_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_char3@
 
@@ -991,7 +991,7 @@ hs_bindgen_d485767e0caa1f7c ::
 hs_bindgen_d485767e0caa1f7c =
   \x0 ->
     \x1 ->
-      hs_bindgen_d485767e0caa1f7c_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_d485767e0caa1f7c_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_short1@
 
@@ -1021,7 +1021,7 @@ hs_bindgen_833c96c437533e02 ::
 hs_bindgen_833c96c437533e02 =
   \x0 ->
     \x1 ->
-      hs_bindgen_833c96c437533e02_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_833c96c437533e02_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_short2@
 
@@ -1051,7 +1051,7 @@ hs_bindgen_0e1eedc3fcbcea7a ::
 hs_bindgen_0e1eedc3fcbcea7a =
   \x0 ->
     \x1 ->
-      hs_bindgen_0e1eedc3fcbcea7a_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_0e1eedc3fcbcea7a_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_short3@
 
@@ -1081,7 +1081,7 @@ hs_bindgen_906f0ac7dfd36ab8 ::
 hs_bindgen_906f0ac7dfd36ab8 =
   \x0 ->
     \x1 ->
-      hs_bindgen_906f0ac7dfd36ab8_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_906f0ac7dfd36ab8_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_int1@
 
@@ -1111,7 +1111,7 @@ hs_bindgen_0edbc9b995b2a589 ::
 hs_bindgen_0edbc9b995b2a589 =
   \x0 ->
     \x1 ->
-      hs_bindgen_0edbc9b995b2a589_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_0edbc9b995b2a589_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_int2@
 
@@ -1141,7 +1141,7 @@ hs_bindgen_a5c223f58a255115 ::
 hs_bindgen_a5c223f58a255115 =
   \x0 ->
     \x1 ->
-      hs_bindgen_a5c223f58a255115_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_a5c223f58a255115_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_int3@
 
@@ -1171,7 +1171,7 @@ hs_bindgen_41d1229384b9a529 ::
 hs_bindgen_41d1229384b9a529 =
   \x0 ->
     \x1 ->
-      hs_bindgen_41d1229384b9a529_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_41d1229384b9a529_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_long1@
 
@@ -1201,7 +1201,7 @@ hs_bindgen_a9a4b09fd3bd83db ::
 hs_bindgen_a9a4b09fd3bd83db =
   \x0 ->
     \x1 ->
-      hs_bindgen_a9a4b09fd3bd83db_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_a9a4b09fd3bd83db_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_long2@
 
@@ -1231,7 +1231,7 @@ hs_bindgen_31dc2e680b3f3eff ::
 hs_bindgen_31dc2e680b3f3eff =
   \x0 ->
     \x1 ->
-      hs_bindgen_31dc2e680b3f3eff_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_31dc2e680b3f3eff_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_long3@
 
@@ -1261,7 +1261,7 @@ hs_bindgen_3d400757b5cbf4b7 ::
 hs_bindgen_3d400757b5cbf4b7 =
   \x0 ->
     \x1 ->
-      hs_bindgen_3d400757b5cbf4b7_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_3d400757b5cbf4b7_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_float@
 
@@ -1291,7 +1291,7 @@ hs_bindgen_70df07e39900487e ::
 hs_bindgen_70df07e39900487e =
   \x0 ->
     \x1 ->
-      hs_bindgen_70df07e39900487e_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_70df07e39900487e_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_double@
 
@@ -1321,7 +1321,7 @@ hs_bindgen_0b7c534fe683f843 ::
 hs_bindgen_0b7c534fe683f843 =
   \x0 ->
     \x1 ->
-      hs_bindgen_0b7c534fe683f843_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_0b7c534fe683f843_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_bool1@
 
@@ -1340,7 +1340,7 @@ args_bool1 = hs_bindgen_0b7c534fe683f843
 -- __unique:__ @test_macrosreparse_Example_Safe_args_struct@
 foreign import ccall safe "hs_bindgen_b20e084f7b7941b5" hs_bindgen_b20e084f7b7941b5_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_args_struct@
@@ -1351,7 +1351,7 @@ hs_bindgen_b20e084f7b7941b5 ::
 hs_bindgen_b20e084f7b7941b5 =
   \x0 ->
     \x1 ->
-      hs_bindgen_b20e084f7b7941b5_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_b20e084f7b7941b5_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_struct@
 
@@ -1374,7 +1374,7 @@ args_struct =
 -- __unique:__ @test_macrosreparse_Example_Safe_args_union@
 foreign import ccall safe "hs_bindgen_23aff33f33b6bdd1" hs_bindgen_23aff33f33b6bdd1_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_args_union@
@@ -1385,7 +1385,7 @@ hs_bindgen_23aff33f33b6bdd1 ::
 hs_bindgen_23aff33f33b6bdd1 =
   \x0 ->
     \x1 ->
-      hs_bindgen_23aff33f33b6bdd1_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_23aff33f33b6bdd1_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_union@
 
@@ -1419,7 +1419,7 @@ hs_bindgen_fdd58ae14ce15ed5 ::
 hs_bindgen_fdd58ae14ce15ed5 =
   \x0 ->
     \x1 ->
-      hs_bindgen_fdd58ae14ce15ed5_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_fdd58ae14ce15ed5_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_enum@
 
@@ -1438,7 +1438,7 @@ args_enum = hs_bindgen_fdd58ae14ce15ed5
 -- __unique:__ @test_macrosreparse_Example_Safe_args_pointer1@
 foreign import ccall safe "hs_bindgen_42ce2ec4fd2eda72" hs_bindgen_42ce2ec4fd2eda72_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_args_pointer1@
@@ -1449,7 +1449,7 @@ hs_bindgen_42ce2ec4fd2eda72 ::
 hs_bindgen_42ce2ec4fd2eda72 =
   \x0 ->
     \x1 ->
-      hs_bindgen_42ce2ec4fd2eda72_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_42ce2ec4fd2eda72_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_pointer1@
 
@@ -1468,7 +1468,7 @@ args_pointer1 = hs_bindgen_42ce2ec4fd2eda72
 -- __unique:__ @test_macrosreparse_Example_Safe_args_pointer2@
 foreign import ccall safe "hs_bindgen_01b2f6502d340abe" hs_bindgen_01b2f6502d340abe_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_args_pointer2@
@@ -1479,7 +1479,7 @@ hs_bindgen_01b2f6502d340abe ::
 hs_bindgen_01b2f6502d340abe =
   \x0 ->
     \x1 ->
-      hs_bindgen_01b2f6502d340abe_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_01b2f6502d340abe_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_pointer2@
 
@@ -1498,18 +1498,18 @@ args_pointer2 = hs_bindgen_01b2f6502d340abe
 -- __unique:__ @test_macrosreparse_Example_Safe_args_pointer3@
 foreign import ccall safe "hs_bindgen_3e64133f9aaebbf1" hs_bindgen_3e64133f9aaebbf1_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_args_pointer3@
 hs_bindgen_3e64133f9aaebbf1 ::
      A
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 hs_bindgen_3e64133f9aaebbf1 =
   \x0 ->
     \x1 ->
-      hs_bindgen_3e64133f9aaebbf1_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_3e64133f9aaebbf1_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_pointer3@
 
@@ -1520,7 +1520,7 @@ hs_bindgen_3e64133f9aaebbf1 =
 args_pointer3 ::
      A
      -- ^ __C declaration:__ @arg1@
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
      -- ^ __C declaration:__ @arg3@
   -> IO ()
 args_pointer3 = hs_bindgen_3e64133f9aaebbf1
@@ -1921,7 +1921,7 @@ ret_bool1 = hs_bindgen_2e99f19b59650996
 -- __unique:__ @test_macrosreparse_Example_Safe_ret_struct@
 foreign import ccall safe "hs_bindgen_6c999121eed8178f" hs_bindgen_6c999121eed8178f_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_ret_struct@
@@ -1932,7 +1932,7 @@ hs_bindgen_6c999121eed8178f ::
 hs_bindgen_6c999121eed8178f =
   \x0 ->
     \x1 ->
-      hs_bindgen_6c999121eed8178f_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_6c999121eed8178f_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @ret_struct@
 
@@ -1952,7 +1952,7 @@ ret_struct =
 -- __unique:__ @test_macrosreparse_Example_Safe_ret_union@
 foreign import ccall safe "hs_bindgen_481ee5d2d9bd34db" hs_bindgen_481ee5d2d9bd34db_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_ret_union@
@@ -1963,7 +1963,7 @@ hs_bindgen_481ee5d2d9bd34db ::
 hs_bindgen_481ee5d2d9bd34db =
   \x0 ->
     \x1 ->
-      hs_bindgen_481ee5d2d9bd34db_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_481ee5d2d9bd34db_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @ret_union@
 
@@ -2008,7 +2008,7 @@ ret_enum = hs_bindgen_8bb240ba453b700d
 -- __unique:__ @test_macrosreparse_Example_Safe_ret_pointer1@
 foreign import ccall safe "hs_bindgen_c346ed2cd20b9af1" hs_bindgen_c346ed2cd20b9af1_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_ret_pointer1@
 hs_bindgen_c346ed2cd20b9af1 ::
@@ -2033,7 +2033,7 @@ ret_pointer1 = hs_bindgen_c346ed2cd20b9af1
 -- __unique:__ @test_macrosreparse_Example_Safe_ret_pointer2@
 foreign import ccall safe "hs_bindgen_a21f618658151728" hs_bindgen_a21f618658151728_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_ret_pointer2@
 hs_bindgen_a21f618658151728 ::
@@ -2058,12 +2058,12 @@ ret_pointer2 = hs_bindgen_a21f618658151728
 -- __unique:__ @test_macrosreparse_Example_Safe_ret_pointer3@
 foreign import ccall safe "hs_bindgen_2d8c6e2d2f395342" hs_bindgen_2d8c6e2d2f395342_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_ret_pointer3@
 hs_bindgen_2d8c6e2d2f395342 ::
      A
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 hs_bindgen_2d8c6e2d2f395342 =
   \x0 ->
     fmap BG.fromFFIType (hs_bindgen_2d8c6e2d2f395342_base (BG.toFFIType x0))
@@ -2077,7 +2077,7 @@ hs_bindgen_2d8c6e2d2f395342 =
 ret_pointer3 ::
      A
      -- ^ __C declaration:__ @arg1@
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 ret_pointer3 = hs_bindgen_2d8c6e2d2f395342
 
 -- __unique:__ @test_macrosreparse_Example_Safe_body1@
@@ -2126,7 +2126,7 @@ body2 = hs_bindgen_be50427e6a63df54
 -- __unique:__ @test_macrosreparse_Example_Safe_args_complex_float@
 foreign import ccall safe "hs_bindgen_627a52a5c7617083" hs_bindgen_627a52a5c7617083_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_args_complex_float@
@@ -2137,7 +2137,7 @@ hs_bindgen_627a52a5c7617083 ::
 hs_bindgen_627a52a5c7617083 =
   \x0 ->
     \x1 ->
-      hs_bindgen_627a52a5c7617083_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_627a52a5c7617083_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_complex_float@
 
@@ -2160,7 +2160,7 @@ args_complex_float =
 -- __unique:__ @test_macrosreparse_Example_Safe_args_complex_double@
 foreign import ccall safe "hs_bindgen_392babebc1d83503" hs_bindgen_392babebc1d83503_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_args_complex_double@
@@ -2171,7 +2171,7 @@ hs_bindgen_392babebc1d83503 ::
 hs_bindgen_392babebc1d83503 =
   \x0 ->
     \x1 ->
-      hs_bindgen_392babebc1d83503_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_392babebc1d83503_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @args_complex_double@
 
@@ -2194,7 +2194,7 @@ args_complex_double =
 -- __unique:__ @test_macrosreparse_Example_Safe_ret_complex_float@
 foreign import ccall safe "hs_bindgen_8958183ede73dea8" hs_bindgen_8958183ede73dea8_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_ret_complex_float@
@@ -2205,7 +2205,7 @@ hs_bindgen_8958183ede73dea8 ::
 hs_bindgen_8958183ede73dea8 =
   \x0 ->
     \x1 ->
-      hs_bindgen_8958183ede73dea8_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_8958183ede73dea8_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @ret_complex_float@
 
@@ -2225,7 +2225,7 @@ ret_complex_float =
 -- __unique:__ @test_macrosreparse_Example_Safe_ret_complex_double@
 foreign import ccall safe "hs_bindgen_a95fabfd391a99aa" hs_bindgen_a95fabfd391a99aa_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_ret_complex_double@
@@ -2236,7 +2236,7 @@ hs_bindgen_a95fabfd391a99aa ::
 hs_bindgen_a95fabfd391a99aa =
   \x0 ->
     \x1 ->
-      hs_bindgen_a95fabfd391a99aa_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_a95fabfd391a99aa_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @ret_complex_double@
 
@@ -2267,7 +2267,7 @@ hs_bindgen_ad9f8630dd04a203 ::
 hs_bindgen_ad9f8630dd04a203 =
   \x0 ->
     \x1 ->
-      hs_bindgen_ad9f8630dd04a203_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_ad9f8630dd04a203_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @bespoke_args1@
 
@@ -2297,7 +2297,7 @@ hs_bindgen_4b34178a505131e2 ::
 hs_bindgen_4b34178a505131e2 =
   \x0 ->
     \x1 ->
-      hs_bindgen_4b34178a505131e2_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_4b34178a505131e2_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @bespoke_args2@
 
@@ -2365,7 +2365,7 @@ bespoke_ret2 = hs_bindgen_7c9a1792426b84a1
 
 -- __unique:__ @test_macrosreparse_Example_Safe_arr_args1@
 foreign import ccall safe "hs_bindgen_e20689fe39004225" hs_bindgen_e20689fe39004225_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_arr_args1@
@@ -2374,7 +2374,7 @@ hs_bindgen_e20689fe39004225 ::
   -> IO ()
 hs_bindgen_e20689fe39004225 =
   \x0 ->
-    hs_bindgen_e20689fe39004225_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_e20689fe39004225_base (BG.toFFIType x0))
 
 {-| Arrays
 
@@ -2392,7 +2392,7 @@ arr_args1 = hs_bindgen_e20689fe39004225
 
 -- __unique:__ @test_macrosreparse_Example_Safe_arr_args2@
 foreign import ccall safe "hs_bindgen_084796e4bfd3f4cd" hs_bindgen_084796e4bfd3f4cd_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_arr_args2@
@@ -2401,7 +2401,7 @@ hs_bindgen_084796e4bfd3f4cd ::
   -> IO ()
 hs_bindgen_084796e4bfd3f4cd =
   \x0 ->
-    hs_bindgen_084796e4bfd3f4cd_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_084796e4bfd3f4cd_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @arr_args2@
 
@@ -2417,7 +2417,7 @@ arr_args2 = hs_bindgen_084796e4bfd3f4cd
 
 -- __unique:__ @test_macrosreparse_Example_Safe_arr_args3@
 foreign import ccall safe "hs_bindgen_a3d1560aaa4352df" hs_bindgen_a3d1560aaa4352df_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_arr_args3@
@@ -2426,7 +2426,7 @@ hs_bindgen_a3d1560aaa4352df ::
   -> IO ()
 hs_bindgen_a3d1560aaa4352df =
   \x0 ->
-    hs_bindgen_a3d1560aaa4352df_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_a3d1560aaa4352df_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @arr_args3@
 
@@ -2442,7 +2442,7 @@ arr_args3 = hs_bindgen_a3d1560aaa4352df
 
 -- __unique:__ @test_macrosreparse_Example_Safe_arr_args4@
 foreign import ccall safe "hs_bindgen_88659ccccc6c1f5f" hs_bindgen_88659ccccc6c1f5f_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_arr_args4@
@@ -2451,7 +2451,7 @@ hs_bindgen_88659ccccc6c1f5f ::
   -> IO ()
 hs_bindgen_88659ccccc6c1f5f =
   \x0 ->
-    hs_bindgen_88659ccccc6c1f5f_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_88659ccccc6c1f5f_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @arr_args4@
 
@@ -2468,7 +2468,7 @@ arr_args4 = hs_bindgen_88659ccccc6c1f5f
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_args1@
 foreign import ccall safe "hs_bindgen_3448d03cfd41161a" hs_bindgen_3448d03cfd41161a_base ::
      BG.CInt
-  -> BG.FunPtr BG.Void
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_args1@
@@ -2479,7 +2479,7 @@ hs_bindgen_3448d03cfd41161a ::
 hs_bindgen_3448d03cfd41161a =
   \x0 ->
     \x1 ->
-      hs_bindgen_3448d03cfd41161a_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_3448d03cfd41161a_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| Function pointers
 
@@ -2500,7 +2500,7 @@ funptr_args1 = hs_bindgen_3448d03cfd41161a
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_args2@
 foreign import ccall safe "hs_bindgen_92d7386f0a327d25" hs_bindgen_92d7386f0a327d25_base ::
      BG.CInt
-  -> BG.FunPtr BG.Void
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_args2@
@@ -2511,7 +2511,7 @@ hs_bindgen_92d7386f0a327d25 ::
 hs_bindgen_92d7386f0a327d25 =
   \x0 ->
     \x1 ->
-      hs_bindgen_92d7386f0a327d25_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_92d7386f0a327d25_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @funptr_args2@
 
@@ -2530,7 +2530,7 @@ funptr_args2 = hs_bindgen_92d7386f0a327d25
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_args3@
 foreign import ccall safe "hs_bindgen_2881f594f98043e6" hs_bindgen_2881f594f98043e6_base ::
      BG.CInt
-  -> BG.FunPtr BG.Void
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_args3@
@@ -2541,7 +2541,7 @@ hs_bindgen_2881f594f98043e6 ::
 hs_bindgen_2881f594f98043e6 =
   \x0 ->
     \x1 ->
-      hs_bindgen_2881f594f98043e6_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_2881f594f98043e6_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @funptr_args3@
 
@@ -2560,7 +2560,7 @@ funptr_args3 = hs_bindgen_2881f594f98043e6
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_args4@
 foreign import ccall safe "hs_bindgen_1e85a05df4251f62" hs_bindgen_1e85a05df4251f62_base ::
      BG.CInt
-  -> BG.FunPtr BG.Void
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_args4@
@@ -2571,7 +2571,7 @@ hs_bindgen_1e85a05df4251f62 ::
 hs_bindgen_1e85a05df4251f62 =
   \x0 ->
     \x1 ->
-      hs_bindgen_1e85a05df4251f62_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_1e85a05df4251f62_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @funptr_args4@
 
@@ -2590,7 +2590,7 @@ funptr_args4 = hs_bindgen_1e85a05df4251f62
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_args5@
 foreign import ccall safe "hs_bindgen_ccf4db7511f0d6d6" hs_bindgen_ccf4db7511f0d6d6_base ::
      BG.CInt
-  -> BG.FunPtr BG.Void
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_args5@
@@ -2601,7 +2601,7 @@ hs_bindgen_ccf4db7511f0d6d6 ::
 hs_bindgen_ccf4db7511f0d6d6 =
   \x0 ->
     \x1 ->
-      hs_bindgen_ccf4db7511f0d6d6_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_ccf4db7511f0d6d6_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @funptr_args5@
 
@@ -2628,7 +2628,7 @@ hs_bindgen_4c756db60673d221 ::
   -> IO ()
 hs_bindgen_4c756db60673d221 =
   \x0 ->
-    hs_bindgen_4c756db60673d221_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_4c756db60673d221_base (BG.toFFIType x0))
 
 {-| Comments in awkward places
 
@@ -2660,7 +2660,7 @@ hs_bindgen_278568d7a2a3a4b6 ::
 hs_bindgen_278568d7a2a3a4b6 =
   \x0 ->
     \x1 ->
-      hs_bindgen_278568d7a2a3a4b6_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_278568d7a2a3a4b6_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| @const@ qualifier
 
@@ -2694,7 +2694,7 @@ hs_bindgen_87ee56525e5ea20c ::
 hs_bindgen_87ee56525e5ea20c =
   \x0 ->
     \x1 ->
-      hs_bindgen_87ee56525e5ea20c_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_87ee56525e5ea20c_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_prim_before2@
 
@@ -2724,7 +2724,7 @@ hs_bindgen_c0b99594235bd99e ::
 hs_bindgen_c0b99594235bd99e =
   \x0 ->
     \x1 ->
-      hs_bindgen_c0b99594235bd99e_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_c0b99594235bd99e_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_prim_before3@
 
@@ -2754,7 +2754,7 @@ hs_bindgen_d718b682f157fc18 ::
 hs_bindgen_d718b682f157fc18 =
   \x0 ->
     \x1 ->
-      hs_bindgen_d718b682f157fc18_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_d718b682f157fc18_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_prim_after1@
 
@@ -2784,7 +2784,7 @@ hs_bindgen_f2c5b3d5eca68433 ::
 hs_bindgen_f2c5b3d5eca68433 =
   \x0 ->
     \x1 ->
-      hs_bindgen_f2c5b3d5eca68433_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_f2c5b3d5eca68433_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_prim_after2@
 
@@ -2814,7 +2814,7 @@ hs_bindgen_ae2d994e06667b23 ::
 hs_bindgen_ae2d994e06667b23 =
   \x0 ->
     \x1 ->
-      hs_bindgen_ae2d994e06667b23_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_ae2d994e06667b23_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_prim_after3@
 
@@ -2844,7 +2844,7 @@ hs_bindgen_6940b58e7f4397a7 ::
 hs_bindgen_6940b58e7f4397a7 =
   \x0 ->
     \x1 ->
-      hs_bindgen_6940b58e7f4397a7_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_6940b58e7f4397a7_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_before1@
 
@@ -2875,7 +2875,7 @@ hs_bindgen_00b6fe2282e779b1 ::
 hs_bindgen_00b6fe2282e779b1 =
   \x0 ->
     \x1 ->
-      hs_bindgen_00b6fe2282e779b1_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_00b6fe2282e779b1_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_before2@
 
@@ -2906,7 +2906,7 @@ hs_bindgen_6517cc8d39aead93 ::
 hs_bindgen_6517cc8d39aead93 =
   \x0 ->
     \x1 ->
-      hs_bindgen_6517cc8d39aead93_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_6517cc8d39aead93_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_before3@
 
@@ -2926,7 +2926,7 @@ const_withoutSign_before3 =
 -- __unique:__ @test_macrosreparse_Example_Safe_const_withoutSign_before4@
 foreign import ccall safe "hs_bindgen_68c7661e95060488" hs_bindgen_68c7661e95060488_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_withoutSign_before4@
@@ -2937,7 +2937,7 @@ hs_bindgen_68c7661e95060488 ::
 hs_bindgen_68c7661e95060488 =
   \x0 ->
     \x1 ->
-      hs_bindgen_68c7661e95060488_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_68c7661e95060488_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_before4@
 
@@ -2960,7 +2960,7 @@ const_withoutSign_before4 =
 -- __unique:__ @test_macrosreparse_Example_Safe_const_withoutSign_before5@
 foreign import ccall safe "hs_bindgen_42b3b0bf73a7a51a" hs_bindgen_42b3b0bf73a7a51a_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_withoutSign_before5@
@@ -2971,7 +2971,7 @@ hs_bindgen_42b3b0bf73a7a51a ::
 hs_bindgen_42b3b0bf73a7a51a =
   \x0 ->
     \x1 ->
-      hs_bindgen_42b3b0bf73a7a51a_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_42b3b0bf73a7a51a_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_before5@
 
@@ -3005,7 +3005,7 @@ hs_bindgen_c4aabe9834aac12f ::
 hs_bindgen_c4aabe9834aac12f =
   \x0 ->
     \x1 ->
-      hs_bindgen_c4aabe9834aac12f_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_c4aabe9834aac12f_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_before6@
 
@@ -3036,7 +3036,7 @@ hs_bindgen_486090a7fb4e34d4 ::
 hs_bindgen_486090a7fb4e34d4 =
   \x0 ->
     \x1 ->
-      hs_bindgen_486090a7fb4e34d4_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_486090a7fb4e34d4_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_before7@
 
@@ -3067,7 +3067,7 @@ hs_bindgen_23fa742b614176dd ::
 hs_bindgen_23fa742b614176dd =
   \x0 ->
     \x1 ->
-      hs_bindgen_23fa742b614176dd_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_23fa742b614176dd_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_before8@
 
@@ -3098,7 +3098,7 @@ hs_bindgen_0aacd8a5d48f296d ::
 hs_bindgen_0aacd8a5d48f296d =
   \x0 ->
     \x1 ->
-      hs_bindgen_0aacd8a5d48f296d_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_0aacd8a5d48f296d_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_after1@
 
@@ -3129,7 +3129,7 @@ hs_bindgen_16ec2102221485b7 ::
 hs_bindgen_16ec2102221485b7 =
   \x0 ->
     \x1 ->
-      hs_bindgen_16ec2102221485b7_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_16ec2102221485b7_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_after2@
 
@@ -3160,7 +3160,7 @@ hs_bindgen_9aa934d44ec3790c ::
 hs_bindgen_9aa934d44ec3790c =
   \x0 ->
     \x1 ->
-      hs_bindgen_9aa934d44ec3790c_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_9aa934d44ec3790c_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_after3@
 
@@ -3180,7 +3180,7 @@ const_withoutSign_after3 =
 -- __unique:__ @test_macrosreparse_Example_Safe_const_withoutSign_after4@
 foreign import ccall safe "hs_bindgen_043d2869e29bedcf" hs_bindgen_043d2869e29bedcf_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_withoutSign_after4@
@@ -3191,7 +3191,7 @@ hs_bindgen_043d2869e29bedcf ::
 hs_bindgen_043d2869e29bedcf =
   \x0 ->
     \x1 ->
-      hs_bindgen_043d2869e29bedcf_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_043d2869e29bedcf_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_after4@
 
@@ -3214,7 +3214,7 @@ const_withoutSign_after4 =
 -- __unique:__ @test_macrosreparse_Example_Safe_const_withoutSign_after5@
 foreign import ccall safe "hs_bindgen_b5f9bca1de9d69de" hs_bindgen_b5f9bca1de9d69de_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_withoutSign_after5@
@@ -3225,7 +3225,7 @@ hs_bindgen_b5f9bca1de9d69de ::
 hs_bindgen_b5f9bca1de9d69de =
   \x0 ->
     \x1 ->
-      hs_bindgen_b5f9bca1de9d69de_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_b5f9bca1de9d69de_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_after5@
 
@@ -3259,7 +3259,7 @@ hs_bindgen_77d641d518b2504f ::
 hs_bindgen_77d641d518b2504f =
   \x0 ->
     \x1 ->
-      hs_bindgen_77d641d518b2504f_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_77d641d518b2504f_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_after6@
 
@@ -3290,7 +3290,7 @@ hs_bindgen_691b4f2909140b49 ::
 hs_bindgen_691b4f2909140b49 =
   \x0 ->
     \x1 ->
-      hs_bindgen_691b4f2909140b49_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_691b4f2909140b49_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_after7@
 
@@ -3321,7 +3321,7 @@ hs_bindgen_ae74c8dcdc2ec9eb ::
 hs_bindgen_ae74c8dcdc2ec9eb =
   \x0 ->
     \x1 ->
-      hs_bindgen_ae74c8dcdc2ec9eb_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_ae74c8dcdc2ec9eb_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_withoutSign_after8@
 
@@ -3341,7 +3341,7 @@ const_withoutSign_after8 =
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_args1@
 foreign import ccall safe "hs_bindgen_07606c41eadf9146" hs_bindgen_07606c41eadf9146_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_args1@
@@ -3352,7 +3352,7 @@ hs_bindgen_07606c41eadf9146 ::
 hs_bindgen_07606c41eadf9146 =
   \x0 ->
     \x1 ->
-      hs_bindgen_07606c41eadf9146_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_07606c41eadf9146_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_pointers_args1@
 
@@ -3371,7 +3371,7 @@ const_pointers_args1 = hs_bindgen_07606c41eadf9146
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_args2@
 foreign import ccall safe "hs_bindgen_3836769f3a3416ac" hs_bindgen_3836769f3a3416ac_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_args2@
@@ -3382,7 +3382,7 @@ hs_bindgen_3836769f3a3416ac ::
 hs_bindgen_3836769f3a3416ac =
   \x0 ->
     \x1 ->
-      hs_bindgen_3836769f3a3416ac_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_3836769f3a3416ac_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_pointers_args2@
 
@@ -3401,7 +3401,7 @@ const_pointers_args2 = hs_bindgen_3836769f3a3416ac
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_args3@
 foreign import ccall safe "hs_bindgen_12f19ea593aefd3f" hs_bindgen_12f19ea593aefd3f_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_args3@
@@ -3412,7 +3412,7 @@ hs_bindgen_12f19ea593aefd3f ::
 hs_bindgen_12f19ea593aefd3f =
   \x0 ->
     \x1 ->
-      hs_bindgen_12f19ea593aefd3f_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_12f19ea593aefd3f_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_pointers_args3@
 
@@ -3431,7 +3431,7 @@ const_pointers_args3 = hs_bindgen_12f19ea593aefd3f
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_args4@
 foreign import ccall safe "hs_bindgen_5a50e98897696d57" hs_bindgen_5a50e98897696d57_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_args4@
@@ -3442,7 +3442,7 @@ hs_bindgen_5a50e98897696d57 ::
 hs_bindgen_5a50e98897696d57 =
   \x0 ->
     \x1 ->
-      hs_bindgen_5a50e98897696d57_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_5a50e98897696d57_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_pointers_args4@
 
@@ -3461,7 +3461,7 @@ const_pointers_args4 = hs_bindgen_5a50e98897696d57
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_args5@
 foreign import ccall safe "hs_bindgen_666701f7cb61bd15" hs_bindgen_666701f7cb61bd15_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_args5@
@@ -3472,7 +3472,7 @@ hs_bindgen_666701f7cb61bd15 ::
 hs_bindgen_666701f7cb61bd15 =
   \x0 ->
     \x1 ->
-      hs_bindgen_666701f7cb61bd15_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_666701f7cb61bd15_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @const_pointers_args5@
 
@@ -3491,7 +3491,7 @@ const_pointers_args5 = hs_bindgen_666701f7cb61bd15
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_ret1@
 foreign import ccall safe "hs_bindgen_b94fbc3dfd285563" hs_bindgen_b94fbc3dfd285563_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_ret1@
 hs_bindgen_b94fbc3dfd285563 ::
@@ -3516,7 +3516,7 @@ const_pointers_ret1 = hs_bindgen_b94fbc3dfd285563
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_ret2@
 foreign import ccall safe "hs_bindgen_33e2960e26b79450" hs_bindgen_33e2960e26b79450_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_ret2@
 hs_bindgen_33e2960e26b79450 ::
@@ -3541,7 +3541,7 @@ const_pointers_ret2 = hs_bindgen_33e2960e26b79450
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_ret3@
 foreign import ccall safe "hs_bindgen_50c6e2fe4f3fb777" hs_bindgen_50c6e2fe4f3fb777_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_ret3@
 hs_bindgen_50c6e2fe4f3fb777 ::
@@ -3566,7 +3566,7 @@ const_pointers_ret3 = hs_bindgen_50c6e2fe4f3fb777
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_ret4@
 foreign import ccall safe "hs_bindgen_edc014695d896c8d" hs_bindgen_edc014695d896c8d_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_ret4@
 hs_bindgen_edc014695d896c8d ::
@@ -3591,7 +3591,7 @@ const_pointers_ret4 = hs_bindgen_edc014695d896c8d
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_ret5@
 foreign import ccall safe "hs_bindgen_6d3308cc5847f033" hs_bindgen_6d3308cc5847f033_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_pointers_ret5@
 hs_bindgen_6d3308cc5847f033 ::
@@ -3615,7 +3615,7 @@ const_pointers_ret5 = hs_bindgen_6d3308cc5847f033
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_array_elem1@
 foreign import ccall safe "hs_bindgen_678576320923a4d1" hs_bindgen_678576320923a4d1_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_array_elem1@
@@ -3624,7 +3624,7 @@ hs_bindgen_678576320923a4d1 ::
   -> IO ()
 hs_bindgen_678576320923a4d1 =
   \x0 ->
-    hs_bindgen_678576320923a4d1_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_678576320923a4d1_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @const_array_elem1@
 
@@ -3640,7 +3640,7 @@ const_array_elem1 = hs_bindgen_678576320923a4d1
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_array_elem2@
 foreign import ccall safe "hs_bindgen_b317941dde4eeff2" hs_bindgen_b317941dde4eeff2_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_array_elem2@
@@ -3649,7 +3649,7 @@ hs_bindgen_b317941dde4eeff2 ::
   -> IO ()
 hs_bindgen_b317941dde4eeff2 =
   \x0 ->
-    hs_bindgen_b317941dde4eeff2_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_b317941dde4eeff2_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @const_array_elem2@
 
@@ -3665,7 +3665,7 @@ const_array_elem2 = hs_bindgen_b317941dde4eeff2
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_array_elem3@
 foreign import ccall safe "hs_bindgen_707e602e6beb1bb6" hs_bindgen_707e602e6beb1bb6_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_const_array_elem3@
@@ -3674,7 +3674,7 @@ hs_bindgen_707e602e6beb1bb6 ::
   -> IO ()
 hs_bindgen_707e602e6beb1bb6 =
   \x0 ->
-    hs_bindgen_707e602e6beb1bb6_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_707e602e6beb1bb6_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @const_array_elem3@
 
@@ -3729,7 +3729,7 @@ noParams2 = hs_bindgen_4350965157c891f5
 -- __unique:__ @test_macrosreparse_Example_Safe_noParams3@
 foreign import ccall safe "hs_bindgen_c4f59272a2b1c3b5" hs_bindgen_c4f59272a2b1c3b5_base ::
      BG.CInt
-  -> BG.FunPtr BG.Void
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_macrosreparse_Example_Safe_noParams3@
@@ -3740,7 +3740,7 @@ hs_bindgen_c4f59272a2b1c3b5 ::
 hs_bindgen_c4f59272a2b1c3b5 =
   \x0 ->
     \x1 ->
-      hs_bindgen_c4f59272a2b1c3b5_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_c4f59272a2b1c3b5_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @noParams3@
 
@@ -3759,7 +3759,7 @@ noParams3 = hs_bindgen_c4f59272a2b1c3b5
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret1@
 foreign import ccall safe "hs_bindgen_387a04c01e23c320" hs_bindgen_387a04c01e23c320_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret1@
 hs_bindgen_387a04c01e23c320 ::
@@ -3784,7 +3784,7 @@ funptr_ret1 = hs_bindgen_387a04c01e23c320
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret2@
 foreign import ccall safe "hs_bindgen_6f0c14cd3478dc19" hs_bindgen_6f0c14cd3478dc19_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret2@
 hs_bindgen_6f0c14cd3478dc19 ::
@@ -3809,7 +3809,7 @@ funptr_ret2 = hs_bindgen_6f0c14cd3478dc19
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret3@
 foreign import ccall safe "hs_bindgen_08e8661d277cf7be" hs_bindgen_08e8661d277cf7be_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret3@
 hs_bindgen_08e8661d277cf7be ::
@@ -3834,7 +3834,7 @@ funptr_ret3 = hs_bindgen_08e8661d277cf7be
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret4@
 foreign import ccall safe "hs_bindgen_609b5d953b68da92" hs_bindgen_609b5d953b68da92_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret4@
 hs_bindgen_609b5d953b68da92 ::
@@ -3859,7 +3859,7 @@ funptr_ret4 = hs_bindgen_609b5d953b68da92
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret5@
 foreign import ccall safe "hs_bindgen_13e6ae43abf40aee" hs_bindgen_13e6ae43abf40aee_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret5@
 hs_bindgen_13e6ae43abf40aee ::
@@ -3884,7 +3884,7 @@ funptr_ret5 = hs_bindgen_13e6ae43abf40aee
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret6@
 foreign import ccall safe "hs_bindgen_a4a3a86f28ca6299" hs_bindgen_a4a3a86f28ca6299_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret6@
 hs_bindgen_a4a3a86f28ca6299 ::
@@ -3909,7 +3909,7 @@ funptr_ret6 = hs_bindgen_a4a3a86f28ca6299
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret7@
 foreign import ccall safe "hs_bindgen_eae9dff04c88d00b" hs_bindgen_eae9dff04c88d00b_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret7@
 hs_bindgen_eae9dff04c88d00b ::
@@ -3934,7 +3934,7 @@ funptr_ret7 = hs_bindgen_eae9dff04c88d00b
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret8@
 foreign import ccall safe "hs_bindgen_894457d90a2fc8db" hs_bindgen_894457d90a2fc8db_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret8@
 hs_bindgen_894457d90a2fc8db ::
@@ -3959,7 +3959,7 @@ funptr_ret8 = hs_bindgen_894457d90a2fc8db
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret9@
 foreign import ccall safe "hs_bindgen_c893eb15ad9bc68c" hs_bindgen_c893eb15ad9bc68c_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret9@
 hs_bindgen_c893eb15ad9bc68c ::
@@ -3984,7 +3984,7 @@ funptr_ret9 = hs_bindgen_c893eb15ad9bc68c
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret10@
 foreign import ccall safe "hs_bindgen_d96c258298a44b28" hs_bindgen_d96c258298a44b28_base ::
      BG.CInt
-  -> IO (BG.FunPtr BG.Void)
+  -> IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosreparse_Example_Safe_funptr_ret10@
 hs_bindgen_d96c258298a44b28 ::

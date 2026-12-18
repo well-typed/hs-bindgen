@@ -13,8 +13,23 @@
   specifications to use your own type. Then, that type had to implement
   `Storable`. Now, it has to implement `StaticSize` and `WriteRaw` or `ReadRaw`
   instances instead, depending on whether the value is a function argument or
-  result, respectively. See [issue #786][is-786]. [is-786]:
-  https://github.com/well-typed/hs-bindgen/issues/786
+  result, respectively. See [issue #786][is-786].
+
+[is-786]: https://github.com/well-typed/hs-bindgen/issues/786
+
+* Replace `PtrVoid` by `PtrUnit`. See [issue #1968][is-1968].
+* Replace `FunPtrVoid` by `FunPtrUnit`. See [issue #1968][is-1968].
+* `HasFFIType` instances for (newtypes of) pointers now map to `PtrUnit`. See
+  [issue #1968][is-1968].
+* `HasFFIType` instances for (newtypes of) function pointers now map to
+  `FunPtrUnit`. See [issue #1968][is-1968].
+* The `ToFunPtr`/`FromFunPtr` classes now ship with default instances involving
+  (function) pointers to `()`, rather than (function) pointers to `Void`. See
+  [issue #1968][is-1968].
+
+[is-1968]: https://github.com/well-typed/hs-bindgen/issues/1968
+
+* Remove the re-export of `Void` from `HsBindgen.Runtime.Support`.
 
 ### New features
 
@@ -29,7 +44,17 @@
 
 [is-2408]: https://github.com/well-typed/hs-bindgen/issues/2408
 
+* Add a `Unit` short-hand type to module `HsBindgen.Runtime.HasFFIType`. See
+  [issue #2361][is-2361].
+* Add a `HasFFIType` instance for `()` that maps to `Unit`. See
+  [issue #2361][is-2361].
+
+[is-2361]: https://github.com/well-typed/hs-bindgen/issues/2361
+
 ### Minor changes
+
+* The `HsBindgen.Runtime.Support` module now re-exports `Unit` from module
+  `HsBindgen.Runtime.HasFFIType`. See [issue #2361][is-2361].
 
 ### Bug fixes
 

@@ -14,7 +14,7 @@ import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import ExternalSpecs.Uses_external
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <external_specs.h>"
@@ -30,9 +30,9 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarybindingspecsexternal_ExternalSpecs.Uses_external_Safe_uses_external_make@
 foreign import ccall safe "hs_bindgen_1938ba0dde224a97" hs_bindgen_1938ba0dde224a97_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_librarybindingspecsexternal_ExternalSpecs.Uses_external_Safe_uses_external_make@
@@ -45,7 +45,7 @@ hs_bindgen_1938ba0dde224a97 =
   \x0 ->
     \x1 ->
       \x2 ->
-        hs_bindgen_1938ba0dde224a97_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2)
+        fmap BG.fromFFIType (hs_bindgen_1938ba0dde224a97_base (BG.toFFIType x0) (BG.toFFIType x1) (BG.toFFIType x2))
 
 {-| __C declaration:__ @uses_external_make@
 

@@ -26,7 +26,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_macrosreparseend_in_macro_ar_Example_get_arr@
 foreign import ccall unsafe "hs_bindgen_fa8758c7fbcb4eb0" hs_bindgen_fa8758c7fbcb4eb0_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparseend_in_macro_ar_Example_get_arr@
 hs_bindgen_fa8758c7fbcb4eb0 :: IO (BG.Ptr (CA.ConstantArray 3 BG.CInt))

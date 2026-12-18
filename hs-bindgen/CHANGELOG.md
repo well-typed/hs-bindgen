@@ -10,7 +10,7 @@
 * Require `c-expr-runtime` 0.2. Generated macros applied to a pointer now
   advance it by elements of the pointee type, as in C, not by bytes; for
   example, `PTR_TO_FIELD(ptr) ptr + 4` applied to a `Ptr CInt` advances by 16
-  bytes. Applied to a `Ptr Void`, or a pointer to an opaque type, they no
+  bytes. Applied to a `Ptr ()`, or a pointer to an opaque type, they no
   longer typecheck. See [issue #2306][is-2306].
 
 [is-2306]: https://github.com/well-typed/hs-bindgen/issues/2306
@@ -54,6 +54,15 @@
   #786][is-786].
 
 [is-786]: https://github.com/well-typed/hs-bindgen/issues/786
+
+* Translate a C `void` type to a Haskell `()` type regardless of context.
+  Previously, `void` would either be translated to an opaque Haskell type or a
+  `Void` Haskell type. See [issue #1968][is-1968]. This also affects FFI types,
+  and function pointer instances, which now use pointers to `()` instead of
+  pointers to `Void`. The changes are visibile in generated code and generated
+  external binding specifications.
+
+[is-1968]: https://github.com/well-typed/hs-bindgen/issues/1968
 
 ### New features
 
@@ -113,6 +122,14 @@
 
 [is-742]: https://github.com/well-typed/hs-bindgen/issues/742
 [manual-library-mode]: https://github.com/well-typed/hs-bindgen/blob/main/manual/low-level/usage/library-mode.md
+
+* All `void` C types are now supported in function results. This includes
+  `typedef`s, macro types, and qualifiers on top the `void` type. They are
+  translated to (newtypes of) `()` and their FFI type is
+  `HsBindgen.Runtime.Support.Unit` (a short-hand for `()`) by default. See
+  [issue #2361][is-2361].
+
+[is-2361]: https://github.com/well-typed/hs-bindgen/issues/2361
 
 ### Minor changes
 
@@ -314,6 +331,15 @@
   [issue #2341][is-2341].
 
 [is-2341]: https://github.com/well-typed/hs-bindgen/issues/2341
+
+- Recognize `typedef`s of `void` even if they include elaborate type sugar
+  and/or qualifiers. Such `typedef`s would previously induce a panic. See [issue
+  #2359][is-2359].
+
+- Drop global variables of a `void` type with a warning message. Such variables
+  would previously induce a panic. See [issue #2359][is-2359].
+
+[is-2359]: https://github.com/well-typed/hs-bindgen/issues/2359
 
 ### Binding specification format
 

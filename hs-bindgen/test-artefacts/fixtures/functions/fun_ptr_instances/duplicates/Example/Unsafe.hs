@@ -13,7 +13,7 @@ module Example.Unsafe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <functions/fun_ptr_instances/duplicates.h>"
@@ -58,8 +58,8 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_Unsafe_d@
 foreign import ccall unsafe "hs_bindgen_93eb7cb73ea7709d" hs_bindgen_93eb7cb73ea7709d_base ::
-     BG.FunPtr BG.Void
-  -> BG.FunPtr BG.Void
+     BG.FunPtr ()
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_Unsafe_d@
@@ -70,7 +70,7 @@ hs_bindgen_93eb7cb73ea7709d ::
 hs_bindgen_93eb7cb73ea7709d =
   \x0 ->
     \x1 ->
-      hs_bindgen_93eb7cb73ea7709d_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_93eb7cb73ea7709d_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @d@
 
@@ -88,8 +88,8 @@ d = hs_bindgen_93eb7cb73ea7709d
 
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_Unsafe_e@
 foreign import ccall unsafe "hs_bindgen_5c262dc098f92ec7" hs_bindgen_5c262dc098f92ec7_base ::
-     BG.FunPtr BG.Void
-  -> BG.FunPtr BG.Void
+     BG.FunPtr ()
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_Unsafe_e@
@@ -100,7 +100,7 @@ hs_bindgen_5c262dc098f92ec7 ::
 hs_bindgen_5c262dc098f92ec7 =
   \x0 ->
     \x1 ->
-      hs_bindgen_5c262dc098f92ec7_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_5c262dc098f92ec7_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @e@
 
@@ -118,8 +118,8 @@ e = hs_bindgen_5c262dc098f92ec7
 
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_Unsafe_f@
 foreign import ccall unsafe "hs_bindgen_f086a1810867f008" hs_bindgen_f086a1810867f008_base ::
-     BG.FunPtr BG.Void
-  -> BG.FunPtr BG.Void
+     BG.FunPtr ()
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionsfun_ptr_instancesdu_Example_Unsafe_f@
@@ -130,7 +130,7 @@ hs_bindgen_f086a1810867f008 ::
 hs_bindgen_f086a1810867f008 =
   \x0 ->
     \x1 ->
-      hs_bindgen_f086a1810867f008_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_f086a1810867f008_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @f@
 

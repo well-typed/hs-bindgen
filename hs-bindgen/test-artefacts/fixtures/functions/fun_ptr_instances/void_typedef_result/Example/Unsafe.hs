@@ -12,7 +12,7 @@ module Example.Unsafe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <functions/fun_ptr_instances/void_typedef_result.h>"
@@ -36,7 +36,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionsfun_ptr_instancesvo_Example_Unsafe_g@
 foreign import ccall unsafe "hs_bindgen_a9e8d4f513d4ecd3" hs_bindgen_a9e8d4f513d4ecd3_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionsfun_ptr_instancesvo_Example_Unsafe_g@
@@ -45,7 +45,7 @@ hs_bindgen_a9e8d4f513d4ecd3 ::
   -> IO ()
 hs_bindgen_a9e8d4f513d4ecd3 =
   \x0 ->
-    hs_bindgen_a9e8d4f513d4ecd3_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_a9e8d4f513d4ecd3_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @g@
 
@@ -61,7 +61,7 @@ g = hs_bindgen_a9e8d4f513d4ecd3
 
 -- __unique:__ @test_functionsfun_ptr_instancesvo_Example_Unsafe_k@
 foreign import ccall unsafe "hs_bindgen_ab6cc1bffc5a4696" hs_bindgen_ab6cc1bffc5a4696_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionsfun_ptr_instancesvo_Example_Unsafe_k@
@@ -70,7 +70,7 @@ hs_bindgen_ab6cc1bffc5a4696 ::
   -> IO ()
 hs_bindgen_ab6cc1bffc5a4696 =
   \x0 ->
-    hs_bindgen_ab6cc1bffc5a4696_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_ab6cc1bffc5a4696_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @k@
 

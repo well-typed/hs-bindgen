@@ -527,7 +527,7 @@ hs_bindgen_00d16e666202ed6c =
   \fun0 ->
     fmap BG.castFunPtr (hs_bindgen_00d16e666202ed6c_base (\x1 ->
                                                             \x2 ->
-                                                              BG.getField @"unwrapF1_Aux" fun0 (BG.fromFFIType x1) (BG.fromFFIType x2)))
+                                                              fmap BG.toFFIType (BG.getField @"unwrapF1_Aux" fun0 (BG.fromFFIType x1) (BG.fromFFIType x2))))
 
 -- __unique:__ @fromF1_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_ddeb5206e8192425_base ::
@@ -542,7 +542,7 @@ hs_bindgen_ddeb5206e8192425 =
   \funPtr0 ->
     F1_Aux (\x1 ->
               \x2 ->
-                hs_bindgen_ddeb5206e8192425_base (BG.castFunPtr funPtr0) (BG.toFFIType x1) (BG.toFFIType x2))
+                fmap BG.fromFFIType (hs_bindgen_ddeb5206e8192425_base (BG.castFunPtr funPtr0) (BG.toFFIType x1) (BG.toFFIType x2)))
 
 instance BG.ToFunPtr F1_Aux where
 
@@ -565,7 +565,7 @@ hs_bindgen_c39d7524b75b54e8 =
   \fun0 ->
     fmap BG.castFunPtr (hs_bindgen_c39d7524b75b54e8_base (\x1 ->
                                                             \x2 ->
-                                                              BG.getField @"unwrapF2_Aux" fun0 (BG.fromFFIType x1) (BG.fromFFIType x2)))
+                                                              fmap BG.toFFIType (BG.getField @"unwrapF2_Aux" fun0 (BG.fromFFIType x1) (BG.fromFFIType x2))))
 
 -- __unique:__ @fromF2_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_e15bcd26f1ed1df7_base ::
@@ -580,7 +580,7 @@ hs_bindgen_e15bcd26f1ed1df7 =
   \funPtr0 ->
     F2_Aux (\x1 ->
               \x2 ->
-                hs_bindgen_e15bcd26f1ed1df7_base (BG.castFunPtr funPtr0) (BG.toFFIType x1) (BG.toFFIType x2))
+                fmap BG.fromFFIType (hs_bindgen_e15bcd26f1ed1df7_base (BG.castFunPtr funPtr0) (BG.toFFIType x1) (BG.toFFIType x2)))
 
 instance BG.ToFunPtr F2_Aux where
 
@@ -603,7 +603,7 @@ hs_bindgen_4a960721e7d1dcef =
   \fun0 ->
     fmap BG.castFunPtr (hs_bindgen_4a960721e7d1dcef_base (\x1 ->
                                                             \x2 ->
-                                                              BG.getField @"unwrapF3_Aux" fun0 (BG.fromFFIType x1) (BG.fromFFIType x2)))
+                                                              fmap BG.toFFIType (BG.getField @"unwrapF3_Aux" fun0 (BG.fromFFIType x1) (BG.fromFFIType x2))))
 
 -- __unique:__ @fromF3_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_66460422a7197535_base ::
@@ -618,7 +618,7 @@ hs_bindgen_66460422a7197535 =
   \funPtr0 ->
     F3_Aux (\x1 ->
               \x2 ->
-                hs_bindgen_66460422a7197535_base (BG.castFunPtr funPtr0) (BG.toFFIType x1) (BG.toFFIType x2))
+                fmap BG.fromFFIType (hs_bindgen_66460422a7197535_base (BG.castFunPtr funPtr0) (BG.toFFIType x1) (BG.toFFIType x2)))
 
 instance BG.ToFunPtr F3_Aux where
 
@@ -673,7 +673,7 @@ hs_bindgen_6891cbd81d6f42b9 ::
   -> IO (BG.FunPtr F5_Aux)
 hs_bindgen_6891cbd81d6f42b9 =
   \fun0 ->
-    fmap BG.castFunPtr (hs_bindgen_6891cbd81d6f42b9_base (BG.getField @"unwrapF5_Aux" fun0))
+    fmap BG.castFunPtr (hs_bindgen_6891cbd81d6f42b9_base (fmap BG.toFFIType (BG.getField @"unwrapF5_Aux" fun0)))
 
 -- __unique:__ @fromF5_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_586f6635c057975f_base ::
@@ -686,7 +686,7 @@ hs_bindgen_586f6635c057975f ::
   -> F5_Aux
 hs_bindgen_586f6635c057975f =
   \funPtr0 ->
-    F5_Aux (hs_bindgen_586f6635c057975f_base (BG.castFunPtr funPtr0))
+    F5_Aux (fmap BG.fromFFIType (hs_bindgen_586f6635c057975f_base (BG.castFunPtr funPtr0)))
 
 instance BG.ToFunPtr F5_Aux where
 
@@ -708,7 +708,7 @@ hs_bindgen_c1baf73f98614f45 ::
 hs_bindgen_c1baf73f98614f45 =
   \fun0 ->
     fmap BG.castFunPtr (hs_bindgen_c1baf73f98614f45_base (\x1 ->
-                                                            BG.getField @"unwrapF6_Aux" fun0 (BG.fromFFIType x1)))
+                                                            fmap BG.toFFIType (BG.getField @"unwrapF6_Aux" fun0 (BG.fromFFIType x1))))
 
 -- __unique:__ @fromF6_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_a887947b26e58f0c_base ::
@@ -722,7 +722,7 @@ hs_bindgen_a887947b26e58f0c ::
 hs_bindgen_a887947b26e58f0c =
   \funPtr0 ->
     F6_Aux (\x1 ->
-              hs_bindgen_a887947b26e58f0c_base (BG.castFunPtr funPtr0) (BG.toFFIType x1))
+              fmap BG.fromFFIType (hs_bindgen_a887947b26e58f0c_base (BG.castFunPtr funPtr0) (BG.toFFIType x1)))
 
 instance BG.ToFunPtr F6_Aux where
 

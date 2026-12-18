@@ -67,7 +67,7 @@ f_unsafe :: CInt -> IO CInt
 f_unsafe = hs_bindgen_78fcd91e79ff5b5f
 -- __unique:__ @test_declarationsredeclaration_mai_Example_get_f@
 foreign import ccall unsafe "hs_bindgen_ee8e2a043c1d908e" hs_bindgen_ee8e2a043c1d908e_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_declarationsredeclaration_mai_Example_get_f@
 hs_bindgen_ee8e2a043c1d908e :: IO (FunPtr (CInt -> IO CInt))
 -- __unique:__ @test_declarationsredeclaration_mai_Example_get_f@

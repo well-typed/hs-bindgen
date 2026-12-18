@@ -25,7 +25,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarydocumentationdoxygen__DoxygenInLibraryHeaders.A_Safe_a_detach@
 foreign import ccall safe "hs_bindgen_0ec35a6e8c8acd7f" hs_bindgen_0ec35a6e8c8acd7f_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_librarydocumentationdoxygen__DoxygenInLibraryHeaders.A_Safe_a_detach@

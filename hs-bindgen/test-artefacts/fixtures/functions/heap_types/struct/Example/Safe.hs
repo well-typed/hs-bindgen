@@ -16,7 +16,7 @@ import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <functions/heap_types/struct.h>"
@@ -55,8 +55,8 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_fun@
 foreign import ccall safe "hs_bindgen_a5d53f538e59b1fc" hs_bindgen_a5d53f538e59b1fc_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_fun@
@@ -67,7 +67,7 @@ hs_bindgen_a5d53f538e59b1fc ::
 hs_bindgen_a5d53f538e59b1fc =
   \x0 ->
     \x1 ->
-      hs_bindgen_a5d53f538e59b1fc_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_a5d53f538e59b1fc_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @fun@
 
@@ -87,7 +87,7 @@ fun =
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_underscore@
 foreign import ccall safe "hs_bindgen_8b003c42270f977d" hs_bindgen_8b003c42270f977d_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_underscore@
@@ -96,7 +96,7 @@ hs_bindgen_8b003c42270f977d ::
   -> IO ()
 hs_bindgen_8b003c42270f977d =
   \x0 ->
-    hs_bindgen_8b003c42270f977d_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_8b003c42270f977d_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @param_underscore@
 
@@ -115,7 +115,7 @@ param_underscore =
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_uppercase@
 foreign import ccall safe "hs_bindgen_820d4de13c1d8dff" hs_bindgen_820d4de13c1d8dff_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_uppercase@
@@ -124,7 +124,7 @@ hs_bindgen_820d4de13c1d8dff ::
   -> IO ()
 hs_bindgen_820d4de13c1d8dff =
   \x0 ->
-    hs_bindgen_820d4de13c1d8dff_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_820d4de13c1d8dff_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @param_uppercase@
 
@@ -143,7 +143,7 @@ param_uppercase =
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_undersore_capital@
 foreign import ccall safe "hs_bindgen_aa622269ffe58e15" hs_bindgen_aa622269ffe58e15_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_undersore_capital@
@@ -152,7 +152,7 @@ hs_bindgen_aa622269ffe58e15 ::
   -> IO ()
 hs_bindgen_aa622269ffe58e15 =
   \x0 ->
-    hs_bindgen_aa622269ffe58e15_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_aa622269ffe58e15_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @param_undersore_capital@
 
@@ -171,7 +171,7 @@ param_undersore_capital =
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_haskell_reserved_name@
 foreign import ccall safe "hs_bindgen_40fff9d72335931a" hs_bindgen_40fff9d72335931a_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_functionsheap_typesstruct_Example_Safe_param_haskell_reserved_name@
@@ -180,7 +180,7 @@ hs_bindgen_40fff9d72335931a ::
   -> IO ()
 hs_bindgen_40fff9d72335931a =
   \x0 ->
-    hs_bindgen_40fff9d72335931a_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_40fff9d72335931a_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @param_haskell_reserved_name@
 

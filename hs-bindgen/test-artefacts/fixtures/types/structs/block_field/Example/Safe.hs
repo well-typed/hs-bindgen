@@ -13,7 +13,7 @@ import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <types/structs/block_field.h>"
@@ -33,7 +33,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_typesstructsblock_field_Example_Safe_f@
 foreign import ccall safe "hs_bindgen_2ee1fe0358f8da7d" hs_bindgen_2ee1fe0358f8da7d_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_typesstructsblock_field_Example_Safe_f@
@@ -42,7 +42,7 @@ hs_bindgen_2ee1fe0358f8da7d ::
   -> IO ()
 hs_bindgen_2ee1fe0358f8da7d =
   \x0 ->
-    hs_bindgen_2ee1fe0358f8da7d_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_2ee1fe0358f8da7d_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @f@
 
@@ -61,7 +61,7 @@ f =
 
 -- __unique:__ @test_typesstructsblock_field_Example_Safe_g@
 foreign import ccall safe "hs_bindgen_6534033203a30ddd" hs_bindgen_6534033203a30ddd_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_typesstructsblock_field_Example_Safe_g@
@@ -70,7 +70,7 @@ hs_bindgen_6534033203a30ddd ::
   -> IO ()
 hs_bindgen_6534033203a30ddd =
   \x0 ->
-    hs_bindgen_6534033203a30ddd_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_6534033203a30ddd_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @g@
 

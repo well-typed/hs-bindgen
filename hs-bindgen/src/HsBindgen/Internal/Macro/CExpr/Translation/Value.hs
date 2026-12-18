@@ -124,7 +124,7 @@ tyCon (CExpr.FamilyTyCon tc)                        = TGlobal $ cExprGlobalType 
 dataTyCon :: CExpr.DataTyCon n -> SType ctx
 dataTyCon = \case
     CExpr.TupleTyCon (Nat.SS' (Nat.SS' n)) -> TBoxedTup $ Plus2 $ Nat.snatToNatural n
-    CExpr.VoidTyCon                        -> tBindgenGlobal Void_type
+    CExpr.VoidTyCon                        -> TUnit
     CExpr.PrimIntInfoTyCon tc              -> tBindgenGlobal $ dslIntegral tc
     CExpr.PrimFloatInfoTyCon tc            -> tBindgenGlobal $ runtimeFloating tc
     CExpr.PtrTyCon                         -> tBindgenGlobal Foreign_Ptr_type

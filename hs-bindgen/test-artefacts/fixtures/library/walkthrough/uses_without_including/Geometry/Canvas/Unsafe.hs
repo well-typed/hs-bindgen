@@ -13,7 +13,7 @@ import qualified HsBindgen.Runtime.PtrConst as PtrConst
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Geometry.Canvas
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <uses_without_including.h>"
@@ -28,8 +28,8 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarywalkthroughuses_witho_Geometry.Canvas_Unsafe_canvas_draw@
 foreign import ccall unsafe "hs_bindgen_af1dc14b542820d1" hs_bindgen_af1dc14b542820d1_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_librarywalkthroughuses_witho_Geometry.Canvas_Unsafe_canvas_draw@
@@ -40,7 +40,7 @@ hs_bindgen_af1dc14b542820d1 ::
 hs_bindgen_af1dc14b542820d1 =
   \x0 ->
     \x1 ->
-      hs_bindgen_af1dc14b542820d1_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_af1dc14b542820d1_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @canvas_draw@
 

@@ -18,7 +18,7 @@ import qualified HsBindgen.Runtime.IsArray as IsA
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <functions/fun_ptr_instances/array_param.h>"
@@ -58,7 +58,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_a@
 foreign import ccall safe "hs_bindgen_e18829d03b61c1a3" hs_bindgen_e18829d03b61c1a3_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_a@
@@ -67,7 +67,7 @@ hs_bindgen_e18829d03b61c1a3 ::
   -> IO ()
 hs_bindgen_e18829d03b61c1a3 =
   \x0 ->
-    hs_bindgen_e18829d03b61c1a3_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_e18829d03b61c1a3_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @a@
 
@@ -83,7 +83,7 @@ a = hs_bindgen_e18829d03b61c1a3
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_b@
 foreign import ccall safe "hs_bindgen_effefb2fdc3d0d53" hs_bindgen_effefb2fdc3d0d53_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_b@
@@ -92,7 +92,7 @@ hs_bindgen_effefb2fdc3d0d53 ::
   -> IO ()
 hs_bindgen_effefb2fdc3d0d53 =
   \x0 ->
-    hs_bindgen_effefb2fdc3d0d53_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_effefb2fdc3d0d53_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @b@
 
@@ -108,7 +108,7 @@ b = hs_bindgen_effefb2fdc3d0d53
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_c@
 foreign import ccall safe "hs_bindgen_aa0d785f5608851c" hs_bindgen_aa0d785f5608851c_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_c@
@@ -117,7 +117,7 @@ hs_bindgen_aa0d785f5608851c ::
   -> IO ()
 hs_bindgen_aa0d785f5608851c =
   \x0 ->
-    hs_bindgen_aa0d785f5608851c_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_aa0d785f5608851c_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @c@
 
@@ -133,7 +133,7 @@ c = hs_bindgen_aa0d785f5608851c
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_d@
 foreign import ccall safe "hs_bindgen_a366f6b280828cc3" hs_bindgen_a366f6b280828cc3_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionsfun_ptr_instancesar_Example_Safe_d@
@@ -142,7 +142,7 @@ hs_bindgen_a366f6b280828cc3 ::
   -> IO ()
 hs_bindgen_a366f6b280828cc3 =
   \x0 ->
-    hs_bindgen_a366f6b280828cc3_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_a366f6b280828cc3_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @d@
 

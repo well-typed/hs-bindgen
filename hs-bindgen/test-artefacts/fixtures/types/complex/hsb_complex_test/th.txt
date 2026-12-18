@@ -220,15 +220,15 @@ instance HasCField Complex_object_t "complex_object_t_id"
           offset# = \_ -> \_ -> 24
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_Safe_multiply_complex_f@
 foreign import ccall safe "hs_bindgen_687af703c95fba0e" hs_bindgen_687af703c95fba0e_base ::
-    Ptr Void
- -> Ptr Void
- -> Ptr Void
+    Ptr ()
+ -> Ptr ()
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_Safe_multiply_complex_f@
 hs_bindgen_687af703c95fba0e :: Ptr (Complex CFloat) ->
                                Ptr (Complex CFloat) -> Ptr (Complex CFloat) -> IO ()
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_Safe_multiply_complex_f@
-hs_bindgen_687af703c95fba0e = \x_0 -> \x_1 -> \x_2 -> hs_bindgen_687af703c95fba0e_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2)
+hs_bindgen_687af703c95fba0e = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_687af703c95fba0e_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2))
 {-| __C declaration:__ @multiply_complex_f@
 
     __defined at:__ @types\/complex\/hsb_complex_test.h 21:16@
@@ -246,15 +246,15 @@ multiply_complex_f_safe :: Complex CFloat ->
 multiply_complex_f_safe = \a_0 -> \b_1 -> with a_0 (\a_2 -> with b_1 (\b_3 -> allocaAndReadRaw (\res_4 -> hs_bindgen_687af703c95fba0e a_2 b_3 res_4)))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_Safe_add_complex@
 foreign import ccall safe "hs_bindgen_3ff14ee8c5914fc6" hs_bindgen_3ff14ee8c5914fc6_base ::
-    Ptr Void
- -> Ptr Void
- -> Ptr Void
+    Ptr ()
+ -> Ptr ()
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_Safe_add_complex@
 hs_bindgen_3ff14ee8c5914fc6 :: Ptr (Complex CDouble) ->
                                Ptr (Complex CDouble) -> Ptr (Complex CDouble) -> IO ()
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_Safe_add_complex@
-hs_bindgen_3ff14ee8c5914fc6 = \x_0 -> \x_1 -> \x_2 -> hs_bindgen_3ff14ee8c5914fc6_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2)
+hs_bindgen_3ff14ee8c5914fc6 = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_3ff14ee8c5914fc6_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2))
 {-| __C declaration:__ @add_complex@
 
     __defined at:__ @types\/complex\/hsb_complex_test.h 22:16@
@@ -272,15 +272,15 @@ add_complex_safe :: Complex CDouble ->
 add_complex_safe = \a_0 -> \b_1 -> with a_0 (\a_2 -> with b_1 (\b_3 -> allocaAndReadRaw (\res_4 -> hs_bindgen_3ff14ee8c5914fc6 a_2 b_3 res_4)))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_Unsafe_multiply_complex_f@
 foreign import ccall unsafe "hs_bindgen_e5e3172c2163672b" hs_bindgen_e5e3172c2163672b_base ::
-    Ptr Void
- -> Ptr Void
- -> Ptr Void
+    Ptr ()
+ -> Ptr ()
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_Unsafe_multiply_complex_f@
 hs_bindgen_e5e3172c2163672b :: Ptr (Complex CFloat) ->
                                Ptr (Complex CFloat) -> Ptr (Complex CFloat) -> IO ()
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_Unsafe_multiply_complex_f@
-hs_bindgen_e5e3172c2163672b = \x_0 -> \x_1 -> \x_2 -> hs_bindgen_e5e3172c2163672b_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2)
+hs_bindgen_e5e3172c2163672b = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_e5e3172c2163672b_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2))
 {-| __C declaration:__ @multiply_complex_f@
 
     __defined at:__ @types\/complex\/hsb_complex_test.h 21:16@
@@ -298,15 +298,15 @@ multiply_complex_f_unsafe :: Complex CFloat ->
 multiply_complex_f_unsafe = \a_0 -> \b_1 -> with a_0 (\a_2 -> with b_1 (\b_3 -> allocaAndReadRaw (\res_4 -> hs_bindgen_e5e3172c2163672b a_2 b_3 res_4)))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_Unsafe_add_complex@
 foreign import ccall unsafe "hs_bindgen_28f2705e917973ab" hs_bindgen_28f2705e917973ab_base ::
-    Ptr Void
- -> Ptr Void
- -> Ptr Void
+    Ptr ()
+ -> Ptr ()
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_Unsafe_add_complex@
 hs_bindgen_28f2705e917973ab :: Ptr (Complex CDouble) ->
                                Ptr (Complex CDouble) -> Ptr (Complex CDouble) -> IO ()
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_Unsafe_add_complex@
-hs_bindgen_28f2705e917973ab = \x_0 -> \x_1 -> \x_2 -> hs_bindgen_28f2705e917973ab_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2)
+hs_bindgen_28f2705e917973ab = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_28f2705e917973ab_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2))
 {-| __C declaration:__ @add_complex@
 
     __defined at:__ @types\/complex\/hsb_complex_test.h 22:16@
@@ -324,7 +324,7 @@ add_complex_unsafe :: Complex CDouble ->
 add_complex_unsafe = \a_0 -> \b_1 -> with a_0 (\a_2 -> with b_1 (\b_3 -> allocaAndReadRaw (\res_4 -> hs_bindgen_28f2705e917973ab a_2 b_3 res_4)))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_multiply_complex_f@
 foreign import ccall unsafe "hs_bindgen_29b4fea741132943" hs_bindgen_29b4fea741132943_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_multiply_complex_f@
 hs_bindgen_29b4fea741132943 :: IO (FunPtr (Complex CFloat ->
                                            Complex CFloat -> IO (Complex CFloat)))
@@ -348,7 +348,7 @@ multiply_complex_f_funptr :: FunPtr (Complex CFloat ->
 multiply_complex_f_funptr = unsafePerformIO hs_bindgen_29b4fea741132943
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_add_complex@
 foreign import ccall unsafe "hs_bindgen_b53577d6ad8dd36c" hs_bindgen_b53577d6ad8dd36c_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_add_complex@
 hs_bindgen_b53577d6ad8dd36c :: IO (FunPtr (Complex CDouble ->
                                            Complex CDouble -> IO (Complex CDouble)))
@@ -372,7 +372,7 @@ add_complex_funptr :: FunPtr (Complex CDouble ->
 add_complex_funptr = unsafePerformIO hs_bindgen_b53577d6ad8dd36c
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_float@
 foreign import ccall unsafe "hs_bindgen_209e61216da37381" hs_bindgen_209e61216da37381_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_float@
 hs_bindgen_209e61216da37381 :: IO (Ptr (Complex CFloat))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_float@
@@ -394,7 +394,7 @@ global_complex_float :: Ptr (Complex CFloat)
 global_complex_float = unsafePerformIO hs_bindgen_209e61216da37381
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_double@
 foreign import ccall unsafe "hs_bindgen_4d0950cebe4897a7" hs_bindgen_4d0950cebe4897a7_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_double@
 hs_bindgen_4d0950cebe4897a7 :: IO (Ptr (Complex CDouble))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_double@
@@ -416,7 +416,7 @@ global_complex_double :: Ptr (Complex CDouble)
 global_complex_double = unsafePerformIO hs_bindgen_4d0950cebe4897a7
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_float_flipped@
 foreign import ccall unsafe "hs_bindgen_7e9edc1d187b0799" hs_bindgen_7e9edc1d187b0799_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_float_flipped@
 hs_bindgen_7e9edc1d187b0799 :: IO (Ptr (Complex CFloat))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_float_flipped@
@@ -438,7 +438,7 @@ global_complex_float_flipped :: Ptr (Complex CFloat)
 global_complex_float_flipped = unsafePerformIO hs_bindgen_7e9edc1d187b0799
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_double_flipped@
 foreign import ccall unsafe "hs_bindgen_fe8783b71a4e1d3c" hs_bindgen_fe8783b71a4e1d3c_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_double_flipped@
 hs_bindgen_fe8783b71a4e1d3c :: IO (Ptr (Complex CDouble))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_complex_double_flipped@
@@ -460,7 +460,7 @@ global_complex_double_flipped :: Ptr (Complex CDouble)
 global_complex_double_flipped = unsafePerformIO hs_bindgen_fe8783b71a4e1d3c
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_float@
 foreign import ccall unsafe "hs_bindgen_0aa0098565c13195" hs_bindgen_0aa0098565c13195_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_float@
 hs_bindgen_0aa0098565c13195 :: IO (Ptr (Complex CFloat))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_float@
@@ -482,7 +482,7 @@ global_Complex_float :: Ptr (Complex CFloat)
 global_Complex_float = unsafePerformIO hs_bindgen_0aa0098565c13195
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_double@
 foreign import ccall unsafe "hs_bindgen_5f43cb32dc9ef6af" hs_bindgen_5f43cb32dc9ef6af_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_double@
 hs_bindgen_5f43cb32dc9ef6af :: IO (Ptr (Complex CDouble))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_double@
@@ -504,7 +504,7 @@ global_Complex_double :: Ptr (Complex CDouble)
 global_Complex_double = unsafePerformIO hs_bindgen_5f43cb32dc9ef6af
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_float_flipped@
 foreign import ccall unsafe "hs_bindgen_40d5347e1c2ae46a" hs_bindgen_40d5347e1c2ae46a_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_float_flipped@
 hs_bindgen_40d5347e1c2ae46a :: IO (Ptr (Complex CFloat))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_float_flipped@
@@ -526,7 +526,7 @@ global_Complex_float_flipped :: Ptr (Complex CFloat)
 global_Complex_float_flipped = unsafePerformIO hs_bindgen_40d5347e1c2ae46a
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_double_flipped@
 foreign import ccall unsafe "hs_bindgen_0e377cedb96a3ba4" hs_bindgen_0e377cedb96a3ba4_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_double_flipped@
 hs_bindgen_0e377cedb96a3ba4 :: IO (Ptr (Complex CDouble))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_global_Complex_double_flipped@
@@ -548,7 +548,7 @@ global_Complex_double_flipped :: Ptr (Complex CDouble)
 global_Complex_double_flipped = unsafePerformIO hs_bindgen_0e377cedb96a3ba4
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_const_complex_float@
 foreign import ccall unsafe "hs_bindgen_d94307879b0a380f" hs_bindgen_d94307879b0a380f_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_const_complex_float@
 hs_bindgen_d94307879b0a380f :: IO (PtrConst (Complex CFloat))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_const_complex_float@
@@ -577,7 +577,7 @@ const_complex_float :: Complex CFloat
 const_complex_float = unsafePerformIO (peek hs_bindgen_554ede1a618d726f)
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_const_complex_double@
 foreign import ccall unsafe "hs_bindgen_de1422a11860ada5" hs_bindgen_de1422a11860ada5_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_const_complex_double@
 hs_bindgen_de1422a11860ada5 :: IO (PtrConst (Complex CDouble))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_const_complex_double@
@@ -606,7 +606,7 @@ const_complex_double :: Complex CDouble
 const_complex_double = unsafePerformIO (peek hs_bindgen_cf751023874b527f)
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_volatile_complex_float@
 foreign import ccall unsafe "hs_bindgen_569a907813a0dadd" hs_bindgen_569a907813a0dadd_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_volatile_complex_float@
 hs_bindgen_569a907813a0dadd :: IO (Ptr (Complex CFloat))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_volatile_complex_float@
@@ -628,7 +628,7 @@ volatile_complex_float :: Ptr (Complex CFloat)
 volatile_complex_float = unsafePerformIO hs_bindgen_569a907813a0dadd
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_volatile_complex_double@
 foreign import ccall unsafe "hs_bindgen_e86c9014eb507c96" hs_bindgen_e86c9014eb507c96_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_volatile_complex_double@
 hs_bindgen_e86c9014eb507c96 :: IO (Ptr (Complex CDouble))
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_volatile_complex_double@
@@ -650,7 +650,7 @@ volatile_complex_double :: Ptr (Complex CDouble)
 volatile_complex_double = unsafePerformIO hs_bindgen_e86c9014eb507c96
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_complex_float_array@
 foreign import ccall unsafe "hs_bindgen_b548dda6b5993793" hs_bindgen_b548dda6b5993793_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_complex_float_array@
 hs_bindgen_b548dda6b5993793 :: IO (Ptr (ConstantArray 10
                                                       (Complex CFloat)))
@@ -673,7 +673,7 @@ complex_float_array :: Ptr (ConstantArray 10 (Complex CFloat))
 complex_float_array = unsafePerformIO hs_bindgen_b548dda6b5993793
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_complex_double_array@
 foreign import ccall unsafe "hs_bindgen_c56913da40952669" hs_bindgen_c56913da40952669_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_typescomplexhsb_complex_test_Example_get_complex_double_array@
 hs_bindgen_c56913da40952669 :: IO (Ptr (ConstantArray 10
                                                       (Complex CDouble)))

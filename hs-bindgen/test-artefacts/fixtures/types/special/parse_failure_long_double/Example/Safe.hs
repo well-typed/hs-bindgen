@@ -10,7 +10,7 @@ module Example.Safe
 
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <types/special/parse_failure_long_double.h>"
@@ -33,7 +33,7 @@ hs_bindgen_a1252a3becef09a6 ::
   -> IO ()
 hs_bindgen_a1252a3becef09a6 =
   \x0 ->
-    hs_bindgen_a1252a3becef09a6_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_a1252a3becef09a6_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @fun2@
 

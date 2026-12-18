@@ -160,11 +160,11 @@ instance HasCField.HasCField Shape "shape_count" where
     __exported by:__ @uses_without_including.h@
 -}
 newtype Shape_filter_Aux = Shape_filter_Aux
-  { unwrapShape_filter_Aux :: PtrConst.PtrConst Shape -> BG.Ptr BG.Void -> IO BG.CInt
+  { unwrapShape_filter_Aux :: PtrConst.PtrConst Shape -> BG.Ptr () -> IO BG.CInt
   }
   deriving stock (BG.Generic)
 
-instance ( ty ~ (PtrConst.PtrConst Shape -> BG.Ptr BG.Void -> IO BG.CInt)
+instance ( ty ~ (PtrConst.PtrConst Shape -> BG.Ptr () -> IO BG.CInt)
          ) => BG.CompatHasField.HasField "unwrapShape_filter_Aux" Shape_filter_Aux ty where
 
   hasField =
@@ -174,7 +174,7 @@ instance ( ty ~ (PtrConst.PtrConst Shape -> BG.Ptr BG.Void -> IO BG.CInt)
       , BG.getField @"unwrapShape_filter_Aux" x0
       )
 
-instance ( ty ~ (PtrConst.PtrConst Shape -> BG.Ptr BG.Void -> IO BG.CInt)
+instance ( ty ~ (PtrConst.PtrConst Shape -> BG.Ptr () -> IO BG.CInt)
          ) => BG.HasField "unwrapShape_filter_Aux" (BG.Ptr Shape_filter_Aux) (BG.Ptr ty) where
 
   getField =
@@ -183,7 +183,7 @@ instance ( ty ~ (PtrConst.PtrConst Shape -> BG.Ptr BG.Void -> IO BG.CInt)
 instance HasCField.HasCField Shape_filter_Aux "unwrapShape_filter_Aux" where
 
   type CFieldType Shape_filter_Aux "unwrapShape_filter_Aux" =
-    PtrConst.PtrConst Shape -> BG.Ptr BG.Void -> IO BG.CInt
+    PtrConst.PtrConst Shape -> BG.Ptr () -> IO BG.CInt
 
   offset# = \_ -> \_ -> 0
 
@@ -229,8 +229,8 @@ instance HasCField.HasCField Shape_filter "unwrapShape_filter" where
 
 -- __unique:__ @toShape_filter_Aux@
 foreign import ccall safe "wrapper" hs_bindgen_4eccd3cc983643a6_base ::
-     (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO BG.CInt)
-  -> IO (BG.FunPtr (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO BG.CInt))
+     (BG.Ptr () -> BG.Ptr () -> IO BG.CInt)
+  -> IO (BG.FunPtr (BG.Ptr () -> BG.Ptr () -> IO BG.CInt))
 
 -- __unique:__ @toShape_filter_Aux@
 hs_bindgen_4eccd3cc983643a6 ::
@@ -244,8 +244,8 @@ hs_bindgen_4eccd3cc983643a6 =
 
 -- __unique:__ @fromShape_filter_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_13fbaa03404fc86a_base ::
-     BG.FunPtr (BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO BG.CInt)
-  -> BG.Ptr BG.Void -> BG.Ptr BG.Void -> IO BG.CInt
+     BG.FunPtr (BG.Ptr () -> BG.Ptr () -> IO BG.CInt)
+  -> BG.Ptr () -> BG.Ptr () -> IO BG.CInt
 
 -- __unique:__ @fromShape_filter_Aux@
 hs_bindgen_13fbaa03404fc86a ::

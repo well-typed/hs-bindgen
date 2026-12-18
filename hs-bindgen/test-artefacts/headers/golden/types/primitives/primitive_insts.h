@@ -7,7 +7,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-// Nothing translates to HsPrimVoid
 // Nothing translates to HsPrimUnit
 // Nothing translates to HsPrimCStringLen
 typedef ptrdiff_t          prim_HsPrimCPtrdiff;

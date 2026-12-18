@@ -164,7 +164,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_readFileWithProcessor@
 foreign import ccall safe "hs_bindgen_99bda9cd8097b0ea" hs_bindgen_99bda9cd8097b0ea_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> BG.CInt
   -> IO BG.CInt
 
@@ -194,7 +194,7 @@ readFileWithProcessor = hs_bindgen_99bda9cd8097b0ea
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_watchTemperature@
 foreign import ccall safe "hs_bindgen_84b75366c836fc85" hs_bindgen_84b75366c836fc85_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> BG.CInt
   -> IO ()
 
@@ -206,7 +206,7 @@ hs_bindgen_84b75366c836fc85 ::
 hs_bindgen_84b75366c836fc85 =
   \x0 ->
     \x1 ->
-      hs_bindgen_84b75366c836fc85_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_84b75366c836fc85_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @watchTemperature@
 
@@ -224,7 +224,7 @@ watchTemperature = hs_bindgen_84b75366c836fc85
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_onFileOpened@
 foreign import ccall safe "hs_bindgen_f2580f574faa3697" hs_bindgen_f2580f574faa3697_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_onFileOpened@
@@ -233,7 +233,7 @@ hs_bindgen_f2580f574faa3697 ::
   -> IO ()
 hs_bindgen_f2580f574faa3697 =
   \x0 ->
-    hs_bindgen_f2580f574faa3697_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_f2580f574faa3697_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @onFileOpened@
 
@@ -249,7 +249,7 @@ onFileOpened = hs_bindgen_f2580f574faa3697
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_onProgressChanged@
 foreign import ccall safe "hs_bindgen_654057b291ee37ea" hs_bindgen_654057b291ee37ea_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_onProgressChanged@
@@ -258,7 +258,7 @@ hs_bindgen_654057b291ee37ea ::
   -> IO ()
 hs_bindgen_654057b291ee37ea =
   \x0 ->
-    hs_bindgen_654057b291ee37ea_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_654057b291ee37ea_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @onProgressChanged@
 
@@ -274,7 +274,7 @@ onProgressChanged = hs_bindgen_654057b291ee37ea
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_validateInput@
 foreign import ccall safe "hs_bindgen_5df7aac6996be10f" hs_bindgen_5df7aac6996be10f_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> BG.CInt
   -> IO BG.CInt
 
@@ -304,7 +304,7 @@ validateInput = hs_bindgen_5df7aac6996be10f
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_onNewMeasurement@
 foreign import ccall safe "hs_bindgen_8f1bb1c4d2b5355f" hs_bindgen_8f1bb1c4d2b5355f_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_onNewMeasurement@
@@ -313,7 +313,7 @@ hs_bindgen_8f1bb1c4d2b5355f ::
   -> IO ()
 hs_bindgen_8f1bb1c4d2b5355f =
   \x0 ->
-    hs_bindgen_8f1bb1c4d2b5355f_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_8f1bb1c4d2b5355f_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @onNewMeasurement@
 
@@ -329,7 +329,7 @@ onNewMeasurement = hs_bindgen_8f1bb1c4d2b5355f
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_onNewMeasurement2@
 foreign import ccall safe "hs_bindgen_d805e39c6cbdd620" hs_bindgen_d805e39c6cbdd620_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_onNewMeasurement2@
@@ -338,7 +338,7 @@ hs_bindgen_d805e39c6cbdd620 ::
   -> IO ()
 hs_bindgen_d805e39c6cbdd620 =
   \x0 ->
-    hs_bindgen_d805e39c6cbdd620_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_d805e39c6cbdd620_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @onNewMeasurement2@
 
@@ -354,7 +354,7 @@ onNewMeasurement2 = hs_bindgen_d805e39c6cbdd620
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_onBufferReady@
 foreign import ccall safe "hs_bindgen_8d803591bcf10ba5" hs_bindgen_8d803591bcf10ba5_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_onBufferReady@
@@ -363,7 +363,7 @@ hs_bindgen_8d803591bcf10ba5 ::
   -> IO ()
 hs_bindgen_8d803591bcf10ba5 =
   \x0 ->
-    hs_bindgen_8d803591bcf10ba5_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_8d803591bcf10ba5_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @onBufferReady@
 
@@ -379,8 +379,8 @@ onBufferReady = hs_bindgen_8d803591bcf10ba5
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_transformMeasurement@
 foreign import ccall safe "hs_bindgen_16c298a15b737eb2" hs_bindgen_16c298a15b737eb2_base ::
-     BG.Ptr BG.Void
-  -> BG.FunPtr BG.Void
+     BG.Ptr ()
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_transformMeasurement@
@@ -391,7 +391,7 @@ hs_bindgen_16c298a15b737eb2 ::
 hs_bindgen_16c298a15b737eb2 =
   \x0 ->
     \x1 ->
-      hs_bindgen_16c298a15b737eb2_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_16c298a15b737eb2_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @transformMeasurement@
 
@@ -409,7 +409,7 @@ transformMeasurement = hs_bindgen_16c298a15b737eb2
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_processWithCallbacks@
 foreign import ccall safe "hs_bindgen_e6a073138e56764f" hs_bindgen_e6a073138e56764f_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_processWithCallbacks@
@@ -418,7 +418,7 @@ hs_bindgen_e6a073138e56764f ::
   -> IO ()
 hs_bindgen_e6a073138e56764f =
   \x0 ->
-    hs_bindgen_e6a073138e56764f_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_e6a073138e56764f_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @processWithCallbacks@
 
@@ -434,7 +434,7 @@ processWithCallbacks = hs_bindgen_e6a073138e56764f
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_registerHandler@
 foreign import ccall safe "hs_bindgen_ece0d4f94c2319f0" hs_bindgen_ece0d4f94c2319f0_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_registerHandler@
@@ -443,7 +443,7 @@ hs_bindgen_ece0d4f94c2319f0 ::
   -> IO ()
 hs_bindgen_ece0d4f94c2319f0 =
   \x0 ->
-    hs_bindgen_ece0d4f94c2319f0_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_ece0d4f94c2319f0_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @registerHandler@
 
@@ -459,8 +459,8 @@ registerHandler = hs_bindgen_ece0d4f94c2319f0
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_executePipeline@
 foreign import ccall safe "hs_bindgen_d66d7470a7a213b0" hs_bindgen_d66d7470a7a213b0_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_executePipeline@
@@ -471,7 +471,7 @@ hs_bindgen_d66d7470a7a213b0 ::
 hs_bindgen_d66d7470a7a213b0 =
   \x0 ->
     \x1 ->
-      hs_bindgen_d66d7470a7a213b0_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_d66d7470a7a213b0_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @executePipeline@
 
@@ -489,8 +489,8 @@ executePipeline = hs_bindgen_d66d7470a7a213b0
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_runProcessor@
 foreign import ccall safe "hs_bindgen_e925d3ce6e5fb395" hs_bindgen_e925d3ce6e5fb395_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_runProcessor@
@@ -501,7 +501,7 @@ hs_bindgen_e925d3ce6e5fb395 ::
 hs_bindgen_e925d3ce6e5fb395 =
   \x0 ->
     \x1 ->
-      hs_bindgen_e925d3ce6e5fb395_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_e925d3ce6e5fb395_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @runProcessor@
 
@@ -519,8 +519,8 @@ runProcessor = hs_bindgen_e925d3ce6e5fb395
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_processMeasurementWithValidation@
 foreign import ccall safe "hs_bindgen_1e432e1595a1ef55" hs_bindgen_1e432e1595a1ef55_base ::
-     BG.Ptr BG.Void
-  -> BG.FunPtr BG.Void
+     BG.Ptr ()
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_processMeasurementWithValidation@
@@ -531,7 +531,7 @@ hs_bindgen_1e432e1595a1ef55 ::
 hs_bindgen_1e432e1595a1ef55 =
   \x0 ->
     \x1 ->
-      hs_bindgen_1e432e1595a1ef55_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_1e432e1595a1ef55_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @processMeasurementWithValidation@
 
@@ -550,7 +550,7 @@ processMeasurementWithValidation =
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_f@
 foreign import ccall safe "hs_bindgen_d5cd030edf2e0364" hs_bindgen_d5cd030edf2e0364_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_f@
@@ -559,7 +559,7 @@ hs_bindgen_d5cd030edf2e0364 ::
   -> IO ()
 hs_bindgen_d5cd030edf2e0364 =
   \x0 ->
-    hs_bindgen_d5cd030edf2e0364_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_d5cd030edf2e0364_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @f@
 
@@ -575,7 +575,7 @@ f = hs_bindgen_d5cd030edf2e0364
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_f2@
 foreign import ccall safe "hs_bindgen_a10eec74074627ba" hs_bindgen_a10eec74074627ba_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionscallbacks_Example_Safe_f2@
@@ -584,7 +584,7 @@ hs_bindgen_a10eec74074627ba ::
   -> IO ()
 hs_bindgen_a10eec74074627ba =
   \x0 ->
-    hs_bindgen_a10eec74074627ba_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_a10eec74074627ba_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @f2@
 

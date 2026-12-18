@@ -24,7 +24,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_macrosobject_like_as_function_Example_get_a@
 foreign import ccall unsafe "hs_bindgen_06ace787c069879f" hs_bindgen_06ace787c069879f_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosobject_like_as_function_Example_get_a@
 hs_bindgen_06ace787c069879f :: IO (BG.Ptr BG.CInt)

@@ -12,7 +12,7 @@ import qualified HsBindgen.Runtime.Marshal as Marshal
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <edge-cases/unnamed_type_multiple_typedefs.h>"
@@ -27,8 +27,8 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_edgecasesunnamed_type_multip_Example_Unsafe_test@
 foreign import ccall unsafe "hs_bindgen_8c745f70a3e4e4af" hs_bindgen_8c745f70a3e4e4af_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_edgecasesunnamed_type_multip_Example_Unsafe_test@
@@ -39,7 +39,7 @@ hs_bindgen_8c745f70a3e4e4af ::
 hs_bindgen_8c745f70a3e4e4af =
   \x0 ->
     \x1 ->
-      hs_bindgen_8c745f70a3e4e4af_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_8c745f70a3e4e4af_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @test@
 

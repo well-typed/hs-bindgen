@@ -192,7 +192,7 @@ instance HasCField T3_x "t3_x_x"
           offset# = \_ -> \_ -> 0
 -- __unique:__ @test_macrosreparsenestingunion_i_Example_get_T1@
 foreign import ccall unsafe "hs_bindgen_44a1ef54c1044601" hs_bindgen_44a1ef54c1044601_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_macrosreparsenestingunion_i_Example_get_T1@
 hs_bindgen_44a1ef54c1044601 :: IO (Ptr T1)
 -- __unique:__ @test_macrosreparsenestingunion_i_Example_get_T1@
@@ -214,7 +214,7 @@ t1 :: Ptr T1
 t1 = unsafePerformIO hs_bindgen_44a1ef54c1044601
 -- __unique:__ @test_macrosreparsenestingunion_i_Example_get_T2@
 foreign import ccall unsafe "hs_bindgen_915293812630a04d" hs_bindgen_915293812630a04d_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_macrosreparsenestingunion_i_Example_get_T2@
 hs_bindgen_915293812630a04d :: IO (Ptr T2)
 -- __unique:__ @test_macrosreparsenestingunion_i_Example_get_T2@
@@ -236,7 +236,7 @@ t2 :: Ptr T2
 t2 = unsafePerformIO hs_bindgen_915293812630a04d
 -- __unique:__ @test_macrosreparsenestingunion_i_Example_get_T3@
 foreign import ccall unsafe "hs_bindgen_e20a6c1bc9b97a9e" hs_bindgen_e20a6c1bc9b97a9e_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_macrosreparsenestingunion_i_Example_get_T3@
 hs_bindgen_e20a6c1bc9b97a9e :: IO (Ptr T3)
 -- __unique:__ @test_macrosreparsenestingunion_i_Example_get_T3@

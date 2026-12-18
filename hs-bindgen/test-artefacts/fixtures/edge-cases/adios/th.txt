@@ -161,7 +161,7 @@ foreign import ccall safe "hs_bindgen_2010521804ef9a6e" hs_bindgen_2010521804ef9
 -- __unique:__ @test_edgecasesadios_Example_Safe_ϒ@
 hs_bindgen_2010521804ef9a6e :: IO ()
 -- __unique:__ @test_edgecasesadios_Example_Safe_ϒ@
-hs_bindgen_2010521804ef9a6e = hs_bindgen_2010521804ef9a6e_base
+hs_bindgen_2010521804ef9a6e = fmap fromFFIType hs_bindgen_2010521804ef9a6e_base
 {-| __C declaration:__ @ϒ@
 
     __defined at:__ @edge-cases\/adios.h 23:6@
@@ -182,7 +182,7 @@ foreign import ccall safe "hs_bindgen_3bc3e53cc82c9580" hs_bindgen_3bc3e53cc82c9
 -- __unique:__ @test_edgecasesadios_Example_Safe_拜拜@
 hs_bindgen_3bc3e53cc82c9580 :: IO ()
 -- __unique:__ @test_edgecasesadios_Example_Safe_拜拜@
-hs_bindgen_3bc3e53cc82c9580 = hs_bindgen_3bc3e53cc82c9580_base
+hs_bindgen_3bc3e53cc82c9580 = fmap fromFFIType hs_bindgen_3bc3e53cc82c9580_base
 {-| __C declaration:__ @拜拜@
 
     __defined at:__ @edge-cases\/adios.h 32:6@
@@ -203,7 +203,7 @@ foreign import ccall safe "hs_bindgen_ad8eb47027b2d49d" hs_bindgen_ad8eb47027b2d
 -- __unique:__ @test_edgecasesadios_Example_Safe_Say拜拜@
 hs_bindgen_ad8eb47027b2d49d :: IO ()
 -- __unique:__ @test_edgecasesadios_Example_Safe_Say拜拜@
-hs_bindgen_ad8eb47027b2d49d = hs_bindgen_ad8eb47027b2d49d_base
+hs_bindgen_ad8eb47027b2d49d = fmap fromFFIType hs_bindgen_ad8eb47027b2d49d_base
 {-| __C declaration:__ @Say拜拜@
 
     __defined at:__ @edge-cases\/adios.h 36:6@
@@ -245,7 +245,7 @@ foreign import ccall unsafe "hs_bindgen_1814d14d59d9daf7" hs_bindgen_1814d14d59d
 -- __unique:__ @test_edgecasesadios_Example_Unsafe_ϒ@
 hs_bindgen_1814d14d59d9daf7 :: IO ()
 -- __unique:__ @test_edgecasesadios_Example_Unsafe_ϒ@
-hs_bindgen_1814d14d59d9daf7 = hs_bindgen_1814d14d59d9daf7_base
+hs_bindgen_1814d14d59d9daf7 = fmap fromFFIType hs_bindgen_1814d14d59d9daf7_base
 {-| __C declaration:__ @ϒ@
 
     __defined at:__ @edge-cases\/adios.h 23:6@
@@ -266,7 +266,7 @@ foreign import ccall unsafe "hs_bindgen_c1ab9527e537714b" hs_bindgen_c1ab9527e53
 -- __unique:__ @test_edgecasesadios_Example_Unsafe_拜拜@
 hs_bindgen_c1ab9527e537714b :: IO ()
 -- __unique:__ @test_edgecasesadios_Example_Unsafe_拜拜@
-hs_bindgen_c1ab9527e537714b = hs_bindgen_c1ab9527e537714b_base
+hs_bindgen_c1ab9527e537714b = fmap fromFFIType hs_bindgen_c1ab9527e537714b_base
 {-| __C declaration:__ @拜拜@
 
     __defined at:__ @edge-cases\/adios.h 32:6@
@@ -287,7 +287,7 @@ foreign import ccall unsafe "hs_bindgen_d532055af9051fad" hs_bindgen_d532055af90
 -- __unique:__ @test_edgecasesadios_Example_Unsafe_Say拜拜@
 hs_bindgen_d532055af9051fad :: IO ()
 -- __unique:__ @test_edgecasesadios_Example_Unsafe_Say拜拜@
-hs_bindgen_d532055af9051fad = hs_bindgen_d532055af9051fad_base
+hs_bindgen_d532055af9051fad = fmap fromFFIType hs_bindgen_d532055af9051fad_base
 {-| __C declaration:__ @Say拜拜@
 
     __defined at:__ @edge-cases\/adios.h 36:6@
@@ -304,7 +304,7 @@ say拜拜_unsafe :: IO ()
 say拜拜_unsafe = hs_bindgen_d532055af9051fad
 -- __unique:__ @test_edgecasesadios_Example_get_adiós_fun@
 foreign import ccall unsafe "hs_bindgen_4ac23afef85d3af0" hs_bindgen_4ac23afef85d3af0_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesadios_Example_get_adiós_fun@
 hs_bindgen_4ac23afef85d3af0 :: IO (FunPtr (IO CInt))
 -- __unique:__ @test_edgecasesadios_Example_get_adiós_fun@
@@ -326,7 +326,7 @@ adio'0301s_fun_funptr :: FunPtr (IO CInt)
 adio'0301s_fun_funptr = unsafePerformIO hs_bindgen_4ac23afef85d3af0
 -- __unique:__ @test_edgecasesadios_Example_get_ϒ@
 foreign import ccall unsafe "hs_bindgen_0b1168f405aafe83" hs_bindgen_0b1168f405aafe83_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesadios_Example_get_ϒ@
 hs_bindgen_0b1168f405aafe83 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesadios_Example_get_ϒ@
@@ -348,7 +348,7 @@ cϒ_funptr :: FunPtr (IO ())
 cϒ_funptr = unsafePerformIO hs_bindgen_0b1168f405aafe83
 -- __unique:__ @test_edgecasesadios_Example_get_拜拜@
 foreign import ccall unsafe "hs_bindgen_0a95358747546f1b" hs_bindgen_0a95358747546f1b_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesadios_Example_get_拜拜@
 hs_bindgen_0a95358747546f1b :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesadios_Example_get_拜拜@
@@ -370,7 +370,7 @@ hs_bindgen_0a95358747546f1b = fmap fromFFIType hs_bindgen_0a95358747546f1b_base
 拜拜_funptr = unsafePerformIO hs_bindgen_0a95358747546f1b
 -- __unique:__ @test_edgecasesadios_Example_get_Say拜拜@
 foreign import ccall unsafe "hs_bindgen_a01e420336bfa879" hs_bindgen_a01e420336bfa879_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesadios_Example_get_Say拜拜@
 hs_bindgen_a01e420336bfa879 :: IO (FunPtr (IO ()))
 -- __unique:__ @test_edgecasesadios_Example_get_Say拜拜@
@@ -392,7 +392,7 @@ say拜拜_funptr :: FunPtr (IO ())
 say拜拜_funptr = unsafePerformIO hs_bindgen_a01e420336bfa879
 -- __unique:__ @test_edgecasesadios_Example_get_ϒϒ@
 foreign import ccall unsafe "hs_bindgen_aa137b95cfa81f42" hs_bindgen_aa137b95cfa81f42_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_edgecasesadios_Example_get_ϒϒ@
 hs_bindgen_aa137b95cfa81f42 :: IO (Ptr CInt)
 -- __unique:__ @test_edgecasesadios_Example_get_ϒϒ@
@@ -414,7 +414,7 @@ cϒϒ :: Ptr CInt
 cϒϒ = unsafePerformIO hs_bindgen_aa137b95cfa81f42
 -- __unique:__ @test_edgecasesadios_Example_get_ϒϒϒ@
 foreign import ccall unsafe "hs_bindgen_7e61df7271c4ff58" hs_bindgen_7e61df7271c4ff58_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_edgecasesadios_Example_get_ϒϒϒ@
 hs_bindgen_7e61df7271c4ff58 :: IO (PtrConst CInt)
 -- __unique:__ @test_edgecasesadios_Example_get_ϒϒϒ@

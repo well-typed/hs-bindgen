@@ -48,7 +48,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_comprehensivec2hsc_Example_Unsafe_foo_function@
 foreign import ccall unsafe "hs_bindgen_bf542a744554a894" hs_bindgen_bf542a744554a894_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_comprehensivec2hsc_Example_Unsafe_foo_function@
@@ -57,7 +57,7 @@ hs_bindgen_bf542a744554a894 ::
   -> IO ()
 hs_bindgen_bf542a744554a894 =
   \x0 ->
-    hs_bindgen_bf542a744554a894_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_bf542a744554a894_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @foo_function@
 

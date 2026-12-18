@@ -37,7 +37,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Nested.By_value_get_by_value_sum@
 foreign import ccall unsafe "hs_bindgen_7370ae6f5937ed37" hs_bindgen_7370ae6f5937ed37_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Nested.By_value_get_by_value_sum@
 hs_bindgen_7370ae6f5937ed37 :: IO (BG.FunPtr (By_value -> IO BG.CFloat))
@@ -57,7 +57,7 @@ by_value_sum =
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Nested.By_value_get_by_value_add@
 foreign import ccall unsafe "hs_bindgen_da5bb509db3fe32e" hs_bindgen_da5bb509db3fe32e_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Nested.By_value_get_by_value_add@
 hs_bindgen_da5bb509db3fe32e :: IO (BG.FunPtr (By_value -> By_value -> IO By_value))

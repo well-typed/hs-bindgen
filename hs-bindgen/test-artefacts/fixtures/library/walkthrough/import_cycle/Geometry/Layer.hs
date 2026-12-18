@@ -206,11 +206,11 @@ instance HasCField.HasCField Layer "layer_count" where
     __exported by:__ @import_cycle.h@
 -}
 newtype Layer_paint_Aux = Layer_paint_Aux
-  { unwrapLayer_paint_Aux :: BG.Ptr Layer -> BG.Ptr BG.Void -> IO ()
+  { unwrapLayer_paint_Aux :: BG.Ptr Layer -> BG.Ptr () -> IO ()
   }
   deriving stock (BG.Generic)
 
-instance ( ty ~ (BG.Ptr Layer -> BG.Ptr BG.Void -> IO ())
+instance ( ty ~ (BG.Ptr Layer -> BG.Ptr () -> IO ())
          ) => BG.CompatHasField.HasField "unwrapLayer_paint_Aux" Layer_paint_Aux ty where
 
   hasField =
@@ -219,7 +219,7 @@ instance ( ty ~ (BG.Ptr Layer -> BG.Ptr BG.Void -> IO ())
       , BG.getField @"unwrapLayer_paint_Aux" x0
       )
 
-instance ( ty ~ (BG.Ptr Layer -> BG.Ptr BG.Void -> IO ())
+instance ( ty ~ (BG.Ptr Layer -> BG.Ptr () -> IO ())
          ) => BG.HasField "unwrapLayer_paint_Aux" (BG.Ptr Layer_paint_Aux) (BG.Ptr ty) where
 
   getField =
@@ -228,7 +228,7 @@ instance ( ty ~ (BG.Ptr Layer -> BG.Ptr BG.Void -> IO ())
 instance HasCField.HasCField Layer_paint_Aux "unwrapLayer_paint_Aux" where
 
   type CFieldType Layer_paint_Aux "unwrapLayer_paint_Aux" =
-    BG.Ptr Layer -> BG.Ptr BG.Void -> IO ()
+    BG.Ptr Layer -> BG.Ptr () -> IO ()
 
   offset# = \_ -> \_ -> 0
 

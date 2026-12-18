@@ -227,7 +227,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f0@
 foreign import ccall unsafe "hs_bindgen_b669c12e6c979397" hs_bindgen_b669c12e6c979397_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f0@
 hs_bindgen_b669c12e6c979397 :: IO (BG.FunPtr (IO ()))
@@ -246,7 +246,7 @@ f0 = BG.unsafePerformIO hs_bindgen_b669c12e6c979397
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f1@
 foreign import ccall unsafe "hs_bindgen_d3717f29814cc38e" hs_bindgen_d3717f29814cc38e_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f1@
 hs_bindgen_d3717f29814cc38e :: IO (BG.FunPtr (IO ()))
@@ -265,7 +265,7 @@ f1 = BG.unsafePerformIO hs_bindgen_d3717f29814cc38e
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f2@
 foreign import ccall unsafe "hs_bindgen_9951e77d56815b80" hs_bindgen_9951e77d56815b80_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f2@
 hs_bindgen_9951e77d56815b80 :: IO (BG.FunPtr (IO ()))
@@ -284,7 +284,7 @@ f2 = BG.unsafePerformIO hs_bindgen_9951e77d56815b80
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f3@
 foreign import ccall unsafe "hs_bindgen_735be5e937ab9ad0" hs_bindgen_735be5e937ab9ad0_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f3@
 hs_bindgen_735be5e937ab9ad0 :: IO (BG.FunPtr (IO ()))
@@ -303,7 +303,7 @@ f3 = BG.unsafePerformIO hs_bindgen_735be5e937ab9ad0
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f4@
 foreign import ccall unsafe "hs_bindgen_2e181350411c95e9" hs_bindgen_2e181350411c95e9_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f4@
 hs_bindgen_2e181350411c95e9 :: IO (BG.FunPtr (IO ()))
@@ -322,7 +322,7 @@ f4 = BG.unsafePerformIO hs_bindgen_2e181350411c95e9
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f5@
 foreign import ccall unsafe "hs_bindgen_514428a6d0d70211" hs_bindgen_514428a6d0d70211_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f5@
 hs_bindgen_514428a6d0d70211 :: IO (BG.FunPtr (IO ()))
@@ -341,7 +341,7 @@ f5 = BG.unsafePerformIO hs_bindgen_514428a6d0d70211
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f6@
 foreign import ccall unsafe "hs_bindgen_9b7f8e653b947b35" hs_bindgen_9b7f8e653b947b35_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f6@
 hs_bindgen_9b7f8e653b947b35 :: IO (BG.FunPtr (IO ()))
@@ -360,7 +360,7 @@ f6 = BG.unsafePerformIO hs_bindgen_9b7f8e653b947b35
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f7@
 foreign import ccall unsafe "hs_bindgen_53b66f2ee9d5bea3" hs_bindgen_53b66f2ee9d5bea3_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f7@
 hs_bindgen_53b66f2ee9d5bea3 :: IO (BG.FunPtr (IO ()))
@@ -379,7 +379,7 @@ f7 = BG.unsafePerformIO hs_bindgen_53b66f2ee9d5bea3
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f8@
 foreign import ccall unsafe "hs_bindgen_90ce84ff3a158d95" hs_bindgen_90ce84ff3a158d95_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f8@
 hs_bindgen_90ce84ff3a158d95 :: IO (BG.FunPtr (IO ()))
@@ -398,7 +398,7 @@ f8 = BG.unsafePerformIO hs_bindgen_90ce84ff3a158d95
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f9@
 foreign import ccall unsafe "hs_bindgen_bd91fda2207a62eb" hs_bindgen_bd91fda2207a62eb_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f9@
 hs_bindgen_bd91fda2207a62eb :: IO (BG.FunPtr (IO ()))
@@ -417,7 +417,7 @@ f9 = BG.unsafePerformIO hs_bindgen_bd91fda2207a62eb
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f10@
 foreign import ccall unsafe "hs_bindgen_f216131cd3bd6919" hs_bindgen_f216131cd3bd6919_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f10@
 hs_bindgen_f216131cd3bd6919 :: IO (BG.FunPtr (IO ()))
@@ -436,7 +436,7 @@ f10 = BG.unsafePerformIO hs_bindgen_f216131cd3bd6919
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f11@
 foreign import ccall unsafe "hs_bindgen_d40c26619dcfad79" hs_bindgen_d40c26619dcfad79_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f11@
 hs_bindgen_d40c26619dcfad79 :: IO (BG.FunPtr (IO ()))
@@ -455,7 +455,7 @@ f11 = BG.unsafePerformIO hs_bindgen_d40c26619dcfad79
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f12@
 foreign import ccall unsafe "hs_bindgen_d507bba11a647ae8" hs_bindgen_d507bba11a647ae8_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f12@
 hs_bindgen_d507bba11a647ae8 :: IO (BG.FunPtr (IO ()))
@@ -474,7 +474,7 @@ f12 = BG.unsafePerformIO hs_bindgen_d507bba11a647ae8
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f13@
 foreign import ccall unsafe "hs_bindgen_a90968b5f0eb111f" hs_bindgen_a90968b5f0eb111f_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f13@
 hs_bindgen_a90968b5f0eb111f :: IO (BG.FunPtr (IO ()))
@@ -493,7 +493,7 @@ f13 = BG.unsafePerformIO hs_bindgen_a90968b5f0eb111f
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f14@
 foreign import ccall unsafe "hs_bindgen_f584fb1da48609e4" hs_bindgen_f584fb1da48609e4_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f14@
 hs_bindgen_f584fb1da48609e4 :: IO (BG.FunPtr (IO ()))
@@ -512,7 +512,7 @@ f14 = BG.unsafePerformIO hs_bindgen_f584fb1da48609e4
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f15@
 foreign import ccall unsafe "hs_bindgen_1c5f8cf4562364d0" hs_bindgen_1c5f8cf4562364d0_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f15@
 hs_bindgen_1c5f8cf4562364d0 :: IO (BG.FunPtr (IO ()))
@@ -531,7 +531,7 @@ f15 = BG.unsafePerformIO hs_bindgen_1c5f8cf4562364d0
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f16@
 foreign import ccall unsafe "hs_bindgen_6af855fd845ff731" hs_bindgen_6af855fd845ff731_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f16@
 hs_bindgen_6af855fd845ff731 :: IO (BG.FunPtr (IO ()))
@@ -550,7 +550,7 @@ f16 = BG.unsafePerformIO hs_bindgen_6af855fd845ff731
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f17@
 foreign import ccall unsafe "hs_bindgen_c5aa3698b4ac9578" hs_bindgen_c5aa3698b4ac9578_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f17@
 hs_bindgen_c5aa3698b4ac9578 :: IO (BG.FunPtr (IO ()))
@@ -569,7 +569,7 @@ f17 = BG.unsafePerformIO hs_bindgen_c5aa3698b4ac9578
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f18@
 foreign import ccall unsafe "hs_bindgen_83b20ec12cdacad3" hs_bindgen_83b20ec12cdacad3_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f18@
 hs_bindgen_83b20ec12cdacad3 :: IO (BG.FunPtr (IO ()))
@@ -588,7 +588,7 @@ f18 = BG.unsafePerformIO hs_bindgen_83b20ec12cdacad3
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f19@
 foreign import ccall unsafe "hs_bindgen_9530c7f467585e16" hs_bindgen_9530c7f467585e16_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f19@
 hs_bindgen_9530c7f467585e16 :: IO (BG.FunPtr (IO ()))
@@ -607,7 +607,7 @@ f19 = BG.unsafePerformIO hs_bindgen_9530c7f467585e16
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f20@
 foreign import ccall unsafe "hs_bindgen_6b7091b3c8333945" hs_bindgen_6b7091b3c8333945_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f20@
 hs_bindgen_6b7091b3c8333945 :: IO (BG.FunPtr (IO ()))
@@ -626,7 +626,7 @@ f20 = BG.unsafePerformIO hs_bindgen_6b7091b3c8333945
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f21@
 foreign import ccall unsafe "hs_bindgen_58ed5b745dd5583b" hs_bindgen_58ed5b745dd5583b_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f21@
 hs_bindgen_58ed5b745dd5583b :: IO (BG.FunPtr (IO ()))
@@ -645,7 +645,7 @@ f21 = BG.unsafePerformIO hs_bindgen_58ed5b745dd5583b
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f22@
 foreign import ccall unsafe "hs_bindgen_2fc8f17386d9d13f" hs_bindgen_2fc8f17386d9d13f_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f22@
 hs_bindgen_2fc8f17386d9d13f :: IO (BG.FunPtr (IO ()))
@@ -664,7 +664,7 @@ f22 = BG.unsafePerformIO hs_bindgen_2fc8f17386d9d13f
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f23@
 foreign import ccall unsafe "hs_bindgen_155c186bf2426f9c" hs_bindgen_155c186bf2426f9c_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f23@
 hs_bindgen_155c186bf2426f9c :: IO (BG.FunPtr (IO ()))
@@ -683,7 +683,7 @@ f23 = BG.unsafePerformIO hs_bindgen_155c186bf2426f9c
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f24@
 foreign import ccall unsafe "hs_bindgen_1c6a122ab1d7cef0" hs_bindgen_1c6a122ab1d7cef0_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f24@
 hs_bindgen_1c6a122ab1d7cef0 :: IO (BG.FunPtr (IO ()))
@@ -702,7 +702,7 @@ f24 = BG.unsafePerformIO hs_bindgen_1c6a122ab1d7cef0
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f25@
 foreign import ccall unsafe "hs_bindgen_80ef1e1dba11ffdd" hs_bindgen_80ef1e1dba11ffdd_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f25@
 hs_bindgen_80ef1e1dba11ffdd :: IO (BG.FunPtr (IO ()))
@@ -721,7 +721,7 @@ f25 = BG.unsafePerformIO hs_bindgen_80ef1e1dba11ffdd
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f26@
 foreign import ccall unsafe "hs_bindgen_f7b63b778f9532da" hs_bindgen_f7b63b778f9532da_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f26@
 hs_bindgen_f7b63b778f9532da :: IO (BG.FunPtr (IO ()))
@@ -740,7 +740,7 @@ f26 = BG.unsafePerformIO hs_bindgen_f7b63b778f9532da
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f27@
 foreign import ccall unsafe "hs_bindgen_01ece11a3077bfd9" hs_bindgen_01ece11a3077bfd9_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f27@
 hs_bindgen_01ece11a3077bfd9 :: IO (BG.FunPtr (IO ()))
@@ -759,7 +759,7 @@ f27 = BG.unsafePerformIO hs_bindgen_01ece11a3077bfd9
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f28@
 foreign import ccall unsafe "hs_bindgen_0bc3e07b1934c20b" hs_bindgen_0bc3e07b1934c20b_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f28@
 hs_bindgen_0bc3e07b1934c20b :: IO (BG.FunPtr (IO ()))
@@ -778,7 +778,7 @@ f28 = BG.unsafePerformIO hs_bindgen_0bc3e07b1934c20b
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f29@
 foreign import ccall unsafe "hs_bindgen_f3734109e7f7d5ee" hs_bindgen_f3734109e7f7d5ee_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_attributesvisibilityfunction_Example_get_f29@
 hs_bindgen_f3734109e7f7d5ee :: IO (BG.FunPtr (IO ()))

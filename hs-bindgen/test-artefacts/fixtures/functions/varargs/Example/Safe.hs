@@ -8,8 +8,9 @@ module Example.Safe
     )
   where
 
+import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <functions/varargs.h>"
@@ -26,7 +27,7 @@ foreign import ccall safe "hs_bindgen_77a4bac5bbe80f62" hs_bindgen_77a4bac5bbe80
 -- __unique:__ @test_functionsvarargs_Example_Safe_h@
 hs_bindgen_77a4bac5bbe80f62 :: IO ()
 hs_bindgen_77a4bac5bbe80f62 =
-  hs_bindgen_77a4bac5bbe80f62_base
+  fmap BG.fromFFIType hs_bindgen_77a4bac5bbe80f62_base
 
 {-| __C declaration:__ @h@
 

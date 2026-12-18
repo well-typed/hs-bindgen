@@ -602,10 +602,10 @@ reverse_safe :: CInt -> IO CInt
 reverse_safe = hs_bindgen_cb71068e35beb37d
 -- __unique:__ @test_edgecasesprelude_names_Example_Safe_identity@
 foreign import ccall safe "hs_bindgen_0de5f98d74dd3b0b" hs_bindgen_0de5f98d74dd3b0b_base ::
-    Ptr Void
- -> IO (Ptr Void)
+    Ptr ()
+ -> IO (Ptr ())
 -- __unique:__ @test_edgecasesprelude_names_Example_Safe_identity@
-hs_bindgen_0de5f98d74dd3b0b :: Ptr Void -> IO (Ptr Void)
+hs_bindgen_0de5f98d74dd3b0b :: Ptr () -> IO (Ptr ())
 -- __unique:__ @test_edgecasesprelude_names_Example_Safe_identity@
 hs_bindgen_0de5f98d74dd3b0b = \x_0 -> fmap fromFFIType (hs_bindgen_0de5f98d74dd3b0b_base (toFFIType x_0))
 {-| __C declaration:__ @identity@
@@ -614,7 +614,7 @@ hs_bindgen_0de5f98d74dd3b0b = \x_0 -> fmap fromFFIType (hs_bindgen_0de5f98d74dd3
 
     __exported by:__ @edge-cases\/prelude_names.h@
 -}
-identity_safe :: Ptr Void -> IO (Ptr Void)
+identity_safe :: Ptr () -> IO (Ptr ())
 {-| __C declaration:__ @identity@
 
     __defined at:__ @edge-cases\/prelude_names.h 31:7@
@@ -668,10 +668,10 @@ reverse_unsafe :: CInt -> IO CInt
 reverse_unsafe = hs_bindgen_e4643018a1638d28
 -- __unique:__ @test_edgecasesprelude_names_Example_Unsafe_identity@
 foreign import ccall unsafe "hs_bindgen_3cdf92558d7dc09d" hs_bindgen_3cdf92558d7dc09d_base ::
-    Ptr Void
- -> IO (Ptr Void)
+    Ptr ()
+ -> IO (Ptr ())
 -- __unique:__ @test_edgecasesprelude_names_Example_Unsafe_identity@
-hs_bindgen_3cdf92558d7dc09d :: Ptr Void -> IO (Ptr Void)
+hs_bindgen_3cdf92558d7dc09d :: Ptr () -> IO (Ptr ())
 -- __unique:__ @test_edgecasesprelude_names_Example_Unsafe_identity@
 hs_bindgen_3cdf92558d7dc09d = \x_0 -> fmap fromFFIType (hs_bindgen_3cdf92558d7dc09d_base (toFFIType x_0))
 {-| __C declaration:__ @identity@
@@ -680,7 +680,7 @@ hs_bindgen_3cdf92558d7dc09d = \x_0 -> fmap fromFFIType (hs_bindgen_3cdf92558d7dc
 
     __exported by:__ @edge-cases\/prelude_names.h@
 -}
-identity_unsafe :: Ptr Void -> IO (Ptr Void)
+identity_unsafe :: Ptr () -> IO (Ptr ())
 {-| __C declaration:__ @identity@
 
     __defined at:__ @edge-cases\/prelude_names.h 31:7@
@@ -690,7 +690,7 @@ identity_unsafe :: Ptr Void -> IO (Ptr Void)
 identity_unsafe = hs_bindgen_3cdf92558d7dc09d
 -- __unique:__ @test_edgecasesprelude_names_Example_get_fmap@
 foreign import ccall unsafe "hs_bindgen_8ec725a8c9df6bc9" hs_bindgen_8ec725a8c9df6bc9_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesprelude_names_Example_get_fmap@
 hs_bindgen_8ec725a8c9df6bc9 :: IO (FunPtr (CInt -> IO CInt))
 -- __unique:__ @test_edgecasesprelude_names_Example_get_fmap@
@@ -712,7 +712,7 @@ fmap'_funptr :: FunPtr (CInt -> IO CInt)
 fmap'_funptr = unsafePerformIO hs_bindgen_8ec725a8c9df6bc9
 -- __unique:__ @test_edgecasesprelude_names_Example_get_reverse@
 foreign import ccall unsafe "hs_bindgen_a7d70ec0c8acc7e7" hs_bindgen_a7d70ec0c8acc7e7_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesprelude_names_Example_get_reverse@
 hs_bindgen_a7d70ec0c8acc7e7 :: IO (FunPtr (CInt -> IO CInt))
 -- __unique:__ @test_edgecasesprelude_names_Example_get_reverse@
@@ -734,10 +734,9 @@ reverse_funptr :: FunPtr (CInt -> IO CInt)
 reverse_funptr = unsafePerformIO hs_bindgen_a7d70ec0c8acc7e7
 -- __unique:__ @test_edgecasesprelude_names_Example_get_identity@
 foreign import ccall unsafe "hs_bindgen_535374ba193530ae" hs_bindgen_535374ba193530ae_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_edgecasesprelude_names_Example_get_identity@
-hs_bindgen_535374ba193530ae :: IO (FunPtr (Ptr Void ->
-                                           IO (Ptr Void)))
+hs_bindgen_535374ba193530ae :: IO (FunPtr (Ptr () -> IO (Ptr ())))
 -- __unique:__ @test_edgecasesprelude_names_Example_get_identity@
 hs_bindgen_535374ba193530ae = fmap fromFFIType hs_bindgen_535374ba193530ae_base
 {-# NOINLINE identity_funptr #-}
@@ -747,7 +746,7 @@ hs_bindgen_535374ba193530ae = fmap fromFFIType hs_bindgen_535374ba193530ae_base
 
     __exported by:__ @edge-cases\/prelude_names.h@
 -}
-identity_funptr :: FunPtr (Ptr Void -> IO (Ptr Void))
+identity_funptr :: FunPtr (Ptr () -> IO (Ptr ()))
 {-| __C declaration:__ @identity@
 
     __defined at:__ @edge-cases\/prelude_names.h 31:7@
@@ -757,7 +756,7 @@ identity_funptr :: FunPtr (Ptr Void -> IO (Ptr Void))
 identity_funptr = unsafePerformIO hs_bindgen_535374ba193530ae
 -- __unique:__ @test_edgecasesprelude_names_Example_get_length@
 foreign import ccall unsafe "hs_bindgen_d73ae441829395d0" hs_bindgen_d73ae441829395d0_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_edgecasesprelude_names_Example_get_length@
 hs_bindgen_d73ae441829395d0 :: IO (Ptr CInt)
 -- __unique:__ @test_edgecasesprelude_names_Example_get_length@

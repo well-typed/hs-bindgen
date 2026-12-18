@@ -31,7 +31,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarycallbackstypedef_and__TypedefAndRawCallbacks.Same_raw_type_get_also_takes_raw_callback@
 foreign import ccall unsafe "hs_bindgen_f0d69cbe0732cceb" hs_bindgen_f0d69cbe0732cceb_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_librarycallbackstypedef_and__TypedefAndRawCallbacks.Same_raw_type_get_also_takes_raw_callback@
 hs_bindgen_f0d69cbe0732cceb :: IO (BG.FunPtr (BG.Ptr TypedefAndRawCallbacks.Raw_callbacks.Loop -> BG.FunPtr (BG.Ptr TypedefAndRawCallbacks.Raw_callbacks.Loop -> BG.CInt -> IO ()) -> IO ()))

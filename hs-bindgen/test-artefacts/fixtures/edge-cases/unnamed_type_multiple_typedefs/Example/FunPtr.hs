@@ -28,7 +28,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_edgecasesunnamed_type_multip_Example_get_test@
 foreign import ccall unsafe "hs_bindgen_bf2645b646fa0825" hs_bindgen_bf2645b646fa0825_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_edgecasesunnamed_type_multip_Example_get_test@
 hs_bindgen_bf2645b646fa0825 :: IO (BG.FunPtr (Point2a -> Point2b -> IO ()))

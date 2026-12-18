@@ -28,7 +28,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_typescomplexvector_test_Example_get_new_vector@
 foreign import ccall unsafe "hs_bindgen_cb36cf0957839e33" hs_bindgen_cb36cf0957839e33_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typescomplexvector_test_Example_get_new_vector@
 hs_bindgen_cb36cf0957839e33 :: IO (BG.FunPtr (BG.CDouble -> BG.CDouble -> IO (BG.Ptr Vector)))

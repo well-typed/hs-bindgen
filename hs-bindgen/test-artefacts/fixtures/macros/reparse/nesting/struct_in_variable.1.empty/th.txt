@@ -119,7 +119,7 @@ instance HasCField G3 "g3_x"
           offset# = \_ -> \_ -> 0
 -- __unique:__ @test_macrosreparsenestingstruct__Example_get_G1@
 foreign import ccall unsafe "hs_bindgen_7b488cf23d974403" hs_bindgen_7b488cf23d974403_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_macrosreparsenestingstruct__Example_get_G1@
 hs_bindgen_7b488cf23d974403 :: IO (Ptr G1)
 -- __unique:__ @test_macrosreparsenestingstruct__Example_get_G1@
@@ -141,7 +141,7 @@ g1 :: Ptr G1
 g1 = unsafePerformIO hs_bindgen_7b488cf23d974403
 -- __unique:__ @test_macrosreparsenestingstruct__Example_get_G2@
 foreign import ccall unsafe "hs_bindgen_be835215a4ac0819" hs_bindgen_be835215a4ac0819_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_macrosreparsenestingstruct__Example_get_G2@
 hs_bindgen_be835215a4ac0819 :: IO (Ptr (Ptr G2))
 -- __unique:__ @test_macrosreparsenestingstruct__Example_get_G2@
@@ -163,7 +163,7 @@ g2 :: Ptr (Ptr G2)
 g2 = unsafePerformIO hs_bindgen_be835215a4ac0819
 -- __unique:__ @test_macrosreparsenestingstruct__Example_get_G3@
 foreign import ccall unsafe "hs_bindgen_dad785bf89d140bb" hs_bindgen_dad785bf89d140bb_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_macrosreparsenestingstruct__Example_get_G3@
 hs_bindgen_dad785bf89d140bb :: IO (Ptr (Ptr (Ptr G3)))
 -- __unique:__ @test_macrosreparsenestingstruct__Example_get_G3@

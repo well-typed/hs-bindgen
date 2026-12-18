@@ -44,7 +44,7 @@ instance Offset CInt S_Aux
 type S = WithFlam CInt S_Aux
 -- __unique:__ @test_edgecasesflam_global_Example_get_g@
 foreign import ccall unsafe "hs_bindgen_1d606bf25af4d81e" hs_bindgen_1d606bf25af4d81e_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_edgecasesflam_global_Example_get_g@
 hs_bindgen_1d606bf25af4d81e :: IO (PtrConst S)
 -- __unique:__ @test_edgecasesflam_global_Example_get_g@

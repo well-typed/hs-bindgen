@@ -42,7 +42,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Cycle_a_get_cycle_a_new@
 foreign import ccall unsafe "hs_bindgen_4301b398f7b9a666" hs_bindgen_4301b398f7b9a666_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Cycle_a_get_cycle_a_new@
 hs_bindgen_4301b398f7b9a666 :: IO (BG.FunPtr (AllOutputKinds.Nested.By_value.By_value -> IO (BG.Ptr Cycle_a)))
@@ -62,7 +62,7 @@ cycle_a_new =
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Cycle_a_get_cycle_a_on_pair@
 foreign import ccall unsafe "hs_bindgen_76aacf1bad1ca03a" hs_bindgen_76aacf1bad1ca03a_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Cycle_a_get_cycle_a_on_pair@
 hs_bindgen_76aacf1bad1ca03a :: IO (BG.FunPtr (BG.Ptr Cycle_a -> BG.FunPtr (BG.Ptr AllOutputKinds.Cycle_b.Cycle_b -> BG.Ptr AllOutputKinds.Cycle_b.Cycle_b -> IO ()) -> IO ()))

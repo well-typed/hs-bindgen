@@ -17,7 +17,6 @@ module HsBindgen.Runtime.Support.TH.Types (
   , generateInstance
   ) where
 
-import Data.Void (Void)
 import Foreign qualified as F
 import Foreign.C.Types
 import GHC.Ptr qualified as Ptr
@@ -51,7 +50,7 @@ allPrimTypes =
 -- | Get pointer types for all primitive types
 --
 allPtrTypes :: [Q Type]
-allPtrTypes = [t| Ptr.Ptr Void |]
+allPtrTypes = [t| Ptr.Ptr () |]
             : [ [t| Ptr.Ptr $t |]
               | t <- allPrimTypes
               ]
@@ -79,7 +78,7 @@ commonPrimTypes =
 --
 commonPtrTypes :: [Q Type]
 commonPtrTypes =
-  [ [t| Ptr.Ptr Void  |]
+  [ [t| Ptr.Ptr ()    |]
   , [t| Ptr.Ptr CChar |]
   , [t| Ptr.Ptr CInt  |]
   ]

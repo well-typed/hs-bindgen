@@ -159,8 +159,8 @@ quux2 = hs_bindgen_bb79188c8775e2e4
 -- __unique:__ @test_macrosmacro_in_fundecl_vs_typ_Example_Safe_wam1@
 foreign import ccall safe "hs_bindgen_a398fb73645271c5" hs_bindgen_a398fb73645271c5_base ::
      BG.CFloat
-  -> BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+  -> BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_vs_typ_Example_Safe_wam1@
 hs_bindgen_a398fb73645271c5 ::
@@ -189,8 +189,8 @@ wam1 = hs_bindgen_a398fb73645271c5
 -- __unique:__ @test_macrosmacro_in_fundecl_vs_typ_Example_Safe_wam2@
 foreign import ccall safe "hs_bindgen_ad904da072e0711e" hs_bindgen_ad904da072e0711e_base ::
      BG.CFloat
-  -> BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+  -> BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosmacro_in_fundecl_vs_typ_Example_Safe_wam2@
 hs_bindgen_ad904da072e0711e ::
@@ -218,7 +218,7 @@ wam2 = hs_bindgen_ad904da072e0711e
 
 -- __unique:__ @test_macrosmacro_in_fundecl_vs_typ_Example_Safe_struct_typedef1@
 foreign import ccall safe "hs_bindgen_88e976dc10571000" hs_bindgen_88e976dc10571000_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> BG.CChar
   -> IO ()
 
@@ -230,7 +230,7 @@ hs_bindgen_88e976dc10571000 ::
 hs_bindgen_88e976dc10571000 =
   \x0 ->
     \x1 ->
-      hs_bindgen_88e976dc10571000_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_88e976dc10571000_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @struct_typedef1@
 
@@ -248,7 +248,7 @@ struct_typedef1 = hs_bindgen_88e976dc10571000
 
 -- __unique:__ @test_macrosmacro_in_fundecl_vs_typ_Example_Safe_struct_typedef2@
 foreign import ccall safe "hs_bindgen_edb3806d45d7605b" hs_bindgen_edb3806d45d7605b_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> BG.CChar
   -> IO ()
 
@@ -260,7 +260,7 @@ hs_bindgen_edb3806d45d7605b ::
 hs_bindgen_edb3806d45d7605b =
   \x0 ->
     \x1 ->
-      hs_bindgen_edb3806d45d7605b_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_edb3806d45d7605b_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @struct_typedef2@
 
@@ -278,7 +278,7 @@ struct_typedef2 = hs_bindgen_edb3806d45d7605b
 
 -- __unique:__ @test_macrosmacro_in_fundecl_vs_typ_Example_Safe_struct_typedef3@
 foreign import ccall safe "hs_bindgen_7c7f3ab0dd790fe8" hs_bindgen_7c7f3ab0dd790fe8_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> BG.CChar
   -> IO ()
 
@@ -290,7 +290,7 @@ hs_bindgen_7c7f3ab0dd790fe8 ::
 hs_bindgen_7c7f3ab0dd790fe8 =
   \x0 ->
     \x1 ->
-      hs_bindgen_7c7f3ab0dd790fe8_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_7c7f3ab0dd790fe8_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @struct_typedef3@
 
@@ -308,7 +308,7 @@ struct_typedef3 = hs_bindgen_7c7f3ab0dd790fe8
 
 -- __unique:__ @test_macrosmacro_in_fundecl_vs_typ_Example_Safe_struct_name1@
 foreign import ccall safe "hs_bindgen_2cfbb4f5834d4bcb" hs_bindgen_2cfbb4f5834d4bcb_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> BG.CChar
   -> IO ()
 
@@ -320,7 +320,7 @@ hs_bindgen_2cfbb4f5834d4bcb ::
 hs_bindgen_2cfbb4f5834d4bcb =
   \x0 ->
     \x1 ->
-      hs_bindgen_2cfbb4f5834d4bcb_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_2cfbb4f5834d4bcb_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @struct_name1@
 
@@ -338,7 +338,7 @@ struct_name1 = hs_bindgen_2cfbb4f5834d4bcb
 
 -- __unique:__ @test_macrosmacro_in_fundecl_vs_typ_Example_Safe_struct_name2@
 foreign import ccall safe "hs_bindgen_c8b765fa70f95167" hs_bindgen_c8b765fa70f95167_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> BG.CChar
   -> IO ()
 
@@ -350,7 +350,7 @@ hs_bindgen_c8b765fa70f95167 ::
 hs_bindgen_c8b765fa70f95167 =
   \x0 ->
     \x1 ->
-      hs_bindgen_c8b765fa70f95167_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_c8b765fa70f95167_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @struct_name2@
 
@@ -368,7 +368,7 @@ struct_name2 = hs_bindgen_c8b765fa70f95167
 
 -- __unique:__ @test_macrosmacro_in_fundecl_vs_typ_Example_Safe_struct_name3@
 foreign import ccall safe "hs_bindgen_0ff3632971f092bb" hs_bindgen_0ff3632971f092bb_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> BG.CChar
   -> IO ()
 
@@ -380,7 +380,7 @@ hs_bindgen_0ff3632971f092bb ::
 hs_bindgen_0ff3632971f092bb =
   \x0 ->
     \x1 ->
-      hs_bindgen_0ff3632971f092bb_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_0ff3632971f092bb_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @struct_name3@
 

@@ -47,11 +47,11 @@ toFFITypeWithMsgs = go
       Hs.TypRef Hs.TypeRefAux{} -> no
       Hs.ConstArray{}         -> no
       Hs.IncompleteArray{}    -> no
-      Hs.PtrArrayElem {}      -> yes Hs.FFIPtrVoid
-      Hs.PtrConstArrayElem {} -> yes Hs.FFIPtrVoid
-      Hs.Ptr{}                -> yes Hs.FFIPtrVoid
-      Hs.FunPtr{}             -> yes Hs.FFIFunPtrVoid
-      Hs.PtrConst{}           -> yes Hs.FFIPtrVoid
+      Hs.PtrArrayElem {}      -> yes Hs.FFIPtrUnit
+      Hs.PtrConstArrayElem {} -> yes Hs.FFIPtrUnit
+      Hs.Ptr{}                -> yes Hs.FFIPtrUnit
+      Hs.FunPtr{}             -> yes Hs.FFIFunPtrUnit
+      Hs.PtrConst{}           -> yes Hs.FFIPtrUnit
       Hs.IO{}                 -> no
       Hs.Fun{}                -> no
       Hs.ExtBinding ref _cSpec hsSpec ->
@@ -60,7 +60,7 @@ toFFITypeWithMsgs = go
           Nothing        -> censor (FFITypesExtBindingNotSpecified ref :) no
       Hs.ByteArray            -> no
       Hs.SizedByteArray{}     -> no
-      Hs.Block{}              -> yes Hs.FFIPtrVoid
+      Hs.Block{}              -> yes Hs.FFIPtrUnit
       Hs.ComplexType{}        -> no
       Hs.StrLit{}             -> no
       Hs.WithFlam{}           -> no
@@ -69,8 +69,12 @@ toFFITypeWithMsgs = go
 
     goPrim :: Hs.PrimType -> M (Maybe Hs.FFIType)
     goPrim = \case
-        Hs.PrimVoid    -> no
-        Hs.PrimUnit    -> no
+        -- Unit is only allowed in function result positions in foreign imports.
+        -- It has an FFI type regardless so that @void@ types can be supported
+        -- in general. See issue #2361.
+        --
+        -- <https://github.com/well-typed/hs-bindgen/issues/2361>
+        Hs.PrimUnit    -> yes Hs.FFIPrimUnit
         -- We never generate foreign imports with the Haskell-specific @Int@
         -- type. We use @CInt@ or similar instead.
         Hs.PrimInt     -> no
@@ -93,9 +97,9 @@ toFFITypeWithMsgs = go
 -- | FFI type of a pointer
 pointerTo :: Pointee -> Hs.FFIType
 pointerTo = \case
-    PointeeFunction    -> Hs.FFIFunPtrVoid
-    PointeeConstObject -> Hs.FFIPtrVoid
-    PointeeObject      -> Hs.FFIPtrVoid
+    PointeeFunction    -> Hs.FFIFunPtrUnit
+    PointeeConstObject -> Hs.FFIPtrUnit
+    PointeeObject      -> Hs.FFIPtrUnit
 
 lookupSugarInfoM :: Hs.Identifier -> M SugarInfo
 lookupSugarInfoM ident = do

@@ -11,7 +11,7 @@ module Example.Safe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import qualified M
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <binding-specs/trans_dep/typedef_trans_dep_missing.h>"
@@ -25,7 +25,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_bindingspecstrans_deptypede_Example_Safe_foo@
 foreign import ccall safe "hs_bindgen_6687afc6aaabd927" hs_bindgen_6687afc6aaabd927_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_bindingspecstrans_deptypede_Example_Safe_foo@
@@ -34,7 +34,7 @@ hs_bindgen_6687afc6aaabd927 ::
   -> IO ()
 hs_bindgen_6687afc6aaabd927 =
   \x0 ->
-    hs_bindgen_6687afc6aaabd927_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_6687afc6aaabd927_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @foo@
 

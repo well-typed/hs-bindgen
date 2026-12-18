@@ -117,8 +117,8 @@ instance HasCField Bare "bare_callback"
           offset# = \_ -> \_ -> 0
 -- __unique:__ @toRunDriver_Aux@
 foreign import ccall safe "wrapper" hs_bindgen_d86ecf261d7044c6_base ::
-    Ptr Void -> IO CInt
- -> IO (FunPtr (Ptr Void -> IO CInt))
+    Ptr () -> IO CInt
+ -> IO (FunPtr (Ptr () -> IO CInt))
 -- __unique:__ @toRunDriver_Aux@
 hs_bindgen_d86ecf261d7044c6 :: RunDriver_Aux ->
                                IO (FunPtr RunDriver_Aux)
@@ -126,8 +126,8 @@ hs_bindgen_d86ecf261d7044c6 :: RunDriver_Aux ->
 hs_bindgen_d86ecf261d7044c6 = \fun_0 -> fmap castFunPtr (hs_bindgen_d86ecf261d7044c6_base (\x_1 -> fmap toFFIType (getField @"unwrapRunDriver_Aux" fun_0 (fromFFIType x_1))))
 -- __unique:__ @fromRunDriver_Aux@
 foreign import ccall safe "dynamic" hs_bindgen_6520ae39b50ffb4e_base ::
-    FunPtr (Ptr Void -> IO CInt)
- -> Ptr Void
+    FunPtr (Ptr () -> IO CInt)
+ -> Ptr ()
  -> IO CInt
 -- __unique:__ @fromRunDriver_Aux@
 hs_bindgen_6520ae39b50ffb4e :: FunPtr RunDriver_Aux ->

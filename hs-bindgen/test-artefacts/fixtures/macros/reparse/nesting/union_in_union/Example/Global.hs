@@ -39,7 +39,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_macrosreparsenestingunion_i_Example_get_T1@
 foreign import ccall unsafe "hs_bindgen_44a1ef54c1044601" hs_bindgen_44a1ef54c1044601_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparsenestingunion_i_Example_get_T1@
 hs_bindgen_44a1ef54c1044601 :: IO (BG.Ptr T1)
@@ -58,7 +58,7 @@ t1 = BG.unsafePerformIO hs_bindgen_44a1ef54c1044601
 
 -- __unique:__ @test_macrosreparsenestingunion_i_Example_get_T2@
 foreign import ccall unsafe "hs_bindgen_915293812630a04d" hs_bindgen_915293812630a04d_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparsenestingunion_i_Example_get_T2@
 hs_bindgen_915293812630a04d :: IO (BG.Ptr T2)
@@ -77,7 +77,7 @@ t2 = BG.unsafePerformIO hs_bindgen_915293812630a04d
 
 -- __unique:__ @test_macrosreparsenestingunion_i_Example_get_T3@
 foreign import ccall unsafe "hs_bindgen_e20a6c1bc9b97a9e" hs_bindgen_e20a6c1bc9b97a9e_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_macrosreparsenestingunion_i_Example_get_T3@
 hs_bindgen_e20a6c1bc9b97a9e :: IO (BG.Ptr T3)

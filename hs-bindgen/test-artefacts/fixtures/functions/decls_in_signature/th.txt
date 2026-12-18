@@ -86,15 +86,15 @@ instance HasCField Outside "outside_y"
           offset# = \_ -> \_ -> 4
 -- __unique:__ @test_functionsdecls_in_signature_Example_Safe_normal@
 foreign import ccall safe "hs_bindgen_920e5c20f770432b" hs_bindgen_920e5c20f770432b_base ::
-    Ptr Void
- -> Ptr Void
- -> Ptr Void
+    Ptr ()
+ -> Ptr ()
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @test_functionsdecls_in_signature_Example_Safe_normal@
 hs_bindgen_920e5c20f770432b :: Ptr Opaque ->
                                Ptr Outside -> Ptr Outside -> IO ()
 -- __unique:__ @test_functionsdecls_in_signature_Example_Safe_normal@
-hs_bindgen_920e5c20f770432b = \x_0 -> \x_1 -> \x_2 -> hs_bindgen_920e5c20f770432b_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2)
+hs_bindgen_920e5c20f770432b = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_920e5c20f770432b_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2))
 {-| __C declaration:__ @normal@
 
     __defined at:__ @functions\/decls_in_signature.h 7:6@
@@ -111,15 +111,15 @@ normal_safe :: Ptr Opaque -> Ptr Outside -> Outside -> IO ()
 normal_safe = \ptr_to_opaque_0 -> \ptr_to_defined_1 -> \by_value_2 -> with by_value_2 (\by_value_3 -> hs_bindgen_920e5c20f770432b ptr_to_opaque_0 ptr_to_defined_1 by_value_3)
 -- __unique:__ @test_functionsdecls_in_signature_Example_Unsafe_normal@
 foreign import ccall unsafe "hs_bindgen_247ee31a29b7e5a8" hs_bindgen_247ee31a29b7e5a8_base ::
-    Ptr Void
- -> Ptr Void
- -> Ptr Void
+    Ptr ()
+ -> Ptr ()
+ -> Ptr ()
  -> IO ()
 -- __unique:__ @test_functionsdecls_in_signature_Example_Unsafe_normal@
 hs_bindgen_247ee31a29b7e5a8 :: Ptr Opaque ->
                                Ptr Outside -> Ptr Outside -> IO ()
 -- __unique:__ @test_functionsdecls_in_signature_Example_Unsafe_normal@
-hs_bindgen_247ee31a29b7e5a8 = \x_0 -> \x_1 -> \x_2 -> hs_bindgen_247ee31a29b7e5a8_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2)
+hs_bindgen_247ee31a29b7e5a8 = \x_0 -> \x_1 -> \x_2 -> fmap fromFFIType (hs_bindgen_247ee31a29b7e5a8_base (toFFIType x_0) (toFFIType x_1) (toFFIType x_2))
 {-| __C declaration:__ @normal@
 
     __defined at:__ @functions\/decls_in_signature.h 7:6@
@@ -136,7 +136,7 @@ normal_unsafe :: Ptr Opaque -> Ptr Outside -> Outside -> IO ()
 normal_unsafe = \ptr_to_opaque_0 -> \ptr_to_defined_1 -> \by_value_2 -> with by_value_2 (\by_value_3 -> hs_bindgen_247ee31a29b7e5a8 ptr_to_opaque_0 ptr_to_defined_1 by_value_3)
 -- __unique:__ @test_functionsdecls_in_signature_Example_get_normal@
 foreign import ccall unsafe "hs_bindgen_f3036965ea57b87f" hs_bindgen_f3036965ea57b87f_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionsdecls_in_signature_Example_get_normal@
 hs_bindgen_f3036965ea57b87f :: IO (FunPtr (Ptr Opaque ->
                                            Ptr Outside -> Outside -> IO ()))

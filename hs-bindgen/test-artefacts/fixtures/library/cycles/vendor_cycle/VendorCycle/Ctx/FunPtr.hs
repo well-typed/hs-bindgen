@@ -29,7 +29,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarycyclesvendor_cycle_VendorCycle.Ctx_get_ctx_init@
 foreign import ccall unsafe "hs_bindgen_d363fc4d2107878a" hs_bindgen_d363fc4d2107878a_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_librarycyclesvendor_cycle_VendorCycle.Ctx_get_ctx_init@
 hs_bindgen_d363fc4d2107878a :: IO (BG.FunPtr (BG.Ptr Lib_ctx -> BG.Ptr VendorCycle.Vendor.Host_api -> IO ()))

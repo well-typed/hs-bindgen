@@ -39,8 +39,8 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Cycle_a_Safe_cycle_a_new@
 foreign import ccall safe "hs_bindgen_03bad74569291868" hs_bindgen_03bad74569291868_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Cycle_a_Safe_cycle_a_new@
 hs_bindgen_03bad74569291868 ::
@@ -67,8 +67,8 @@ cycle_a_new =
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Cycle_a_Safe_cycle_a_on_pair@
 foreign import ccall safe "hs_bindgen_95dccb88d8a65388" hs_bindgen_95dccb88d8a65388_base ::
-     BG.Ptr BG.Void
-  -> BG.FunPtr BG.Void
+     BG.Ptr ()
+  -> BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Cycle_a_Safe_cycle_a_on_pair@
@@ -79,7 +79,7 @@ hs_bindgen_95dccb88d8a65388 ::
 hs_bindgen_95dccb88d8a65388 =
   \x0 ->
     \x1 ->
-      hs_bindgen_95dccb88d8a65388_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_95dccb88d8a65388_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @cycle_a_on_pair@
 

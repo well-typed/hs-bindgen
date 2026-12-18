@@ -200,12 +200,12 @@ instance HasCField E "unwrapE"
           offset# = \_ -> \_ -> 0
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_foo@
 foreign import ccall safe "hs_bindgen_5da9ad143faecbca" hs_bindgen_5da9ad143faecbca_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_foo@
 hs_bindgen_5da9ad143faecbca :: Ptr MyUnion -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_foo@
-hs_bindgen_5da9ad143faecbca = \x_0 -> hs_bindgen_5da9ad143faecbca_base (toFFIType x_0)
+hs_bindgen_5da9ad143faecbca = \x_0 -> fmap fromFFIType (hs_bindgen_5da9ad143faecbca_base (toFFIType x_0))
 {-| __C declaration:__ @foo@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/union.h 6:6@
@@ -222,12 +222,12 @@ foo_safe :: MyUnion -> IO ()
 foo_safe = \x_0 -> with x_0 (\x_1 -> hs_bindgen_5da9ad143faecbca x_1)
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_fooA@
 foreign import ccall safe "hs_bindgen_f70ba8b74da026b3" hs_bindgen_f70ba8b74da026b3_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_fooA@
 hs_bindgen_f70ba8b74da026b3 :: Ptr A -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_fooA@
-hs_bindgen_f70ba8b74da026b3 = \x_0 -> hs_bindgen_f70ba8b74da026b3_base (toFFIType x_0)
+hs_bindgen_f70ba8b74da026b3 = \x_0 -> fmap fromFFIType (hs_bindgen_f70ba8b74da026b3_base (toFFIType x_0))
 {-| __C declaration:__ @fooA@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/union.h 12:6@
@@ -244,12 +244,12 @@ fooA_safe :: A -> IO ()
 fooA_safe = \x_0 -> with x_0 (\x_1 -> hs_bindgen_f70ba8b74da026b3 x_1)
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_fooB@
 foreign import ccall safe "hs_bindgen_89e946b10b5189a6" hs_bindgen_89e946b10b5189a6_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_fooB@
 hs_bindgen_89e946b10b5189a6 :: Ptr B -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_fooB@
-hs_bindgen_89e946b10b5189a6 = \x_0 -> hs_bindgen_89e946b10b5189a6_base (toFFIType x_0)
+hs_bindgen_89e946b10b5189a6 = \x_0 -> fmap fromFFIType (hs_bindgen_89e946b10b5189a6_base (toFFIType x_0))
 {-| __C declaration:__ @fooB@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/union.h 13:6@
@@ -266,12 +266,12 @@ fooB_safe :: B -> IO ()
 fooB_safe = \x_0 -> with x_0 (\x_1 -> hs_bindgen_89e946b10b5189a6 x_1)
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_fooC@
 foreign import ccall safe "hs_bindgen_c82bf4a34bf547de" hs_bindgen_c82bf4a34bf547de_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_fooC@
 hs_bindgen_c82bf4a34bf547de :: Ptr M.C -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_fooC@
-hs_bindgen_c82bf4a34bf547de = \x_0 -> hs_bindgen_c82bf4a34bf547de_base (toFFIType x_0)
+hs_bindgen_c82bf4a34bf547de = \x_0 -> fmap fromFFIType (hs_bindgen_c82bf4a34bf547de_base (toFFIType x_0))
 {-| __C declaration:__ @fooC@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/union.h 33:6@
@@ -288,12 +288,12 @@ fooC_safe :: M.C -> IO ()
 fooC_safe = \x_0 -> with x_0 (\x_1 -> hs_bindgen_c82bf4a34bf547de x_1)
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_fooD@
 foreign import ccall safe "hs_bindgen_25033ba8f1b4731d" hs_bindgen_25033ba8f1b4731d_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_fooD@
 hs_bindgen_25033ba8f1b4731d :: Ptr M.D -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_fooD@
-hs_bindgen_25033ba8f1b4731d = \x_0 -> hs_bindgen_25033ba8f1b4731d_base (toFFIType x_0)
+hs_bindgen_25033ba8f1b4731d = \x_0 -> fmap fromFFIType (hs_bindgen_25033ba8f1b4731d_base (toFFIType x_0))
 {-| __C declaration:__ @fooD@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/union.h 34:6@
@@ -310,12 +310,12 @@ fooD_safe :: M.D -> IO ()
 fooD_safe = \x_0 -> with x_0 (\x_1 -> hs_bindgen_25033ba8f1b4731d x_1)
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_fooE@
 foreign import ccall safe "hs_bindgen_0cf5debdefedd88c" hs_bindgen_0cf5debdefedd88c_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_fooE@
 hs_bindgen_0cf5debdefedd88c :: Ptr E -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Safe_fooE@
-hs_bindgen_0cf5debdefedd88c = \x_0 -> hs_bindgen_0cf5debdefedd88c_base (toFFIType x_0)
+hs_bindgen_0cf5debdefedd88c = \x_0 -> fmap fromFFIType (hs_bindgen_0cf5debdefedd88c_base (toFFIType x_0))
 {-| __C declaration:__ @fooE@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/union.h 35:6@
@@ -332,12 +332,12 @@ fooE_safe :: E -> IO ()
 fooE_safe = \x_0 -> with x_0 (\x_1 -> hs_bindgen_0cf5debdefedd88c x_1)
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_foo@
 foreign import ccall unsafe "hs_bindgen_f784f3292d76f05c" hs_bindgen_f784f3292d76f05c_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_foo@
 hs_bindgen_f784f3292d76f05c :: Ptr MyUnion -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_foo@
-hs_bindgen_f784f3292d76f05c = \x_0 -> hs_bindgen_f784f3292d76f05c_base (toFFIType x_0)
+hs_bindgen_f784f3292d76f05c = \x_0 -> fmap fromFFIType (hs_bindgen_f784f3292d76f05c_base (toFFIType x_0))
 {-| __C declaration:__ @foo@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/union.h 6:6@
@@ -354,12 +354,12 @@ foo_unsafe :: MyUnion -> IO ()
 foo_unsafe = \x_0 -> with x_0 (\x_1 -> hs_bindgen_f784f3292d76f05c x_1)
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooA@
 foreign import ccall unsafe "hs_bindgen_317131bf91a541b2" hs_bindgen_317131bf91a541b2_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooA@
 hs_bindgen_317131bf91a541b2 :: Ptr A -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooA@
-hs_bindgen_317131bf91a541b2 = \x_0 -> hs_bindgen_317131bf91a541b2_base (toFFIType x_0)
+hs_bindgen_317131bf91a541b2 = \x_0 -> fmap fromFFIType (hs_bindgen_317131bf91a541b2_base (toFFIType x_0))
 {-| __C declaration:__ @fooA@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/union.h 12:6@
@@ -376,12 +376,12 @@ fooA_unsafe :: A -> IO ()
 fooA_unsafe = \x_0 -> with x_0 (\x_1 -> hs_bindgen_317131bf91a541b2 x_1)
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooB@
 foreign import ccall unsafe "hs_bindgen_d2ce062db2e5b039" hs_bindgen_d2ce062db2e5b039_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooB@
 hs_bindgen_d2ce062db2e5b039 :: Ptr B -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooB@
-hs_bindgen_d2ce062db2e5b039 = \x_0 -> hs_bindgen_d2ce062db2e5b039_base (toFFIType x_0)
+hs_bindgen_d2ce062db2e5b039 = \x_0 -> fmap fromFFIType (hs_bindgen_d2ce062db2e5b039_base (toFFIType x_0))
 {-| __C declaration:__ @fooB@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/union.h 13:6@
@@ -398,12 +398,12 @@ fooB_unsafe :: B -> IO ()
 fooB_unsafe = \x_0 -> with x_0 (\x_1 -> hs_bindgen_d2ce062db2e5b039 x_1)
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooC@
 foreign import ccall unsafe "hs_bindgen_6984f6c3dda0005c" hs_bindgen_6984f6c3dda0005c_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooC@
 hs_bindgen_6984f6c3dda0005c :: Ptr M.C -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooC@
-hs_bindgen_6984f6c3dda0005c = \x_0 -> hs_bindgen_6984f6c3dda0005c_base (toFFIType x_0)
+hs_bindgen_6984f6c3dda0005c = \x_0 -> fmap fromFFIType (hs_bindgen_6984f6c3dda0005c_base (toFFIType x_0))
 {-| __C declaration:__ @fooC@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/union.h 33:6@
@@ -420,12 +420,12 @@ fooC_unsafe :: M.C -> IO ()
 fooC_unsafe = \x_0 -> with x_0 (\x_1 -> hs_bindgen_6984f6c3dda0005c x_1)
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooD@
 foreign import ccall unsafe "hs_bindgen_5431738e4ccf9ce9" hs_bindgen_5431738e4ccf9ce9_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooD@
 hs_bindgen_5431738e4ccf9ce9 :: Ptr M.D -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooD@
-hs_bindgen_5431738e4ccf9ce9 = \x_0 -> hs_bindgen_5431738e4ccf9ce9_base (toFFIType x_0)
+hs_bindgen_5431738e4ccf9ce9 = \x_0 -> fmap fromFFIType (hs_bindgen_5431738e4ccf9ce9_base (toFFIType x_0))
 {-| __C declaration:__ @fooD@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/union.h 34:6@
@@ -442,12 +442,12 @@ fooD_unsafe :: M.D -> IO ()
 fooD_unsafe = \x_0 -> with x_0 (\x_1 -> hs_bindgen_5431738e4ccf9ce9 x_1)
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooE@
 foreign import ccall unsafe "hs_bindgen_1032f2cabeb8faaa" hs_bindgen_1032f2cabeb8faaa_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooE@
 hs_bindgen_1032f2cabeb8faaa :: Ptr E -> IO ()
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_Unsafe_fooE@
-hs_bindgen_1032f2cabeb8faaa = \x_0 -> hs_bindgen_1032f2cabeb8faaa_base (toFFIType x_0)
+hs_bindgen_1032f2cabeb8faaa = \x_0 -> fmap fromFFIType (hs_bindgen_1032f2cabeb8faaa_base (toFFIType x_0))
 {-| __C declaration:__ @fooE@
 
     __defined at:__ @binding-specs\/fun_arg\/macro\/union.h 35:6@
@@ -464,7 +464,7 @@ fooE_unsafe :: E -> IO ()
 fooE_unsafe = \x_0 -> with x_0 (\x_1 -> hs_bindgen_1032f2cabeb8faaa x_1)
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_foo@
 foreign import ccall unsafe "hs_bindgen_cda902505d180c3d" hs_bindgen_cda902505d180c3d_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_foo@
 hs_bindgen_cda902505d180c3d :: IO (FunPtr (MyUnion -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_foo@
@@ -486,7 +486,7 @@ foo_funptr :: FunPtr (MyUnion -> IO ())
 foo_funptr = unsafePerformIO hs_bindgen_cda902505d180c3d
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooA@
 foreign import ccall unsafe "hs_bindgen_d2d25b201a07a90e" hs_bindgen_d2d25b201a07a90e_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooA@
 hs_bindgen_d2d25b201a07a90e :: IO (FunPtr (A -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooA@
@@ -508,7 +508,7 @@ fooA_funptr :: FunPtr (A -> IO ())
 fooA_funptr = unsafePerformIO hs_bindgen_d2d25b201a07a90e
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooB@
 foreign import ccall unsafe "hs_bindgen_4f49b9aa9b0c125d" hs_bindgen_4f49b9aa9b0c125d_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooB@
 hs_bindgen_4f49b9aa9b0c125d :: IO (FunPtr (B -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooB@
@@ -530,7 +530,7 @@ fooB_funptr :: FunPtr (B -> IO ())
 fooB_funptr = unsafePerformIO hs_bindgen_4f49b9aa9b0c125d
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooC@
 foreign import ccall unsafe "hs_bindgen_669f2d7e801db0d0" hs_bindgen_669f2d7e801db0d0_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooC@
 hs_bindgen_669f2d7e801db0d0 :: IO (FunPtr (M.C -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooC@
@@ -552,7 +552,7 @@ fooC_funptr :: FunPtr (M.C -> IO ())
 fooC_funptr = unsafePerformIO hs_bindgen_669f2d7e801db0d0
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooD@
 foreign import ccall unsafe "hs_bindgen_6504f8cec55c35ff" hs_bindgen_6504f8cec55c35ff_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooD@
 hs_bindgen_6504f8cec55c35ff :: IO (FunPtr (M.D -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooD@
@@ -574,7 +574,7 @@ fooD_funptr :: FunPtr (M.D -> IO ())
 fooD_funptr = unsafePerformIO hs_bindgen_6504f8cec55c35ff
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooE@
 foreign import ccall unsafe "hs_bindgen_ae8e5c504bcf0849" hs_bindgen_ae8e5c504bcf0849_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooE@
 hs_bindgen_ae8e5c504bcf0849 :: IO (FunPtr (E -> IO ()))
 -- __unique:__ @test_bindingspecsfun_argmacroun_Example_get_fooE@

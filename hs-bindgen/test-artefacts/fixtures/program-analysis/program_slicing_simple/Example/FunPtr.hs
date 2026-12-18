@@ -29,7 +29,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_programanalysisprogram_slici_Example_get_bar@
 foreign import ccall unsafe "hs_bindgen_993162e0dadfa2c9" hs_bindgen_993162e0dadfa2c9_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_programanalysisprogram_slici_Example_get_bar@
 hs_bindgen_993162e0dadfa2c9 :: IO (BG.FunPtr (Foreign.C.Types.CULong -> Uint32_t -> IO BG.CInt))

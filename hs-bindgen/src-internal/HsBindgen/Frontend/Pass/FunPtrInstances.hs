@@ -251,15 +251,12 @@ isDefinedInCurrentModule db =
       _otherwise              -> False
 
 -- | A function type, with the Haskell types of its arguments and result
---
--- The arguments are translated in context @FunArg@, the result in context
--- @FunRes@, both reduced ('Hs.nominal').
 type FunType = FunSig (TranslatedTypeFunArg Select) (TranslatedTypes Select)
 
 translateFunType :: Translation.RefTarget -> C.TypeFunSig Select -> FunType
 translateFunType refTarget = bimap
-    (\arg -> Translated{c = arg, hs = reduce $ Translation.inContext refTarget Translation.FunArg arg})
-    (\res -> Translated{c = res, hs = reduce $ Translation.inContext refTarget Translation.FunRes res})
+    (\arg -> Translated{c = arg, hs = reduce $ Translation.translateType refTarget arg})
+    (\res -> Translated{c = res, hs = reduce $ Translation.translateType refTarget res})
   where
     reduce :: Hs.Type -> Hs.Type
     reduce = Hs.nominalType . Hs.nominal
@@ -328,7 +325,7 @@ classify loc funType = do
       where
         direct :: ResPassingMethod Select -> Either FunPosition FunPtrRes
         direct = \case
-          PassResVoid                     -> Right FunPtrRes{hs = res.hs, ffi = Hs.FFIResIOUnit}
+          PassResVoid t                   -> Right FunPtrRes{hs = res.hs, ffi = Hs.FFIResIO t}
           PassResNonVoid (PassDirect t)   -> Right FunPtrRes{hs = res.hs, ffi = Hs.FFIResIO t}
           PassResNonVoid PassSerialized{} -> Left FunPositionRes
 

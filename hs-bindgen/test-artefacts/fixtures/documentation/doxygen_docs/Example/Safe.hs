@@ -210,9 +210,9 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_process_data@
 foreign import ccall safe "hs_bindgen_7eada9f65d982412" hs_bindgen_7eada9f65d982412_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
+  -> BG.Ptr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_process_data@
@@ -272,7 +272,7 @@ process_data = hs_bindgen_7eada9f65d982412
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_process_file@
 foreign import ccall safe "hs_bindgen_fb85499c501da1a7" hs_bindgen_fb85499c501da1a7_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO BG.CBool
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_process_file@
@@ -415,7 +415,7 @@ html_example = hs_bindgen_9b7f6745401b4652
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_list_example@
 foreign import ccall safe "hs_bindgen_825411dc114e599b" hs_bindgen_825411dc114e599b_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> HsBindgen.Runtime.LibC.CSize
   -> IO BG.CBool
 
@@ -489,13 +489,13 @@ list_example = hs_bindgen_825411dc114e599b
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_dangerous_function@
 foreign import ccall safe "hs_bindgen_17264dcff7e9b698" hs_bindgen_17264dcff7e9b698_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_dangerous_function@
 hs_bindgen_17264dcff7e9b698 ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 hs_bindgen_17264dcff7e9b698 =
   \x0 ->
     fmap BG.fromFFIType (hs_bindgen_17264dcff7e9b698_base (BG.toFFIType x0))
@@ -519,19 +519,19 @@ hs_bindgen_17264dcff7e9b698 =
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
 dangerous_function ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
      {- ^
 
           [__@ptr@__]: Pointer to data
 
           __C declaration:__ @ptr@
      -}
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 dangerous_function = hs_bindgen_17264dcff7e9b698
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_detailed_return_codes@
 foreign import ccall safe "hs_bindgen_c8ca619ec2e70d8d" hs_bindgen_c8ca619ec2e70d8d_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_detailed_return_codes@
@@ -651,7 +651,7 @@ versioned_function = hs_bindgen_a9eeeb09808e71cc
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_process_buffer@
 foreign import ccall safe "hs_bindgen_0c0057f1700372a7" hs_bindgen_0c0057f1700372a7_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> HsBindgen.Runtime.LibC.CSize
   -> IO BG.CInt
 
@@ -699,17 +699,17 @@ process_buffer = hs_bindgen_0c0057f1700372a7
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_my_memcpy@
 foreign import ccall safe "hs_bindgen_294db77671f95524" hs_bindgen_294db77671f95524_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> HsBindgen.Runtime.LibC.CSize
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_my_memcpy@
 hs_bindgen_294db77671f95524 ::
-     BG.Ptr BG.Void
-  -> PtrConst.PtrConst BG.Void
+     BG.Ptr ()
+  -> PtrConst.PtrConst ()
   -> HsBindgen.Runtime.LibC.CSize
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 hs_bindgen_294db77671f95524 =
   \x0 ->
     \x1 ->
@@ -733,14 +733,14 @@ hs_bindgen_294db77671f95524 =
     __exported by:__ @documentation\/doxygen_docs.h@
 -}
 my_memcpy ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
      {- ^
 
           [__@dest@__]: Destination buffer (restrict)
 
           __C declaration:__ @dest@
      -}
-  -> PtrConst.PtrConst BG.Void
+  -> PtrConst.PtrConst ()
      {- ^
 
           [__@src@__]: Source buffer (restrict)
@@ -754,7 +754,7 @@ my_memcpy ::
 
           __C declaration:__ @n@
      -}
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 my_memcpy = hs_bindgen_294db77671f95524
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_double_value@
@@ -796,14 +796,14 @@ double_value = hs_bindgen_f5bc63a9952c2618
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_read_chunk@
 foreign import ccall safe "hs_bindgen_3545f99d29c4fc53" hs_bindgen_3545f99d29c4fc53_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> HsBindgen.Runtime.LibC.CSize
   -> IO BG.CInt
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_read_chunk@
 hs_bindgen_3545f99d29c4fc53 ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> HsBindgen.Runtime.LibC.CSize
   -> IO BG.CInt
 hs_bindgen_3545f99d29c4fc53 =
@@ -838,7 +838,7 @@ read_chunk ::
 
           __C declaration:__ @fd@
      -}
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
      {- ^
 
           [__@buf@__]: Output buffer
@@ -858,14 +858,14 @@ read_chunk = hs_bindgen_3545f99d29c4fc53
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_write_chunk@
 foreign import ccall safe "hs_bindgen_839c1d19dfe95042" hs_bindgen_839c1d19dfe95042_base ::
      BG.CInt
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> HsBindgen.Runtime.LibC.CSize
   -> IO BG.CInt
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_write_chunk@
 hs_bindgen_839c1d19dfe95042 ::
      BG.CInt
-  -> PtrConst.PtrConst BG.Void
+  -> PtrConst.PtrConst ()
   -> HsBindgen.Runtime.LibC.CSize
   -> IO BG.CInt
 hs_bindgen_839c1d19dfe95042 =
@@ -898,7 +898,7 @@ write_chunk ::
 
           __C declaration:__ @fd@
      -}
-  -> PtrConst.PtrConst BG.Void
+  -> PtrConst.PtrConst ()
      {- ^
 
           [__@buf@__]: Input buffer
@@ -917,8 +917,8 @@ write_chunk = hs_bindgen_839c1d19dfe95042
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_complex_function@
 foreign import ccall safe "hs_bindgen_c4e7e99dba20204d" hs_bindgen_c4e7e99dba20204d_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> HsBindgen.Runtime.LibC.CSize
   -> IO BG.CInt
 
@@ -1030,7 +1030,7 @@ complex_function = hs_bindgen_c4e7e99dba20204d
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_hash@
 foreign import ccall safe "hs_bindgen_935f2aead358d9ef" hs_bindgen_935f2aead358d9ef_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_hash@
@@ -1126,7 +1126,7 @@ auto_brief_func = hs_bindgen_29749932a4449f10
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_multi_paragraph_details@
 foreign import ccall safe "hs_bindgen_03f0269c9296b8c0" hs_bindgen_03f0269c9296b8c0_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> HsBindgen.Runtime.LibC.CSize
   -> IO ()
 
@@ -1138,7 +1138,7 @@ hs_bindgen_03f0269c9296b8c0 ::
 hs_bindgen_03f0269c9296b8c0 =
   \x0 ->
     \x1 ->
-      hs_bindgen_03f0269c9296b8c0_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_03f0269c9296b8c0_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| Multi-paragraph details.
 
@@ -1179,7 +1179,7 @@ multi_paragraph_details = hs_bindgen_03f0269c9296b8c0
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_todo_remark_attention@
 foreign import ccall safe "hs_bindgen_0446a821eb966f46" hs_bindgen_0446a821eb966f46_base ::
      BG.CInt
-  -> IO (BG.Ptr BG.Void)
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_todo_remark_attention@
 hs_bindgen_0446a821eb966f46 ::
@@ -1269,7 +1269,7 @@ hs_bindgen_6f311771e5e063e6 ::
   -> IO ()
 hs_bindgen_6f311771e5e063e6 =
   \x0 ->
-    hs_bindgen_6f311771e5e063e6_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_6f311771e5e063e6_base (BG.toFFIType x0))
 
 {-| Nested inline: __bold__ , @code@ , __@bold_code@ ,__ /__emph_bold__ ./
 
@@ -1337,8 +1337,8 @@ tagged_code_example = hs_bindgen_34473a588f1157e4
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_backslash_syntax@
 foreign import ccall safe "hs_bindgen_471f4a3c2db31252" hs_bindgen_471f4a3c2db31252_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_documentationdoxygen_docs_Example_Safe_backslash_syntax@

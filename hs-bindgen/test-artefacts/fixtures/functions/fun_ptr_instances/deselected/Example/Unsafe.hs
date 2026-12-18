@@ -11,7 +11,7 @@ module Example.Unsafe
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import Example
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <functions/fun_ptr_instances/deselected.h>"
@@ -27,7 +27,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionsfun_ptr_instancesde_Example_Unsafe_selected@
 foreign import ccall unsafe "hs_bindgen_4a55dd0330da833d" hs_bindgen_4a55dd0330da833d_base ::
-     BG.FunPtr BG.Void
+     BG.FunPtr ()
   -> IO ()
 
 -- __unique:__ @test_functionsfun_ptr_instancesde_Example_Unsafe_selected@
@@ -36,7 +36,7 @@ hs_bindgen_4a55dd0330da833d ::
   -> IO ()
 hs_bindgen_4a55dd0330da833d =
   \x0 ->
-    hs_bindgen_4a55dd0330da833d_base (BG.toFFIType x0)
+    fmap BG.fromFFIType (hs_bindgen_4a55dd0330da833d_base (BG.toFFIType x0))
 
 {-| __C declaration:__ @selected@
 

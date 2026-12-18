@@ -71,7 +71,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedPoint@
 foreign import ccall unsafe "hs_bindgen_d77490b2fc5f4d07" hs_bindgen_d77490b2fc5f4d07_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedPoint@
 hs_bindgen_d77490b2fc5f4d07 :: IO (BG.Ptr UntaggedPoint)
@@ -91,7 +91,7 @@ untaggedPoint =
 
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedPair@
 foreign import ccall unsafe "hs_bindgen_0c5d4010212a5c60" hs_bindgen_0c5d4010212a5c60_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedPair@
 hs_bindgen_0c5d4010212a5c60 :: IO (BG.Ptr UntaggedPair)
@@ -111,7 +111,7 @@ untaggedPair =
 
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedEnum@
 foreign import ccall unsafe "hs_bindgen_6913d0b9652bbf6f" hs_bindgen_6913d0b9652bbf6f_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedEnum@
 hs_bindgen_6913d0b9652bbf6f :: IO (BG.Ptr UntaggedEnum)
@@ -131,7 +131,7 @@ untaggedEnum =
 
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedEnumCoords@
 foreign import ccall unsafe "hs_bindgen_d7232446972b888a" hs_bindgen_d7232446972b888a_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsuntagged_Example_get_untaggedEnumCoords@
 hs_bindgen_d7232446972b888a :: IO (BG.Ptr UntaggedEnumCoords)
@@ -151,7 +151,7 @@ untaggedEnumCoords =
 
 -- __unique:__ @test_globalsuntagged_Example_get_A@
 foreign import ccall unsafe "hs_bindgen_9d7d1fc84d6966f1" hs_bindgen_9d7d1fc84d6966f1_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsuntagged_Example_get_A@
 hs_bindgen_9d7d1fc84d6966f1 :: IO (BG.Ptr (CA.ConstantArray 17 A))
@@ -170,7 +170,7 @@ a = BG.unsafePerformIO hs_bindgen_9d7d1fc84d6966f1
 
 -- __unique:__ @test_globalsuntagged_Example_get_B@
 foreign import ccall unsafe "hs_bindgen_38f1407628b3330b" hs_bindgen_38f1407628b3330b_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsuntagged_Example_get_B@
 hs_bindgen_38f1407628b3330b :: IO (PtrConst.PtrConst B)
@@ -197,7 +197,7 @@ b =
 
 -- __unique:__ @test_globalsuntagged_Example_get_C@
 foreign import ccall unsafe "hs_bindgen_492f8d9f3437df29" hs_bindgen_492f8d9f3437df29_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_globalsuntagged_Example_get_C@
 hs_bindgen_492f8d9f3437df29 :: IO (BG.Ptr (PtrConst.PtrConst (IA.IncompleteArray (BG.Ptr C))))

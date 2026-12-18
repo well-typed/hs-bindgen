@@ -23,7 +23,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Scene_Unsafe_scene_new@
 foreign import ccall unsafe "hs_bindgen_40dc0d2f08f23583" hs_bindgen_40dc0d2f08f23583_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_librarywalkthroughimport_cyc_Geometry.Scene_Unsafe_scene_new@
 hs_bindgen_40dc0d2f08f23583 :: IO (BG.Ptr Scene)

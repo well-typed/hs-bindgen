@@ -137,7 +137,7 @@ foo_unsafe :: CDouble -> IO CInt
 foo_unsafe = hs_bindgen_07fd5b433f381094
 -- __unique:__ @test_declarationsdefinitions_Example_get_foo@
 foreign import ccall unsafe "hs_bindgen_8bb82cd68ce8efe4" hs_bindgen_8bb82cd68ce8efe4_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_declarationsdefinitions_Example_get_foo@
 hs_bindgen_8bb82cd68ce8efe4 :: IO (FunPtr (CDouble -> IO CInt))
 -- __unique:__ @test_declarationsdefinitions_Example_get_foo@
@@ -159,7 +159,7 @@ foo_funptr :: FunPtr (CDouble -> IO CInt)
 foo_funptr = unsafePerformIO hs_bindgen_8bb82cd68ce8efe4
 -- __unique:__ @test_declarationsdefinitions_Example_get_n@
 foreign import ccall unsafe "hs_bindgen_417f0d4479c97357" hs_bindgen_417f0d4479c97357_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_declarationsdefinitions_Example_get_n@
 hs_bindgen_417f0d4479c97357 :: IO (Ptr CInt)
 -- __unique:__ @test_declarationsdefinitions_Example_get_n@

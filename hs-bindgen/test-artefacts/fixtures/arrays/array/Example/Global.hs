@@ -197,7 +197,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_arraysarray_Example_get_arr0@
 foreign import ccall unsafe "hs_bindgen_21338ece6a009179" hs_bindgen_21338ece6a009179_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr0@
 hs_bindgen_21338ece6a009179 :: IO (BG.Ptr (CA.ConstantArray 3 BG.CInt))
@@ -218,7 +218,7 @@ arr0 = BG.unsafePerformIO hs_bindgen_21338ece6a009179
 
 -- __unique:__ @test_arraysarray_Example_get_arr1@
 foreign import ccall unsafe "hs_bindgen_a058c9f90a6e675c" hs_bindgen_a058c9f90a6e675c_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr1@
 hs_bindgen_a058c9f90a6e675c :: IO (BG.Ptr (CA.ConstantArray 3 BG.CInt))
@@ -239,7 +239,7 @@ arr1 = BG.unsafePerformIO hs_bindgen_a058c9f90a6e675c
 
 -- __unique:__ @test_arraysarray_Example_get_arr2@
 foreign import ccall unsafe "hs_bindgen_c57aab7f71d2cb0b" hs_bindgen_c57aab7f71d2cb0b_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr2@
 hs_bindgen_c57aab7f71d2cb0b :: IO (BG.Ptr (CA.ConstantArray 3 BG.CInt))
@@ -260,7 +260,7 @@ arr2 = BG.unsafePerformIO hs_bindgen_c57aab7f71d2cb0b
 
 -- __unique:__ @test_arraysarray_Example_get_arr3@
 foreign import ccall unsafe "hs_bindgen_e2b7478ee9c12746" hs_bindgen_e2b7478ee9c12746_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr3@
 hs_bindgen_e2b7478ee9c12746 :: IO (BG.Ptr (CA.ConstantArray 3 BG.CInt))
@@ -281,7 +281,7 @@ arr3 = BG.unsafePerformIO hs_bindgen_e2b7478ee9c12746
 
 -- __unique:__ @test_arraysarray_Example_get_arr4@
 foreign import ccall unsafe "hs_bindgen_5d33e8cdfb8c9242" hs_bindgen_5d33e8cdfb8c9242_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr4@
 hs_bindgen_5d33e8cdfb8c9242 :: IO (BG.Ptr (CA.ConstantArray 3 BG.CInt))
@@ -302,7 +302,7 @@ arr4 = BG.unsafePerformIO hs_bindgen_5d33e8cdfb8c9242
 
 -- __unique:__ @test_arraysarray_Example_get_arr5@
 foreign import ccall unsafe "hs_bindgen_ef557ae1941f9959" hs_bindgen_ef557ae1941f9959_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr5@
 hs_bindgen_ef557ae1941f9959 :: IO (BG.Ptr (CA.ConstantArray 3 BG.CInt))
@@ -323,7 +323,7 @@ arr5 = BG.unsafePerformIO hs_bindgen_ef557ae1941f9959
 
 -- __unique:__ @test_arraysarray_Example_get_arr6@
 foreign import ccall unsafe "hs_bindgen_5f4d28170d6fa0d1" hs_bindgen_5f4d28170d6fa0d1_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr6@
 hs_bindgen_5f4d28170d6fa0d1 :: IO (BG.Ptr (CA.ConstantArray 1 BG.CInt))
@@ -344,7 +344,7 @@ arr6 = BG.unsafePerformIO hs_bindgen_5f4d28170d6fa0d1
 
 -- __unique:__ @test_arraysarray_Example_get_arr7@
 foreign import ccall unsafe "hs_bindgen_3b952c95c3eb17f2" hs_bindgen_3b952c95c3eb17f2_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr7@
 hs_bindgen_3b952c95c3eb17f2 :: IO (BG.Ptr (IA.IncompleteArray BG.CInt))
@@ -365,7 +365,7 @@ arr7 = BG.unsafePerformIO hs_bindgen_3b952c95c3eb17f2
 
 -- __unique:__ @test_arraysarray_Example_get_arr8@
 foreign import ccall unsafe "hs_bindgen_fe12bb34a92772f4" hs_bindgen_fe12bb34a92772f4_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr8@
 hs_bindgen_fe12bb34a92772f4 :: IO (BG.Ptr (CA.ConstantArray 3 BG.CInt))
@@ -386,7 +386,7 @@ arr8 = BG.unsafePerformIO hs_bindgen_fe12bb34a92772f4
 
 -- __unique:__ @test_arraysarray_Example_get_arr_1@
 foreign import ccall unsafe "hs_bindgen_2d21b7cb9ac33ea8" hs_bindgen_2d21b7cb9ac33ea8_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_1@
 hs_bindgen_2d21b7cb9ac33ea8 :: IO (BG.Ptr (CA.ConstantArray 3 BG.CInt))
@@ -408,7 +408,7 @@ arr_1 =
 
 -- __unique:__ @test_arraysarray_Example_get_arr_2@
 foreign import ccall unsafe "hs_bindgen_df706ce2499e5073" hs_bindgen_df706ce2499e5073_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_2@
 hs_bindgen_df706ce2499e5073 :: IO (BG.Ptr Triplet)
@@ -430,7 +430,7 @@ arr_2 =
 
 -- __unique:__ @test_arraysarray_Example_get_arr_3@
 foreign import ccall unsafe "hs_bindgen_26bcbe886b94adfb" hs_bindgen_26bcbe886b94adfb_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_3@
 hs_bindgen_26bcbe886b94adfb :: IO (BG.Ptr (IA.IncompleteArray BG.CInt))
@@ -452,7 +452,7 @@ arr_3 =
 
 -- __unique:__ @test_arraysarray_Example_get_arr_4@
 foreign import ccall unsafe "hs_bindgen_e4cef264a5cc1887" hs_bindgen_e4cef264a5cc1887_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_4@
 hs_bindgen_e4cef264a5cc1887 :: IO (BG.Ptr List)
@@ -474,7 +474,7 @@ arr_4 =
 
 -- __unique:__ @test_arraysarray_Example_get_arr_5@
 foreign import ccall unsafe "hs_bindgen_a733c5b896a8ae4e" hs_bindgen_a733c5b896a8ae4e_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_5@
 hs_bindgen_a733c5b896a8ae4e :: IO (BG.Ptr (CA.ConstantArray 4 (CA.ConstantArray 3 BG.CInt)))
@@ -496,7 +496,7 @@ arr_5 =
 
 -- __unique:__ @test_arraysarray_Example_get_arr_6@
 foreign import ccall unsafe "hs_bindgen_525a326f0badae7c" hs_bindgen_525a326f0badae7c_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_6@
 hs_bindgen_525a326f0badae7c :: IO (BG.Ptr Matrix)
@@ -518,7 +518,7 @@ arr_6 =
 
 -- __unique:__ @test_arraysarray_Example_get_arr_7@
 foreign import ccall unsafe "hs_bindgen_b5e93d2d90ffc861" hs_bindgen_b5e93d2d90ffc861_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_7@
 hs_bindgen_b5e93d2d90ffc861 :: IO (BG.Ptr (IA.IncompleteArray (CA.ConstantArray 3 BG.CInt)))
@@ -540,7 +540,7 @@ arr_7 =
 
 -- __unique:__ @test_arraysarray_Example_get_arr_8@
 foreign import ccall unsafe "hs_bindgen_eb98aff4ee1d31d0" hs_bindgen_eb98aff4ee1d31d0_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_8@
 hs_bindgen_eb98aff4ee1d31d0 :: IO (BG.Ptr Tripletlist)
@@ -562,7 +562,7 @@ arr_8 =
 
 -- __unique:__ @test_arraysarray_Example_get_arr_1_const@
 foreign import ccall unsafe "hs_bindgen_25089a5dd72254bc" hs_bindgen_25089a5dd72254bc_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_1_const@
 hs_bindgen_25089a5dd72254bc :: IO (PtrConst.PtrConst (CA.ConstantArray 3 BG.CInt))
@@ -591,7 +591,7 @@ arr_1_const =
 
 -- __unique:__ @test_arraysarray_Example_get_arr_2_const@
 foreign import ccall unsafe "hs_bindgen_a55a5562a096ae11" hs_bindgen_a55a5562a096ae11_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_2_const@
 hs_bindgen_a55a5562a096ae11 :: IO (PtrConst.PtrConst Triplet)
@@ -620,7 +620,7 @@ arr_2_const =
 
 -- __unique:__ @test_arraysarray_Example_get_arr_3_const@
 foreign import ccall unsafe "hs_bindgen_fad31baeec544a6d" hs_bindgen_fad31baeec544a6d_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_3_const@
 hs_bindgen_fad31baeec544a6d :: IO (PtrConst.PtrConst (IA.IncompleteArray BG.CInt))
@@ -642,7 +642,7 @@ arr_3_const =
 
 -- __unique:__ @test_arraysarray_Example_get_arr_4_const@
 foreign import ccall unsafe "hs_bindgen_890c46fc872e1d7d" hs_bindgen_890c46fc872e1d7d_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_4_const@
 hs_bindgen_890c46fc872e1d7d :: IO (PtrConst.PtrConst List)
@@ -664,7 +664,7 @@ arr_4_const =
 
 -- __unique:__ @test_arraysarray_Example_get_arr_5_const@
 foreign import ccall unsafe "hs_bindgen_088c9ea4e73d1cfe" hs_bindgen_088c9ea4e73d1cfe_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_5_const@
 hs_bindgen_088c9ea4e73d1cfe :: IO (PtrConst.PtrConst (CA.ConstantArray 4 (CA.ConstantArray 3 BG.CInt)))
@@ -693,7 +693,7 @@ arr_5_const =
 
 -- __unique:__ @test_arraysarray_Example_get_arr_6_const@
 foreign import ccall unsafe "hs_bindgen_bf69f287b3bf9fa4" hs_bindgen_bf69f287b3bf9fa4_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_6_const@
 hs_bindgen_bf69f287b3bf9fa4 :: IO (PtrConst.PtrConst Matrix)
@@ -722,7 +722,7 @@ arr_6_const =
 
 -- __unique:__ @test_arraysarray_Example_get_arr_7_const@
 foreign import ccall unsafe "hs_bindgen_2ca44942791eacc4" hs_bindgen_2ca44942791eacc4_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_7_const@
 hs_bindgen_2ca44942791eacc4 :: IO (PtrConst.PtrConst (IA.IncompleteArray (CA.ConstantArray 3 BG.CInt)))
@@ -744,7 +744,7 @@ arr_7_const =
 
 -- __unique:__ @test_arraysarray_Example_get_arr_8_const@
 foreign import ccall unsafe "hs_bindgen_3e95fdf3b641c349" hs_bindgen_3e95fdf3b641c349_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_arraysarray_Example_get_arr_8_const@
 hs_bindgen_3e95fdf3b641c349 :: IO (PtrConst.PtrConst Tripletlist)

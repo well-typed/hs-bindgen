@@ -33,8 +33,8 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarytypedefssquashed_acro_SquashedAcrossHeaders.Handle_Unsafe_handle_new@
 foreign import ccall unsafe "hs_bindgen_b1ddfd76ee41f7ed" hs_bindgen_b1ddfd76ee41f7ed_base ::
-     BG.Ptr BG.Void
-  -> IO (BG.Ptr BG.Void)
+     BG.Ptr ()
+  -> IO (BG.Ptr ())
 
 -- __unique:__ @test_librarytypedefssquashed_acro_SquashedAcrossHeaders.Handle_Unsafe_handle_new@
 hs_bindgen_b1ddfd76ee41f7ed ::
@@ -58,7 +58,7 @@ handle_new = hs_bindgen_b1ddfd76ee41f7ed
 
 -- __unique:__ @test_librarytypedefssquashed_acro_SquashedAcrossHeaders.Handle_Unsafe_handle_use@
 foreign import ccall unsafe "hs_bindgen_6cc0f354eaa3ad98" hs_bindgen_6cc0f354eaa3ad98_base ::
-     BG.Ptr BG.Void
+     BG.Ptr ()
   -> IO BG.CInt
 
 -- __unique:__ @test_librarytypedefssquashed_acro_SquashedAcrossHeaders.Handle_Unsafe_handle_use@

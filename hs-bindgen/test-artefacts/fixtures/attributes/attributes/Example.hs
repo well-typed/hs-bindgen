@@ -458,7 +458,7 @@ data FILE = FILE
 
          __exported by:__ @attributes\/attributes.h@
     -}
-  , fILE__close :: BG.FunPtr (BG.Ptr BG.Void -> IO BG.CInt)
+  , fILE__close :: BG.FunPtr (BG.Ptr () -> IO BG.CInt)
     {- ^ __C declaration:__ @_close@
 
          __defined at:__ @attributes\/attributes.h 37:22@
@@ -560,7 +560,7 @@ instance HasCField.HasCField FILE "fILE__w" where
 
     __exported by:__ @attributes\/attributes.h@
 -}
-instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO BG.CInt)
+instance ( ty ~ BG.FunPtr (BG.Ptr () -> IO BG.CInt)
          ) => BG.CompatHasField.HasField "fILE__close" FILE ty where
 
   hasField =
@@ -573,7 +573,7 @@ instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO BG.CInt)
       , BG.getField @"fILE__close" x0
       )
 
-instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO BG.CInt)
+instance ( ty ~ BG.FunPtr (BG.Ptr () -> IO BG.CInt)
          ) => BG.HasField "fILE__close" (BG.Ptr FILE) (BG.Ptr ty) where
 
   getField =
@@ -582,6 +582,6 @@ instance ( ty ~ BG.FunPtr (BG.Ptr BG.Void -> IO BG.CInt)
 instance HasCField.HasCField FILE "fILE__close" where
 
   type CFieldType FILE "fILE__close" =
-    BG.FunPtr (BG.Ptr BG.Void -> IO BG.CInt)
+    BG.FunPtr (BG.Ptr () -> IO BG.CInt)
 
   offset# = \_ -> \_ -> 8

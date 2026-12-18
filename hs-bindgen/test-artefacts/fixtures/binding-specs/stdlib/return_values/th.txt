@@ -722,7 +722,7 @@ uintptr_t_fun_safe :: IO HsBindgen.Runtime.LibC.CUIntPtr
 uintptr_t_fun_safe = hs_bindgen_401c738c79c5e4ef
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_fenv_t_fun@
 foreign import ccall safe "hs_bindgen_eb417aeaae001cd4" hs_bindgen_eb417aeaae001cd4_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_fenv_t_fun@
 hs_bindgen_eb417aeaae001cd4 :: IO (Ptr HsBindgen.Runtime.LibC.CFenvT)
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_fenv_t_fun@
@@ -743,7 +743,7 @@ fenv_t_fun_safe :: IO (Ptr HsBindgen.Runtime.LibC.CFenvT)
 fenv_t_fun_safe = hs_bindgen_eb417aeaae001cd4
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_fexcept_t_fun@
 foreign import ccall safe "hs_bindgen_42f9ee7a2fa5ed3b" hs_bindgen_42f9ee7a2fa5ed3b_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_fexcept_t_fun@
 hs_bindgen_42f9ee7a2fa5ed3b :: IO (Ptr HsBindgen.Runtime.LibC.CFexceptT)
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_fexcept_t_fun@
@@ -848,7 +848,7 @@ wint_t_fun_safe :: IO HsBindgen.Runtime.LibC.CWintT
 wint_t_fun_safe = hs_bindgen_fef1399636729a64
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_mbstate_t_fun@
 foreign import ccall safe "hs_bindgen_ec1c0b9428114ec6" hs_bindgen_ec1c0b9428114ec6_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_mbstate_t_fun@
 hs_bindgen_ec1c0b9428114ec6 :: IO (Ptr HsBindgen.Runtime.LibC.CMbstateT)
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_mbstate_t_fun@
@@ -995,13 +995,13 @@ clock_t_fun_safe :: IO HsBindgen.Runtime.LibC.CClock
 clock_t_fun_safe = hs_bindgen_b472ecf9ffec8045
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_struct_tm_fun@
 foreign import ccall safe "hs_bindgen_f80a6e3431f69749" hs_bindgen_f80a6e3431f69749_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_struct_tm_fun@
 hs_bindgen_f80a6e3431f69749 :: Ptr HsBindgen.Runtime.LibC.CTm ->
                                IO ()
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_struct_tm_fun@
-hs_bindgen_f80a6e3431f69749 = \x_0 -> hs_bindgen_f80a6e3431f69749_base (toFFIType x_0)
+hs_bindgen_f80a6e3431f69749 = \x_0 -> fmap fromFFIType (hs_bindgen_f80a6e3431f69749_base (toFFIType x_0))
 {-| __C declaration:__ @struct_tm_fun@
 
     __defined at:__ @binding-specs\/stdlib\/return_values.h 60:11@
@@ -1018,7 +1018,7 @@ struct_tm_fun_safe :: IO HsBindgen.Runtime.LibC.CTm
 struct_tm_fun_safe = allocaAndReadRaw (\res_0 -> hs_bindgen_f80a6e3431f69749 res_0)
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_FILE_fun@
 foreign import ccall safe "hs_bindgen_0caa7d72a7701f1f" hs_bindgen_0caa7d72a7701f1f_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_FILE_fun@
 hs_bindgen_0caa7d72a7701f1f :: IO (Ptr HsBindgen.Runtime.LibC.CFile)
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_FILE_fun@
@@ -1039,7 +1039,7 @@ fILE_fun_safe :: IO (Ptr HsBindgen.Runtime.LibC.CFile)
 fILE_fun_safe = hs_bindgen_0caa7d72a7701f1f
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_fpos_t_fun@
 foreign import ccall safe "hs_bindgen_47b37de28902f506" hs_bindgen_47b37de28902f506_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_fpos_t_fun@
 hs_bindgen_47b37de28902f506 :: IO (Ptr HsBindgen.Runtime.LibC.CFpos)
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Safe_fpos_t_fun@
@@ -1354,7 +1354,7 @@ uintptr_t_fun_unsafe :: IO HsBindgen.Runtime.LibC.CUIntPtr
 uintptr_t_fun_unsafe = hs_bindgen_3d4e032e4f99ccdf
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_fenv_t_fun@
 foreign import ccall unsafe "hs_bindgen_d12ec6bea98f91aa" hs_bindgen_d12ec6bea98f91aa_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_fenv_t_fun@
 hs_bindgen_d12ec6bea98f91aa :: IO (Ptr HsBindgen.Runtime.LibC.CFenvT)
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_fenv_t_fun@
@@ -1375,7 +1375,7 @@ fenv_t_fun_unsafe :: IO (Ptr HsBindgen.Runtime.LibC.CFenvT)
 fenv_t_fun_unsafe = hs_bindgen_d12ec6bea98f91aa
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_fexcept_t_fun@
 foreign import ccall unsafe "hs_bindgen_bfb6abdc4397c064" hs_bindgen_bfb6abdc4397c064_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_fexcept_t_fun@
 hs_bindgen_bfb6abdc4397c064 :: IO (Ptr HsBindgen.Runtime.LibC.CFexceptT)
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_fexcept_t_fun@
@@ -1480,7 +1480,7 @@ wint_t_fun_unsafe :: IO HsBindgen.Runtime.LibC.CWintT
 wint_t_fun_unsafe = hs_bindgen_623e42289a1c3dc3
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_mbstate_t_fun@
 foreign import ccall unsafe "hs_bindgen_bc84314eca8f2a7c" hs_bindgen_bc84314eca8f2a7c_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_mbstate_t_fun@
 hs_bindgen_bc84314eca8f2a7c :: IO (Ptr HsBindgen.Runtime.LibC.CMbstateT)
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_mbstate_t_fun@
@@ -1627,13 +1627,13 @@ clock_t_fun_unsafe :: IO HsBindgen.Runtime.LibC.CClock
 clock_t_fun_unsafe = hs_bindgen_ac7afd479db138db
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_struct_tm_fun@
 foreign import ccall unsafe "hs_bindgen_fbfc721bb17fe060" hs_bindgen_fbfc721bb17fe060_base ::
-    Ptr Void
+    Ptr ()
  -> IO ()
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_struct_tm_fun@
 hs_bindgen_fbfc721bb17fe060 :: Ptr HsBindgen.Runtime.LibC.CTm ->
                                IO ()
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_struct_tm_fun@
-hs_bindgen_fbfc721bb17fe060 = \x_0 -> hs_bindgen_fbfc721bb17fe060_base (toFFIType x_0)
+hs_bindgen_fbfc721bb17fe060 = \x_0 -> fmap fromFFIType (hs_bindgen_fbfc721bb17fe060_base (toFFIType x_0))
 {-| __C declaration:__ @struct_tm_fun@
 
     __defined at:__ @binding-specs\/stdlib\/return_values.h 60:11@
@@ -1650,7 +1650,7 @@ struct_tm_fun_unsafe :: IO HsBindgen.Runtime.LibC.CTm
 struct_tm_fun_unsafe = allocaAndReadRaw (\res_0 -> hs_bindgen_fbfc721bb17fe060 res_0)
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_FILE_fun@
 foreign import ccall unsafe "hs_bindgen_51b6e01d56713f95" hs_bindgen_51b6e01d56713f95_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_FILE_fun@
 hs_bindgen_51b6e01d56713f95 :: IO (Ptr HsBindgen.Runtime.LibC.CFile)
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_FILE_fun@
@@ -1671,7 +1671,7 @@ fILE_fun_unsafe :: IO (Ptr HsBindgen.Runtime.LibC.CFile)
 fILE_fun_unsafe = hs_bindgen_51b6e01d56713f95
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_fpos_t_fun@
 foreign import ccall unsafe "hs_bindgen_e9ed5e9a298e9a7e" hs_bindgen_e9ed5e9a298e9a7e_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_fpos_t_fun@
 hs_bindgen_e9ed5e9a298e9a7e :: IO (Ptr HsBindgen.Runtime.LibC.CFpos)
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_Unsafe_fpos_t_fun@
@@ -1713,7 +1713,7 @@ sig_atomic_t_fun_unsafe :: IO HsBindgen.Runtime.LibC.CSigAtomic
 sig_atomic_t_fun_unsafe = hs_bindgen_1aecb4fb9faabcf5
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_bool_fun@
 foreign import ccall unsafe "hs_bindgen_4d50a5da1d788aef" hs_bindgen_4d50a5da1d788aef_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_bool_fun@
 hs_bindgen_4d50a5da1d788aef :: IO (FunPtr (IO CBool))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_bool_fun@
@@ -1735,7 +1735,7 @@ bool_fun_funptr :: FunPtr (IO CBool)
 bool_fun_funptr = unsafePerformIO hs_bindgen_4d50a5da1d788aef
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_int8_t_fun@
 foreign import ccall unsafe "hs_bindgen_afc12424e14cd900" hs_bindgen_afc12424e14cd900_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_int8_t_fun@
 hs_bindgen_afc12424e14cd900 :: IO (FunPtr (IO HsBindgen.Runtime.LibC.Int8))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_int8_t_fun@
@@ -1757,7 +1757,7 @@ int8_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.Int8)
 int8_t_fun_funptr = unsafePerformIO hs_bindgen_afc12424e14cd900
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_int16_t_fun@
 foreign import ccall unsafe "hs_bindgen_bb1fdb972582362b" hs_bindgen_bb1fdb972582362b_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_int16_t_fun@
 hs_bindgen_bb1fdb972582362b :: IO (FunPtr (IO HsBindgen.Runtime.LibC.Int16))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_int16_t_fun@
@@ -1779,7 +1779,7 @@ int16_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.Int16)
 int16_t_fun_funptr = unsafePerformIO hs_bindgen_bb1fdb972582362b
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_int32_t_fun@
 foreign import ccall unsafe "hs_bindgen_3ddcee1ca6e45ed1" hs_bindgen_3ddcee1ca6e45ed1_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_int32_t_fun@
 hs_bindgen_3ddcee1ca6e45ed1 :: IO (FunPtr (IO HsBindgen.Runtime.LibC.Int32))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_int32_t_fun@
@@ -1801,7 +1801,7 @@ int32_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.Int32)
 int32_t_fun_funptr = unsafePerformIO hs_bindgen_3ddcee1ca6e45ed1
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_int64_t_fun@
 foreign import ccall unsafe "hs_bindgen_87f02bc29c3faac0" hs_bindgen_87f02bc29c3faac0_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_int64_t_fun@
 hs_bindgen_87f02bc29c3faac0 :: IO (FunPtr (IO HsBindgen.Runtime.LibC.Int64))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_int64_t_fun@
@@ -1823,7 +1823,7 @@ int64_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.Int64)
 int64_t_fun_funptr = unsafePerformIO hs_bindgen_87f02bc29c3faac0
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uint8_t_fun@
 foreign import ccall unsafe "hs_bindgen_e41f6841cb24d084" hs_bindgen_e41f6841cb24d084_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uint8_t_fun@
 hs_bindgen_e41f6841cb24d084 :: IO (FunPtr (IO HsBindgen.Runtime.LibC.Word8))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uint8_t_fun@
@@ -1845,7 +1845,7 @@ uint8_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.Word8)
 uint8_t_fun_funptr = unsafePerformIO hs_bindgen_e41f6841cb24d084
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uint16_t_fun@
 foreign import ccall unsafe "hs_bindgen_a99c4081312f9a64" hs_bindgen_a99c4081312f9a64_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uint16_t_fun@
 hs_bindgen_a99c4081312f9a64 :: IO (FunPtr (IO HsBindgen.Runtime.LibC.Word16))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uint16_t_fun@
@@ -1867,7 +1867,7 @@ uint16_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.Word16)
 uint16_t_fun_funptr = unsafePerformIO hs_bindgen_a99c4081312f9a64
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uint32_t_fun@
 foreign import ccall unsafe "hs_bindgen_d7c52be7143a7a68" hs_bindgen_d7c52be7143a7a68_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uint32_t_fun@
 hs_bindgen_d7c52be7143a7a68 :: IO (FunPtr (IO HsBindgen.Runtime.LibC.Word32))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uint32_t_fun@
@@ -1889,7 +1889,7 @@ uint32_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.Word32)
 uint32_t_fun_funptr = unsafePerformIO hs_bindgen_d7c52be7143a7a68
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uint64_t_fun@
 foreign import ccall unsafe "hs_bindgen_ce7fc806ab2fc8e0" hs_bindgen_ce7fc806ab2fc8e0_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uint64_t_fun@
 hs_bindgen_ce7fc806ab2fc8e0 :: IO (FunPtr (IO HsBindgen.Runtime.LibC.Word64))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uint64_t_fun@
@@ -1911,7 +1911,7 @@ uint64_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.Word64)
 uint64_t_fun_funptr = unsafePerformIO hs_bindgen_ce7fc806ab2fc8e0
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_intmax_t_fun@
 foreign import ccall unsafe "hs_bindgen_5b1986d8b6b49f7e" hs_bindgen_5b1986d8b6b49f7e_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_intmax_t_fun@
 hs_bindgen_5b1986d8b6b49f7e :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CIntMax))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_intmax_t_fun@
@@ -1933,7 +1933,7 @@ intmax_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CIntMax)
 intmax_t_fun_funptr = unsafePerformIO hs_bindgen_5b1986d8b6b49f7e
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uintmax_t_fun@
 foreign import ccall unsafe "hs_bindgen_022ea568c1d290f4" hs_bindgen_022ea568c1d290f4_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uintmax_t_fun@
 hs_bindgen_022ea568c1d290f4 :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CUIntMax))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uintmax_t_fun@
@@ -1955,7 +1955,7 @@ uintmax_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CUIntMax)
 uintmax_t_fun_funptr = unsafePerformIO hs_bindgen_022ea568c1d290f4
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_intptr_t_fun@
 foreign import ccall unsafe "hs_bindgen_35eda59e93c8db9a" hs_bindgen_35eda59e93c8db9a_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_intptr_t_fun@
 hs_bindgen_35eda59e93c8db9a :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CIntPtr))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_intptr_t_fun@
@@ -1977,7 +1977,7 @@ intptr_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CIntPtr)
 intptr_t_fun_funptr = unsafePerformIO hs_bindgen_35eda59e93c8db9a
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uintptr_t_fun@
 foreign import ccall unsafe "hs_bindgen_a45e879780c141ec" hs_bindgen_a45e879780c141ec_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uintptr_t_fun@
 hs_bindgen_a45e879780c141ec :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CUIntPtr))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_uintptr_t_fun@
@@ -1999,7 +1999,7 @@ uintptr_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CUIntPtr)
 uintptr_t_fun_funptr = unsafePerformIO hs_bindgen_a45e879780c141ec
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_fenv_t_fun@
 foreign import ccall unsafe "hs_bindgen_266815b1305c1241" hs_bindgen_266815b1305c1241_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_fenv_t_fun@
 hs_bindgen_266815b1305c1241 :: IO (FunPtr (IO (Ptr HsBindgen.Runtime.LibC.CFenvT)))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_fenv_t_fun@
@@ -2021,7 +2021,7 @@ fenv_t_fun_funptr :: FunPtr (IO (Ptr HsBindgen.Runtime.LibC.CFenvT))
 fenv_t_fun_funptr = unsafePerformIO hs_bindgen_266815b1305c1241
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_fexcept_t_fun@
 foreign import ccall unsafe "hs_bindgen_d0eee798617140b8" hs_bindgen_d0eee798617140b8_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_fexcept_t_fun@
 hs_bindgen_d0eee798617140b8 :: IO (FunPtr (IO (Ptr HsBindgen.Runtime.LibC.CFexceptT)))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_fexcept_t_fun@
@@ -2043,7 +2043,7 @@ fexcept_t_fun_funptr :: FunPtr (IO (Ptr HsBindgen.Runtime.LibC.CFexceptT))
 fexcept_t_fun_funptr = unsafePerformIO hs_bindgen_d0eee798617140b8
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_size_t_fun@
 foreign import ccall unsafe "hs_bindgen_0120eaefb471d45e" hs_bindgen_0120eaefb471d45e_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_size_t_fun@
 hs_bindgen_0120eaefb471d45e :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CSize))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_size_t_fun@
@@ -2065,7 +2065,7 @@ size_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CSize)
 size_t_fun_funptr = unsafePerformIO hs_bindgen_0120eaefb471d45e
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_ptrdiff_t_fun@
 foreign import ccall unsafe "hs_bindgen_aa0444e3b2fda3de" hs_bindgen_aa0444e3b2fda3de_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_ptrdiff_t_fun@
 hs_bindgen_aa0444e3b2fda3de :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CPtrdiff))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_ptrdiff_t_fun@
@@ -2087,7 +2087,7 @@ ptrdiff_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CPtrdiff)
 ptrdiff_t_fun_funptr = unsafePerformIO hs_bindgen_aa0444e3b2fda3de
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_wchar_t_fun@
 foreign import ccall unsafe "hs_bindgen_c3e6697f6a14bc13" hs_bindgen_c3e6697f6a14bc13_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_wchar_t_fun@
 hs_bindgen_c3e6697f6a14bc13 :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CWchar))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_wchar_t_fun@
@@ -2109,7 +2109,7 @@ wchar_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CWchar)
 wchar_t_fun_funptr = unsafePerformIO hs_bindgen_c3e6697f6a14bc13
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_wint_t_fun@
 foreign import ccall unsafe "hs_bindgen_f3077dc66d53977f" hs_bindgen_f3077dc66d53977f_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_wint_t_fun@
 hs_bindgen_f3077dc66d53977f :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CWintT))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_wint_t_fun@
@@ -2131,7 +2131,7 @@ wint_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CWintT)
 wint_t_fun_funptr = unsafePerformIO hs_bindgen_f3077dc66d53977f
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_mbstate_t_fun@
 foreign import ccall unsafe "hs_bindgen_b863e606ff088408" hs_bindgen_b863e606ff088408_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_mbstate_t_fun@
 hs_bindgen_b863e606ff088408 :: IO (FunPtr (IO (Ptr HsBindgen.Runtime.LibC.CMbstateT)))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_mbstate_t_fun@
@@ -2153,7 +2153,7 @@ mbstate_t_fun_funptr :: FunPtr (IO (Ptr HsBindgen.Runtime.LibC.CMbstateT))
 mbstate_t_fun_funptr = unsafePerformIO hs_bindgen_b863e606ff088408
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_wctrans_t_fun@
 foreign import ccall unsafe "hs_bindgen_a9599637dbc12608" hs_bindgen_a9599637dbc12608_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_wctrans_t_fun@
 hs_bindgen_a9599637dbc12608 :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CWctransT))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_wctrans_t_fun@
@@ -2175,7 +2175,7 @@ wctrans_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CWctransT)
 wctrans_t_fun_funptr = unsafePerformIO hs_bindgen_a9599637dbc12608
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_wctype_t_fun@
 foreign import ccall unsafe "hs_bindgen_207a54450593099a" hs_bindgen_207a54450593099a_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_wctype_t_fun@
 hs_bindgen_207a54450593099a :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CWctypeT))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_wctype_t_fun@
@@ -2197,7 +2197,7 @@ wctype_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CWctypeT)
 wctype_t_fun_funptr = unsafePerformIO hs_bindgen_207a54450593099a
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_char16_t_fun@
 foreign import ccall unsafe "hs_bindgen_28a6e39f56489ba2" hs_bindgen_28a6e39f56489ba2_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_char16_t_fun@
 hs_bindgen_28a6e39f56489ba2 :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CChar16T))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_char16_t_fun@
@@ -2219,7 +2219,7 @@ char16_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CChar16T)
 char16_t_fun_funptr = unsafePerformIO hs_bindgen_28a6e39f56489ba2
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_char32_t_fun@
 foreign import ccall unsafe "hs_bindgen_f918c5a2d6c16885" hs_bindgen_f918c5a2d6c16885_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_char32_t_fun@
 hs_bindgen_f918c5a2d6c16885 :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CChar32T))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_char32_t_fun@
@@ -2241,7 +2241,7 @@ char32_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CChar32T)
 char32_t_fun_funptr = unsafePerformIO hs_bindgen_f918c5a2d6c16885
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_time_t_fun@
 foreign import ccall unsafe "hs_bindgen_f29cfe7708be784f" hs_bindgen_f29cfe7708be784f_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_time_t_fun@
 hs_bindgen_f29cfe7708be784f :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CTime))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_time_t_fun@
@@ -2263,7 +2263,7 @@ time_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CTime)
 time_t_fun_funptr = unsafePerformIO hs_bindgen_f29cfe7708be784f
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_clock_t_fun@
 foreign import ccall unsafe "hs_bindgen_509d092c2afe1ddc" hs_bindgen_509d092c2afe1ddc_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_clock_t_fun@
 hs_bindgen_509d092c2afe1ddc :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CClock))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_clock_t_fun@
@@ -2285,7 +2285,7 @@ clock_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CClock)
 clock_t_fun_funptr = unsafePerformIO hs_bindgen_509d092c2afe1ddc
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_struct_tm_fun@
 foreign import ccall unsafe "hs_bindgen_4e3dbcbdbf5bc0ed" hs_bindgen_4e3dbcbdbf5bc0ed_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_struct_tm_fun@
 hs_bindgen_4e3dbcbdbf5bc0ed :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CTm))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_struct_tm_fun@
@@ -2307,7 +2307,7 @@ struct_tm_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CTm)
 struct_tm_fun_funptr = unsafePerformIO hs_bindgen_4e3dbcbdbf5bc0ed
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_FILE_fun@
 foreign import ccall unsafe "hs_bindgen_8f5880570a38b5dd" hs_bindgen_8f5880570a38b5dd_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_FILE_fun@
 hs_bindgen_8f5880570a38b5dd :: IO (FunPtr (IO (Ptr HsBindgen.Runtime.LibC.CFile)))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_FILE_fun@
@@ -2329,7 +2329,7 @@ fILE_fun_funptr :: FunPtr (IO (Ptr HsBindgen.Runtime.LibC.CFile))
 fILE_fun_funptr = unsafePerformIO hs_bindgen_8f5880570a38b5dd
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_fpos_t_fun@
 foreign import ccall unsafe "hs_bindgen_8b563cc85422e790" hs_bindgen_8b563cc85422e790_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_fpos_t_fun@
 hs_bindgen_8b563cc85422e790 :: IO (FunPtr (IO (Ptr HsBindgen.Runtime.LibC.CFpos)))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_fpos_t_fun@
@@ -2351,7 +2351,7 @@ fpos_t_fun_funptr :: FunPtr (IO (Ptr HsBindgen.Runtime.LibC.CFpos))
 fpos_t_fun_funptr = unsafePerformIO hs_bindgen_8b563cc85422e790
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_sig_atomic_t_fun@
 foreign import ccall unsafe "hs_bindgen_9fcd36cfaa3ea373" hs_bindgen_9fcd36cfaa3ea373_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_sig_atomic_t_fun@
 hs_bindgen_9fcd36cfaa3ea373 :: IO (FunPtr (IO HsBindgen.Runtime.LibC.CSigAtomic))
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_sig_atomic_t_fun@
@@ -2373,7 +2373,7 @@ sig_atomic_t_fun_funptr :: FunPtr (IO HsBindgen.Runtime.LibC.CSigAtomic)
 sig_atomic_t_fun_funptr = unsafePerformIO hs_bindgen_9fcd36cfaa3ea373
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_jmp_buf_val@
 foreign import ccall unsafe "hs_bindgen_68c2b692efbc4734" hs_bindgen_68c2b692efbc4734_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_jmp_buf_val@
 hs_bindgen_68c2b692efbc4734 :: IO (Ptr HsBindgen.Runtime.LibC.CJmpBuf)
 -- __unique:__ @test_bindingspecsstdlibreturn_va_Example_get_jmp_buf_val@

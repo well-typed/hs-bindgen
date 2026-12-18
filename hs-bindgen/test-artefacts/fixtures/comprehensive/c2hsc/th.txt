@@ -1575,7 +1575,7 @@ instance HasCField Unsigned_long_long_struct
     __exported by:__ @comprehensive\/c2hsc.h@
 -}
 data Ordinary_void_pointer_struct
-    = Ordinary_void_pointer_struct {ordinary_void_pointer_member :: (Ptr Void)
+    = Ordinary_void_pointer_struct {ordinary_void_pointer_member :: (Ptr ())
                                     {- ^ __C declaration:__ @ordinary_void_pointer_member@
 
                                          __defined at:__ @comprehensive\/c2hsc.h 235:71@
@@ -1593,13 +1593,13 @@ instance WriteRaw Ordinary_void_pointer_struct
                                        Ordinary_void_pointer_struct ordinary_void_pointer_member_2 -> writeRaw (Proxy @"ordinary_void_pointer_member") ptr_0 ordinary_void_pointer_member_2
 deriving via (EquivStorable Ordinary_void_pointer_struct) instance Storable Ordinary_void_pointer_struct
 deriving via (IsStructViaReadRaw Ordinary_void_pointer_struct) instance IsStruct Ordinary_void_pointer_struct
-instance (~) ty (Ptr Void) =>
+instance (~) ty (Ptr ()) =>
          HasField "ordinary_void_pointer_member"
                   Ordinary_void_pointer_struct
                   ty
     where hasField = \x_0 -> (\y_1 -> Ordinary_void_pointer_struct{ordinary_void_pointer_member = y_1},
                               getField @"ordinary_void_pointer_member" x_0)
-instance (~) ty (Ptr Void) =>
+instance (~) ty (Ptr ()) =>
          HasField "ordinary_void_pointer_member"
                   (Ptr Ordinary_void_pointer_struct)
                   (Ptr ty)
@@ -1607,7 +1607,7 @@ instance (~) ty (Ptr Void) =>
 instance HasCField Ordinary_void_pointer_struct
                    "ordinary_void_pointer_member"
     where type CFieldType Ordinary_void_pointer_struct
-                          "ordinary_void_pointer_member" = Ptr Void
+                          "ordinary_void_pointer_member" = Ptr ()
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @struct ordinary_float_pointer_struct@
 
@@ -3028,7 +3028,7 @@ instance HasCField Unsigned_long_long_array_struct
 -}
 data Ordinary_void_pointer_array_struct
     = Ordinary_void_pointer_array_struct {ordinary_void_pointer_array_member :: (ConstantArray 10
-                                                                                               (Ptr Void))
+                                                                                               (Ptr ()))
                                           {- ^ __C declaration:__ @ordinary_void_pointer_array_member@
 
                                                __defined at:__ @comprehensive\/c2hsc.h 296:77@
@@ -3046,13 +3046,13 @@ instance WriteRaw Ordinary_void_pointer_array_struct
                                        Ordinary_void_pointer_array_struct ordinary_void_pointer_array_member_2 -> writeRaw (Proxy @"ordinary_void_pointer_array_member") ptr_0 ordinary_void_pointer_array_member_2
 deriving via (EquivStorable Ordinary_void_pointer_array_struct) instance Storable Ordinary_void_pointer_array_struct
 deriving via (IsStructViaReadRaw Ordinary_void_pointer_array_struct) instance IsStruct Ordinary_void_pointer_array_struct
-instance (~) ty (ConstantArray 10 (Ptr Void)) =>
+instance (~) ty (ConstantArray 10 (Ptr ())) =>
          HasField "ordinary_void_pointer_array_member"
                   Ordinary_void_pointer_array_struct
                   ty
     where hasField = \x_0 -> (\y_1 -> Ordinary_void_pointer_array_struct{ordinary_void_pointer_array_member = y_1},
                               getField @"ordinary_void_pointer_array_member" x_0)
-instance (~) ty (ConstantArray 10 (Ptr Void)) =>
+instance (~) ty (ConstantArray 10 (Ptr ())) =>
          HasField "ordinary_void_pointer_array_member"
                   (Ptr Ordinary_void_pointer_array_struct)
                   (Ptr ty)
@@ -3060,7 +3060,7 @@ instance (~) ty (ConstantArray 10 (Ptr Void)) =>
 instance HasCField Ordinary_void_pointer_array_struct
                    "ordinary_void_pointer_array_member"
     where type CFieldType Ordinary_void_pointer_array_struct
-                          "ordinary_void_pointer_array_member" = ConstantArray 10 (Ptr Void)
+                          "ordinary_void_pointer_array_member" = ConstantArray 10 (Ptr ())
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @struct ordinary_float_pointer_array_struct@
 
@@ -4165,12 +4165,12 @@ instance FromFunPtr Foo_Aux
     where fromFunPtr = hs_bindgen_223d08172bb37c01
 -- __unique:__ @test_comprehensivec2hsc_Example_Safe_foo_function@
 foreign import ccall safe "hs_bindgen_3fd2a5c6e681c44b" hs_bindgen_3fd2a5c6e681c44b_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_comprehensivec2hsc_Example_Safe_foo_function@
 hs_bindgen_3fd2a5c6e681c44b :: FunPtr (CInt -> IO CInt) -> IO ()
 -- __unique:__ @test_comprehensivec2hsc_Example_Safe_foo_function@
-hs_bindgen_3fd2a5c6e681c44b = \x_0 -> hs_bindgen_3fd2a5c6e681c44b_base (toFFIType x_0)
+hs_bindgen_3fd2a5c6e681c44b = \x_0 -> fmap fromFFIType (hs_bindgen_3fd2a5c6e681c44b_base (toFFIType x_0))
 {-| __C declaration:__ @foo_function@
 
     __defined at:__ @comprehensive\/c2hsc.h 38:6@
@@ -4253,12 +4253,12 @@ foo_33_3_safe :: CLLong -> IO CLLong
 foo_33_3_safe = hs_bindgen_9f0b65c4b469b3d8
 -- __unique:__ @test_comprehensivec2hsc_Example_Unsafe_foo_function@
 foreign import ccall unsafe "hs_bindgen_bf542a744554a894" hs_bindgen_bf542a744554a894_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_comprehensivec2hsc_Example_Unsafe_foo_function@
 hs_bindgen_bf542a744554a894 :: FunPtr (CInt -> IO CInt) -> IO ()
 -- __unique:__ @test_comprehensivec2hsc_Example_Unsafe_foo_function@
-hs_bindgen_bf542a744554a894 = \x_0 -> hs_bindgen_bf542a744554a894_base (toFFIType x_0)
+hs_bindgen_bf542a744554a894 = \x_0 -> fmap fromFFIType (hs_bindgen_bf542a744554a894_base (toFFIType x_0))
 {-| __C declaration:__ @foo_function@
 
     __defined at:__ @comprehensive\/c2hsc.h 38:6@
@@ -4341,7 +4341,7 @@ foo_33_3_unsafe :: CLLong -> IO CLLong
 foo_33_3_unsafe = hs_bindgen_bc94ff083e65f7e0
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_function@
 foreign import ccall unsafe "hs_bindgen_37f32218c55b498b" hs_bindgen_37f32218c55b498b_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_function@
 hs_bindgen_37f32218c55b498b :: IO (FunPtr (FunPtr (CInt ->
                                                    IO CInt) ->
@@ -4365,7 +4365,7 @@ foo_function_funptr :: FunPtr (FunPtr (CInt -> IO CInt) -> IO ())
 foo_function_funptr = unsafePerformIO hs_bindgen_37f32218c55b498b
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_33_1@
 foreign import ccall unsafe "hs_bindgen_482f80da2191c5d6" hs_bindgen_482f80da2191c5d6_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_33_1@
 hs_bindgen_482f80da2191c5d6 :: IO (FunPtr (CUInt -> IO CUInt))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_33_1@
@@ -4387,7 +4387,7 @@ foo_33_1_funptr :: FunPtr (CUInt -> IO CUInt)
 foo_33_1_funptr = unsafePerformIO hs_bindgen_482f80da2191c5d6
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_33_2@
 foreign import ccall unsafe "hs_bindgen_c50591bcbfea3260" hs_bindgen_c50591bcbfea3260_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_33_2@
 hs_bindgen_c50591bcbfea3260 :: IO (FunPtr (CUInt -> IO CUInt))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_33_2@
@@ -4409,7 +4409,7 @@ foo_33_2_funptr :: FunPtr (CUInt -> IO CUInt)
 foo_33_2_funptr = unsafePerformIO hs_bindgen_c50591bcbfea3260
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_33_3@
 foreign import ccall unsafe "hs_bindgen_26b60496f499680a" hs_bindgen_26b60496f499680a_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_33_3@
 hs_bindgen_26b60496f499680a :: IO (FunPtr (CLLong -> IO CLLong))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_foo_33_3@
@@ -4431,7 +4431,7 @@ foo_33_3_funptr :: FunPtr (CLLong -> IO CLLong)
 foo_33_3_funptr = unsafePerformIO hs_bindgen_26b60496f499680a
 -- __unique:__ @test_comprehensivec2hsc_Example_get_my_array@
 foreign import ccall unsafe "hs_bindgen_b2862a117942ba8c" hs_bindgen_b2862a117942ba8c_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_my_array@
 hs_bindgen_b2862a117942ba8c :: IO (Ptr (IncompleteArray (FunPtr (CInt ->
                                                                  IO CInt))))
@@ -4454,7 +4454,7 @@ my_array :: Ptr (IncompleteArray (FunPtr (CInt -> IO CInt)))
 my_array = unsafePerformIO hs_bindgen_b2862a117942ba8c
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_float@
 foreign import ccall unsafe "hs_bindgen_fbe24203b7174cce" hs_bindgen_fbe24203b7174cce_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_float@
 hs_bindgen_fbe24203b7174cce :: IO (Ptr CFloat)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_float@
@@ -4484,7 +4484,7 @@ ordinary_float :: Ptr CFloat
 ordinary_float = unsafePerformIO hs_bindgen_fbe24203b7174cce
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_double@
 foreign import ccall unsafe "hs_bindgen_c996ca409147b439" hs_bindgen_c996ca409147b439_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_double@
 hs_bindgen_c996ca409147b439 :: IO (Ptr CDouble)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_double@
@@ -4506,7 +4506,7 @@ ordinary_double :: Ptr CDouble
 ordinary_double = unsafePerformIO hs_bindgen_c996ca409147b439
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_char@
 foreign import ccall unsafe "hs_bindgen_b5c47cbce17ba18f" hs_bindgen_b5c47cbce17ba18f_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_char@
 hs_bindgen_b5c47cbce17ba18f :: IO (Ptr CChar)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_char@
@@ -4528,7 +4528,7 @@ ordinary_char :: Ptr CChar
 ordinary_char = unsafePerformIO hs_bindgen_b5c47cbce17ba18f
 -- __unique:__ @test_comprehensivec2hsc_Example_get_signed_char@
 foreign import ccall unsafe "hs_bindgen_74214b0c0c8011ef" hs_bindgen_74214b0c0c8011ef_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_signed_char@
 hs_bindgen_74214b0c0c8011ef :: IO (Ptr CSChar)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_signed_char@
@@ -4550,7 +4550,7 @@ signed_char :: Ptr CSChar
 signed_char = unsafePerformIO hs_bindgen_74214b0c0c8011ef
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_char@
 foreign import ccall unsafe "hs_bindgen_074079404a90186b" hs_bindgen_074079404a90186b_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_char@
 hs_bindgen_074079404a90186b :: IO (Ptr CUChar)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_char@
@@ -4572,7 +4572,7 @@ unsigned_char :: Ptr CUChar
 unsigned_char = unsafePerformIO hs_bindgen_074079404a90186b
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_short@
 foreign import ccall unsafe "hs_bindgen_e432ab522350f84b" hs_bindgen_e432ab522350f84b_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_short@
 hs_bindgen_e432ab522350f84b :: IO (Ptr CShort)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_short@
@@ -4594,7 +4594,7 @@ ordinary_signed_short :: Ptr CShort
 ordinary_signed_short = unsafePerformIO hs_bindgen_e432ab522350f84b
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_short@
 foreign import ccall unsafe "hs_bindgen_17fa3df7c6690161" hs_bindgen_17fa3df7c6690161_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_short@
 hs_bindgen_17fa3df7c6690161 :: IO (Ptr CShort)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_short@
@@ -4616,7 +4616,7 @@ explicit_signed_short :: Ptr CShort
 explicit_signed_short = unsafePerformIO hs_bindgen_17fa3df7c6690161
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_short@
 foreign import ccall unsafe "hs_bindgen_20f280e98d58aacc" hs_bindgen_20f280e98d58aacc_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_short@
 hs_bindgen_20f280e98d58aacc :: IO (Ptr CUShort)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_short@
@@ -4638,7 +4638,7 @@ unsigned_short :: Ptr CUShort
 unsigned_short = unsafePerformIO hs_bindgen_20f280e98d58aacc
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_int@
 foreign import ccall unsafe "hs_bindgen_78b4f07c60ef3ef7" hs_bindgen_78b4f07c60ef3ef7_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_int@
 hs_bindgen_78b4f07c60ef3ef7 :: IO (Ptr CInt)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_int@
@@ -4660,7 +4660,7 @@ ordinary_signed_int :: Ptr CInt
 ordinary_signed_int = unsafePerformIO hs_bindgen_78b4f07c60ef3ef7
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_int@
 foreign import ccall unsafe "hs_bindgen_41643d3737e9213c" hs_bindgen_41643d3737e9213c_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_int@
 hs_bindgen_41643d3737e9213c :: IO (Ptr CInt)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_int@
@@ -4682,7 +4682,7 @@ explicit_signed_int :: Ptr CInt
 explicit_signed_int = unsafePerformIO hs_bindgen_41643d3737e9213c
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_int@
 foreign import ccall unsafe "hs_bindgen_6e686e175c956cb8" hs_bindgen_6e686e175c956cb8_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_int@
 hs_bindgen_6e686e175c956cb8 :: IO (Ptr CUInt)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_int@
@@ -4704,7 +4704,7 @@ unsigned_int :: Ptr CUInt
 unsigned_int = unsafePerformIO hs_bindgen_6e686e175c956cb8
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long@
 foreign import ccall unsafe "hs_bindgen_6a41c38f7fbb41d9" hs_bindgen_6a41c38f7fbb41d9_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long@
 hs_bindgen_6a41c38f7fbb41d9 :: IO (Ptr CLong)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long@
@@ -4726,7 +4726,7 @@ ordinary_signed_long :: Ptr CLong
 ordinary_signed_long = unsafePerformIO hs_bindgen_6a41c38f7fbb41d9
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long@
 foreign import ccall unsafe "hs_bindgen_a3b5191325da8230" hs_bindgen_a3b5191325da8230_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long@
 hs_bindgen_a3b5191325da8230 :: IO (Ptr CLong)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long@
@@ -4748,7 +4748,7 @@ explicit_signed_long :: Ptr CLong
 explicit_signed_long = unsafePerformIO hs_bindgen_a3b5191325da8230
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long@
 foreign import ccall unsafe "hs_bindgen_df563b6d35ec4e8f" hs_bindgen_df563b6d35ec4e8f_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long@
 hs_bindgen_df563b6d35ec4e8f :: IO (Ptr CULong)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long@
@@ -4770,7 +4770,7 @@ unsigned_long :: Ptr CULong
 unsigned_long = unsafePerformIO hs_bindgen_df563b6d35ec4e8f
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_long@
 foreign import ccall unsafe "hs_bindgen_59c6159f8798505a" hs_bindgen_59c6159f8798505a_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_long@
 hs_bindgen_59c6159f8798505a :: IO (Ptr CLLong)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_long@
@@ -4792,7 +4792,7 @@ ordinary_signed_long_long :: Ptr CLLong
 ordinary_signed_long_long = unsafePerformIO hs_bindgen_59c6159f8798505a
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_long@
 foreign import ccall unsafe "hs_bindgen_bfd63280c68460d2" hs_bindgen_bfd63280c68460d2_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_long@
 hs_bindgen_bfd63280c68460d2 :: IO (Ptr CLLong)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_long@
@@ -4814,7 +4814,7 @@ explicit_signed_long_long :: Ptr CLLong
 explicit_signed_long_long = unsafePerformIO hs_bindgen_bfd63280c68460d2
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_long@
 foreign import ccall unsafe "hs_bindgen_8654be9a041c2116" hs_bindgen_8654be9a041c2116_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_long@
 hs_bindgen_8654be9a041c2116 :: IO (Ptr CULLong)
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_long@
@@ -4836,9 +4836,9 @@ unsigned_long_long :: Ptr CULLong
 unsigned_long_long = unsafePerformIO hs_bindgen_8654be9a041c2116
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_void_pointer@
 foreign import ccall unsafe "hs_bindgen_d6cafaa0834895a2" hs_bindgen_d6cafaa0834895a2_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_void_pointer@
-hs_bindgen_d6cafaa0834895a2 :: IO (Ptr (Ptr Void))
+hs_bindgen_d6cafaa0834895a2 :: IO (Ptr (Ptr ()))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_void_pointer@
 hs_bindgen_d6cafaa0834895a2 = fmap fromFFIType hs_bindgen_d6cafaa0834895a2_base
 {-# NOINLINE ordinary_void_pointer #-}
@@ -4850,7 +4850,7 @@ hs_bindgen_d6cafaa0834895a2 = fmap fromFFIType hs_bindgen_d6cafaa0834895a2_base
 
     __exported by:__ @comprehensive\/c2hsc.h@
 -}
-ordinary_void_pointer :: Ptr (Ptr Void)
+ordinary_void_pointer :: Ptr (Ptr ())
 {-| Pointers: primitive types which cannot be signed
 
     __C declaration:__ @ordinary_void_pointer@
@@ -4862,7 +4862,7 @@ ordinary_void_pointer :: Ptr (Ptr Void)
 ordinary_void_pointer = unsafePerformIO hs_bindgen_d6cafaa0834895a2
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_float_pointer@
 foreign import ccall unsafe "hs_bindgen_35ef3ffa1a5167f7" hs_bindgen_35ef3ffa1a5167f7_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_float_pointer@
 hs_bindgen_35ef3ffa1a5167f7 :: IO (Ptr (Ptr CFloat))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_float_pointer@
@@ -4884,7 +4884,7 @@ ordinary_float_pointer :: Ptr (Ptr CFloat)
 ordinary_float_pointer = unsafePerformIO hs_bindgen_35ef3ffa1a5167f7
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_double_pointer@
 foreign import ccall unsafe "hs_bindgen_5e831159f7556399" hs_bindgen_5e831159f7556399_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_double_pointer@
 hs_bindgen_5e831159f7556399 :: IO (Ptr (Ptr CDouble))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_double_pointer@
@@ -4906,7 +4906,7 @@ ordinary_double_pointer :: Ptr (Ptr CDouble)
 ordinary_double_pointer = unsafePerformIO hs_bindgen_5e831159f7556399
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_char_pointer@
 foreign import ccall unsafe "hs_bindgen_08236e44cabe67f4" hs_bindgen_08236e44cabe67f4_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_char_pointer@
 hs_bindgen_08236e44cabe67f4 :: IO (Ptr (Ptr CChar))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_char_pointer@
@@ -4928,7 +4928,7 @@ ordinary_char_pointer :: Ptr (Ptr CChar)
 ordinary_char_pointer = unsafePerformIO hs_bindgen_08236e44cabe67f4
 -- __unique:__ @test_comprehensivec2hsc_Example_get_signed_char_pointer@
 foreign import ccall unsafe "hs_bindgen_66d08eddc2fecb35" hs_bindgen_66d08eddc2fecb35_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_signed_char_pointer@
 hs_bindgen_66d08eddc2fecb35 :: IO (Ptr (Ptr CSChar))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_signed_char_pointer@
@@ -4950,7 +4950,7 @@ signed_char_pointer :: Ptr (Ptr CSChar)
 signed_char_pointer = unsafePerformIO hs_bindgen_66d08eddc2fecb35
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_char_pointer@
 foreign import ccall unsafe "hs_bindgen_5c76c506cb4fd78e" hs_bindgen_5c76c506cb4fd78e_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_char_pointer@
 hs_bindgen_5c76c506cb4fd78e :: IO (Ptr (Ptr CUChar))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_char_pointer@
@@ -4972,7 +4972,7 @@ unsigned_char_pointer :: Ptr (Ptr CUChar)
 unsigned_char_pointer = unsafePerformIO hs_bindgen_5c76c506cb4fd78e
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_short_pointer@
 foreign import ccall unsafe "hs_bindgen_cd114d033253fe37" hs_bindgen_cd114d033253fe37_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_short_pointer@
 hs_bindgen_cd114d033253fe37 :: IO (Ptr (Ptr CShort))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_short_pointer@
@@ -4994,7 +4994,7 @@ ordinary_signed_short_pointer :: Ptr (Ptr CShort)
 ordinary_signed_short_pointer = unsafePerformIO hs_bindgen_cd114d033253fe37
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_short_pointer@
 foreign import ccall unsafe "hs_bindgen_49ffa4c56ce34e2f" hs_bindgen_49ffa4c56ce34e2f_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_short_pointer@
 hs_bindgen_49ffa4c56ce34e2f :: IO (Ptr (Ptr CShort))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_short_pointer@
@@ -5016,7 +5016,7 @@ explicit_signed_short_pointer :: Ptr (Ptr CShort)
 explicit_signed_short_pointer = unsafePerformIO hs_bindgen_49ffa4c56ce34e2f
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_short_pointer@
 foreign import ccall unsafe "hs_bindgen_fb80ad6945c7151d" hs_bindgen_fb80ad6945c7151d_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_short_pointer@
 hs_bindgen_fb80ad6945c7151d :: IO (Ptr (Ptr CUShort))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_short_pointer@
@@ -5038,7 +5038,7 @@ unsigned_short_pointer :: Ptr (Ptr CUShort)
 unsigned_short_pointer = unsafePerformIO hs_bindgen_fb80ad6945c7151d
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_int_pointer@
 foreign import ccall unsafe "hs_bindgen_dfef04ad64871bf8" hs_bindgen_dfef04ad64871bf8_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_int_pointer@
 hs_bindgen_dfef04ad64871bf8 :: IO (Ptr (Ptr CInt))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_int_pointer@
@@ -5060,7 +5060,7 @@ ordinary_signed_int_pointer :: Ptr (Ptr CInt)
 ordinary_signed_int_pointer = unsafePerformIO hs_bindgen_dfef04ad64871bf8
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_int_pointer@
 foreign import ccall unsafe "hs_bindgen_515d5232453c4285" hs_bindgen_515d5232453c4285_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_int_pointer@
 hs_bindgen_515d5232453c4285 :: IO (Ptr (Ptr CInt))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_int_pointer@
@@ -5082,7 +5082,7 @@ explicit_signed_int_pointer :: Ptr (Ptr CInt)
 explicit_signed_int_pointer = unsafePerformIO hs_bindgen_515d5232453c4285
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_int_pointer@
 foreign import ccall unsafe "hs_bindgen_9f2724dae8d3b3fa" hs_bindgen_9f2724dae8d3b3fa_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_int_pointer@
 hs_bindgen_9f2724dae8d3b3fa :: IO (Ptr (Ptr CUInt))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_int_pointer@
@@ -5104,7 +5104,7 @@ unsigned_int_pointer :: Ptr (Ptr CUInt)
 unsigned_int_pointer = unsafePerformIO hs_bindgen_9f2724dae8d3b3fa
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_pointer@
 foreign import ccall unsafe "hs_bindgen_a6b4a786a6644424" hs_bindgen_a6b4a786a6644424_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_pointer@
 hs_bindgen_a6b4a786a6644424 :: IO (Ptr (Ptr CLong))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_pointer@
@@ -5126,7 +5126,7 @@ ordinary_signed_long_pointer :: Ptr (Ptr CLong)
 ordinary_signed_long_pointer = unsafePerformIO hs_bindgen_a6b4a786a6644424
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_pointer@
 foreign import ccall unsafe "hs_bindgen_4df40729ac557753" hs_bindgen_4df40729ac557753_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_pointer@
 hs_bindgen_4df40729ac557753 :: IO (Ptr (Ptr CLong))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_pointer@
@@ -5148,7 +5148,7 @@ explicit_signed_long_pointer :: Ptr (Ptr CLong)
 explicit_signed_long_pointer = unsafePerformIO hs_bindgen_4df40729ac557753
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_pointer@
 foreign import ccall unsafe "hs_bindgen_30379268a6bf43b0" hs_bindgen_30379268a6bf43b0_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_pointer@
 hs_bindgen_30379268a6bf43b0 :: IO (Ptr (Ptr CULong))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_pointer@
@@ -5170,7 +5170,7 @@ unsigned_long_pointer :: Ptr (Ptr CULong)
 unsigned_long_pointer = unsafePerformIO hs_bindgen_30379268a6bf43b0
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_long_pointer@
 foreign import ccall unsafe "hs_bindgen_63dedd7015d9ed47" hs_bindgen_63dedd7015d9ed47_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_long_pointer@
 hs_bindgen_63dedd7015d9ed47 :: IO (Ptr (Ptr CLLong))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_long_pointer@
@@ -5192,7 +5192,7 @@ ordinary_signed_long_long_pointer :: Ptr (Ptr CLLong)
 ordinary_signed_long_long_pointer = unsafePerformIO hs_bindgen_63dedd7015d9ed47
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_long_pointer@
 foreign import ccall unsafe "hs_bindgen_9f47ed329f79e647" hs_bindgen_9f47ed329f79e647_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_long_pointer@
 hs_bindgen_9f47ed329f79e647 :: IO (Ptr (Ptr CLLong))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_long_pointer@
@@ -5214,7 +5214,7 @@ explicit_signed_long_long_pointer :: Ptr (Ptr CLLong)
 explicit_signed_long_long_pointer = unsafePerformIO hs_bindgen_9f47ed329f79e647
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_long_pointer@
 foreign import ccall unsafe "hs_bindgen_7d2dd0a78dde4b41" hs_bindgen_7d2dd0a78dde4b41_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_long_pointer@
 hs_bindgen_7d2dd0a78dde4b41 :: IO (Ptr (Ptr CULLong))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_long_pointer@
@@ -5236,7 +5236,7 @@ unsigned_long_long_pointer :: Ptr (Ptr CULLong)
 unsigned_long_long_pointer = unsafePerformIO hs_bindgen_7d2dd0a78dde4b41
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_float_array@
 foreign import ccall unsafe "hs_bindgen_dbf314f660deda12" hs_bindgen_dbf314f660deda12_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_float_array@
 hs_bindgen_dbf314f660deda12 :: IO (Ptr (ConstantArray 10 CFloat))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_float_array@
@@ -5262,7 +5262,7 @@ ordinary_float_array :: Ptr (ConstantArray 10 CFloat)
 ordinary_float_array = unsafePerformIO hs_bindgen_dbf314f660deda12
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_double_array@
 foreign import ccall unsafe "hs_bindgen_d554c83416b4ffaa" hs_bindgen_d554c83416b4ffaa_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_double_array@
 hs_bindgen_d554c83416b4ffaa :: IO (Ptr (ConstantArray 10 CDouble))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_double_array@
@@ -5284,7 +5284,7 @@ ordinary_double_array :: Ptr (ConstantArray 10 CDouble)
 ordinary_double_array = unsafePerformIO hs_bindgen_d554c83416b4ffaa
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_char_array@
 foreign import ccall unsafe "hs_bindgen_9a57c94ff3fad985" hs_bindgen_9a57c94ff3fad985_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_char_array@
 hs_bindgen_9a57c94ff3fad985 :: IO (Ptr (ConstantArray 10 CChar))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_char_array@
@@ -5306,7 +5306,7 @@ ordinary_signed_char_array :: Ptr (ConstantArray 10 CChar)
 ordinary_signed_char_array = unsafePerformIO hs_bindgen_9a57c94ff3fad985
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_char_array@
 foreign import ccall unsafe "hs_bindgen_335217e9e2c8fe6a" hs_bindgen_335217e9e2c8fe6a_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_char_array@
 hs_bindgen_335217e9e2c8fe6a :: IO (Ptr (ConstantArray 10 CSChar))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_char_array@
@@ -5328,7 +5328,7 @@ explicit_signed_char_array :: Ptr (ConstantArray 10 CSChar)
 explicit_signed_char_array = unsafePerformIO hs_bindgen_335217e9e2c8fe6a
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_char_array@
 foreign import ccall unsafe "hs_bindgen_1e72daddbfe2b7ac" hs_bindgen_1e72daddbfe2b7ac_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_char_array@
 hs_bindgen_1e72daddbfe2b7ac :: IO (Ptr (ConstantArray 10 CUChar))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_char_array@
@@ -5350,7 +5350,7 @@ unsigned_char_array :: Ptr (ConstantArray 10 CUChar)
 unsigned_char_array = unsafePerformIO hs_bindgen_1e72daddbfe2b7ac
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_short_array@
 foreign import ccall unsafe "hs_bindgen_109462175baa2bdf" hs_bindgen_109462175baa2bdf_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_short_array@
 hs_bindgen_109462175baa2bdf :: IO (Ptr (ConstantArray 10 CShort))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_short_array@
@@ -5372,7 +5372,7 @@ ordinary_signed_short_array :: Ptr (ConstantArray 10 CShort)
 ordinary_signed_short_array = unsafePerformIO hs_bindgen_109462175baa2bdf
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_short_array@
 foreign import ccall unsafe "hs_bindgen_50f788c18928793d" hs_bindgen_50f788c18928793d_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_short_array@
 hs_bindgen_50f788c18928793d :: IO (Ptr (ConstantArray 10 CShort))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_short_array@
@@ -5394,7 +5394,7 @@ explicit_signed_short_array :: Ptr (ConstantArray 10 CShort)
 explicit_signed_short_array = unsafePerformIO hs_bindgen_50f788c18928793d
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_short_array@
 foreign import ccall unsafe "hs_bindgen_d5ccc3314ab2eb42" hs_bindgen_d5ccc3314ab2eb42_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_short_array@
 hs_bindgen_d5ccc3314ab2eb42 :: IO (Ptr (ConstantArray 10 CUShort))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_short_array@
@@ -5416,7 +5416,7 @@ unsigned_short_array :: Ptr (ConstantArray 10 CUShort)
 unsigned_short_array = unsafePerformIO hs_bindgen_d5ccc3314ab2eb42
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_int_array@
 foreign import ccall unsafe "hs_bindgen_f7824c4ee10b0b90" hs_bindgen_f7824c4ee10b0b90_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_int_array@
 hs_bindgen_f7824c4ee10b0b90 :: IO (Ptr (ConstantArray 10 CInt))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_int_array@
@@ -5438,7 +5438,7 @@ ordinary_signed_int_array :: Ptr (ConstantArray 10 CInt)
 ordinary_signed_int_array = unsafePerformIO hs_bindgen_f7824c4ee10b0b90
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_int_array@
 foreign import ccall unsafe "hs_bindgen_448c7a47209c8b7a" hs_bindgen_448c7a47209c8b7a_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_int_array@
 hs_bindgen_448c7a47209c8b7a :: IO (Ptr (ConstantArray 10 CInt))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_int_array@
@@ -5460,7 +5460,7 @@ explicit_signed_int_array :: Ptr (ConstantArray 10 CInt)
 explicit_signed_int_array = unsafePerformIO hs_bindgen_448c7a47209c8b7a
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_int_array@
 foreign import ccall unsafe "hs_bindgen_66499a8ae9382b9e" hs_bindgen_66499a8ae9382b9e_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_int_array@
 hs_bindgen_66499a8ae9382b9e :: IO (Ptr (ConstantArray 10 CUInt))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_int_array@
@@ -5482,7 +5482,7 @@ unsigned_int_array :: Ptr (ConstantArray 10 CUInt)
 unsigned_int_array = unsafePerformIO hs_bindgen_66499a8ae9382b9e
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_array@
 foreign import ccall unsafe "hs_bindgen_896d3ba25d886356" hs_bindgen_896d3ba25d886356_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_array@
 hs_bindgen_896d3ba25d886356 :: IO (Ptr (ConstantArray 10 CLong))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_array@
@@ -5504,7 +5504,7 @@ ordinary_signed_long_array :: Ptr (ConstantArray 10 CLong)
 ordinary_signed_long_array = unsafePerformIO hs_bindgen_896d3ba25d886356
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_array@
 foreign import ccall unsafe "hs_bindgen_c4ec5e2d6cf5b5ed" hs_bindgen_c4ec5e2d6cf5b5ed_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_array@
 hs_bindgen_c4ec5e2d6cf5b5ed :: IO (Ptr (ConstantArray 10 CLong))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_array@
@@ -5526,7 +5526,7 @@ explicit_signed_long_array :: Ptr (ConstantArray 10 CLong)
 explicit_signed_long_array = unsafePerformIO hs_bindgen_c4ec5e2d6cf5b5ed
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_array@
 foreign import ccall unsafe "hs_bindgen_e3fb79df55414b09" hs_bindgen_e3fb79df55414b09_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_array@
 hs_bindgen_e3fb79df55414b09 :: IO (Ptr (ConstantArray 10 CULong))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_array@
@@ -5548,7 +5548,7 @@ unsigned_long_array :: Ptr (ConstantArray 10 CULong)
 unsigned_long_array = unsafePerformIO hs_bindgen_e3fb79df55414b09
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_long_array@
 foreign import ccall unsafe "hs_bindgen_02c15bdcdfc54945" hs_bindgen_02c15bdcdfc54945_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_long_array@
 hs_bindgen_02c15bdcdfc54945 :: IO (Ptr (ConstantArray 10 CLLong))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_long_array@
@@ -5570,7 +5570,7 @@ ordinary_signed_long_long_array :: Ptr (ConstantArray 10 CLLong)
 ordinary_signed_long_long_array = unsafePerformIO hs_bindgen_02c15bdcdfc54945
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_long_array@
 foreign import ccall unsafe "hs_bindgen_4c934e5832898551" hs_bindgen_4c934e5832898551_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_long_array@
 hs_bindgen_4c934e5832898551 :: IO (Ptr (ConstantArray 10 CLLong))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_long_array@
@@ -5592,7 +5592,7 @@ explicit_signed_long_long_array :: Ptr (ConstantArray 10 CLLong)
 explicit_signed_long_long_array = unsafePerformIO hs_bindgen_4c934e5832898551
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_long_array@
 foreign import ccall unsafe "hs_bindgen_af47cf5cc0016405" hs_bindgen_af47cf5cc0016405_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_long_array@
 hs_bindgen_af47cf5cc0016405 :: IO (Ptr (ConstantArray 10 CULLong))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_long_array@
@@ -5614,10 +5614,9 @@ unsigned_long_long_array :: Ptr (ConstantArray 10 CULLong)
 unsigned_long_long_array = unsafePerformIO hs_bindgen_af47cf5cc0016405
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_void_pointer_array@
 foreign import ccall unsafe "hs_bindgen_b0da135021f97e27" hs_bindgen_b0da135021f97e27_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_void_pointer_array@
-hs_bindgen_b0da135021f97e27 :: IO (Ptr (ConstantArray 10
-                                                      (Ptr Void)))
+hs_bindgen_b0da135021f97e27 :: IO (Ptr (ConstantArray 10 (Ptr ())))
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_void_pointer_array@
 hs_bindgen_b0da135021f97e27 = fmap fromFFIType hs_bindgen_b0da135021f97e27_base
 {-# NOINLINE ordinary_void_pointer_array #-}
@@ -5629,7 +5628,7 @@ hs_bindgen_b0da135021f97e27 = fmap fromFFIType hs_bindgen_b0da135021f97e27_base
 
     __exported by:__ @comprehensive\/c2hsc.h@
 -}
-ordinary_void_pointer_array :: Ptr (ConstantArray 10 (Ptr Void))
+ordinary_void_pointer_array :: Ptr (ConstantArray 10 (Ptr ()))
 {-| Arrays of pointers
 
     __C declaration:__ @ordinary_void_pointer_array@
@@ -5641,7 +5640,7 @@ ordinary_void_pointer_array :: Ptr (ConstantArray 10 (Ptr Void))
 ordinary_void_pointer_array = unsafePerformIO hs_bindgen_b0da135021f97e27
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_float_pointer_array@
 foreign import ccall unsafe "hs_bindgen_41ce3a49f177f5a8" hs_bindgen_41ce3a49f177f5a8_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_float_pointer_array@
 hs_bindgen_41ce3a49f177f5a8 :: IO (Ptr (ConstantArray 10
                                                       (Ptr CFloat)))
@@ -5664,7 +5663,7 @@ ordinary_float_pointer_array :: Ptr (ConstantArray 10 (Ptr CFloat))
 ordinary_float_pointer_array = unsafePerformIO hs_bindgen_41ce3a49f177f5a8
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_double_pointer_array@
 foreign import ccall unsafe "hs_bindgen_cfe3890477df51c8" hs_bindgen_cfe3890477df51c8_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_double_pointer_array@
 hs_bindgen_cfe3890477df51c8 :: IO (Ptr (ConstantArray 10
                                                       (Ptr CDouble)))
@@ -5688,7 +5687,7 @@ ordinary_double_pointer_array :: Ptr (ConstantArray 10
 ordinary_double_pointer_array = unsafePerformIO hs_bindgen_cfe3890477df51c8
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_char_pointer_array@
 foreign import ccall unsafe "hs_bindgen_e92be5e29785f22b" hs_bindgen_e92be5e29785f22b_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_char_pointer_array@
 hs_bindgen_e92be5e29785f22b :: IO (Ptr (ConstantArray 10
                                                       (Ptr CChar)))
@@ -5712,7 +5711,7 @@ ordinary_signed_char_pointer_array :: Ptr (ConstantArray 10
 ordinary_signed_char_pointer_array = unsafePerformIO hs_bindgen_e92be5e29785f22b
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_char_pointer_array@
 foreign import ccall unsafe "hs_bindgen_c8caf99249e8ad58" hs_bindgen_c8caf99249e8ad58_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_char_pointer_array@
 hs_bindgen_c8caf99249e8ad58 :: IO (Ptr (ConstantArray 10
                                                       (Ptr CSChar)))
@@ -5736,7 +5735,7 @@ explicit_signed_char_pointer_array :: Ptr (ConstantArray 10
 explicit_signed_char_pointer_array = unsafePerformIO hs_bindgen_c8caf99249e8ad58
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_char_pointer_array@
 foreign import ccall unsafe "hs_bindgen_7028963176c7a21d" hs_bindgen_7028963176c7a21d_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_char_pointer_array@
 hs_bindgen_7028963176c7a21d :: IO (Ptr (ConstantArray 10
                                                       (Ptr CUChar)))
@@ -5759,7 +5758,7 @@ unsigned_char_pointer_array :: Ptr (ConstantArray 10 (Ptr CUChar))
 unsigned_char_pointer_array = unsafePerformIO hs_bindgen_7028963176c7a21d
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_short_pointer_array@
 foreign import ccall unsafe "hs_bindgen_1866849231d566a0" hs_bindgen_1866849231d566a0_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_short_pointer_array@
 hs_bindgen_1866849231d566a0 :: IO (Ptr (ConstantArray 10
                                                       (Ptr CShort)))
@@ -5783,7 +5782,7 @@ ordinary_signed_short_pointer_array :: Ptr (ConstantArray 10
 ordinary_signed_short_pointer_array = unsafePerformIO hs_bindgen_1866849231d566a0
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_short_pointer_array@
 foreign import ccall unsafe "hs_bindgen_68ed6d444e1b6011" hs_bindgen_68ed6d444e1b6011_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_short_pointer_array@
 hs_bindgen_68ed6d444e1b6011 :: IO (Ptr (ConstantArray 10
                                                       (Ptr CShort)))
@@ -5807,7 +5806,7 @@ explicit_signed_short_pointer_array :: Ptr (ConstantArray 10
 explicit_signed_short_pointer_array = unsafePerformIO hs_bindgen_68ed6d444e1b6011
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_short_pointer_array@
 foreign import ccall unsafe "hs_bindgen_7c0ca48c3269649a" hs_bindgen_7c0ca48c3269649a_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_short_pointer_array@
 hs_bindgen_7c0ca48c3269649a :: IO (Ptr (ConstantArray 10
                                                       (Ptr CUShort)))
@@ -5831,7 +5830,7 @@ unsigned_short_pointer_array :: Ptr (ConstantArray 10
 unsigned_short_pointer_array = unsafePerformIO hs_bindgen_7c0ca48c3269649a
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_int_pointer_array@
 foreign import ccall unsafe "hs_bindgen_58e6503e8ccbeb70" hs_bindgen_58e6503e8ccbeb70_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_int_pointer_array@
 hs_bindgen_58e6503e8ccbeb70 :: IO (Ptr (ConstantArray 10
                                                       (Ptr CInt)))
@@ -5855,7 +5854,7 @@ ordinary_signed_int_pointer_array :: Ptr (ConstantArray 10
 ordinary_signed_int_pointer_array = unsafePerformIO hs_bindgen_58e6503e8ccbeb70
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_int_pointer_array@
 foreign import ccall unsafe "hs_bindgen_21b8395de873bc0a" hs_bindgen_21b8395de873bc0a_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_int_pointer_array@
 hs_bindgen_21b8395de873bc0a :: IO (Ptr (ConstantArray 10
                                                       (Ptr CInt)))
@@ -5879,7 +5878,7 @@ explicit_signed_int_pointer_array :: Ptr (ConstantArray 10
 explicit_signed_int_pointer_array = unsafePerformIO hs_bindgen_21b8395de873bc0a
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_int_pointer_array@
 foreign import ccall unsafe "hs_bindgen_667d31d5b7b5106e" hs_bindgen_667d31d5b7b5106e_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_int_pointer_array@
 hs_bindgen_667d31d5b7b5106e :: IO (Ptr (ConstantArray 10
                                                       (Ptr CUInt)))
@@ -5902,7 +5901,7 @@ unsigned_int_pointer_array :: Ptr (ConstantArray 10 (Ptr CUInt))
 unsigned_int_pointer_array = unsafePerformIO hs_bindgen_667d31d5b7b5106e
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_pointer_array@
 foreign import ccall unsafe "hs_bindgen_eb34bb7d213dcd3d" hs_bindgen_eb34bb7d213dcd3d_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_pointer_array@
 hs_bindgen_eb34bb7d213dcd3d :: IO (Ptr (ConstantArray 10
                                                       (Ptr CLong)))
@@ -5926,7 +5925,7 @@ ordinary_signed_long_pointer_array :: Ptr (ConstantArray 10
 ordinary_signed_long_pointer_array = unsafePerformIO hs_bindgen_eb34bb7d213dcd3d
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_pointer_array@
 foreign import ccall unsafe "hs_bindgen_3386ff9d0e54545d" hs_bindgen_3386ff9d0e54545d_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_pointer_array@
 hs_bindgen_3386ff9d0e54545d :: IO (Ptr (ConstantArray 10
                                                       (Ptr CLong)))
@@ -5950,7 +5949,7 @@ explicit_signed_long_pointer_array :: Ptr (ConstantArray 10
 explicit_signed_long_pointer_array = unsafePerformIO hs_bindgen_3386ff9d0e54545d
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_pointer_array@
 foreign import ccall unsafe "hs_bindgen_510be86496a28c91" hs_bindgen_510be86496a28c91_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_pointer_array@
 hs_bindgen_510be86496a28c91 :: IO (Ptr (ConstantArray 10
                                                       (Ptr CULong)))
@@ -5973,7 +5972,7 @@ unsigned_long_pointer_array :: Ptr (ConstantArray 10 (Ptr CULong))
 unsigned_long_pointer_array = unsafePerformIO hs_bindgen_510be86496a28c91
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_long_pointer_array@
 foreign import ccall unsafe "hs_bindgen_25f60aa140d341a7" hs_bindgen_25f60aa140d341a7_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_ordinary_signed_long_long_pointer_array@
 hs_bindgen_25f60aa140d341a7 :: IO (Ptr (ConstantArray 10
                                                       (Ptr CLLong)))
@@ -5997,7 +5996,7 @@ ordinary_signed_long_long_pointer_array :: Ptr (ConstantArray 10
 ordinary_signed_long_long_pointer_array = unsafePerformIO hs_bindgen_25f60aa140d341a7
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_long_pointer_array@
 foreign import ccall unsafe "hs_bindgen_aced8afe33f53905" hs_bindgen_aced8afe33f53905_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_explicit_signed_long_long_pointer_array@
 hs_bindgen_aced8afe33f53905 :: IO (Ptr (ConstantArray 10
                                                       (Ptr CLLong)))
@@ -6021,7 +6020,7 @@ explicit_signed_long_long_pointer_array :: Ptr (ConstantArray 10
 explicit_signed_long_long_pointer_array = unsafePerformIO hs_bindgen_aced8afe33f53905
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_long_pointer_array@
 foreign import ccall unsafe "hs_bindgen_9534a7c84390edc4" hs_bindgen_9534a7c84390edc4_base ::
-    IO (Ptr Void)
+    IO (Ptr ())
 -- __unique:__ @test_comprehensivec2hsc_Example_get_unsigned_long_long_pointer_array@
 hs_bindgen_9534a7c84390edc4 :: IO (Ptr (ConstantArray 10
                                                       (Ptr CULLong)))

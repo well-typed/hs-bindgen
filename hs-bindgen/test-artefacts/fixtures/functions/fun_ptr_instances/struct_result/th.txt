@@ -55,12 +55,12 @@ instance HasCField T "t_x"
           offset# = \_ -> \_ -> 0
 -- __unique:__ @test_functionsfun_ptr_instancesst_Example_Safe_h@
 foreign import ccall safe "hs_bindgen_125560afce0d4119" hs_bindgen_125560afce0d4119_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesst_Example_Safe_h@
 hs_bindgen_125560afce0d4119 :: FunPtr (IO T) -> IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesst_Example_Safe_h@
-hs_bindgen_125560afce0d4119 = \x_0 -> hs_bindgen_125560afce0d4119_base (toFFIType x_0)
+hs_bindgen_125560afce0d4119 = \x_0 -> fmap fromFFIType (hs_bindgen_125560afce0d4119_base (toFFIType x_0))
 {-| __C declaration:__ @h@
 
     __defined at:__ @functions\/fun_ptr_instances\/struct_result.h 7:6@
@@ -77,12 +77,12 @@ h_safe :: FunPtr (IO T) -> IO ()
 h_safe = hs_bindgen_125560afce0d4119
 -- __unique:__ @test_functionsfun_ptr_instancesst_Example_Unsafe_h@
 foreign import ccall unsafe "hs_bindgen_6c4023261ffcbb0d" hs_bindgen_6c4023261ffcbb0d_base ::
-    FunPtr Void
+    FunPtr ()
  -> IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesst_Example_Unsafe_h@
 hs_bindgen_6c4023261ffcbb0d :: FunPtr (IO T) -> IO ()
 -- __unique:__ @test_functionsfun_ptr_instancesst_Example_Unsafe_h@
-hs_bindgen_6c4023261ffcbb0d = \x_0 -> hs_bindgen_6c4023261ffcbb0d_base (toFFIType x_0)
+hs_bindgen_6c4023261ffcbb0d = \x_0 -> fmap fromFFIType (hs_bindgen_6c4023261ffcbb0d_base (toFFIType x_0))
 {-| __C declaration:__ @h@
 
     __defined at:__ @functions\/fun_ptr_instances\/struct_result.h 7:6@
@@ -99,7 +99,7 @@ h_unsafe :: FunPtr (IO T) -> IO ()
 h_unsafe = hs_bindgen_6c4023261ffcbb0d
 -- __unique:__ @test_functionsfun_ptr_instancesst_Example_get_h@
 foreign import ccall unsafe "hs_bindgen_a7286809c160d51a" hs_bindgen_a7286809c160d51a_base ::
-    IO (FunPtr Void)
+    IO (FunPtr ())
 -- __unique:__ @test_functionsfun_ptr_instancesst_Example_get_h@
 hs_bindgen_a7286809c160d51a :: IO (FunPtr (FunPtr (IO T) -> IO ()))
 -- __unique:__ @test_functionsfun_ptr_instancesst_Example_get_h@

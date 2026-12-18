@@ -61,7 +61,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_functionssimple_func_Example_get_erf@
 foreign import ccall unsafe "hs_bindgen_97654202e0d79fbb" hs_bindgen_97654202e0d79fbb_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionssimple_func_Example_get_erf@
 hs_bindgen_97654202e0d79fbb :: IO (BG.FunPtr (BG.CDouble -> IO BG.CDouble))
@@ -80,7 +80,7 @@ erf = BG.unsafePerformIO hs_bindgen_97654202e0d79fbb
 
 -- __unique:__ @test_functionssimple_func_Example_get_bad_fma@
 foreign import ccall unsafe "hs_bindgen_4c8418e152e9ddbc" hs_bindgen_4c8418e152e9ddbc_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionssimple_func_Example_get_bad_fma@
 hs_bindgen_4c8418e152e9ddbc :: IO (BG.FunPtr (BG.CDouble -> BG.CDouble -> BG.CDouble -> IO BG.CDouble))
@@ -100,7 +100,7 @@ bad_fma =
 
 -- __unique:__ @test_functionssimple_func_Example_get_no_args@
 foreign import ccall unsafe "hs_bindgen_a271856b1fcc9477" hs_bindgen_a271856b1fcc9477_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionssimple_func_Example_get_no_args@
 hs_bindgen_a271856b1fcc9477 :: IO (BG.FunPtr (IO ()))
@@ -120,7 +120,7 @@ no_args =
 
 -- __unique:__ @test_functionssimple_func_Example_get_no_args_no_void@
 foreign import ccall unsafe "hs_bindgen_73f2a4bbf4a49702" hs_bindgen_73f2a4bbf4a49702_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionssimple_func_Example_get_no_args_no_void@
 hs_bindgen_73f2a4bbf4a49702 :: IO (BG.FunPtr (IO ()))
@@ -140,7 +140,7 @@ no_args_no_void =
 
 -- __unique:__ @test_functionssimple_func_Example_get_fun@
 foreign import ccall unsafe "hs_bindgen_5416cbf886368c01" hs_bindgen_5416cbf886368c01_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_functionssimple_func_Example_get_fun@
 hs_bindgen_5416cbf886368c01 :: IO (BG.FunPtr (BG.CChar -> BG.CDouble -> IO BG.CInt))

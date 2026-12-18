@@ -26,7 +26,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Nested.By_value_get_by_value_zero@
 foreign import ccall unsafe "hs_bindgen_fb55718c36c23f5d" hs_bindgen_fb55718c36c23f5d_base ::
-     IO (BG.Ptr BG.Void)
+     IO (BG.Ptr ())
 
 -- __unique:__ @test_librarylayoutall_output_kind_AllOutputKinds.Nested.By_value_get_by_value_zero@
 hs_bindgen_fb55718c36c23f5d :: IO (PtrConst.PtrConst By_value)

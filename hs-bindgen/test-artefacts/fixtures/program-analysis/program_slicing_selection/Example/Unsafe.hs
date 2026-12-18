@@ -28,15 +28,15 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_programanalysisprogram_slici_Example_Unsafe_read_file_chunk@
 foreign import ccall unsafe "hs_bindgen_654858ed6a5db417" hs_bindgen_654858ed6a5db417_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> HsBindgen.Runtime.LibC.CSize
   -> IO BG.CInt
 
 -- __unique:__ @test_programanalysisprogram_slici_Example_Unsafe_read_file_chunk@
 hs_bindgen_654858ed6a5db417 ::
      BG.Ptr HsBindgen.Runtime.LibC.CFile
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
   -> HsBindgen.Runtime.LibC.CSize
   -> IO FileOperationStatus
 hs_bindgen_654858ed6a5db417 =
@@ -54,7 +54,7 @@ hs_bindgen_654858ed6a5db417 =
 read_file_chunk ::
      BG.Ptr HsBindgen.Runtime.LibC.CFile
      -- ^ __C declaration:__ @file_ptr@
-  -> BG.Ptr BG.Void
+  -> BG.Ptr ()
      -- ^ __C declaration:__ @buffer@
   -> HsBindgen.Runtime.LibC.CSize
      -- ^ __C declaration:__ @bytes_to_read@

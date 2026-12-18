@@ -13,7 +13,7 @@ import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
 import qualified ModuleNames.Dash_name
 import qualified ModuleNames.Same_basename
-import Prelude (IO)
+import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
   [ "#include <module_names.h>"
@@ -28,8 +28,8 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_librarylayoutmodule_names_ModuleNames.C2d.Leading_digit_Safe_leading_digit_fill@
 foreign import ccall safe "hs_bindgen_c4d163ef39cef37f" hs_bindgen_c4d163ef39cef37f_base ::
-     BG.Ptr BG.Void
-  -> BG.Ptr BG.Void
+     BG.Ptr ()
+  -> BG.Ptr ()
   -> IO ()
 
 -- __unique:__ @test_librarylayoutmodule_names_ModuleNames.C2d.Leading_digit_Safe_leading_digit_fill@
@@ -40,7 +40,7 @@ hs_bindgen_c4d163ef39cef37f ::
 hs_bindgen_c4d163ef39cef37f =
   \x0 ->
     \x1 ->
-      hs_bindgen_c4d163ef39cef37f_base (BG.toFFIType x0) (BG.toFFIType x1)
+      fmap BG.fromFFIType (hs_bindgen_c4d163ef39cef37f_base (BG.toFFIType x0) (BG.toFFIType x1))
 
 {-| __C declaration:__ @leading_digit_fill@
 

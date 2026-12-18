@@ -38,7 +38,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
 
 -- __unique:__ @test_typesprimitivesbool_macro_ov_Example_get_f@
 foreign import ccall unsafe "hs_bindgen_aa1f6a0351ab44da" hs_bindgen_aa1f6a0351ab44da_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesbool_macro_ov_Example_get_f@
 hs_bindgen_aa1f6a0351ab44da :: IO (BG.FunPtr (A -> BG.CBool -> IO ()))
@@ -57,7 +57,7 @@ f = BG.unsafePerformIO hs_bindgen_aa1f6a0351ab44da
 
 -- __unique:__ @test_typesprimitivesbool_macro_ov_Example_get_g@
 foreign import ccall unsafe "hs_bindgen_c0944c7d91c77d18" hs_bindgen_c0944c7d91c77d18_base ::
-     IO (BG.FunPtr BG.Void)
+     IO (BG.FunPtr ())
 
 -- __unique:__ @test_typesprimitivesbool_macro_ov_Example_get_g@
 hs_bindgen_c0944c7d91c77d18 :: IO (BG.FunPtr (A -> Bool' -> IO ()))
