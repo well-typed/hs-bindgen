@@ -25,7 +25,6 @@ import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.Macro.Error
 import HsBindgen.Util.Tracer
-import HsBindgen.Util.Tracer qualified as PP
 
 {-------------------------------------------------------------------------------
   Immediate parse messages
@@ -149,11 +148,13 @@ instance PrettyForTrace ParseMacroUndefsMsg where
           "We could not compute the full source range of file"
         , PP.text fileName
         ]
-      ParseMacroUndefsParseError fileName parseError -> PP.hsep [
-          "Failed to parse macro #undef's in file"
-        , PP.text fileName PP.>< ":"
-        , PP.prettyForTrace parseError
-        ]
+      ParseMacroUndefsParseError fileName parseError ->
+        prettyMacroParseErrorWithHeading
+          (PP.hsep [
+              "Failed to parse macro #undef's in file"
+            , PP.text fileName PP.>< ":"
+            ])
+          parseError
 
 {-------------------------------------------------------------------------------
   Delayed parse messages
