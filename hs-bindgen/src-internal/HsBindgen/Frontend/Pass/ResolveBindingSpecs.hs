@@ -522,7 +522,7 @@ instance Resolve C.RegularField l where
         , info      = coercePass field.info
         , offset    = field.offset
         , width     = field.width
-        , instances = InstancesNotResolved
+        , accessors = InstancesNotResolved
         , ann       = field.ann
         }
 
@@ -541,7 +541,7 @@ instance Resolve C.ImplicitField l where
         , info      = coercePass field.info
         , offset    = field.offset
         , indirect  = indirect'
-        , instances = InstancesNotResolved
+        , accessors = InstancesNotResolved
         , ann       = field.ann
         }
 
@@ -585,7 +585,7 @@ resolveIndirectField ctx field = do
       , offset    = field.offset
       , width     = field.width
       , path      = path'
-      , instances = InstancesNotResolved
+      , accessors = InstancesNotResolved
       , ann       = field.ann
       }
 

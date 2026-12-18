@@ -243,9 +243,10 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 --
 -- == 13. "HsBindgen.Frontend.Pass.ResolveInstances"
 --
--- "HsBindgen.Frontend.Pass.ResolveInstances" annotates declarations and fields
--- with the instances of the Haskell types generated for them, except
--- @ToFunPtr@ and @FromFunPtr@ (see "HsBindgen.Frontend.Pass.FunPtrInstances").
+-- "HsBindgen.Frontend.Pass.ResolveInstances" annotates declarations with the
+-- instances of the Haskell types generated for them, except @ToFunPtr@ and
+-- @FromFunPtr@ (see "HsBindgen.Frontend.Pass.FunPtrInstances"), and the fields
+-- of structs and unions with whether we generate their value accessors.
 -- It visits the declarations in dependency order over the
 -- 'HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsShape' edges. It fails a
 -- declaration whose instances depend on a reference it cannot resolve, such as
