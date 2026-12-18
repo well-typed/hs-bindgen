@@ -74,6 +74,7 @@ module Text.SimplePrettyPrint (
     -- ** Lists
   , hlist
   , vlist
+  , enumerate
     -- ** Indentation
   , nest
   , hang
@@ -337,6 +338,14 @@ vlist cL cR = \case
       $ (string cL <+> d)
       : [char ',' <+> d' | d' <- ds']
       ++ [string cR]
+
+-- | Enumerate in prose, e.g., "a", "a and b", "a, b and c"
+enumerate :: [CtxDoc] -> CtxDoc
+enumerate = \case
+    []     -> empty
+    [x]    -> x
+    [x, y] -> hsep [x, "and", y]
+    x : xs -> x >< "," <+> enumerate xs
 
 -- | Nest/indent a document by the specified number of spaces
 nest :: Int -> CtxDoc -> CtxDoc

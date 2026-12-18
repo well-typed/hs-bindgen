@@ -73,6 +73,7 @@ testCases = [
     , test_stdlib_instances_c23
     , test_stdlib_bool_c23
     , test_stdlib_return_values
+    , test_stdlib_no_bitfield_instance
     ]
 
 {-------------------------------------------------------------------------------
@@ -549,3 +550,34 @@ test_stdlib_bool_c23 =
 test_stdlib_return_values :: TestCase
 test_stdlib_return_values =
     defaultTest "binding-specs/stdlib/return_values"
+
+-- | The stdlib binding specification maps @time_t@ to a type without a
+-- @Bitfield@ instance: a struct with such a bit-field gets no marshalling
+-- instances, a union no value accessors for such a bit-field, with a warning
+test_stdlib_no_bitfield_instance :: TestCase
+test_stdlib_no_bitfield_instance =
+    defaultTest "binding-specs/stdlib/no_bitfield_instance"
+      & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
+            MatchDelayedResolveInstances name (ResolveInstancesBitfieldMissing x)
+              | name `elem` structs
+              , StructInstances insts <- x.notGenerated
+              , toList insts == [Inst.IsStruct, Inst.ReadRaw, Inst.Storable, Inst.WriteRaw]
+              , toList x.fields == expectedFields name ->
+                  Just $ Expected name
+              | name `elem` unions
+              , x.notGenerated == UnionValueAccessors
+              , toList x.fields == ["a"] ->
+                  Just $ Expected name
+            _otherwise ->
+              Nothing
+          )
+  where
+    structs, unions, declsWithMsgs :: [C.DeclName]
+    structs       = ["struct S", "struct UA_anon'a", "struct SUS_anon'y_anon'a"]
+    unions        = ["union U", "union SA_anon'a"]
+    declsWithMsgs = structs ++ unions
+
+    expectedFields :: C.DeclName -> [C.ScopedName]
+    expectedFields name
+      | name == "struct S" = ["a", "b"]
+      | otherwise          = ["a"]

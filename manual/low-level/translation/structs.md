@@ -122,6 +122,12 @@ from `HsBindgen.Runtime.HasCBitfield` obtains the bit-field member `field`
 directly from its bit offset and width within `a`, without touching
 neighbouring fields.
 
+`HasCBitfield.peek` and `poke` need a `Bitfield` instance of the Haskell type
+of the bit-field. If the type lacks it, for example a type from an external
+binding specification that does not list `Bitfield`, the struct gets no
+`ReadRaw`, `WriteRaw`, `Storable` and `IsStruct` instances, and `hs-bindgen`
+warns. The fields remain accessible through the pointer API.
+
 ## Flexible array members
 
 Members of unknown size can only appear at the end of structure declarations.

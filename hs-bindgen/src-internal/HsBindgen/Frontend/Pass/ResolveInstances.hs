@@ -10,8 +10,11 @@
 -- union, we record whether we generate its value accessors, @HasField@ and
 -- @HasFieldCompat@ ('ValueAccessors'): a regular or implicit field of a struct
 -- is a record field, and its accessors need no instances; those of a union
--- field need @Storable@ of its type. An indirect field composes the accessors
--- of its implicit field with those of the field of the anonymous declaration.
+-- field need @Storable@ of its type, or @Bitfield@ for a bit-field. An indirect
+-- field composes the accessors of its implicit field with those of the field
+-- of the anonymous declaration. The marshalling instances of a struct need
+-- @Bitfield@ of the types of its bit-fields. A struct or union whose bit-fields
+-- lose instances or accessors this way gets a warning.
 -- The backend does not generate instances for a global. However, the getter of
 -- a @const@ global needs @Storable@, and so, we record whether the type has it.
 --
@@ -53,6 +56,7 @@ module HsBindgen.Frontend.Pass.ResolveInstances (
     resolveInstances
   ) where
 
+import Control.Monad (filterM)
 import Data.List.NonEmpty (nonEmpty)
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
@@ -271,8 +275,8 @@ processDeclKind ::
   -> C.DeclKind l In
   -> M (WithMsgs (C.DeclKind l Out))
 processDeclKind sugars lookupUse = \case
-    C.DeclStruct               struct   -> noMsgs $ C.DeclStruct   <$> processStruct  lookupAnonField' lookupRef' struct
-    C.DeclUnion                union    -> noMsgs $ C.DeclUnion    <$> processUnion   lookupAnonField' lookupRef' union
+    C.DeclStruct               struct   -> first C.DeclStruct      <$> processStruct  lookupAnonField' lookupRef' struct
+    C.DeclUnion                union    -> first C.DeclUnion       <$> processUnion   lookupAnonField' lookupRef' union
     C.DeclTypedef              typedef  -> noMsgs $ C.DeclTypedef  <$> processTypedef sugars   lookupRef' typedef
     C.DeclEnum                 enum     -> first C.DeclEnum        <$> processEnum    sugars   lookupRef' enum
     C.DeclUntaggedEnumConstant cnst     -> noMsgs $ C.DeclUntaggedEnumConstant <$> processEnumConstant     lookupRef' cnst
@@ -291,33 +295,69 @@ processDeclKind sugars lookupUse = \case
   Structs
 -------------------------------------------------------------------------------}
 
+-- | Resolve the instances of a struct
+--
+-- The marshalling instances of a struct with a bit-field need @Bitfield@ of
+-- the type of the bit-field (@HasCBitfield.peek@ and @poke@). Without it, we
+-- generate no marshalling instances, with a warning.
 processStruct ::
      LookupAnonField
   -> LookupRef
   -> C.Struct In
-  -> M (C.Struct Out)
+  -> M (WithMsgs (C.Struct Out))
 processStruct lookupAnonField' lookupRef' struct = do
     resolved <-
       Resolve.resolveCandidates lookupRef'
         (Resolve.getCandidateInsts Inst.supportedInstances.struct)
         (map (.typ.hs) struct.fields)
+    lackBitfield <-
+      filterM (fmap not . has lookupRef' Inst.Bitfield . (.typ.hs)) bitfields
     -- The regular and implicit fields of a struct are record fields
     fields' <- mapM (processField lookupAnonField' recordField) struct.fields
     flam'   <- C.traverseFlamField (processRegularField recordField) struct.flam
-    let insts :: Set Inst.TypeClass
-        insts = Set.insert Inst.Generic resolved <> flamInsts
+    let withResolved :: Set Inst.TypeClass -> Set Inst.TypeClass
+        withResolved resolved' = insts <> knownInsts fields' insts
+          where
+            insts = Set.insert Inst.Generic resolved' <> flamInsts
 
-        insts' :: Set Inst.TypeClass
-        insts' = insts <> knownInsts fields' insts
-    pure C.Struct{
-        sizeof    = struct.sizeof
-      , alignment = struct.alignment
-      , fields    = fields'
-      , flam      = flam'
-      , instances = insts'
-      , ann       = struct.ann
-      }
+        full, insts' :: Set Inst.TypeClass
+        full   = withResolved resolved
+        insts' = withResolved $ case lackBitfield of
+          []     -> resolved
+          _lacks -> resolved `Set.difference` marshalInsts
+
+        msgs :: [DelayedResolveInstancesMsg]
+        msgs = toList $ do
+          lacks   <- nonEmpty lackBitfield
+          dropped <- nonEmpty $ Set.toList $ full `Set.difference` insts'
+          pure $ ResolveInstancesBitfieldMissing BitfieldMissing{
+              fields       = fmap (.info.name.cName) lacks
+            , notGenerated = StructInstances dropped
+            }
+    pure (
+        C.Struct{
+            sizeof    = struct.sizeof
+          , alignment = struct.alignment
+          , fields    = fields'
+          , flam      = flam'
+          , instances = insts'
+          , ann       = struct.ann
+          }
+      , msgs
+      )
   where
+    -- The bit-fields of the struct itself; those of an anonymous member are
+    -- the anonymous declaration's
+    bitfields :: [C.RegularField In]
+    bitfields = [
+          field
+        | C.FieldRegular field <- struct.fields
+        , isJust field.width
+        ]
+
+    -- The instances of the struct that marshal its bit-fields
+    marshalInsts :: Set Inst.TypeClass
+    marshalInsts = Set.fromList [Inst.ReadRaw, Inst.WriteRaw, Inst.Storable]
     flamInsts :: Set Inst.TypeClass
     flamInsts = case struct.flam of
       C.NoFlam -> Set.empty
@@ -351,31 +391,54 @@ processStruct lookupAnonField' lookupRef' struct = do
   Unions
 -------------------------------------------------------------------------------}
 
+-- | Resolve the instances of a union
+--
+-- The value accessors of a bit-field need @Bitfield@ of its type. Without it,
+-- we generate no value accessors for the bit-field, with a warning.
 processUnion ::
      LookupAnonField
   -> LookupRef
   -> C.Union In
-  -> M (C.Union Out)
+  -> M (WithMsgs (C.Union Out))
 processUnion lookupAnonField' lookupRef' union = do
     -- A union has no candidate instances: all its instances are known
-    fields' <- mapM (processField lookupAnonField' fieldStorable) union.fields
+    fields' <- mapM (processField lookupAnonField' unionField) union.fields
     insts <-
       newtypeInsts lookupRef' Nothing Map.empty (knownInsts fields') Hs.ByteArray
-    pure C.Union{
-        sizeof    = union.sizeof
-      , alignment = union.alignment
-      , fields    = fields'
-      , instances = insts
-      , ann       = union.ann
-      }
+    let msgs :: [DelayedResolveInstancesMsg]
+        msgs = toList $ do
+          lacks <- nonEmpty [
+              field.info.name.cName
+            | C.FieldRegular field <- fields'
+            , isJust field.width
+            , field.accessors == NoValueAccessors
+            ]
+          pure $ ResolveInstancesBitfieldMissing BitfieldMissing{
+              fields       = lacks
+            , notGenerated = UnionValueAccessors
+            }
+    pure (
+        C.Union{
+            sizeof    = union.sizeof
+          , alignment = union.alignment
+          , fields    = fields'
+          , instances = insts
+          , ann       = union.ann
+          }
+      , msgs
+      )
   where
-    -- The value accessors of a union field need 'Inst.Storable'
-    fieldStorable :: OwnAccessors
-    fieldStorable typ = do
-      insts <- resolve lookupRef' (Set.singleton Inst.Storable) [typ]
-      pure $ if Inst.Storable `Set.member` insts
-        then HasValueAccessors
-        else NoValueAccessors
+    -- The value accessors of a union field need 'Inst.Bitfield' of its type
+    -- for a bit-field, and 'Inst.Storable' otherwise
+    unionField :: OwnAccessors
+    unionField width typ = do
+      has' <- has lookupRef' clss typ
+      pure $ if has' then HasValueAccessors else NoValueAccessors
+      where
+        clss :: Inst.TypeClass
+        clss = case width of
+          Just _bits -> Inst.Bitfield
+          Nothing    -> Inst.Storable
 
     knownInsts :: [C.Field Out] -> Set Inst.TypeClass
     knownInsts fields' = valueAccessorInsts fields' <> Set.fromList (catMaybes [
@@ -414,12 +477,12 @@ valueAccessorInsts fields
   = Set.empty
 
 -- | Whether we generate the value accessors of a regular or implicit field,
--- given its type
-type OwnAccessors = Hs.Type -> M ValueAccessors
+-- given its width (if a bit-field) and its type
+type OwnAccessors = Maybe Int -> Hs.Type -> M ValueAccessors
 
 -- | The value accessors of a record field need no instances
 recordField :: OwnAccessors
-recordField _typ = pure HasValueAccessors
+recordField _width _typ = pure HasValueAccessors
 
 processField :: LookupAnonField -> OwnAccessors -> C.Field In -> M (C.Field Out)
 processField lookupAnonField' ownAccessors =
@@ -429,7 +492,7 @@ processField lookupAnonField' ownAccessors =
 
 processRegularField :: OwnAccessors -> C.RegularField In -> M (C.RegularField Out)
 processRegularField ownAccessors field = do
-    accessors <- ownAccessors field.typ.hs
+    accessors <- ownAccessors field.width field.typ.hs
     pure C.RegularField{
         info      = coercePass field.info
       , typ       = coercePass field.typ
@@ -445,7 +508,7 @@ processImplicitField ::
   -> C.ImplicitField In
   -> M (C.ImplicitField Out)
 processImplicitField lookupAnonField' ownAccessors field = do
-    accessors <- ownAccessors field.typ.hs
+    accessors <- ownAccessors field.width field.typ.hs
     indirect' <-
       mapM (processIndirectField (lookupAnonField' field.typRef.c) accessors)
         field.indirect
@@ -747,6 +810,11 @@ newtypeInsts lookupRef' ffiType candidateInsts knownInsts hsType = do
       if Inst.HasFFIType `elem` insts && isJust ffiType
         then insts
         else Inst.HasFFIType `Set.delete` insts
+
+-- | Whether the type has an instance of the class
+has :: LookupRef -> Inst.TypeClass -> Hs.Type -> M Bool
+has lookupRef' clss typ =
+    Set.member clss <$> resolve lookupRef' (Set.singleton clss) [typ]
 
 toSet :: NonEmpty Inst.TypeClass -> Set Inst.TypeClass
 toSet = Set.fromList . toList
