@@ -9,8 +9,6 @@ module HsBindgen.Frontend (
 import Prelude hiding (zip)
 
 import Control.Exception (catch)
-import Control.Monad.Except (ExceptT (..), runExceptT)
-import Control.Monad.Trans.Class (lift)
 import Data.List.NonEmpty qualified as NE
 import Data.Map.Lazy qualified as Map
 import Data.Set qualified as Set
@@ -233,6 +231,8 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 --
 -- Before name mangling, 'placeDecls' assigns a base module to each active
 -- declaration. The selection still sees the entire translation unit.
+-- In library mode, forcing placement throws 'NoHeadersFound' if none of
+-- those declarations comes from a library header.
 --
 -- == 11. "HsBindgen.Frontend.Pass.MangleNames"
 --
@@ -494,52 +494,58 @@ runFrontend tracer config modeConfig boot = do
       traceSorted (contramap FrontendResolveBindingSpecs tracer) msgsResolveBindingSpecs
       pure afterResolveBindingSpecs
 
-    placement <- cachePlaced "placement" $ ExceptT $ do
+    -- Only name mangling and later passes need placement. Reject an empty
+    -- library here so that earlier requests, such as the include graph,
+    -- still succeed. The driver catches 'PlacementError' when it runs the
+    -- request that first forces this cache.
+    placement <- cache "placement" $ do
       resolved <- resolveBindingSpecsPass
-      pure $ placeDecls canonicalMode boot.baseModule resolved.db
+      case placeDecls canonicalMode boot.baseModule resolved.db of
+        Left err     -> liftIO $ throwIO err
+        Right placed -> pure placed
 
-    mangleNamesPass <- cachePlaced "mangleNames" $ do
+    mangleNamesPass <- cache "mangleNames" $ do
       placed <- placement
-      afterResolveBindingSpecs <- lift resolveBindingSpecsPass
+      afterResolveBindingSpecs <- resolveBindingSpecsPass
       let (afterMangleNames, msgsMangleNames) =
             mangleNames
               (lookupBaseModule placed afterResolveBindingSpecs.db)
               config.fieldNamingStrategy
               afterResolveBindingSpecs
-      lift $ traceSorted (contramap FrontendMangleNames tracer) msgsMangleNames
+      traceSorted (contramap FrontendMangleNames tracer) msgsMangleNames
       pure afterMangleNames
 
-    translateTypesPass <- cachePlaced "translateTypes" $ do
+    translateTypesPass <- cache "translateTypes" $ do
       afterMangleNamesPass <- mangleNamesPass
-      macroLang            <- lift boot.macroLang
+      macroLang            <- boot.macroLang
       pure $ translateTypes macroLang afterMangleNamesPass
 
-    resolveInstancesPass <- cachePlaced "resolveInstances" $ do
+    resolveInstancesPass <- cache "resolveInstances" $ do
       (afterTranslateTypesPass, sugars) <- translateTypesPass
       pure $ resolveInstances sugars afterTranslateTypesPass
 
-    selectPass <- cachePlaced "select" $ do
-      afterParse <- lift parsePass
+    selectPass <- cache "select" $ do
+      afterParse <- parsePass
       afterResolveInstances <- resolveInstancesPass
       let (afterSelect, msgsSelect) =
             selectDecls
               afterParse.headerPredicates
               selectConfig
               afterResolveInstances
-      lift $ traceSorted (contramap FrontendSelect tracer) msgsSelect
+      traceSorted (contramap FrontendSelect tracer) msgsSelect
       pure afterSelect
 
-    funPtrInstancesPass <- cachePlaced "funPtrInstances" $ do
+    funPtrInstancesPass <- cache "funPtrInstances" $ do
       afterSelect <- selectPass
       sugars <- snd <$> translateTypesPass
       let (afterFunPtrInstances, msgsFunPtrInstances) =
             FunPtrInstances.funPtrInstances sugars afterSelect
-      lift $ traceSorted
+      traceSorted
         (contramap FrontendFunPtrInstances tracer)
         msgsFunPtrInstances
       pure afterFunPtrInstances
 
-    finalPass <- cachePlaced "final" $ (.unit) <$> funPtrInstancesPass
+    finalPass <- cache "final" $ (.unit) <$> funPtrInstancesPass
 
     pure FrontendArtefact{
         parseMeta                = parseMeta
@@ -588,14 +594,6 @@ runFrontend tracer config modeConfig boot = do
     cache :: String -> Cached a -> IO (Cached a)
     cache = cacheWith (contramap (FrontendCache . SafeTrace) tracer) . Just
 
-    -- Cache a failed placement too. A request for an earlier pass never
-    -- enters this part of the pipeline.
-    cachePlaced ::
-         String
-      -> ExceptT PlacementError Cached a
-      -> IO (ExceptT PlacementError Cached a)
-    cachePlaced name action = ExceptT <$> cache name (runExceptT action)
-
     -- Selection and placement must agree on which headers belong to the library.
     prepareMode :: ModeConfig m -> IO (ModeConfig m, IsLibraryHeader)
     prepareMode SingleHeaderMode = pure (SingleHeaderMode, const False)
@@ -622,14 +620,14 @@ data FrontendArtefact (m :: Mode) l = FrontendArtefact {
     , applyMacroFallback       :: Cached (C.TranslationUnit l ApplyMacroFallback)
     , reparseMacroExpansions   :: Cached (C.TranslationUnit l ReparseMacroExpansions)
     , resolveBindingSpecs      :: Cached (C.TranslationUnit l ResolveBindingSpecs)
-    , placement                :: ExceptT PlacementError Cached (Placement m)
-    , mangleNames              :: ExceptT PlacementError Cached (C.TranslationUnit l MangleNames)
-    , translateTypes           :: ExceptT PlacementError Cached (C.TranslationUnit l TranslateTypes)
-    , sugars                   :: ExceptT PlacementError Cached SugarInfos
-    , resolveInstances         :: ExceptT PlacementError Cached (C.TranslationUnit l ResolveInstances)
-    , select                   :: ExceptT PlacementError Cached (C.TranslationUnit l Select)
-    , funPtrInstances          :: ExceptT PlacementError Cached (FunPtrInstances.Result l)
-    , final                    :: ExceptT PlacementError Cached (C.TranslationUnit l Final)
+    , placement                :: Cached (Placement m)
+    , mangleNames              :: Cached (C.TranslationUnit l MangleNames)
+    , translateTypes           :: Cached (C.TranslationUnit l TranslateTypes)
+    , sugars                   :: Cached SugarInfos
+    , resolveInstances         :: Cached (C.TranslationUnit l ResolveInstances)
+    , select                   :: Cached (C.TranslationUnit l Select)
+    , funPtrInstances          :: Cached (FunPtrInstances.Result l)
+    , final                    :: Cached (C.TranslationUnit l Final)
     }
 
 {-------------------------------------------------------------------------------

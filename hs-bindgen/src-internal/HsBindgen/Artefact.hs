@@ -15,8 +15,6 @@ module HsBindgen.Artefact (
 where
 
 import Control.Monad (liftM)
-import Control.Monad.Except (ExceptT (..), runExceptT)
-import Control.Monad.Trans.Class (lift)
 import Text.SimplePrettyPrint ((<+>), (><))
 import Text.SimplePrettyPrint qualified as PP
 
@@ -25,7 +23,6 @@ import Clang.Paths (RealPath)
 import HsBindgen.ArtefactM
 import HsBindgen.Backend
 import HsBindgen.Boot
-import HsBindgen.Cache (Cached)
 import HsBindgen.Config.Internal
 import HsBindgen.Frontend
 import HsBindgen.Frontend.Analysis.DeclUseGraph (DeclUseGraph, UseDeclGraph)
@@ -52,7 +49,7 @@ import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.TranslationUnit qualified as C
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
-import HsBindgen.Output (FileLocation, LibraryMsg, PlanError (..))
+import HsBindgen.Output (FileLocation, LibraryMsg)
 import HsBindgen.Util.Tracer
 
 import Doxygen.Parser (Doxygen)
@@ -147,52 +144,44 @@ runArtefacts :: forall a m l.
   -> FrontendArtefact m l
   -> BackendArtefact m l
   -> Artefact m l a
-  -> IO (Either PlanError (a, [DelayedIO]))
+  -> IO (a, [DelayedIO])
 runArtefacts tracer config boot frontend backend artefact = do
-    (result, actions) <- runArtefactM (runExceptT (runArtefact artefact)) config
-    pure $ (, reverse actions) <$> result
+    (result, actions) <- runArtefactM (runArtefact artefact) config
+    pure (result, reverse actions)
   where
-    cached :: Cached x -> ExceptT PlanError ArtefactM x
-    cached = lift . runCached
-
-    -- Only passes from name mangling onwards depend on placement. An
-    -- earlier query can succeed even when the library has no headers.
-    placed :: ExceptT PlacementError Cached x -> ExceptT PlanError ArtefactM x
-    placed action = ExceptT $ first PlacementFailed <$> runCached (runExceptT action)
-
-    runArtefact :: Artefact m l x -> ExceptT PlanError ArtefactM x
+    runArtefact :: Artefact m l x -> ArtefactM x
     runArtefact = \case
         -- Boot
-        RootDirectives  -> cached boot.rootDirectives
+        RootDirectives  -> runCached boot.rootDirectives
         ModuleBaseName  -> pure boot.baseModule
-        IncludeDirs     -> cached boot.includeDirs
+        IncludeDirs     -> runCached boot.includeDirs
         -- Frontend
-        ParseInfoA      -> cached frontend.parseMeta
-        DoxygenA        -> cached frontend.doxygen
+        ParseInfoA      -> runCached frontend.parseMeta
+        DoxygenA        -> runCached frontend.doxygen
         FrontendPassA p -> runFrontendPass p
         -- Backend
-        BindingsA       -> placed backend.bindings
+        BindingsA       -> runCached backend.bindings
         -- Control flow
-        EmitTrace x     -> lift $ emitTrace tracer x
-        Lift f          -> lift f
+        EmitTrace x     -> emitTrace tracer x
+        Lift f          -> f
         Bind x f        -> runArtefact x >>= runArtefact . f
 
-    runFrontendPass :: FrontendPass l x -> ExceptT PlanError ArtefactM x
+    runFrontendPass :: FrontendPass l x -> ArtefactM x
     runFrontendPass = \case
-        ParsePass                    -> cached frontend.parse
-        SimplifyASTPass              -> cached frontend.simplifyAST
-        FillUnnamedIdsPass           -> cached frontend.fillUnnamedIds
-        EnrichCommentsPass           -> cached frontend.enrichComments
-        ConstructTranslationUnitPass -> cached frontend.constructTranslationUnit
-        TypecheckMacrosPass          -> cached frontend.typecheckMacros
-        ApplyMacroFallbackPass       -> cached frontend.applyMacroFallback
-        ReparseMacroExpansionsPass   -> cached frontend.reparseMacroExpansions
-        ResolveBindingSpecsPass      -> cached frontend.resolveBindingSpecs
-        MangleNamesPass              -> placed frontend.mangleNames
-        TranslateTypesPass           -> placed frontend.translateTypes
-        ResolveInstancesPass         -> placed frontend.resolveInstances
-        SelectPass                   -> placed frontend.select
-        FinalPass                    -> placed frontend.final
+        ParsePass                    -> runCached frontend.parse
+        SimplifyASTPass              -> runCached frontend.simplifyAST
+        FillUnnamedIdsPass           -> runCached frontend.fillUnnamedIds
+        EnrichCommentsPass           -> runCached frontend.enrichComments
+        ConstructTranslationUnitPass -> runCached frontend.constructTranslationUnit
+        TypecheckMacrosPass          -> runCached frontend.typecheckMacros
+        ApplyMacroFallbackPass       -> runCached frontend.applyMacroFallback
+        ReparseMacroExpansionsPass   -> runCached frontend.reparseMacroExpansions
+        ResolveBindingSpecsPass      -> runCached frontend.resolveBindingSpecs
+        MangleNamesPass              -> runCached frontend.mangleNames
+        TranslateTypesPass           -> runCached frontend.translateTypes
+        ResolveInstancesPass         -> runCached frontend.resolveInstances
+        SelectPass                   -> runCached frontend.select
+        FinalPass                    -> runCached frontend.final
 
 getConfig :: Artefact m l BindgenConfig
 getConfig = Lift askConfig

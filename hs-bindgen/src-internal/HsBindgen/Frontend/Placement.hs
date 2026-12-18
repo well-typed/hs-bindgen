@@ -93,6 +93,7 @@ baseModules (Placement modules) = modules
 -- | No active declaration is in a header under the given directories.
 newtype PlacementError = NoHeadersFound (NonEmpty FilePath)
   deriving stock (Show)
+  deriving anyclass (Exception)
 
 -- | Use the same canonical directories as the header predicates. External
 -- and omitted declarations have already left the active set.
