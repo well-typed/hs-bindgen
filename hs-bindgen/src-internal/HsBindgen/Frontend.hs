@@ -243,9 +243,10 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 --
 -- == 13. "HsBindgen.Frontend.Pass.ResolveInstances"
 --
--- "HsBindgen.Frontend.Pass.ResolveInstances" annotates declarations and fields
--- with the instances of the Haskell types generated for them, except
--- @ToFunPtr@ and @FromFunPtr@ (see "HsBindgen.Frontend.Pass.FunPtrInstances").
+-- "HsBindgen.Frontend.Pass.ResolveInstances" annotates declarations with the
+-- instances of the Haskell types generated for them, except @ToFunPtr@ and
+-- @FromFunPtr@ (see "HsBindgen.Frontend.Pass.FunPtrInstances"), and the fields
+-- of structs and unions with whether we generate their value accessors.
 -- It visits the declarations in dependency order over the
 -- 'HsBindgen.Frontend.Analysis.DeclUseGraph.NeedsShape' edges. It fails a
 -- declaration whose instances depend on a reference it cannot resolve, such as
@@ -253,7 +254,9 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 -- argument or result passed by value whose type lacks the instances its
 -- serialisation needs; it visits the functions last. An enum whose underlying
 -- type lacks instances its bindings need gets no @CEnum@ instance, perhaps no
--- pattern synonyms, and a warning. The backend generates the instances the
+-- pattern synonyms, and a warning. A struct with a bit-field whose type lacks
+-- @Bitfield@ gets no marshalling instances, a union no value accessors for the
+-- bit-field, both with a warning. The backend generates the instances the
 -- annotations name.
 --
 -- Constraints:

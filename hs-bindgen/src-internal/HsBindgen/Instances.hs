@@ -102,16 +102,9 @@ instance PrettyForTrace TypeClass where
 -- instances"
 prettyInstances :: NonEmpty TypeClass -> PP.CtxDoc
 prettyInstances clss = PP.hsep [
-      enumerate $ map prettyForTrace (toList clss)
+      PP.enumerate $ map prettyForTrace (toList clss)
     , if length clss == 1 then "instance" else "instances"
     ]
-  where
-    enumerate :: [PP.CtxDoc] -> PP.CtxDoc
-    enumerate = \case
-      []     -> PP.empty
-      [x]    -> x
-      [x, y] -> PP.hsep [x, "and", y]
-      x : xs -> x PP.>< "," PP.<+> enumerate xs
 
 --------------------------------------------------------------------------------
 

@@ -595,7 +595,7 @@ createRegularField hsName field = do
       , typ       = coercePass field.typ
       , offset    = field.offset
       , width     = field.width
-      , instances = InstancesNotResolved
+      , accessors = InstancesNotResolved
       , ann       = field.ann
       }
 
@@ -615,7 +615,7 @@ createImplicitField hsName field = do
       , typRef    = coercePass field.typRef
       , offset    = field.offset
       , indirect  = indirect'
-      , instances = InstancesNotResolved
+      , accessors = InstancesNotResolved
       , ann       = NoAnn
       }
 
@@ -635,7 +635,7 @@ createIndirectField hsName field = do
       , offset    = field.offset
       , width     = field.width
       , path      = map coercePass field.path
-      , instances = InstancesNotResolved
+      , accessors = InstancesNotResolved
       , ann       = NoAnn
       }
 

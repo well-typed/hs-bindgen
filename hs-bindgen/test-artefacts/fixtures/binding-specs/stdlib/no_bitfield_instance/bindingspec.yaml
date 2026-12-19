@@ -1,0 +1,237 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+hsmodule: Example
+ctypes:
+- headers: binding-specs/stdlib/no_bitfield_instance.h
+  cname: Baz
+  hsname: Baz
+- headers: binding-specs/stdlib/no_bitfield_instance.h
+  cname: struct S
+  hsname: S
+- headers: binding-specs/stdlib/no_bitfield_instance.h
+  cname: union U
+  hsname: U
+- headers: binding-specs/stdlib/no_bitfield_instance.h
+  cname: struct SA
+  hsname: SA
+- headers: binding-specs/stdlib/no_bitfield_instance.h
+  cname: union @SA_anon'a
+  hsname: SA_anon'a
+- headers: binding-specs/stdlib/no_bitfield_instance.h
+  cname: union UA
+  hsname: UA
+- headers: binding-specs/stdlib/no_bitfield_instance.h
+  cname: struct @UA_anon'a
+  hsname: UA_anon'a
+- headers: binding-specs/stdlib/no_bitfield_instance.h
+  cname: struct SUS
+  hsname: SUS
+- headers: binding-specs/stdlib/no_bitfield_instance.h
+  cname: union @SUS_anon'y
+  hsname: SUS_anon'y
+- headers: binding-specs/stdlib/no_bitfield_instance.h
+  cname: struct @SUS_anon'y_anon'a
+  hsname: SUS_anon'y_anon'a
+- headers: binding-specs/stdlib/no_bitfield_instance.h
+  cname: struct T
+  hsname: T
+hstypes:
+- hsname: Baz
+  representation:
+    newtype:
+      constructor: Baz
+      fields:
+      - unwrapBaz
+  instances:
+  - Enum
+  - Eq
+  - Generic
+  - HasCField
+  - class: HasFFIType
+    associated:
+    - type: FFIType
+      hsmodule: HsBindgen.Runtime.LibC
+      hsname: CTime
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - Num
+  - Ord
+  - Read
+  - ReadRaw
+  - Real
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: S
+  representation:
+    record:
+      constructor: S
+      fields:
+      - s_a
+      - s_b
+      - s_c
+  instances:
+  - Eq
+  - Generic
+  - HasCBitfield
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - Show
+  - StaticSize
+- hsname: SA
+  representation:
+    record:
+      constructor: SA
+      fields:
+      - sA_x
+      - sA_anon'a
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: SA_anon'a
+  representation:
+    newtype:
+      constructor: SA_anon'a
+      fields:
+      - unwrapSA_anon'a
+  instances:
+  - Generic
+  - HasCBitfield
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsUnion
+  - ReadRaw
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: SUS
+  representation:
+    record:
+      constructor: SUS
+      fields:
+      - sUS_x
+      - sUS_anon'y
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: SUS_anon'y
+  representation:
+    newtype:
+      constructor: SUS_anon'y
+      fields:
+      - unwrapSUS_anon'y
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsUnion
+  - ReadRaw
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: SUS_anon'y_anon'a
+  representation:
+    record:
+      constructor: SUS_anon'y_anon'a
+      fields:
+      - sUS_anon'y_anon'a_a
+  instances:
+  - Eq
+  - Generic
+  - HasCBitfield
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - Show
+  - StaticSize
+- hsname: T
+  representation:
+    record:
+      constructor: T
+      fields:
+      - t_s
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - Show
+  - StaticSize
+- hsname: U
+  representation:
+    newtype:
+      constructor: U
+      fields:
+      - unwrapU
+  instances:
+  - Generic
+  - HasCBitfield
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsUnion
+  - ReadRaw
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: UA
+  representation:
+    newtype:
+      constructor: UA
+      fields:
+      - unwrapUA
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsUnion
+  - ReadRaw
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: UA_anon'a
+  representation:
+    record:
+      constructor: UA_anon'a
+      fields:
+      - uA_anon'a_a
+      - uA_anon'a_y
+  instances:
+  - Eq
+  - Generic
+  - HasCBitfield
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - Show
+  - StaticSize
