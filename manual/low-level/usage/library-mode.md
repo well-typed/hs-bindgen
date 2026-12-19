@@ -224,6 +224,52 @@ The [vendor module][t:types-outside-the-library] takes part too. A header such
 as `vendor.h` directly under the `--library` directory gets the same module
 name as the vendor module, so the `hs-bindgen` run stops if both write files.
 
+## Headers that define the same declaration
+
+A library in `lib` can ship two implementations of one interface, e.g. a fast
+one and a slow one, in headers that declare the same names:
+
+```c
+// fast.h
+struct ctx { int x; };
+int run(struct ctx *c);
+
+// slow.h
+struct ctx { int x; int y; };
+int run(struct ctx *c);
+```
+
+One `hs-bindgen` run cannot bind both headers. It parses all input headers as
+one translation unit, as a C program that includes both headers would, and C
+allows only one definition of `struct ctx` in a translation unit. Clang reports
+the second definition, and the `hs-bindgen` run stops before it writes
+anything:
+
+```
+[Error  ] [Libclang ] [clang] lib/slow.h:1:8: error: redefinition of 'ctx'
+```
+
+To work around this, bind each implementation in an `hs-bindgen` run of its
+own, with its own `--module` and `--unique-id`:
+
+```
+hs-bindgen-cli preprocess \
+    -I lib \
+    --library lib \
+    --select-from-library-headers \
+    --module Lib.Fast \
+    --unique-id org.example.fast \
+    --hs-output-dir generated \
+    --create-output-dirs \
+    fast.h
+```
+
+If both headers include a common header, bind that header first with
+`--gen-binding-spec-dir`, and pass its binding specification to both runs with
+`--external-binding-spec`, so that both use the same Haskell types instead of
+a copy each (see [Generating multiple
+modules][manual:binding-specifications-multiple-modules]).
+
 ## Options
 
 * `--library DIR`: generate modules for the headers under `DIR`. Repeatable.
