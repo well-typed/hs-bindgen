@@ -18,16 +18,11 @@ data MacroParseError = MacroParseError {
     }
   deriving stock (Eq, Show, Generic)
 
-instance PrettyForTrace MacroParseError where
-  prettyForTrace = prettyMacroParseErrorWithHeading "Could not parse macro:"
-
 -- | Render a macro parse error below the given heading
 prettyMacroParseErrorWithHeading :: PP.CtxDoc -> MacroParseError -> PP.CtxDoc
-prettyMacroParseErrorWithHeading heading err = PP.vcat [
-      heading
-    , PP.nest 2 $
+prettyMacroParseErrorWithHeading heading err =
+      PP.hang heading 2 $
         PP.renderedLines $ \_maxWidth -> lines err.macroParseError
-    ]
 
 newtype MacroResolutionError = MacroResolutionError {
       macroResolutionError :: String
@@ -76,7 +71,7 @@ data MacroLangFailure =
 
 instance PrettyForTrace MacroLangFailure where
   prettyForTrace = \case
-      FailedParse     err -> prettyForTrace err
+      FailedParse     err -> prettyMacroParseErrorWithHeading "Could not parse macro:" err
       FailedResolve   err -> prettyForTrace err
       FailedTypecheck err -> prettyForTrace err
 
