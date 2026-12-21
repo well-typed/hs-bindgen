@@ -1,0 +1,521 @@
+-- addDependentFile musl-include/x86_64/features.h
+-- addDependentFile musl-include/x86_64/bits/alltypes.h
+-- addDependentFile musl-include/x86_64/time.h
+-- addDependentFile test-artefacts/headers/golden/binding-specs/stdlib/no_bitfield_instance.h
+{-| __C declaration:__ @Baz@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 7:16@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+newtype Baz
+    = Baz {unwrapBaz :: HsBindgen.Runtime.LibC.CTime}
+    deriving stock (Eq, Generic, Ord, Read, Show)
+    deriving newtype (Enum,
+                      HasFFIType,
+                      Num,
+                      ReadRaw,
+                      Real,
+                      StaticSize,
+                      Storable,
+                      WriteRaw)
+instance (~) ty HsBindgen.Runtime.LibC.CTime =>
+         HasField "unwrapBaz" Baz ty
+    where hasField = \x_0 -> (\y_1 -> Baz{unwrapBaz = y_1},
+                              getField @"unwrapBaz" x_0)
+instance (~) ty HsBindgen.Runtime.LibC.CTime =>
+         HasField "unwrapBaz" (Ptr Baz) (Ptr ty)
+    where getField = fromPtr (Proxy @"unwrapBaz")
+instance HasCField Baz "unwrapBaz"
+    where type CFieldType Baz
+                          "unwrapBaz" = HsBindgen.Runtime.LibC.CTime
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct S@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 9:8@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+data S
+    = S {s_a :: HsBindgen.Runtime.LibC.CTime
+         {- ^ __C declaration:__ @a@
+
+              __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 9:19@
+
+              __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+         -},
+         s_b :: Baz
+         {- ^ __C declaration:__ @b@
+
+              __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 9:30@
+
+              __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+         -},
+         s_c :: CUInt
+         {- ^ __C declaration:__ @c@
+
+              __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 9:50@
+
+              __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+         -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize S
+    where staticSizeOf = \_ -> 8 :: Int
+          staticAlignment = \_ -> 8 :: Int
+instance (~) ty HsBindgen.Runtime.LibC.CTime => HasField "s_a" S ty
+    where hasField = \x_0 -> (\y_1 -> S{s_a = y_1,
+                                        s_b = getField @"s_b" x_0,
+                                        s_c = getField @"s_c" x_0},
+                              getField @"s_a" x_0)
+instance (~) ty HsBindgen.Runtime.LibC.CTime =>
+         HasField "s_a" (Ptr S) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"s_a")
+instance HasCBitfield S "s_a"
+    where type CBitfieldType S "s_a" = HsBindgen.Runtime.LibC.CTime
+          bitfieldOffset# = \_ -> \_ -> 0
+          bitfieldWidth# = \_ -> \_ -> 3
+instance (~) ty Baz => HasField "s_b" S ty
+    where hasField = \x_0 -> (\y_1 -> S{s_b = y_1,
+                                        s_a = getField @"s_a" x_0,
+                                        s_c = getField @"s_c" x_0},
+                              getField @"s_b" x_0)
+instance (~) ty Baz => HasField "s_b" (Ptr S) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"s_b")
+instance HasCBitfield S "s_b"
+    where type CBitfieldType S "s_b" = Baz
+          bitfieldOffset# = \_ -> \_ -> 3
+          bitfieldWidth# = \_ -> \_ -> 4
+instance (~) ty CUInt => HasField "s_c" S ty
+    where hasField = \x_0 -> (\y_1 -> S{s_c = y_1,
+                                        s_a = getField @"s_a" x_0,
+                                        s_b = getField @"s_b" x_0},
+                              getField @"s_c" x_0)
+instance (~) ty CUInt => HasField "s_c" (Ptr S) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"s_c")
+instance HasCBitfield S "s_c"
+    where type CBitfieldType S "s_c" = CUInt
+          bitfieldOffset# = \_ -> \_ -> 7
+          bitfieldWidth# = \_ -> \_ -> 5
+{-| __C declaration:__ @union U@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 10:8@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+newtype U = U {unwrapU :: ByteArray} deriving stock Generic
+deriving via (SizedByteArray 8 8) instance StaticSize U
+deriving via (SizedByteArray 8 8) instance ReadRaw U
+deriving via (SizedByteArray 8 8) instance WriteRaw U
+deriving via (EquivStorable U) instance Storable U
+deriving via (SizedByteArray 8 8) instance IsUnion U
+instance (~) ty HsBindgen.Runtime.LibC.CTime =>
+         HasField "u_a" (Ptr U) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"u_a")
+instance HasCBitfield U "u_a"
+    where type CBitfieldType U "u_a" = HsBindgen.Runtime.LibC.CTime
+          bitfieldOffset# = \_ -> \_ -> 0
+          bitfieldWidth# = \_ -> \_ -> 3
+instance (~) ty HsBindgen.Runtime.LibC.CTime => HasField "u_d" U ty
+    where getField = getUnionPayload
+instance (~) ty HsBindgen.Runtime.LibC.CTime => HasField "u_d" U ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"u_d" x_0)
+instance (~) ty HsBindgen.Runtime.LibC.CTime =>
+         HasField "u_d" (Ptr U) (Ptr ty)
+    where getField = fromPtr (Proxy @"u_d")
+instance HasCField U "u_d"
+    where type CFieldType U "u_d" = HsBindgen.Runtime.LibC.CTime
+          offset# = \_ -> \_ -> 0
+instance (~) ty CUInt => HasField "u_c" U ty
+    where getField = getUnionPayloadBits 0 5
+instance (~) ty CUInt => HasField "u_c" U ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayloadBits 0 5 y_1 x_0,
+                              getField @"u_c" x_0)
+instance (~) ty CUInt => HasField "u_c" (Ptr U) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"u_c")
+instance HasCBitfield U "u_c"
+    where type CBitfieldType U "u_c" = CUInt
+          bitfieldOffset# = \_ -> \_ -> 0
+          bitfieldWidth# = \_ -> \_ -> 5
+{-| __C declaration:__ @union \@SA_anon\'a@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 13:21@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+newtype SA_anon'a
+    = SA_anon'a {unwrapSA_anon'a :: ByteArray}
+    deriving stock Generic
+deriving via (SizedByteArray 8 8) instance StaticSize SA_anon'a
+deriving via (SizedByteArray 8 8) instance ReadRaw SA_anon'a
+deriving via (SizedByteArray 8 8) instance WriteRaw SA_anon'a
+deriving via (EquivStorable SA_anon'a) instance Storable SA_anon'a
+deriving via (SizedByteArray 8 8) instance IsUnion SA_anon'a
+instance (~) ty HsBindgen.Runtime.LibC.CTime =>
+         HasField "sA_anon'a_a" (Ptr SA_anon'a) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"sA_anon'a_a")
+instance HasCBitfield SA_anon'a "sA_anon'a_a"
+    where type CBitfieldType SA_anon'a
+                             "sA_anon'a_a" = HsBindgen.Runtime.LibC.CTime
+          bitfieldOffset# = \_ -> \_ -> 0
+          bitfieldWidth# = \_ -> \_ -> 3
+instance (~) ty CInt => HasField "sA_anon'a_y" SA_anon'a ty
+    where getField = getUnionPayload
+instance (~) ty CInt => HasField "sA_anon'a_y" SA_anon'a ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"sA_anon'a_y" x_0)
+instance (~) ty CInt =>
+         HasField "sA_anon'a_y" (Ptr SA_anon'a) (Ptr ty)
+    where getField = fromPtr (Proxy @"sA_anon'a_y")
+instance HasCField SA_anon'a "sA_anon'a_y"
+    where type CFieldType SA_anon'a "sA_anon'a_y" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct SA@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 13:8@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+data SA
+    = SA {sA_x :: CInt
+          {- ^ __C declaration:__ @x@
+
+               __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 13:18@
+
+               __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+          -},
+          sA_anon'a :: SA_anon'a
+          {- ^ __C declaration:__ @anon\'a@
+
+               __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 13:21@
+
+               __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+          -}}
+    deriving stock Generic
+instance StaticSize SA
+    where staticSizeOf = \_ -> 16 :: Int
+          staticAlignment = \_ -> 8 :: Int
+instance ReadRaw SA
+    where readRaw = \ptr_0 -> (pure SA <*> readRaw (Proxy @"sA_x") ptr_0) <*> readRaw (Proxy @"sA_anon'a") ptr_0
+instance WriteRaw SA
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       SA sA_x_2
+                                          sA_anon'a_3 -> writeRaw (Proxy @"sA_x") ptr_0 sA_x_2 >> writeRaw (Proxy @"sA_anon'a") ptr_0 sA_anon'a_3
+deriving via (EquivStorable SA) instance Storable SA
+deriving via (IsStructViaReadRaw SA) instance IsStruct SA
+instance (~) ty CInt => HasField "sA_x" SA ty
+    where hasField = \x_0 -> (\y_1 -> SA{sA_x = y_1,
+                                         sA_anon'a = getField @"sA_anon'a" x_0},
+                              getField @"sA_x" x_0)
+instance (~) ty CInt => HasField "sA_x" (Ptr SA) (Ptr ty)
+    where getField = fromPtr (Proxy @"sA_x")
+instance HasCField SA "sA_x"
+    where type CFieldType SA "sA_x" = CInt
+          offset# = \_ -> \_ -> 0
+instance (~) ty SA_anon'a => HasField "sA_anon'a" SA ty
+    where hasField = \x_0 -> (\y_1 -> SA{sA_anon'a = y_1,
+                                         sA_x = getField @"sA_x" x_0},
+                              getField @"sA_anon'a" x_0)
+instance (~) ty SA_anon'a => HasField "sA_anon'a" (Ptr SA) (Ptr ty)
+    where getField = fromPtr (Proxy @"sA_anon'a")
+instance HasCField SA "sA_anon'a"
+    where type CFieldType SA "sA_anon'a" = SA_anon'a
+          offset# = \_ -> \_ -> 8
+instance (~) ty HsBindgen.Runtime.LibC.CTime =>
+         HasField "sA_a" (Ptr SA) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"sA_a")
+instance HasCBitfield SA "sA_a"
+    where type CBitfieldType SA "sA_a" = HsBindgen.Runtime.LibC.CTime
+          bitfieldOffset# = \_ -> \_ -> 64
+          bitfieldWidth# = \_ -> \_ -> 3
+instance (~) ty CInt => HasField "sA_y" SA ty
+    where getField = \x_0 -> getField @"sA_anon'a_y" (getField @"sA_anon'a" x_0)
+instance (~) ty CInt => HasField "sA_y" SA ty
+    where hasField = \x_0 -> (\y_1 -> modifyField @"sA_anon'a" x_0 (\z_2 -> setField @"sA_anon'a_y" z_2 y_1),
+                              getField @"sA_y" x_0)
+instance (~) ty CInt => HasField "sA_y" (Ptr SA) (Ptr ty)
+    where getField = fromPtr (Proxy @"sA_y")
+instance HasCField SA "sA_y"
+    where type CFieldType SA "sA_y" = CInt
+          offset# = \_ -> \_ -> 8
+{-| __C declaration:__ @struct \@UA_anon\'a@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 14:21@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+data UA_anon'a
+    = UA_anon'a {uA_anon'a_a :: HsBindgen.Runtime.LibC.CTime
+                 {- ^ __C declaration:__ @a@
+
+                      __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 14:37@
+
+                      __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+                 -},
+                 uA_anon'a_y :: CInt
+                 {- ^ __C declaration:__ @y@
+
+                      __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 14:48@
+
+                      __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+                 -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize UA_anon'a
+    where staticSizeOf = \_ -> 8 :: Int
+          staticAlignment = \_ -> 8 :: Int
+instance (~) ty HsBindgen.Runtime.LibC.CTime =>
+         HasField "uA_anon'a_a" UA_anon'a ty
+    where hasField = \x_0 -> (\y_1 -> UA_anon'a{uA_anon'a_a = y_1,
+                                                uA_anon'a_y = getField @"uA_anon'a_y" x_0},
+                              getField @"uA_anon'a_a" x_0)
+instance (~) ty HsBindgen.Runtime.LibC.CTime =>
+         HasField "uA_anon'a_a" (Ptr UA_anon'a) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"uA_anon'a_a")
+instance HasCBitfield UA_anon'a "uA_anon'a_a"
+    where type CBitfieldType UA_anon'a
+                             "uA_anon'a_a" = HsBindgen.Runtime.LibC.CTime
+          bitfieldOffset# = \_ -> \_ -> 0
+          bitfieldWidth# = \_ -> \_ -> 3
+instance (~) ty CInt => HasField "uA_anon'a_y" UA_anon'a ty
+    where hasField = \x_0 -> (\y_1 -> UA_anon'a{uA_anon'a_y = y_1,
+                                                uA_anon'a_a = getField @"uA_anon'a_a" x_0},
+                              getField @"uA_anon'a_y" x_0)
+instance (~) ty CInt =>
+         HasField "uA_anon'a_y" (Ptr UA_anon'a) (Ptr ty)
+    where getField = fromPtr (Proxy @"uA_anon'a_y")
+instance HasCField UA_anon'a "uA_anon'a_y"
+    where type CFieldType UA_anon'a "uA_anon'a_y" = CInt
+          offset# = \_ -> \_ -> 4
+{-| __C declaration:__ @union UA@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 14:8@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+newtype UA = UA {unwrapUA :: ByteArray} deriving stock Generic
+deriving via (SizedByteArray 8 8) instance StaticSize UA
+deriving via (SizedByteArray 8 8) instance ReadRaw UA
+deriving via (SizedByteArray 8 8) instance WriteRaw UA
+deriving via (EquivStorable UA) instance Storable UA
+deriving via (SizedByteArray 8 8) instance IsUnion UA
+instance (~) ty CInt => HasField "uA_x" UA ty
+    where getField = getUnionPayload
+instance (~) ty CInt => HasField "uA_x" UA ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"uA_x" x_0)
+instance (~) ty CInt => HasField "uA_x" (Ptr UA) (Ptr ty)
+    where getField = fromPtr (Proxy @"uA_x")
+instance HasCField UA "uA_x"
+    where type CFieldType UA "uA_x" = CInt
+          offset# = \_ -> \_ -> 0
+instance (~) ty UA_anon'a => HasField "uA_anon'a" (Ptr UA) (Ptr ty)
+    where getField = fromPtr (Proxy @"uA_anon'a")
+instance HasCField UA "uA_anon'a"
+    where type CFieldType UA "uA_anon'a" = UA_anon'a
+          offset# = \_ -> \_ -> 0
+instance (~) ty HsBindgen.Runtime.LibC.CTime =>
+         HasField "uA_a" (Ptr UA) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"uA_a")
+instance HasCBitfield UA "uA_a"
+    where type CBitfieldType UA "uA_a" = HsBindgen.Runtime.LibC.CTime
+          bitfieldOffset# = \_ -> \_ -> 0
+          bitfieldWidth# = \_ -> \_ -> 3
+instance (~) ty CInt => HasField "uA_y" (Ptr UA) (Ptr ty)
+    where getField = fromPtr (Proxy @"uA_y")
+instance HasCField UA "uA_y"
+    where type CFieldType UA "uA_y" = CInt
+          offset# = \_ -> \_ -> 4
+{-| __C declaration:__ @struct \@SUS_anon\'y_anon\'a@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 15:37@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+data SUS_anon'y_anon'a
+    = SUS_anon'y_anon'a {sUS_anon'y_anon'a_a :: HsBindgen.Runtime.LibC.CTime
+                         {- ^ __C declaration:__ @a@
+
+                              __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 15:53@
+
+                              __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+                         -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize SUS_anon'y_anon'a
+    where staticSizeOf = \_ -> 8 :: Int
+          staticAlignment = \_ -> 8 :: Int
+instance (~) ty HsBindgen.Runtime.LibC.CTime =>
+         HasField "sUS_anon'y_anon'a_a" SUS_anon'y_anon'a ty
+    where hasField = \x_0 -> (\y_1 -> SUS_anon'y_anon'a{sUS_anon'y_anon'a_a = y_1},
+                              getField @"sUS_anon'y_anon'a_a" x_0)
+instance (~) ty HsBindgen.Runtime.LibC.CTime =>
+         HasField "sUS_anon'y_anon'a_a"
+                  (Ptr SUS_anon'y_anon'a)
+                  (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"sUS_anon'y_anon'a_a")
+instance HasCBitfield SUS_anon'y_anon'a "sUS_anon'y_anon'a_a"
+    where type CBitfieldType SUS_anon'y_anon'a
+                             "sUS_anon'y_anon'a_a" = HsBindgen.Runtime.LibC.CTime
+          bitfieldOffset# = \_ -> \_ -> 0
+          bitfieldWidth# = \_ -> \_ -> 3
+{-| __C declaration:__ @union \@SUS_anon\'y@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 15:21@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+newtype SUS_anon'y
+    = SUS_anon'y {unwrapSUS_anon'y :: ByteArray}
+    deriving stock Generic
+deriving via (SizedByteArray 8 8) instance StaticSize SUS_anon'y
+deriving via (SizedByteArray 8 8) instance ReadRaw SUS_anon'y
+deriving via (SizedByteArray 8 8) instance WriteRaw SUS_anon'y
+deriving via (EquivStorable SUS_anon'y) instance Storable SUS_anon'y
+deriving via (SizedByteArray 8 8) instance IsUnion SUS_anon'y
+instance (~) ty CInt => HasField "sUS_anon'y_y" SUS_anon'y ty
+    where getField = getUnionPayload
+instance (~) ty CInt => HasField "sUS_anon'y_y" SUS_anon'y ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"sUS_anon'y_y" x_0)
+instance (~) ty CInt =>
+         HasField "sUS_anon'y_y" (Ptr SUS_anon'y) (Ptr ty)
+    where getField = fromPtr (Proxy @"sUS_anon'y_y")
+instance HasCField SUS_anon'y "sUS_anon'y_y"
+    where type CFieldType SUS_anon'y "sUS_anon'y_y" = CInt
+          offset# = \_ -> \_ -> 0
+instance (~) ty SUS_anon'y_anon'a =>
+         HasField "sUS_anon'y_anon'a" (Ptr SUS_anon'y) (Ptr ty)
+    where getField = fromPtr (Proxy @"sUS_anon'y_anon'a")
+instance HasCField SUS_anon'y "sUS_anon'y_anon'a"
+    where type CFieldType SUS_anon'y
+                          "sUS_anon'y_anon'a" = SUS_anon'y_anon'a
+          offset# = \_ -> \_ -> 0
+instance (~) ty HsBindgen.Runtime.LibC.CTime =>
+         HasField "sUS_anon'y_a" (Ptr SUS_anon'y) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"sUS_anon'y_a")
+instance HasCBitfield SUS_anon'y "sUS_anon'y_a"
+    where type CBitfieldType SUS_anon'y
+                             "sUS_anon'y_a" = HsBindgen.Runtime.LibC.CTime
+          bitfieldOffset# = \_ -> \_ -> 0
+          bitfieldWidth# = \_ -> \_ -> 3
+{-| __C declaration:__ @struct SUS@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 15:8@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+data SUS
+    = SUS {sUS_x :: CInt
+           {- ^ __C declaration:__ @x@
+
+                __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 15:18@
+
+                __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+           -},
+           sUS_anon'y :: SUS_anon'y
+           {- ^ __C declaration:__ @anon\'y@
+
+                __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 15:21@
+
+                __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+           -}}
+    deriving stock Generic
+instance StaticSize SUS
+    where staticSizeOf = \_ -> 16 :: Int
+          staticAlignment = \_ -> 8 :: Int
+instance ReadRaw SUS
+    where readRaw = \ptr_0 -> (pure SUS <*> readRaw (Proxy @"sUS_x") ptr_0) <*> readRaw (Proxy @"sUS_anon'y") ptr_0
+instance WriteRaw SUS
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       SUS sUS_x_2
+                                           sUS_anon'y_3 -> writeRaw (Proxy @"sUS_x") ptr_0 sUS_x_2 >> writeRaw (Proxy @"sUS_anon'y") ptr_0 sUS_anon'y_3
+deriving via (EquivStorable SUS) instance Storable SUS
+deriving via (IsStructViaReadRaw SUS) instance IsStruct SUS
+instance (~) ty CInt => HasField "sUS_x" SUS ty
+    where hasField = \x_0 -> (\y_1 -> SUS{sUS_x = y_1,
+                                          sUS_anon'y = getField @"sUS_anon'y" x_0},
+                              getField @"sUS_x" x_0)
+instance (~) ty CInt => HasField "sUS_x" (Ptr SUS) (Ptr ty)
+    where getField = fromPtr (Proxy @"sUS_x")
+instance HasCField SUS "sUS_x"
+    where type CFieldType SUS "sUS_x" = CInt
+          offset# = \_ -> \_ -> 0
+instance (~) ty SUS_anon'y => HasField "sUS_anon'y" SUS ty
+    where hasField = \x_0 -> (\y_1 -> SUS{sUS_anon'y = y_1,
+                                          sUS_x = getField @"sUS_x" x_0},
+                              getField @"sUS_anon'y" x_0)
+instance (~) ty SUS_anon'y =>
+         HasField "sUS_anon'y" (Ptr SUS) (Ptr ty)
+    where getField = fromPtr (Proxy @"sUS_anon'y")
+instance HasCField SUS "sUS_anon'y"
+    where type CFieldType SUS "sUS_anon'y" = SUS_anon'y
+          offset# = \_ -> \_ -> 8
+instance (~) ty CInt => HasField "sUS_y" SUS ty
+    where getField = \x_0 -> getField @"sUS_anon'y_y" (getField @"sUS_anon'y" x_0)
+instance (~) ty CInt => HasField "sUS_y" SUS ty
+    where hasField = \x_0 -> (\y_1 -> modifyField @"sUS_anon'y" x_0 (\z_2 -> setField @"sUS_anon'y_y" z_2 y_1),
+                              getField @"sUS_y" x_0)
+instance (~) ty CInt => HasField "sUS_y" (Ptr SUS) (Ptr ty)
+    where getField = fromPtr (Proxy @"sUS_y")
+instance HasCField SUS "sUS_y"
+    where type CFieldType SUS "sUS_y" = CInt
+          offset# = \_ -> \_ -> 8
+instance (~) ty HsBindgen.Runtime.LibC.CTime =>
+         HasField "sUS_a" (Ptr SUS) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"sUS_a")
+instance HasCBitfield SUS "sUS_a"
+    where type CBitfieldType SUS "sUS_a" = HsBindgen.Runtime.LibC.CTime
+          bitfieldOffset# = \_ -> \_ -> 64
+          bitfieldWidth# = \_ -> \_ -> 3
+{-| __C declaration:__ @struct T@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 18:8@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+data T
+    = T {t_s :: S
+         {- ^ __C declaration:__ @s@
+
+              __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 18:21@
+
+              __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+         -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize T
+    where staticSizeOf = \_ -> 8 :: Int
+          staticAlignment = \_ -> 8 :: Int
+instance (~) ty S => HasField "t_s" T ty
+    where hasField = \x_0 -> (\y_1 -> T{t_s = y_1},
+                              getField @"t_s" x_0)
+instance (~) ty S => HasField "t_s" (Ptr T) (Ptr ty)
+    where getField = fromPtr (Proxy @"t_s")
+instance HasCField T "t_s"
+    where type CFieldType T "t_s" = S
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @union W@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 22:7@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+newtype W = W {unwrapW :: ByteArray} deriving stock Generic
+deriving via (SizedByteArray 8 8) instance StaticSize W
+deriving via (SizedByteArray 8 8) instance ReadRaw W
+deriving via (SizedByteArray 8 8) instance WriteRaw W
+deriving via (EquivStorable W) instance Storable W
+deriving via (SizedByteArray 8 8) instance IsUnion W
+instance (~) ty S => HasField "w_s" (Ptr W) (Ptr ty)
+    where getField = fromPtr (Proxy @"w_s")
+instance HasCField W "w_s"
+    where type CFieldType W "w_s" = S
+          offset# = \_ -> \_ -> 0
+instance (~) ty CInt => HasField "w_i" W ty
+    where getField = getUnionPayload
+instance (~) ty CInt => HasField "w_i" W ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"w_i" x_0)
+instance (~) ty CInt => HasField "w_i" (Ptr W) (Ptr ty)
+    where getField = fromPtr (Proxy @"w_i")
+instance HasCField W "w_i"
+    where type CFieldType W "w_i" = CInt
+          offset# = \_ -> \_ -> 0

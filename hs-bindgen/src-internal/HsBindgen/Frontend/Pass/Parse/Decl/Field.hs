@@ -31,7 +31,7 @@ regularFieldDecl ctx = \curr -> do
       , typ       = typ
       , offset    = offset
       , width     = width
-      , instances = InstancesNotResolved
+      , accessors = InstancesNotResolved
       , ann       = ann
       }
 

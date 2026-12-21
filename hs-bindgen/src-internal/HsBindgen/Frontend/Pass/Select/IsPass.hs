@@ -100,6 +100,7 @@ instance PassCommentDecl Select where
 
 instance PassInstances Select where
   type Instances Select = Set Inst.TypeClass
+  type FieldAccessors Select = ValueAccessors
 
 instance PassAnn Select where
   type Ann ix Select = AnnSelect ix

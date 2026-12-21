@@ -210,7 +210,7 @@ processRegularField field =
         , typ       = ty
         , offset    = field.offset
         , width     = field.width
-        , instances = InstancesNotResolved
+        , accessors = InstancesNotResolved
         , ann       = NoAnn
         }
 
@@ -224,7 +224,7 @@ processImplicitField field = do
       , typRef    = coercePass field.typRef
       , offset    = field.offset
       , indirect  = indirect'
-      , instances = InstancesNotResolved
+      , accessors = InstancesNotResolved
       , ann       = field.ann
       }
 
@@ -244,7 +244,7 @@ processIndirectField field =
         , offset    = field.offset
         , width     = field.width
         , path      = fmap coercePass field.path
-        , instances = InstancesNotResolved
+        , accessors = InstancesNotResolved
         , ann       = NoAnn
         }
 

@@ -208,15 +208,18 @@ instance (ty ~ BG.CChar) => BG.CompatHasField.HasField "s1_y" S1 ty where
       , BG.getField @"s1_y" x0
       )
 
-instance (ty ~ BG.CChar) => BG.HasField "s1_y" (BG.Ptr S1) (BG.Ptr ty) where
+instance ( ty ~ BG.CChar
+         ) => BG.HasField "s1_y" (BG.Ptr S1) (BitfieldPtr.BitfieldPtr ty) where
 
-  getField = HasCField.fromPtr (BG.Proxy @"s1_y")
+  getField = HasCBitfield.toPtr (BG.Proxy @"s1_y")
 
-instance HasCField.HasCField S1 "s1_y" where
+instance HasCBitfield.HasCBitfield S1 "s1_y" where
 
-  type CFieldType S1 "s1_y" = BG.CChar
+  type CBitfieldType S1 "s1_y" = BG.CChar
 
-  offset# = \_ -> \_ -> 0
+  bitfieldOffset# = \_ -> \_ -> 0
+
+  bitfieldWidth# = \_ -> \_ -> 3
 
 {-| __C declaration:__ @x@
 
@@ -431,17 +434,19 @@ instance ( ty ~ BG.CChar
       )
 
 instance ( ty ~ BG.CChar
-         ) => BG.HasField "s2_anon'anon'y_y" (BG.Ptr S2_anon'anon'y) (BG.Ptr ty) where
+         ) => BG.HasField "s2_anon'anon'y_y" (BG.Ptr S2_anon'anon'y) (BitfieldPtr.BitfieldPtr ty) where
 
   getField =
-    HasCField.fromPtr (BG.Proxy @"s2_anon'anon'y_y")
+    HasCBitfield.toPtr (BG.Proxy @"s2_anon'anon'y_y")
 
-instance HasCField.HasCField S2_anon'anon'y "s2_anon'anon'y_y" where
+instance HasCBitfield.HasCBitfield S2_anon'anon'y "s2_anon'anon'y_y" where
 
-  type CFieldType S2_anon'anon'y "s2_anon'anon'y_y" =
+  type CBitfieldType S2_anon'anon'y "s2_anon'anon'y_y" =
     BG.CChar
 
-  offset# = \_ -> \_ -> 0
+  bitfieldOffset# = \_ -> \_ -> 0
+
+  bitfieldWidth# = \_ -> \_ -> 3
 
 {-| __C declaration:__ @x@
 
@@ -571,15 +576,18 @@ instance (ty ~ BG.CChar) => BG.CompatHasField.HasField "s2_y" S2 ty where
       , BG.getField @"s2_y" x0
       )
 
-instance (ty ~ BG.CChar) => BG.HasField "s2_y" (BG.Ptr S2) (BG.Ptr ty) where
+instance ( ty ~ BG.CChar
+         ) => BG.HasField "s2_y" (BG.Ptr S2) (BitfieldPtr.BitfieldPtr ty) where
 
-  getField = HasCField.fromPtr (BG.Proxy @"s2_y")
+  getField = HasCBitfield.toPtr (BG.Proxy @"s2_y")
 
-instance HasCField.HasCField S2 "s2_y" where
+instance HasCBitfield.HasCBitfield S2 "s2_y" where
 
-  type CFieldType S2 "s2_y" = BG.CChar
+  type CBitfieldType S2 "s2_y" = BG.CChar
 
-  offset# = \_ -> \_ -> 0
+  bitfieldOffset# = \_ -> \_ -> 0
+
+  bitfieldWidth# = \_ -> \_ -> 3
 
 {-| __C declaration:__ @x@
 

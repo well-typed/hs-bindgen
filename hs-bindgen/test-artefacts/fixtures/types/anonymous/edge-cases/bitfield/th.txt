@@ -81,11 +81,12 @@ instance (~) ty CChar => HasField "s1_y" S1 ty
 instance (~) ty CChar => HasField "s1_y" S1 ty
     where hasField = \x_0 -> (\y_1 -> modifyField @"s1_anon'y" x_0 (\z_2 -> setField @"s1_anon'y_y" z_2 y_1),
                               getField @"s1_y" x_0)
-instance (~) ty CChar => HasField "s1_y" (Ptr S1) (Ptr ty)
-    where getField = fromPtr (Proxy @"s1_y")
-instance HasCField S1 "s1_y"
-    where type CFieldType S1 "s1_y" = CChar
-          offset# = \_ -> \_ -> 0
+instance (~) ty CChar => HasField "s1_y" (Ptr S1) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"s1_y")
+instance HasCBitfield S1 "s1_y"
+    where type CBitfieldType S1 "s1_y" = CChar
+          bitfieldOffset# = \_ -> \_ -> 0
+          bitfieldWidth# = \_ -> \_ -> 3
 instance (~) ty CInt => HasField "s1_x" S1 ty
     where hasField = \x_0 -> (\y_1 -> S1{s1_x = y_1,
                                          s1_anon'y = getField @"s1_anon'y" x_0},
@@ -188,11 +189,12 @@ instance (~) ty CChar =>
     where hasField = \x_0 -> (\y_1 -> modifyField @"s2_anon'anon'y_anon'y" x_0 (\z_2 -> setField @"s2_anon'anon'y_anon'y_y" z_2 y_1),
                               getField @"s2_anon'anon'y_y" x_0)
 instance (~) ty CChar =>
-         HasField "s2_anon'anon'y_y" (Ptr S2_anon'anon'y) (Ptr ty)
-    where getField = fromPtr (Proxy @"s2_anon'anon'y_y")
-instance HasCField S2_anon'anon'y "s2_anon'anon'y_y"
-    where type CFieldType S2_anon'anon'y "s2_anon'anon'y_y" = CChar
-          offset# = \_ -> \_ -> 0
+         HasField "s2_anon'anon'y_y" (Ptr S2_anon'anon'y) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"s2_anon'anon'y_y")
+instance HasCBitfield S2_anon'anon'y "s2_anon'anon'y_y"
+    where type CBitfieldType S2_anon'anon'y "s2_anon'anon'y_y" = CChar
+          bitfieldOffset# = \_ -> \_ -> 0
+          bitfieldWidth# = \_ -> \_ -> 3
 instance (~) ty CInt =>
          HasField "s2_anon'anon'y_x" S2_anon'anon'y ty
     where hasField = \x_0 -> (\y_1 -> S2_anon'anon'y{s2_anon'anon'y_x = y_1,
@@ -243,11 +245,12 @@ instance (~) ty CChar => HasField "s2_y" S2 ty
 instance (~) ty CChar => HasField "s2_y" S2 ty
     where hasField = \x_0 -> (\y_1 -> modifyField @"s2_anon'anon'y" x_0 (\z_2 -> setField @"s2_anon'anon'y_y" z_2 y_1),
                               getField @"s2_y" x_0)
-instance (~) ty CChar => HasField "s2_y" (Ptr S2) (Ptr ty)
-    where getField = fromPtr (Proxy @"s2_y")
-instance HasCField S2 "s2_y"
-    where type CFieldType S2 "s2_y" = CChar
-          offset# = \_ -> \_ -> 0
+instance (~) ty CChar => HasField "s2_y" (Ptr S2) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"s2_y")
+instance HasCBitfield S2 "s2_y"
+    where type CBitfieldType S2 "s2_y" = CChar
+          bitfieldOffset# = \_ -> \_ -> 0
+          bitfieldWidth# = \_ -> \_ -> 3
 instance (~) ty CInt => HasField "s2_x" S2 ty
     where getField = \x_0 -> getField @"s2_anon'anon'y_x" (getField @"s2_anon'anon'y" x_0)
 instance (~) ty CInt => HasField "s2_x" S2 ty

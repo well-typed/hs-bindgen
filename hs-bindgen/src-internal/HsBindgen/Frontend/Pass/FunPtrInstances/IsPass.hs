@@ -81,6 +81,7 @@ instance PassCommentDecl FunPtrInstances where
 
 instance PassInstances FunPtrInstances where
   type Instances FunPtrInstances = Set Inst.TypeClass
+  type FieldAccessors FunPtrInstances = ValueAccessors
 
 instance PassAnn FunPtrInstances where
   type Ann ix FunPtrInstances = AnnFunPtrInstances ix

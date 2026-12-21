@@ -64,6 +64,13 @@
 
 [is-1968]: https://github.com/well-typed/hs-bindgen/issues/1968
 
+* An external binding specification must list `Bitfield` for a type used as
+  the type of a bit-field; previously, the Haskell type having it sufficed.
+  Otherwise, a `struct` with such a bit-field gets no `ReadRaw`, `WriteRaw`,
+  `Storable` and `IsStruct` instances, and a `union` no `HasField` and
+  `HasFieldCompat` instances for the bit-field, which previously needed
+  `Storable` of its type, not `Bitfield`. See [issue #1621][is-1621].
+
 ### New features
 
 - Macro fallback: macros that the macro language fails to handle can be
@@ -207,6 +214,32 @@
   See [issue #2434][is-2434].
 
 [is-2434]: https://github.com/well-typed/hs-bindgen/issues/2434
+
+* A bit-field whose Haskell type lacks a `Bitfield` instance no longer yields
+  code that does not compile. A `struct` with such a bit-field gets no
+  `ReadRaw`, `WriteRaw`, `Storable` and `IsStruct` instances, and so neither
+  do its users by value; a `union` gets no `HasField` and `HasFieldCompat`
+  instances for such a bit-field. Both come with a warning ("The type of field
+  ... has no Bitfield instance"). Without a binding specification of your own,
+  this happens for bit-fields of type `time_t`, `clock_t`, `wctype_t` or
+  `wctrans_t`, which the standard library binding specification maps to types
+  without `Bitfield`. The value accessors of a `union` field that goes via an
+  anonymous `struct` or `union` now need those of the anonymous member, and a
+  `union` bit-field needs `Bitfield` of its type instead of `Storable`. A
+  `union` field whose type lacks `Storable`, and so gets no value accessors,
+  now comes with a warning as well ("The type of field ... has no Storable
+  instance"). See issues [#1621][is-1621] and [#2253][is-2253].
+
+[is-1621]: https://github.com/well-typed/hs-bindgen/issues/1621
+[is-2253]: https://github.com/well-typed/hs-bindgen/issues/2253
+
+* A bit-field of an anonymous `struct` or `union` member, accessed from the
+  enclosing type (e.g., `y` in `struct S { struct { char y : 3; }; };`), now
+  gets a `HasCBitfield` instance, and the `HasField` instance on a pointer to
+  the enclosing type returns a `BitfieldPtr`. Previously, it got a `HasCField`
+  instance instead, and the pointer referred to a whole value of the type of
+  the bit-field, so that reading and writing through it accessed the wrong
+  bits.
 
 * A tagged `enum` now depends on the `typedef` that fixes its underlying type
   (C23, e.g., `enum E : T { A };`). Previously, if `T` was not selected,

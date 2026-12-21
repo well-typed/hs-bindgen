@@ -257,7 +257,7 @@ instance Resolve C.RegularField where
       , typ       = typ'
       , offset    = field.offset
       , width     = field.width
-      , instances = InstancesNotResolved
+      , accessors = InstancesNotResolved
       , ann       = field.ann
       }
 
@@ -271,7 +271,7 @@ instance Resolve C.ImplicitField where
       , typRef    = typRef'
       , offset    = field.offset
       , indirect  = indirect'
-      , instances = InstancesNotResolved
+      , accessors = InstancesNotResolved
       , ann       = field.ann
       }
 
@@ -294,7 +294,7 @@ resolveIndirectField ownerId anonRef field = do
       , offset    = field.offset
       , width     = field.width
       , path      = path'
-      , instances = InstancesNotResolved
+      , accessors = InstancesNotResolved
       , ann       = ann'
       }
   where
