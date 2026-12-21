@@ -75,9 +75,10 @@ parseDecls macroLang parseEnv = do
 analyseMacroAmbiguity :: ParseDecl.ParseDecl Ambiguity.Analysis
 analyseMacroAmbiguity = do
     definitions <- map Ambiguity.parseDefinition <$> ParseDecl.getMacroDefinitions
+    undefinitions <- map Ambiguity.parseUndefinition <$> ParseDecl.getMacroUndefinitions
     forM_ (NE.nonEmpty $ mapMaybe Ambiguity.isFailure definitions) $
       ParseDecl.traceImmediateGlobal . ParseMacroDefinitionAnalysisFailed
-    pure $ Ambiguity.analyse definitions
+    pure $ Ambiguity.analyse definitions undefinitions
 
 -- | Stable merge sort using a monadic strict-less-than predicate.
 --

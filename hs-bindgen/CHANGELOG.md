@@ -341,6 +341,13 @@
 
 [is-2359]: https://github.com/well-typed/hs-bindgen/issues/2359
 
+* Macros that are `#undef`'ed at some point in a translation unit are now
+  recognized, and no bindings will be generated for such macros. See [issue
+  #1956][is-1956] and [issue #2048][is-2048].
+
+[is-1956]: https://github.com/well-typed/hs-bindgen/issues/1956
+[is-2048]: https://github.com/well-typed/hs-bindgen/issues/2048
+
 ### Binding specification format
 
 * Upgrade the version of generated binding specifications to `2.0`. Binding

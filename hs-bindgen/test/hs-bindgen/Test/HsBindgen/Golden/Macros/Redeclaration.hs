@@ -108,6 +108,29 @@ test_type_different =
 test_type_identical_semantics_undef :: TestCase
 test_type_identical_semantics_undef =
     defaultTest_custom "macros/redeclaration/type/identical_semantics_undef"
+      & #tracePredicate .~ multiTracePredicate_custom expected trace
+  where
+    expected :: [C.DeclName]
+    expected = ["macro T", "foo", "foo", "foo", "bar", "bar", "bar"]
+
+    trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
+    trace = \case
+      MatchSelect name@"macro T" SelectConflict{} ->
+        Just $ Expected name
+      MatchDelayedPrepareReparse name@"foo" PrepareReparseExpansionNotUnique{} ->
+        Just $ Expected name
+      MatchDelayedReparseMacroExpansions name@"foo" (ReparseMacroExpansionUnknownType "T") ->
+        Just $ Expected name
+      MatchDelayedReparseMacroExpansions name@"foo" ReparseMacroExpansionsLanC{} ->
+        Just $ Expected name
+      MatchDelayedPrepareReparse name@"bar" PrepareReparseExpansionNotUnique{} ->
+        Just $ Expected name
+      MatchDelayedReparseMacroExpansions name@"bar" (ReparseMacroExpansionUnknownType "T") ->
+        Just $ Expected name
+      MatchDelayedReparseMacroExpansions name@"bar" ReparseMacroExpansionsLanC{} ->
+        Just $ Expected name
+      _otherwise ->
+        Nothing
 
 test_type_identical_semantics :: TestCase
 test_type_identical_semantics =
@@ -220,6 +243,17 @@ test_value_different =
 test_value_identical_undef :: TestCase
 test_value_identical_undef =
     defaultTest_custom "macros/redeclaration/value/identical_undef"
+      & #tracePredicate .~ multiTracePredicate_custom expected trace
+  where
+    expected :: [C.DeclName]
+    expected = ["macro A"]
+
+    trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
+    trace = \case
+      MatchSelect name@"macro A" SelectConflict{} ->
+        Just $ Expected name
+      _otherwise ->
+        Nothing
 
 test_value_identical :: TestCase
 test_value_identical =

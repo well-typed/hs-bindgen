@@ -40,20 +40,6 @@
 -- {
 --   return &bar;
 -- }
-{-| __C declaration:__ @macro T@
-
-    __defined at:__ @macros\/redeclaration\/type\/identical_semantics_undef.h 3:9@
-
-    __exported by:__ @macros\/redeclaration\/type\/identical_semantics_undef.h@
--}
-t :: Raw String
-{-| __C declaration:__ @macro T@
-
-    __defined at:__ @macros\/redeclaration\/type\/identical_semantics_undef.h 3:9@
-
-    __exported by:__ @macros\/redeclaration\/type\/identical_semantics_undef.h@
--}
-t = objectLike "T" ["int"]
 -- __unique:__ @test_macrosredeclarationtypeiden_Example_Safe_foo@
 foreign import ccall safe "hs_bindgen_17c8d5a76723653e" hs_bindgen_17c8d5a76723653e_base ::
     CInt

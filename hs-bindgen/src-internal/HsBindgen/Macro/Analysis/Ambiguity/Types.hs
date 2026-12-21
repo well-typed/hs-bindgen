@@ -5,6 +5,7 @@
 -- > import HsBindgen.Macro.Analysis.Ambiguity.Types as Ambiguity
 module HsBindgen.Macro.Analysis.Ambiguity.Types (
     Definition (..)
+  , Undefinition (..)
   , Invocation (..)
   , Name (..)
   , Redefinition (..)
@@ -31,6 +32,12 @@ data Definition = Definition {
       -- includes the parameter names, as in C (C23 6.10.5p2); 'deps' alone
       -- cannot decide identity, since it drops everything but the free names.
     , spelled :: Runtime.Macro.Raw Text
+    }
+  deriving stock (Show, Eq)
+
+-- | A macro undefinition
+data Undefinition = Undefinition {
+      name :: Name
     }
   deriving stock (Show, Eq)
 
