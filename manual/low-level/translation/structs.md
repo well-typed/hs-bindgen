@@ -126,7 +126,8 @@ neighbouring fields.
 of the bit-field. If the type lacks it, for example a type from an external
 binding specification that does not list `Bitfield`, the struct gets no
 `ReadRaw`, `WriteRaw`, `Storable` and `IsStruct` instances, and `hs-bindgen`
-warns. The fields remain accessible through the pointer API.
+warns. The other fields remain accessible through the pointer API; the
+bit-field itself cannot be read or written.
 
 ## Flexible array members
 

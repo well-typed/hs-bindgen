@@ -64,6 +64,13 @@
 
 [is-1968]: https://github.com/well-typed/hs-bindgen/issues/1968
 
+* An external binding specification must list `Bitfield` for a type used as
+  the type of a bit-field; previously, the Haskell type having it sufficed.
+  Otherwise, a `struct` with such a bit-field gets no `ReadRaw`, `WriteRaw`,
+  `Storable` and `IsStruct` instances, and a `union` no `HasField` and
+  `HasFieldCompat` instances for the bit-field, which previously needed
+  `Storable` of its type, not `Bitfield`. See [issue #1621][is-1621].
+
 ### New features
 
 - Macro fallback: macros that the macro language fails to handle can be

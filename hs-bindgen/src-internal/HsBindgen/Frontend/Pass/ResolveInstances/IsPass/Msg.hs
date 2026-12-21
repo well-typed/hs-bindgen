@@ -89,8 +89,8 @@ instance PrettyForTrace DelayedResolveInstancesMsg where
           ]
         PP.>< PP.hsep [
             ";"
-          , if one then "the type needs" else "each type needs"
-          , "a Bitfield instance, listed in the binding specification that maps it"
+          , "a type lacks Bitfield if it is, or is defined in terms of, an"
+          , "external type whose binding specification does not list Bitfield"
           ]
         where
           one :: Bool
