@@ -59,7 +59,7 @@
   Previously, `void` would either be translated to an opaque Haskell type or a
   `Void` Haskell type. See [issue #1968][is-1968]. This also affects FFI types,
   and function pointer instances, which now use pointers to `()` instead of
-  pointers to `Void`. The changes are visibile in generated code and generated
+  pointers to `Void`. The changes are visible in generated code and generated
   external binding specifications.
 
 [is-1968]: https://github.com/well-typed/hs-bindgen/issues/1968
