@@ -75,7 +75,7 @@ analyseMacroAmbiguity = do
     definitions <- map Ambiguity.parseDefinition <$> ParseDecl.getMacroDefinitions
     forM_ (NE.nonEmpty $ mapMaybe Ambiguity.isFailure definitions) $
       ParseDecl.traceImmediateGlobal . ParseMacroDefinitionAnalysisFailed
-    pure $ Ambiguity.analyseMacroDefinitions definitions
+    pure $ Ambiguity.analyse definitions
 
 -- | Stable merge sort using a monadic strict-less-than predicate.
 --

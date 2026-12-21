@@ -14,7 +14,7 @@ module HsBindgen.Macro.Analysis.Ambiguity (
   , parseInvocation
     -- * Analysis
   , Analysis
-  , analyseMacroDefinitions
+  , analyse
   , redefinition
   , ambiguity
   , ambiguous
@@ -195,8 +195,8 @@ newtype Analysis = Analysis {
       ambiguous :: Set Name
     }
 
-analyseMacroDefinitions :: [ParseResult Definition] -> Analysis
-analyseMacroDefinitions defs = Analysis{
+analyse :: [ParseResult Definition] -> Analysis
+analyse defs = Analysis{
       ambiguous = seed <> Digraph.reaches seed graph
     }
   where

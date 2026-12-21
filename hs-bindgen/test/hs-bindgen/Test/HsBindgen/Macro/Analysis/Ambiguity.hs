@@ -276,7 +276,7 @@ propIsExpansionUniqueResults ::
 propIsExpansionUniqueResults expected defs inv =
         expected
     === isExpansionUnique
-          (ambiguity (analyseMacroDefinitions defs))
+          (ambiguity (analyse defs))
           (liftInvocation inv)
 
 redefinitionOf :: Name -> [Definition] -> Redefinition
@@ -284,7 +284,7 @@ redefinitionOf name defs = redefinitionOfResults name (fmap liftDefinition defs)
 
 redefinitionOfResults :: Name -> [ParseResult Definition] -> Redefinition
 redefinitionOfResults name defs =
-    redefinition (analyseMacroDefinitions defs) name
+    redefinition (analyse defs) name
 
 -- | A definition whose name disagrees with the name @libclang@ reported for the
 -- cursor
