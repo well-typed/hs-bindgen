@@ -1,11 +1,13 @@
 module Test.HsBindgen.Unit.Frontend (tests) where
 
 import Data.List
+import Data.List.NonEmpty qualified as NE
 import System.FilePath ((</>))
 import System.IO.Temp (withSystemTempDirectory)
 import Test.Tasty
 import Test.Tasty.HUnit
 
+import Clang.HighLevel.Types (SingleLoc)
 import Clang.Version
 
 import HsBindgen.Boot
@@ -38,6 +40,7 @@ tests getTestResources = testGroup "Test.HsBindgen.Unit.Frontend" [
       testGroup "Parse" [
           testParseSourceOrder getTestResources
         , testParseReparseInvocations getTestResources
+        , testParseEachDeclOnce getTestResources
         ]
     , testGroup "Final" [
           testFinalTypedefAlignments getTestResources
@@ -148,6 +151,68 @@ testParseReparseInvocations getTestResources =
       ReparseNeeded _ invocations -> map (.name) (toList invocations)
       ReparseNotNeeded            -> []
 
+-- | Each declaration yields one parse result, returned by the traversal of its
+-- semantic parent: a variable or function returns no nested declarations
+testParseEachDeclOnce :: IO TestResources -> TestTree
+testParseEachDeclOnce getTestResources =
+  testCase "ParseEachDeclOnce" $ do
+    results <-
+      execFrontendWith
+        tolerateAll
+        getTestResources
+        c11
+        ["test-artefacts" </> "headers"]
+        "parse_each_decl_once.h"
+        getParseResults
+    let keys :: [(C.PrelimDeclId, SingleLoc C.DeclPath)]
+        keys = [
+            (parseResultId r, (parseResultInfo r).loc)
+          | r <- results
+          ]
+        duplicates :: [(C.PrelimDeclId, SingleLoc C.DeclPath)]
+        duplicates = [ k | k :| _:_ <- NE.group (sort keys) ]
+    assertEqual "duplicate parse results" [] duplicates
+    -- The top-level traversal returns the tags defined in a variable or
+    -- function, except those in the parameter list of the function itself.
+    let namedTags :: [C.DeclName]
+        namedTags = [
+            name
+          | C.PrelimDeclIdNamed name <- map parseResultId results
+          , C.NameKindTagged _ <- [name.kind]
+          ]
+        unnamedTags :: [C.NameKind]
+        unnamedTags = [
+            unnamedId.kind
+          | C.PrelimDeclIdUnnamed unnamedId <- map parseResultId results
+          ]
+    assertEqual "named tags"
+      (sort [
+          "enum e"
+        , "struct rs"
+        , "struct s"
+        , "struct s2"
+        , "struct s3"
+        , "struct t"
+        , "struct w"
+        , "struct z"
+        ])
+      (sort namedTags)
+    -- The types of @anon_v@, @uv@, @s2.in@ and @s3.in@
+    assertEqual "unnamed tags"
+      (sort $
+          C.NameKindTagged C.TagKindUnion
+        : replicate 3 (C.NameKindTagged C.TagKindStruct))
+      (sort unnamedTags)
+    -- Only a struct or union encloses a declaration.
+    let enclosedByVarOrFun :: [(C.PrelimDeclId, C.PrelimDeclId)]
+        enclosedByVarOrFun = [
+            (decl.id, enc)
+          | Just decl <- map getParseResultMaybeDecl results
+          , C.EnclosingRef enc <- decl.enclosing
+          , C.prelimDeclIdNameKind enc == C.NameKindOrdinary
+          ]
+    assertEqual "enclosed by a variable or function" [] enclosedByVarOrFun
+
 {-------------------------------------------------------------------------------
   Tests of the final translation unit
 -------------------------------------------------------------------------------}
@@ -218,8 +283,18 @@ execFrontend ::
   -> FilePath    -- ^ Header
   -> (FrontendArtefact CExpr -> IO a)
   -> IO a
-execFrontend getTestResources cStdStr incDirs header k =
-    withTracePredicate noReport defaultTracePredicate $ \tracer -> do
+execFrontend = execFrontendWith defaultTracePredicate
+
+execFrontendWith ::
+     TracePredicate Level TraceMsg
+  -> IO TestResources
+  -> CStandard
+  -> [FilePath]  -- ^ Include directories
+  -> FilePath    -- ^ Header
+  -> (FrontendArtefact CExpr -> IO a)
+  -> IO a
+execFrontendWith predicate getTestResources cStdStr incDirs header k =
+    withTracePredicate noReport predicate $ \tracer -> do
       clangArgs <- getTestClangArgsConfig cStdStr incDirs <$> getTestResources
       let bootConfig     = BootConfig clangArgs def def
           frontendConfig = def
