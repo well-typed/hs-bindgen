@@ -72,8 +72,8 @@ import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Pass
 import HsBindgen.Language.Haskell qualified as Hs
+import HsBindgen.Macro.Analysis.Ambiguity qualified as Ambiguity
 import HsBindgen.Macro.Type qualified as Macro
-import HsBindgen.Macro.UniqueExpansion qualified as UniqueExpansion
 import HsBindgen.Util.Tracer
 
 import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
@@ -336,7 +336,7 @@ runFrontend tracer config libraryDirs boot = do
               , emptyMacros              = config.emptyMacros
               , tracer                   = contramap FrontendParse tracer
               }
-        (parseResults, macroAnalysis) <- parseDecls macroLang parseEnv
+        (parseResults, ambiguityAnalysis) <- parseDecls macroLang parseEnv
 
         let decls :: [C.Decl l Parse]
             decls = mapMaybe getParseResultMaybeDecl parseResults
@@ -388,7 +388,7 @@ runFrontend tracer config libraryDirs boot = do
           , headerPredicates  = headerPredicates
           , getMainHeaders    = toGetMainHeaders getMainHeadersAndInclude
           , usageAnalysis     = usageAnalysis
-          , macroAnalysis     = macroAnalysis
+          , ambiguityAnalysis = ambiguityAnalysis
           }
 
     parseMeta <- cache "parseMeta" $ do
@@ -439,7 +439,7 @@ runFrontend tracer config libraryDirs boot = do
       let afterConstructTranslationUnit =
             constructTranslationUnit
               macroLang
-              afterParse.macroAnalysis
+              afterParse.ambiguityAnalysis
               afterParse.headerPredicates.isMainHeader
               afterEnrichComments
               afterParse.includeGraph
@@ -657,5 +657,5 @@ data ParsePassResult l = ParsePassResult {
     , headerPredicates  :: HeaderPredicates
     , getMainHeaders    :: GetMainHeaders
     , usageAnalysis     :: UnnamedIdUsageAnalysis
-    , macroAnalysis     :: UniqueExpansion.Analysis
+    , ambiguityAnalysis :: Ambiguity.Analysis
     }

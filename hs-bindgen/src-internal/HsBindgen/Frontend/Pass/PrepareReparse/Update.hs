@@ -39,10 +39,10 @@ import HsBindgen.Frontend.TranslationUnit qualified as C
 import HsBindgen.Imports (Identity (..), Map, mapMaybe)
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Pass
+import HsBindgen.Macro.Analysis.Ambiguity
+import HsBindgen.Macro.Analysis.Ambiguity.Types (Ambiguity, Name)
 import HsBindgen.Macro.Flip
 import HsBindgen.Macro.Syntax (MacroInvocation)
-import HsBindgen.Macro.UniqueExpansion
-import HsBindgen.Macro.UniqueExpansion.Types (Ambiguity, Name)
 
 {-------------------------------------------------------------------------------
   Top-level

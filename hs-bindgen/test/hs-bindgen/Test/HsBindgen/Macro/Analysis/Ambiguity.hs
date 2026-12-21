@@ -1,6 +1,6 @@
 {-# LANGUAGE RoleAnnotations #-}
 
-module Test.HsBindgen.Macro.UniqueExpansion (
+module Test.HsBindgen.Macro.Analysis.Ambiguity (
     tests
   ) where
 
@@ -15,10 +15,10 @@ import Clang.Paths (RealPath (..), getSourcePathText)
 
 import HsBindgen.Runtime.Macro qualified as Runtime.Macro
 
+import HsBindgen.Macro.Analysis.Ambiguity
+import HsBindgen.Macro.Analysis.Ambiguity.Types
 import HsBindgen.Macro.Syntax (MacroDefinition (..), MacroInvocation (..),
                                readRawMacro)
-import HsBindgen.Macro.UniqueExpansion
-import HsBindgen.Macro.UniqueExpansion.Types
 
 import Test.HsBindgen.Macro.Infra
 
@@ -27,7 +27,7 @@ import Test.HsBindgen.Macro.Infra
 -------------------------------------------------------------------------------}
 
 tests :: TestTree
-tests = testGroup "Test.HsBindgen.Macro.UniqueExpansion" [
+tests = testGroup "Test.HsBindgen.Macro.Analysis.Ambiguity" [
       testGroup "propIsExpansionUnique" [
           testProperty "example1" example1
         , testProperty "example2" example2

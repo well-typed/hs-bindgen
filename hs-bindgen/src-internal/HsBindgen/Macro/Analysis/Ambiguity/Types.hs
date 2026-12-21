@@ -1,7 +1,9 @@
--- |
+-- | Types for ambiguity analysis
 --
--- Intended for unqualified import.
-module HsBindgen.Macro.UniqueExpansion.Types (
+-- Intended for qualified import:
+--
+-- > import HsBindgen.Macro.Analysis.Ambiguity.Types as Ambiguity
+module HsBindgen.Macro.Analysis.Ambiguity.Types (
     Definition (..)
   , Invocation (..)
   , Name (..)
