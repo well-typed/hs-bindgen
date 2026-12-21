@@ -1,6 +1,7 @@
 -- | Macro definitions and invocations, as reported by @libclang@.
 module HsBindgen.Macro.Syntax (
     MacroDefinition (..)
+  , MacroUndefinition (..)
   , MacroInvocation (..)
     -- * Reading macro definitions
   , readRawMacro
@@ -29,6 +30,11 @@ data MacroDefinition = MacroDefinition {
     -- 'readRawMacro'.
   , macro :: Either MacroParseError (Runtime.Macro.Raw (Token SourcePath TokenSpelling))
   }
+
+data MacroUndefinition = MacroUndefinition {
+    name :: Text
+  }
+  deriving stock Show
 
 data MacroInvocation = MacroInvocation {
     name     :: Text

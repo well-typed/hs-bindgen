@@ -13,6 +13,7 @@ import Clang.HighLevel.Types
 import Clang.LowLevel.Core
 
 import HsBindgen.Frontend.Pass.Parse.Decl
+import HsBindgen.Frontend.Pass.Parse.Decl.MacroUndef (macroUndefDecls)
 import HsBindgen.Frontend.Pass.Parse.IsPass
 import HsBindgen.Frontend.Pass.Parse.Monad.Decl qualified as ParseDecl
 import HsBindgen.Frontend.Pass.Parse.Msg
@@ -35,6 +36,7 @@ parseDecls ::
 parseDecls macroLang parseEnv = do
     root <- clang_getTranslationUnitCursor parseEnv.unit
     ParseDecl.run parseEnv $ do
+      macroUndefDecls parseEnv.unit
       resultsWithLocs <- HighLevel.clang_visitChildren root (topLevelDecl macroLang)
       let resultsOriginalOrder :: [ParseResult l Parse]
           resultsOriginalOrder = concatMap snd resultsWithLocs
@@ -73,9 +75,10 @@ parseDecls macroLang parseEnv = do
 analyseMacroAmbiguity :: ParseDecl.ParseDecl Ambiguity.Analysis
 analyseMacroAmbiguity = do
     definitions <- map Ambiguity.parseDefinition <$> ParseDecl.getMacroDefinitions
+    undefinitions <- map Ambiguity.parseUndefinition <$> ParseDecl.getMacroUndefinitions
     forM_ (NE.nonEmpty $ mapMaybe Ambiguity.isFailure definitions) $
       ParseDecl.traceImmediateGlobal . ParseMacroDefinitionAnalysisFailed
-    pure $ Ambiguity.analyse definitions
+    pure $ Ambiguity.analyse definitions undefinitions
 
 -- | Stable merge sort using a monadic strict-less-than predicate.
 --

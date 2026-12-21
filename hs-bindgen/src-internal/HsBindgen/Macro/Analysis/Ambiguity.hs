@@ -11,6 +11,7 @@ module HsBindgen.Macro.Analysis.Ambiguity (
   , liftDefinition
   , liftInvocation
   , parseDefinition
+  , parseUndefinition
   , parseInvocation
     -- * Analysis
   , Analysis
@@ -38,6 +39,7 @@ import Clang.HighLevel.Types (SourcePath, Token, TokenSpelling)
 
 import HsBindgen.Runtime.Macro qualified as Runtime.Macro
 
+import HsBindgen.Frontend.Pass.Parse.Monad.Decl (MacroUndefinition (..))
 import HsBindgen.Macro.Analysis.Ambiguity.Parse qualified as P
 import HsBindgen.Macro.Analysis.Ambiguity.Types
 import HsBindgen.Macro.Error (MacroParseError)
@@ -88,6 +90,9 @@ parseDefinition def =
         -> throwError $ NameMismatch def.name def'.name.unwrap
         where
           def' = definition m
+
+parseUndefinition :: MacroUndefinition -> Undefinition
+parseUndefinition undef = Undefinition { name = Name undef.name }
 
 -- | Reduce a macro definition to its spelling and the names it depends on
 --
@@ -148,16 +153,21 @@ parseInvocation inv =
   Analysis
 -------------------------------------------------------------------------------}
 
--- | Result of the ambiguity analysis of all macro definitions
+-- | Result of the ambiguity analysis of all macro (un)definitions
 --
 -- A macro is /ambiguous/ iff its expansion depends on where it is invoked. The
--- analysis starts from the /seed/: the macros that are ambiguous on their own,
--- because their definitions are not all identical (see 'Redefinition'), or
--- because one of them could not be read (which should never happen and is a
--- bug, reported to the user), so that we cannot see what it depends on. Every
--- macro that (transitively) depends on a macro in the seed is ambiguous too,
--- since the tokens of a replacement list are rescanned at the invocation site.
--- For example,
+-- analysis starts from the /seed/: the macros that are ambiguous on their own.
+-- This can happen because a macro...
+--
+-- * has multiple definitions and they are not all identical (see
+--   'Redefinition').
+-- * could not be parsed (which should never happen and is a bug. reported to
+--   the user), so that we cannot see what it depends on.
+-- * is undefined at some point using an @#undef@.
+--
+-- Every macro that (transitively) depends on a macro in the seed is ambiguous
+-- too, since the tokens of a replacement list are rescanned at the invocation
+-- site. For example,
 --
 -- @
 -- #define A Foo
@@ -172,20 +182,20 @@ parseInvocation inv =
 -- definition.
 --
 -- Ambiguity decides whether an invocation may be pre-expanded (see
--- 'isExpansionUnique') and whether a macro that is defined more than once is a
--- conflict (see 'redefinition'). In the example, both @A@ and @B@ conflict: the
--- definitions of @B@ are identical, but no single binding for @B@ is right for
--- all its invocations.
+-- 'isExpansionUnique') and whether a macro that is defined (and/or undefined)
+-- more than once is a conflict (see 'redefinition'). In the example, both @A@
+-- and @B@ conflict: the definitions of @B@ are identical, but no single binding
+-- for @B@ is right for all its invocations.
 --
 -- The exact check would expand both definitions recursively and compare the
 -- results. We cannot drive the Clang preprocessor for that, so we approximate:
 -- a macro is unambiguous only if none of its dependencies is ambiguous.
 --
 -- The approximation also ignores where definitions are: a macro whose only
--- definition follows an invocation, or that is @#undef@ined after it, counts as
--- unambiguous, although the invocation expands differently at the end of the
--- translation unit. The resulting mismatches are caught later: the reparsed
--- declaration is checked against Clang's AST (see
+-- definition follows an invocation counts as unambiguous, although the
+-- invocation expands differently at the end of the translation unit. The
+-- resulting mismatches are caught later: the reparsed declaration is checked
+-- against Clang's AST (see
 -- "HsBindgen.Frontend.Pass.ReparseMacroExpansions.Zip"), and a name that is
 -- both a macro and another declaration is a conflict.
 --
@@ -195,16 +205,21 @@ newtype Analysis = Analysis {
       ambiguous :: Set Name
     }
 
-analyse :: [ParseResult Definition] -> Analysis
-analyse defs = Analysis{
+analyse :: [ParseResult Definition] -> [Undefinition] -> Analysis
+analyse defs undefs = Analysis{
       ambiguous = seed <> Digraph.reaches seed graph
     }
   where
+    undefs' = Set.fromList (map (.name) undefs)
+
     byName :: Map Name [Either Error Definition]
     byName = Map.fromListWith (++) [ (d.macroName, [d.result]) | d <- defs ]
 
     seed :: Set Name
-    seed = Map.keysSet $ Map.filter (not . identical) byName
+    seed = Set.unions [
+          Map.keysSet $ Map.filter (not . identical) byName
+        , undefs'
+        ]
 
     graph :: DependentsGraph
     graph = mkDependentsGraph $ rights $ map (.result) defs
