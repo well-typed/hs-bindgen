@@ -1,7 +1,9 @@
--- |
+-- | Parsers for ambiguity analysis
 --
--- Intended for unqualified import.
-module HsBindgen.Macro.UniqueExpansion.Parse (
+-- Intended for qualified import:
+--
+-- > import HsBindgen.Macro.Analysis.Ambiguity.Parse as Ambiguity
+module HsBindgen.Macro.Analysis.Ambiguity.Parse (
     parseInvocation
   ) where
 
@@ -9,9 +11,9 @@ import Text.Parsec (anyToken, choice, manyTill, try)
 
 import Clang.HighLevel.Types (SourcePath, Token, TokenSpelling)
 
+import HsBindgen.Macro.Analysis.Ambiguity.Types (Invocation (..), Name (Name))
 import HsBindgen.Macro.Parse (Parser, identifierOrKeyword, punctuation,
                               spelling)
-import HsBindgen.Macro.UniqueExpansion.Types (Invocation (..), Name (Name))
 
 {-------------------------------------------------------------------------------
   Invocation

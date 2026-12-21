@@ -1,6 +1,6 @@
 {-# LANGUAGE RoleAnnotations #-}
 
-module Test.HsBindgen.Macro.UniqueExpansion (
+module Test.HsBindgen.Macro.Analysis.Ambiguity (
     tests
   ) where
 
@@ -15,10 +15,10 @@ import Clang.Paths (RealPath (..), getSourcePathText)
 
 import HsBindgen.Runtime.Macro qualified as Runtime.Macro
 
+import HsBindgen.Macro.Analysis.Ambiguity
+import HsBindgen.Macro.Analysis.Ambiguity.Types
 import HsBindgen.Macro.Syntax (MacroDefinition (..), MacroInvocation (..),
                                readRawMacro)
-import HsBindgen.Macro.UniqueExpansion
-import HsBindgen.Macro.UniqueExpansion.Types
 
 import Test.HsBindgen.Macro.Infra
 
@@ -27,7 +27,7 @@ import Test.HsBindgen.Macro.Infra
 -------------------------------------------------------------------------------}
 
 tests :: TestTree
-tests = testGroup "Test.HsBindgen.Macro.UniqueExpansion" [
+tests = testGroup "Test.HsBindgen.Macro.Analysis.Ambiguity" [
       testGroup "propIsExpansionUnique" [
           testProperty "example1" example1
         , testProperty "example2" example2
@@ -276,7 +276,7 @@ propIsExpansionUniqueResults ::
 propIsExpansionUniqueResults expected defs inv =
         expected
     === isExpansionUnique
-          (ambiguity (analyseMacroDefinitions defs))
+          (ambiguity (analyse defs))
           (liftInvocation inv)
 
 redefinitionOf :: Name -> [Definition] -> Redefinition
@@ -284,7 +284,7 @@ redefinitionOf name defs = redefinitionOfResults name (fmap liftDefinition defs)
 
 redefinitionOfResults :: Name -> [ParseResult Definition] -> Redefinition
 redefinitionOfResults name defs =
-    redefinition (analyseMacroDefinitions defs) name
+    redefinition (analyse defs) name
 
 -- | A definition whose name disagrees with the name @libclang@ reported for the
 -- cursor

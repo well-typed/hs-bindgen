@@ -1,7 +1,9 @@
--- |
+-- | Ambiguity analysis for macro definitions
 --
--- Intended for unqualified import.
-module HsBindgen.Macro.UniqueExpansion (
+-- Intended for qualified import:
+--
+-- > import HsBindgen.Macro.Analysis.Ambiguity as Ambiguity
+module HsBindgen.Macro.Analysis.Ambiguity (
     -- * Parse
     ParseResult (..)
   , Error (..)
@@ -12,7 +14,7 @@ module HsBindgen.Macro.UniqueExpansion (
   , parseInvocation
     -- * Analysis
   , Analysis
-  , analyseMacroDefinitions
+  , analyse
   , redefinition
   , ambiguity
   , ambiguous
@@ -36,12 +38,12 @@ import Clang.HighLevel.Types (SourcePath, Token, TokenSpelling)
 
 import HsBindgen.Runtime.Macro qualified as Runtime.Macro
 
+import HsBindgen.Macro.Analysis.Ambiguity.Parse qualified as P
+import HsBindgen.Macro.Analysis.Ambiguity.Types
 import HsBindgen.Macro.Error (MacroParseError)
 import HsBindgen.Macro.Parse (isIdentifierOrKeyword, runParser, spelling)
 import HsBindgen.Macro.Syntax (MacroDefinition (macro, name),
                                MacroInvocation (name, tokens))
-import HsBindgen.Macro.UniqueExpansion.Parse qualified as P
-import HsBindgen.Macro.UniqueExpansion.Types
 
 {-------------------------------------------------------------------------------
   Parse
@@ -193,8 +195,8 @@ newtype Analysis = Analysis {
       ambiguous :: Set Name
     }
 
-analyseMacroDefinitions :: [ParseResult Definition] -> Analysis
-analyseMacroDefinitions defs = Analysis{
+analyse :: [ParseResult Definition] -> Analysis
+analyse defs = Analysis{
       ambiguous = seed <> Digraph.reaches seed graph
     }
   where

@@ -94,11 +94,11 @@ import HsBindgen.IR.Pass (IsPass, PassId (Id), PassIdNamed (idDeclId),
                           PassMacro, PassTypes, coercePass)
 import HsBindgen.IR.Translation (DeclIdPair (..))
 import HsBindgen.Language.Haskell qualified as Hs
+import HsBindgen.Macro.Analysis.Ambiguity qualified as Ambiguity
+import HsBindgen.Macro.Analysis.Ambiguity.Types qualified as Ambiguity
 import HsBindgen.Macro.Error
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
-import HsBindgen.Macro.UniqueExpansion qualified as UniqueExpansion
-import HsBindgen.Macro.UniqueExpansion.Types qualified as UniqueExpansion
 import HsBindgen.Util.Tracer
 
 type In  = EnrichComments
@@ -140,10 +140,10 @@ data DeclDB l p = DeclDB {
     , declUseGraph    :: DeclUseGraph
       -- | Macros whose expansion depends on where they are invoked
       --
-      -- See "HsBindgen.Macro.UniqueExpansion". Ambiguity is independent of the
+      -- See "HsBindgen.Macro.Analysis.Ambiguity". Ambiguity is independent of the
       -- entries: a macro may be ambiguous whether or not it is usable, and
       -- replacing or removing its entry does not change the verdict.
-    , ambiguousMacros :: Set UniqueExpansion.Name
+    , ambiguousMacros :: Set Ambiguity.Name
     }
 
 deriving stock instance (IsPass p, Macro.HasTypes l) => Show (DeclDB l p)
@@ -326,12 +326,12 @@ entryKind = \case
 fromParseResults ::
      forall l. Macro.HasTypes l
   => Macro.Lang l
-  -> UniqueExpansion.Analysis
+  -> Ambiguity.Analysis
   -> IsMainHeader
   -> [ParseResult l In]
   -> DeclDB l Out
-fromParseResults macroLang macroAnalysis isMainHeader parseResults =
-    buildDB macroAnalysis isMainHeader $
+fromParseResults macroLang ambiguityAnalysis isMainHeader parseResults =
+    buildDB ambiguityAnalysis isMainHeader $
       resolveMacros macroLang declIds parseResults
   where
     declIds :: Set C.DeclId
@@ -391,11 +391,11 @@ resolveMacros macroLang allDeclIds = map resolveResult
 -- @ApplyMacroFallback@ pass unless they fall back.
 buildDB ::
      forall l. Macro.HasTypes l
-  => UniqueExpansion.Analysis
+  => Ambiguity.Analysis
   -> IsMainHeader
   -> [ParseResult l Out]
   -> DeclDB l Out
-buildDB macroAnalysis isMainHeader =
+buildDB ambiguityAnalysis isMainHeader =
     finish . Foldable.foldl' aux Build{
         entries   = Map.empty
       , parseMsgs = Map.empty
@@ -406,7 +406,7 @@ buildDB macroAnalysis isMainHeader =
           entries         = build.entries
         , delayedMsgs     = fmap (fmap DelayedParse) build.parseMsgs
         , declUseGraph    = DeclUseGraph.fromVertices (Map.keysSet build.entries)
-        , ambiguousMacros = UniqueExpansion.ambiguous macroAnalysis
+        , ambiguousMacros = Ambiguity.ambiguous ambiguityAnalysis
         }
 
     -- Macros are resolved but not yet typechecked, so we derive their
@@ -432,7 +432,7 @@ buildDB macroAnalysis isMainHeader =
           checkWith :: C.DeclId -> Maybe (IsConflict l)
           checkWith oldId = do
             old <- Map.lookup oldId db.entries
-            pure $ checkIsConflict macroAnalysis isMainHeader new (oldId, old)
+            pure $ checkIsConflict ambiguityAnalysis isMainHeader new (oldId, old)
 
           altDeclId :: C.NameKind -> C.DeclId
           altDeclId kind = C.DeclId{
@@ -522,12 +522,12 @@ data IsConflict l =
 -- kind of declaration.
 checkIsConflict ::
      forall l. Macro.HasTypes l
-  => UniqueExpansion.Analysis
+  => Ambiguity.Analysis
   -> IsMainHeader
   -> ParseResult l Out
   -> (C.DeclId, Entry l Out)
   -> IsConflict l
-checkIsConflict macroAnalysis isMainHeader new (oldId, old)
+checkIsConflict ambiguityAnalysis isMainHeader new (oldId, old)
     | C.NameKindMacro <- newId.name.kind
     , C.NameKindMacro <- oldId.name.kind
     = case (redefinition, old) of
@@ -535,8 +535,8 @@ checkIsConflict macroAnalysis isMainHeader new (oldId, old)
         (_, Unusable UnusableConflict{}) -> singleConflict
         -- The definitions are identical, so the macro language fared the same
         -- with both.
-        (UniqueExpansion.Benign, _)      -> Redefinition kept
-        (UniqueExpansion.NotBenign, _)   -> singleConflict
+        (Ambiguity.Benign, _)      -> Redefinition kept
+        (Ambiguity.NotBenign, _)   -> singleConflict
     | ParseResultSuccess newSuccess <- new
     , Active oldDecl <- old
     , newSuccess.decl.kind == oldDecl.kind
@@ -555,10 +555,10 @@ checkIsConflict macroAnalysis isMainHeader new (oldId, old)
     newLoc :: SingleLoc C.DeclPath
     newLoc = (parseResultInfo new).loc
 
-    redefinition :: UniqueExpansion.Redefinition
+    redefinition :: Ambiguity.Redefinition
     redefinition =
-      UniqueExpansion.redefinition macroAnalysis $
-        UniqueExpansion.Name newId.name.text
+      Ambiguity.redefinition ambiguityAnalysis $
+        Ambiguity.Name newId.name.text
 
     kept :: Entry l Out
     kept = case keepRedefinition isMainHeader newLoc old of
@@ -1073,13 +1073,13 @@ lookupLoc d db = entryToLoc <$> lookupEntry d db
 -- | Does the expansion of a macro depend on where it is invoked?
 --
 -- An identifier that is not defined as a macro is
--- 'UniqueExpansion.Unambiguous'.
-lookupAmbiguity :: UniqueExpansion.Name -> DeclDB l p -> UniqueExpansion.Ambiguity
+-- 'Ambiguity.Unambiguous'.
+lookupAmbiguity :: Ambiguity.Name -> DeclDB l p -> Ambiguity.Ambiguity
 lookupAmbiguity name db
     | name `Set.member` db.ambiguousMacros =
-        UniqueExpansion.Ambiguous
+        Ambiguity.Ambiguous
     | otherwise =
-        UniqueExpansion.Unambiguous
+        Ambiguity.Unambiguous
 
 -- | Get the identifiers of all declarations.
 keysSet :: DeclDB l p -> Set C.DeclId

@@ -119,7 +119,7 @@ data ParseState = ParseState {
       -- | Macro definitions
       --
       -- Once parsing is done, macro definitions are analysed for ambiguity; see
-      -- "HsBindgen.Macro.UniqueExpansion".
+      -- "HsBindgen.Macro.Analysis.Ambiguity".
       macroDefinitions :: [MacroDefinition]
       -- | Where did Clang expand macros, and what are their names?
       --
