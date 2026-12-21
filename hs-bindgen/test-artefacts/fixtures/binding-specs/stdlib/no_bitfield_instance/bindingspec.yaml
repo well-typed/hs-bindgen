@@ -36,6 +36,9 @@ ctypes:
 - headers: binding-specs/stdlib/no_bitfield_instance.h
   cname: struct T
   hsname: T
+- headers: binding-specs/stdlib/no_bitfield_instance.h
+  cname: union W
+  hsname: W
 hstypes:
 - hsname: Baz
   representation:
@@ -235,3 +238,20 @@ hstypes:
   - HasFieldPtr
   - Show
   - StaticSize
+- hsname: W
+  representation:
+    newtype:
+      constructor: W
+      fields:
+      - unwrapW
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsUnion
+  - ReadRaw
+  - StaticSize
+  - Storable
+  - WriteRaw

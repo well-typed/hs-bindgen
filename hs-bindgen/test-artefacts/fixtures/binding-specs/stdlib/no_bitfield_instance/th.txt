@@ -488,3 +488,30 @@ instance (~) ty S => HasField "t_s" (Ptr T) (Ptr ty)
 instance HasCField T "t_s"
     where type CFieldType T "t_s" = S
           offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @union W@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 22:7@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+newtype W = W {unwrapW :: ByteArray} deriving stock Generic
+deriving via (SizedByteArray 8 8) instance StaticSize W
+deriving via (SizedByteArray 8 8) instance ReadRaw W
+deriving via (SizedByteArray 8 8) instance WriteRaw W
+deriving via (EquivStorable W) instance Storable W
+deriving via (SizedByteArray 8 8) instance IsUnion W
+instance (~) ty S => HasField "w_s" (Ptr W) (Ptr ty)
+    where getField = fromPtr (Proxy @"w_s")
+instance HasCField W "w_s"
+    where type CFieldType W "w_s" = S
+          offset# = \_ -> \_ -> 0
+instance (~) ty CInt => HasField "w_i" W ty
+    where getField = getUnionPayload
+instance (~) ty CInt => HasField "w_i" W ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"w_i" x_0)
+instance (~) ty CInt => HasField "w_i" (Ptr W) (Ptr ty)
+    where getField = fromPtr (Proxy @"w_i")
+instance HasCField W "w_i"
+    where type CFieldType W "w_i" = CInt
+          offset# = \_ -> \_ -> 0

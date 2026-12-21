@@ -26,6 +26,7 @@ module Example
     , Example.SUS_anon'y(..)
     , Example.SUS(..)
     , Example.T(..)
+    , Example.W(..)
     )
   where
 
@@ -1043,5 +1044,69 @@ instance (ty ~ S) => BG.HasField "t_s" (BG.Ptr T) (BG.Ptr ty) where
 instance HasCField.HasCField T "t_s" where
 
   type CFieldType T "t_s" = S
+
+  offset# = \_ -> \_ -> 0
+
+{-| __C declaration:__ @union W@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 22:7@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+newtype W = W
+  { unwrapW :: BG.ByteArray
+  }
+  deriving stock (BG.Generic)
+
+deriving via BG.SizedByteArray 8 8 instance Marshal.StaticSize W
+
+deriving via BG.SizedByteArray 8 8 instance Marshal.ReadRaw W
+
+deriving via BG.SizedByteArray 8 8 instance Marshal.WriteRaw W
+
+deriving via Marshal.EquivStorable W instance BG.Storable W
+
+deriving via BG.SizedByteArray 8 8 instance Union.IsUnion W
+
+instance (ty ~ S) => BG.HasField "w_s" (BG.Ptr W) (BG.Ptr ty) where
+
+  getField = HasCField.fromPtr (BG.Proxy @"w_s")
+
+instance HasCField.HasCField W "w_s" where
+
+  type CFieldType W "w_s" = S
+
+  offset# = \_ -> \_ -> 0
+
+{-| __C declaration:__ @i@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 22:27@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+instance (ty ~ BG.CInt) => BG.HasField "w_i" W ty where
+
+  getField = BG.getUnionPayload
+
+{-| __C declaration:__ @i@
+
+    __defined at:__ @binding-specs\/stdlib\/no_bitfield_instance.h 22:27@
+
+    __exported by:__ @binding-specs\/stdlib\/no_bitfield_instance.h@
+-}
+instance (ty ~ BG.CInt) => BG.CompatHasField.HasField "w_i" W ty where
+
+  hasField =
+    \x0 ->
+      (\y1 ->
+         BG.setUnionPayload y1 x0, BG.getField @"w_i" x0)
+
+instance (ty ~ BG.CInt) => BG.HasField "w_i" (BG.Ptr W) (BG.Ptr ty) where
+
+  getField = HasCField.fromPtr (BG.Proxy @"w_i")
+
+instance HasCField.HasCField W "w_i" where
+
+  type CFieldType W "w_i" = BG.CInt
 
   offset# = \_ -> \_ -> 0

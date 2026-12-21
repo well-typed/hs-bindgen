@@ -70,8 +70,9 @@ introduce or eliminate union values. For the same reason, we _only_ provide a
 The `HsBindgen.Runtime.Union` module from the `hs-bindgen-runtime` package
 provides getters and setters via the `get` and `set` function respectively.
 Getters and setters are only available for union fields of which the type is
-`Storable` (for a bit-field, see [Bit-fields](#bit-fields)). For example, the `student` field[^1] of the `occupation` union can
-be get and set like so:
+`Storable` (for a bit-field, see [Bit-fields](#bit-fields)); for another field,
+`hs-bindgen` warns. For example, the `student` field[^1] of the `occupation`
+union can be get and set like so:
 
 ```hs
     do

@@ -219,14 +219,16 @@
   code that does not compile. A `struct` with such a bit-field gets no
   `ReadRaw`, `WriteRaw`, `Storable` and `IsStruct` instances, and so neither
   do its users by value; a `union` gets no `HasField` and `HasFieldCompat`
-  instances for such a bit-field. Both come with a warning ("The type of
-  bit-field ... has no Bitfield instance"). Without a binding specification of
-  your own, this happens for bit-fields of type `time_t`, `clock_t`,
-  `wctype_t` or `wctrans_t`, which the standard library binding specification
-  maps to types without `Bitfield`. The value accessors of a `union` field
-  that goes via an anonymous `struct` or `union` now need those of the
-  anonymous member, and a `union` bit-field needs `Bitfield` of its type
-  instead of `Storable`. See [issue #1621][is-1621].
+  instances for such a bit-field. Both come with a warning ("The type of field
+  ... has no Bitfield instance"). Without a binding specification of your own,
+  this happens for bit-fields of type `time_t`, `clock_t`, `wctype_t` or
+  `wctrans_t`, which the standard library binding specification maps to types
+  without `Bitfield`. The value accessors of a `union` field that goes via an
+  anonymous `struct` or `union` now need those of the anonymous member, and a
+  `union` bit-field needs `Bitfield` of its type instead of `Storable`. A
+  `union` field whose type lacks `Storable`, and so gets no value accessors,
+  now comes with a warning as well ("The type of field ... has no Storable
+  instance"). See [issue #1621][is-1621].
 
 [is-1621]: https://github.com/well-typed/hs-bindgen/issues/1621
 

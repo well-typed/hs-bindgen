@@ -553,31 +553,40 @@ test_stdlib_return_values =
 
 -- | The stdlib binding specification maps @time_t@ to a type without a
 -- @Bitfield@ instance: a struct with such a bit-field gets no marshalling
--- instances, a union no value accessors for such a bit-field, with a warning
+-- instances, a union no value accessors for such a bit-field, nor for a field
+-- whose type thus lacks @Storable@, with a warning
 test_stdlib_no_bitfield_instance :: TestCase
 test_stdlib_no_bitfield_instance =
     defaultTest "binding-specs/stdlib/no_bitfield_instance"
-      & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
-            MatchDelayedResolveInstances name (ResolveInstancesBitfieldMissing x)
-              | name `elem` structs
-              , StructInstances insts <- x.notGenerated
-              , toList insts == [Inst.IsStruct, Inst.ReadRaw, Inst.Storable, Inst.WriteRaw]
-              , toList x.fields == expectedFields name ->
-                  Just $ Expected name
-              | name `elem` unions
-              , x.notGenerated == UnionValueAccessors
-              , toList x.fields == ["a"] ->
+      & #tracePredicate .~ multiTracePredicate (map fst expected) (\case
+            MatchDelayedResolveInstances name (ResolveInstancesFieldsLackInstances x)
+              | Just (notGenerated, fields) <- lookup name expected
+              , x.notGenerated == notGenerated
+              , toList x.fields == fields ->
                   Just $ Expected name
             _otherwise ->
               Nothing
           )
   where
-    structs, unions, declsWithMsgs :: [C.DeclName]
-    structs       = ["struct S", "struct UA_anon'a", "struct SUS_anon'y_anon'a"]
-    unions        = ["union U", "union SA_anon'a"]
-    declsWithMsgs = structs ++ unions
+    expected :: [(C.DeclName, (NotGenerated, [FieldLacks]))]
+    expected = [
+          ("struct S", (structInsts, [bitfield "a", bitfield "b"]))
+        , ("struct UA_anon'a", (structInsts, [bitfield "a"]))
+        , ("struct SUS_anon'y_anon'a", (structInsts, [bitfield "a"]))
+        , ("union U", (UnionValueAccessors, [bitfield "a"]))
+        , ("union SA_anon'a", (UnionValueAccessors, [bitfield "a"]))
+        , ("union UA", (UnionValueAccessors, [storable "anon'a" ["a", "y"]]))
+        , ("union SUS_anon'y", (UnionValueAccessors, [storable "anon'a" ["a"]]))
+        , ("union W", (UnionValueAccessors, [storable "s" []]))
+        ]
 
-    expectedFields :: C.DeclName -> [C.ScopedName]
-    expectedFields name
-      | name == "struct S" = ["a", "b"]
-      | otherwise          = ["a"]
+    structInsts :: NotGenerated
+    structInsts = StructInstances $
+        Inst.IsStruct :| [Inst.ReadRaw, Inst.Storable, Inst.WriteRaw]
+
+    bitfield :: C.ScopedName -> FieldLacks
+    bitfield name = FieldLacks{field = name, missing = Inst.Bitfield, through = []}
+
+    storable :: C.ScopedName -> [C.ScopedName] -> FieldLacks
+    storable name through =
+        FieldLacks{field = name, missing = Inst.Storable, through = through}

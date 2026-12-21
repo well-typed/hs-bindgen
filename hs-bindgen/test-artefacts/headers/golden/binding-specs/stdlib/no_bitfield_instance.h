@@ -16,3 +16,7 @@ struct SUS { int x; union  { int y; struct { time_t a : 3; }; }; };
 
 /* A struct embedding S by value */
 struct T { struct S s; };
+
+/* A union field whose type lacks Storable: S lacks it, because of its
+ * bit-fields */
+union W { struct S s; int i; };

@@ -13,8 +13,9 @@
 -- field need @Storable@ of its type, or @Bitfield@ for a bit-field. An indirect
 -- field composes the accessors of its implicit field with those of the field
 -- of the anonymous declaration. The marshalling instances of a struct need
--- @Bitfield@ of the types of its bit-fields. A struct or union whose bit-fields
--- lose instances or accessors this way gets a warning.
+-- @Bitfield@ of the types of its bit-fields. When the type of a field lacks an
+-- instance we need of it in this way, the struct or union gets a warning; when
+-- it lacks one that a transitive instance needs (below), it does not.
 -- The backend does not generate instances for a global. However, the getter of
 -- a @const@ global needs @Storable@, and so, we record whether the type has it.
 --
@@ -56,7 +57,6 @@ module HsBindgen.Frontend.Pass.ResolveInstances (
     resolveInstances
   ) where
 
-import Control.Monad (filterM)
 import Data.List.NonEmpty (nonEmpty)
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
@@ -310,11 +310,15 @@ processStruct lookupAnonField' lookupRef' struct = do
       Resolve.resolveCandidates lookupRef'
         (Resolve.getCandidateInsts Inst.supportedInstances.struct)
         (map (.typ.hs) struct.fields)
-    lackBitfield <-
-      filterM (fmap not . has lookupRef' Inst.Bitfield . (.typ.hs)) bitfields
-    -- The regular and implicit fields of a struct are record fields
-    fields' <- mapM (processField lookupAnonField' recordField) struct.fields
-    flam'   <- C.traverseFlamField (processRegularField recordField) struct.flam
+    lacks <- catMaybes <$> mapM lacksBitfield bitfields
+    -- The regular and implicit fields of a struct are record fields, whose
+    -- types lack no instance
+    fields' <-
+      map fst <$> mapM (processField lookupAnonField' lookupRef' recordField) struct.fields
+    flam'   <-
+      C.traverseFlamField
+        (fmap fst . processRegularField lookupRef' recordField)
+        struct.flam
     let withResolved :: Set Inst.TypeClass -> Set Inst.TypeClass
         withResolved resolved' = insts <> knownInsts fields' insts
           where
@@ -322,18 +326,13 @@ processStruct lookupAnonField' lookupRef' struct = do
 
         full, insts' :: Set Inst.TypeClass
         full   = withResolved resolved
-        insts' = withResolved $ case lackBitfield of
-          []     -> resolved
-          _lacks -> resolved `Set.difference` marshalInsts
+        insts' = withResolved $
+          if null lacks then resolved else resolved `Set.difference` marshalInsts
 
         msgs :: [DelayedResolveInstancesMsg]
         msgs = toList $ do
-          lacks   <- nonEmpty lackBitfield
           dropped <- nonEmpty $ Set.toList $ full `Set.difference` insts'
-          pure $ ResolveInstancesBitfieldMissing BitfieldMissing{
-              fields       = fmap (.info.name.cName) lacks
-            , notGenerated = StructInstances dropped
-            }
+          fieldsLack (StructInstances dropped) lacks
     pure (
         C.Struct{
             sizeof    = struct.sizeof
@@ -354,6 +353,11 @@ processStruct lookupAnonField' lookupRef' struct = do
         | C.FieldRegular field <- struct.fields
         , isJust field.width
         ]
+
+    lacksBitfield :: C.RegularField In -> M (Maybe FieldLacks)
+    lacksBitfield field =
+        checkField lookupRef' field.info.name.cName [] field.typ.hs
+          (Just Inst.Bitfield)
 
     -- The instances of the struct that marshal its bit-fields
     marshalInsts :: Set Inst.TypeClass
@@ -393,8 +397,10 @@ processStruct lookupAnonField' lookupRef' struct = do
 
 -- | Resolve the instances of a union
 --
--- The value accessors of a bit-field need @Bitfield@ of its type. Without it,
--- we generate no value accessors for the bit-field, with a warning.
+-- The value accessors of a field need @Bitfield@ of the type of a bit-field,
+-- and @Storable@ of that of another field (see 'unionField'). Without it, we
+-- generate no value accessors for the field, nor for the indirect fields
+-- through it, with a warning.
 processUnion ::
      LookupAnonField
   -> LookupRef
@@ -402,21 +408,12 @@ processUnion ::
   -> M (WithMsgs (C.Union Out))
 processUnion lookupAnonField' lookupRef' union = do
     -- A union has no candidate instances: all its instances are known
-    fields' <- mapM (processField lookupAnonField' unionField) union.fields
+    (fields', lacks) <-
+      unzip <$> mapM (processField lookupAnonField' lookupRef' unionField) union.fields
     insts <-
       newtypeInsts lookupRef' Nothing Map.empty (knownInsts fields') Hs.ByteArray
     let msgs :: [DelayedResolveInstancesMsg]
-        msgs = toList $ do
-          lacks <- nonEmpty [
-              field.info.name.cName
-            | C.FieldRegular field <- fields'
-            , isJust field.width
-            , field.accessors == NoValueAccessors
-            ]
-          pure $ ResolveInstancesBitfieldMissing BitfieldMissing{
-              fields       = lacks
-            , notGenerated = UnionValueAccessors
-            }
+        msgs = toList $ fieldsLack UnionValueAccessors (catMaybes lacks)
     pure (
         C.Union{
             sizeof    = union.sizeof
@@ -428,18 +425,6 @@ processUnion lookupAnonField' lookupRef' union = do
       , msgs
       )
   where
-    -- The value accessors of a union field need 'Inst.Bitfield' of its type
-    -- for a bit-field, and 'Inst.Storable' otherwise
-    unionField :: OwnAccessors
-    unionField width typ = do
-      has' <- has lookupRef' clss typ
-      pure $ if has' then HasValueAccessors else NoValueAccessors
-      where
-        clss :: Inst.TypeClass
-        clss = case width of
-          Just _bits -> Inst.Bitfield
-          Nothing    -> Inst.Storable
-
     knownInsts :: [C.Field Out] -> Set Inst.TypeClass
     knownInsts fields' = valueAccessorInsts fields' <> Set.fromList (catMaybes [
         Just Inst.Generic
@@ -476,50 +461,114 @@ valueAccessorInsts fields
   | otherwise
   = Set.empty
 
--- | Whether we generate the value accessors of a regular or implicit field,
--- given its width (if a bit-field) and its type
-type OwnAccessors = Maybe Int -> Hs.Type -> M ValueAccessors
+-- | The instance the value accessors of a regular or implicit field need of its
+-- type, if any, given its width (if a bit-field)
+type AccessorsNeed = Maybe Int -> Maybe Inst.TypeClass
 
 -- | The value accessors of a record field need no instances
-recordField :: OwnAccessors
-recordField _width _typ = pure HasValueAccessors
+recordField :: AccessorsNeed
+recordField _width = Nothing
 
-processField :: LookupAnonField -> OwnAccessors -> C.Field In -> M (C.Field Out)
-processField lookupAnonField' ownAccessors =
-    C.mapMField
-      (processRegularField ownAccessors)
-      (processImplicitField lookupAnonField' ownAccessors)
+-- | The value accessors of a union field read and write the field
+unionField :: AccessorsNeed
+unionField = Just . \case
+    Just _bits -> Inst.Bitfield
+    Nothing    -> Inst.Storable
 
-processRegularField :: OwnAccessors -> C.RegularField In -> M (C.RegularField Out)
-processRegularField ownAccessors field = do
-    accessors <- ownAccessors field.width field.typ.hs
-    pure C.RegularField{
-        info      = coercePass field.info
-      , typ       = coercePass field.typ
-      , offset    = field.offset
-      , width     = field.width
-      , accessors = accessors
-      , ann       = field.ann
+-- | Check that the type of a field has the instance we need of it, if any
+checkField ::
+     LookupRef
+  -> C.ScopedName         -- ^ Field
+  -> [C.ScopedName]       -- ^ Indirect fields through the field
+  -> Hs.Type              -- ^ Type of the field
+  -> Maybe Inst.TypeClass -- ^ Instance we need of the type
+  -> M (Maybe FieldLacks)
+checkField lookupRef' name through typ = \case
+    Nothing   -> pure Nothing
+    Just clss -> do
+      has' <- has lookupRef' clss typ
+      pure $
+        if has'
+          then Nothing
+          else Just FieldLacks{field = name, missing = clss, through = through}
+
+-- | The message about the fields whose types lack instances, if any
+fieldsLack :: NotGenerated -> [FieldLacks] -> Maybe DelayedResolveInstancesMsg
+fieldsLack notGenerated lacks = do
+    fields <- nonEmpty lacks
+    pure $ ResolveInstancesFieldsLackInstances FieldsLackInstances{
+        fields       = fields
+      , notGenerated = notGenerated
       }
+
+-- | The value accessors of a field, unless its type lacks the instance they need
+accessorsUnless :: Maybe FieldLacks -> ValueAccessors
+accessorsUnless = \case
+    Nothing     -> HasValueAccessors
+    Just _lacks -> NoValueAccessors
+
+processField ::
+     LookupAnonField
+  -> LookupRef
+  -> AccessorsNeed
+  -> C.Field In
+  -> M (C.Field Out, Maybe FieldLacks)
+processField lookupAnonField' lookupRef' need = \case
+    C.FieldRegular field ->
+      first C.FieldRegular <$> processRegularField lookupRef' need field
+    C.FieldImplicit field ->
+      first C.FieldImplicit <$>
+        processImplicitField lookupAnonField' lookupRef' need field
+
+processRegularField ::
+     LookupRef
+  -> AccessorsNeed
+  -> C.RegularField In
+  -> M (C.RegularField Out, Maybe FieldLacks)
+processRegularField lookupRef' need field = do
+    lacks <-
+      checkField lookupRef' field.info.name.cName [] field.typ.hs
+        (need field.width)
+    pure (
+        C.RegularField{
+            info      = coercePass field.info
+          , typ       = coercePass field.typ
+          , offset    = field.offset
+          , width     = field.width
+          , accessors = accessorsUnless lacks
+          , ann       = field.ann
+          }
+      , lacks
+      )
 
 processImplicitField ::
      LookupAnonField
-  -> OwnAccessors
+  -> LookupRef
+  -> AccessorsNeed
   -> C.ImplicitField In
-  -> M (C.ImplicitField Out)
-processImplicitField lookupAnonField' ownAccessors field = do
-    accessors <- ownAccessors field.width field.typ.hs
+  -> M (C.ImplicitField Out, Maybe FieldLacks)
+processImplicitField lookupAnonField' lookupRef' need field = do
+    lacks <-
+      checkField lookupRef' field.info.name.cName
+        (map (.info.name.cName) field.indirect)
+        field.typ.hs
+        (need field.width)
+    let accessors :: ValueAccessors
+        accessors = accessorsUnless lacks
     indirect' <-
       mapM (processIndirectField (lookupAnonField' field.typRef.c) accessors)
         field.indirect
-    pure C.ImplicitField{
-        info      = coercePass field.info
-      , typRef    = coercePass field.typRef
-      , offset    = field.offset
-      , indirect  = indirect'
-      , accessors = accessors
-      , ann       = field.ann
-      }
+    pure (
+        C.ImplicitField{
+            info      = coercePass field.info
+          , typRef    = coercePass field.typRef
+          , offset    = field.offset
+          , indirect  = indirect'
+          , accessors = accessors
+          , ann       = field.ann
+          }
+      , lacks
+      )
 
 -- | The value accessors of an indirect field compose those of its implicit
 -- field with those of the field of the anonymous declaration
