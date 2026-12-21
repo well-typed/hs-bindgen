@@ -81,8 +81,11 @@ test_delay_traces =
                 (BIf $ SelectDecl (DeclNameMatches "struct"))
                 (BOr
                   (BIf $ SelectDecl (DeclNameMatches "union"))
-                  -- Selects the unnamed structs through their use sites
-                  (BIf $ SelectDecl (DeclNameMatches "^inline_unnamed"))
+                  (BOr
+                    -- Selects the unnamed structs through their use sites
+                    (BIf $ SelectDecl (DeclNameMatches "^inline_unnamed"))
+                    (BIf $ SelectDecl (DeclNameMatches "^(aligned_var|ge)$"))
+                  )
                 )
               )
             )
@@ -90,6 +93,9 @@ test_delay_traces =
             MatchDelayed name (ParseUnsupportedFloatType UnsupportedLongDouble) ->
               Just $ Expected name
             MatchDelayed name ParseUnsupportedVariadicFunction ->
+              Just $ Expected name
+            -- One parse failure each, not also a success
+            MatchDelayed name (ParseUnexpectedCursorKind _) ->
               Just $ Expected name
             MatchDelayed name (ParseNestedDeclsFailed (
                 NestedUnnamedDeclFailed _
@@ -102,6 +108,9 @@ test_delay_traces =
               ]) ->
               Just $ Expected name
             MatchPassFailed _ MangleNamesFailed{} ->
+              Just Tolerated
+            -- The enum in the parameter list of @ge@
+            MatchDiagnosticOption "-Wno-visibility" ->
               Just Tolerated
             _otherwise ->
                Nothing
@@ -120,6 +129,8 @@ test_delay_traces =
         , "inline_unnamed_var"
         , "struct inline_unnamed_extern_var"
         , "inline_unnamed_extern_var"
+        , "aligned_var"
+        , "ge"
         ]
 
 {-------------------------------------------------------------------------------

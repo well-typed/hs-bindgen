@@ -28,6 +28,11 @@ struct inline_fun_s { long double x; } inline_fun(void);
 struct { long double x; } inline_unnamed_var;
 extern struct { long double x; } inline_unnamed_extern_var;
 
+// A cursor kind that the variable or function parser does not expect fails the
+// declaration once.
+_Alignas(16) extern int aligned_var;
+void ge(enum pe { P1, P2 } x);
+
 // In the tests, we do not select these. No traces should be emitted.
 long double long_double_var1;
 long double long_double_var2;
