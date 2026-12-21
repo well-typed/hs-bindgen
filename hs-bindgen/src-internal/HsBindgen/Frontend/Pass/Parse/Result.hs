@@ -5,15 +5,17 @@ module HsBindgen.Frontend.Pass.Parse.Result (
   , ParseNotAttempted(..)
   , NotAttemptedReason(..)
   , ParseFailure(..)
+  , ParsedDecl(..)
+  , flatten
     -- * Convenience constructors
   , parseSucceed
   , parseSucceedWith
   , parseNotAttempted
+  , selfOnly
     -- * Query
   , parseResultId
   , parseResultInfo
   , getParseResultMaybeDecl
-  , getParseResultEitherDecl
   ) where
 
 import Text.SimplePrettyPrint qualified as PP
@@ -21,6 +23,7 @@ import Text.SimplePrettyPrint qualified as PP
 import Clang.Enum.Simple
 import Clang.LowLevel.Core
 
+import HsBindgen.Frontend.Pass.Parse.IsPass (Parse)
 import HsBindgen.Frontend.Pass.Parse.Msg
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
@@ -94,6 +97,24 @@ deriving stock instance (
   , Macro.HasTypes l
   ) => Show (ParseSuccess l p)
 
+-- | The results of parsing one declaration cursor
+data ParsedDecl l = ParsedDecl {
+      -- | Declarations nested in this one, each with its own nested results
+      --
+      -- See the invariant in "HsBindgen.Frontend.Pass.Parse".
+      nested :: [ParsedDecl l]
+    , self   :: ParseResult l Parse
+    }
+
+deriving stock instance Macro.HasTypes l => Show (ParsedDecl l)
+
+-- | Nested declarations first
+flatten :: forall l. ParsedDecl l -> [ParseResult l Parse]
+flatten parsed = go parsed []
+  where
+    go :: ParsedDecl l -> [ParseResult l Parse] -> [ParseResult l Parse]
+    go p acc = foldr go (p.self : acc) p.nested
+
 {-------------------------------------------------------------------------------
   Pretty-printing
 -------------------------------------------------------------------------------}
@@ -134,6 +155,10 @@ parseNotAttempted reason declId info = ParseResultNotAttempted ParseNotAttempted
     , reason = reason
     }
 
+-- | The results of a declaration without nested declarations
+selfOnly :: ParseResult l Parse -> ParsedDecl l
+selfOnly self = ParsedDecl{nested = [], self = self}
+
 {-------------------------------------------------------------------------------
   Query
 -------------------------------------------------------------------------------}
@@ -155,10 +180,6 @@ getParseResultMaybeDecl result =
     case result of
       ParseResultSuccess success -> Just $ success.decl
       _other                     -> Nothing
-
-getParseResultEitherDecl :: ParseResult l p -> Either (ParseResult l p) (C.Decl l p)
-getParseResultEitherDecl result =
-    maybe (Left result) Right $ getParseResultMaybeDecl result
 
 {-------------------------------------------------------------------------------
   CoercePass instances

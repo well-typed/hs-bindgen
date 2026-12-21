@@ -94,6 +94,8 @@ test_delay_traces =
               Just $ Expected name
             MatchDelayed name ParseUnsupportedVariadicFunction ->
               Just $ Expected name
+            MatchDelayed name ParseUnsupportedUnnamedInExtern ->
+              Just $ Expected name
             -- One parse failure each, not also a success
             MatchDelayed name (ParseUnexpectedCursorKind _) ->
               Just $ Expected name
@@ -127,7 +129,6 @@ test_delay_traces =
         , "struct inline_fun_s"
         , "struct inline_unnamed_var"
         , "inline_unnamed_var"
-        , "struct inline_unnamed_extern_var"
         , "inline_unnamed_extern_var"
         , "aligned_var"
         , "ge"

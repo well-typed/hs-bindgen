@@ -1,6 +1,16 @@
 {-# LANGUAGE OverloadedLabels #-}
 
 -- | Parse the clang AST
+--
+-- Each declaration cursor yields at most one parse result for itself, and each
+-- declaration is returned only by the traversal of its semantic parent: the
+-- top-level traversal for file-scope declarations, the struct or union for its
+-- members. A variable or function returns no nested declarations: a tag defined
+-- in one is a file-scope declaration, unless it is defined in the parameter
+-- list of the function, which fails the function.
+--
+-- Hence 'parseDecls' returns two results with the same identifier at the same
+-- location only for a header included twice.
 module HsBindgen.Frontend.Pass.Parse (
     parseDecls
   ) where
@@ -38,7 +48,8 @@ parseDecls macroLang parseEnv = do
     root <- clang_getTranslationUnitCursor parseEnv.unit
     ParseDecl.run parseEnv $ do
       macroUndefDecls parseEnv.unit
-      resultsWithLocs <- HighLevel.clang_visitChildren root (topLevelDecl macroLang)
+      resultsWithLocs <- map (fmap flatten) <$>
+        HighLevel.clang_visitChildren root (topLevelDecl macroLang)
       let resultsOriginalOrder :: [ParseResult l Parse]
           resultsOriginalOrder = concatMap snd resultsWithLocs
       ambiguityAnalysis <- analyseMacroAmbiguity

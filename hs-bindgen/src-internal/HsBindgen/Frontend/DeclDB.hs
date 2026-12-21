@@ -469,8 +469,8 @@ buildDB ambiguityAnalysis locsAnalysis isMainHeader =
                   db'
       in  case Map.lookup declId db.entries of
             -- The same identifier at the same location is the same
-            -- declaration, seen twice; e.g., Parse emits a struct defined
-            -- inline in a variable or function declaration twice.
+            -- declaration, seen twice: a header included twice (e.g., without
+            -- include guards).
             Just old | entryToLoc old == C.DeclLoc (parseResultInfo new).loc ->
               db
             _otherwise -> case mConflict of

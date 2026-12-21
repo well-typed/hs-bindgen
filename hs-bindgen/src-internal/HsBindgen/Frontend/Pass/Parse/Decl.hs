@@ -4,7 +4,6 @@ module HsBindgen.Frontend.Pass.Parse.Decl (topLevelDecl) where
 import Control.Exception (Exception (..), SomeException, try)
 import Control.Monad ((>=>))
 import Data.Either (partitionEithers)
-import Data.List qualified as List
 import Data.List.Compat (unsnoc)
 import Data.Text qualified as Text
 import Foreign.C (CInt)
@@ -49,25 +48,24 @@ import HsBindgen.Macro.Syntax (readRawMacro)
 -- declaration.
 topLevelDecl ::
      Macro.Lang l
-  -> Fold ParseDecl (CXSourceLocation, [ParseResult l Parse])
+  -> Fold ParseDecl (CXSourceLocation, ParsedDecl l)
 topLevelDecl macroLang =
     foldWithHandler handleParseExceptions (parseDeclTopLevel macroLang)
   where
     handleParseExceptions ::
          CXCursor
       -> SomeException
-      -> ParseDecl (HandlerResult (Maybe (CXSourceLocation, [ParseResult l Parse])))
+      -> ParseDecl (HandlerResult (Maybe (CXSourceLocation, ParsedDecl l)))
     handleParseExceptions curr err
       | Just e <- fromException @(ExceptionInCtx DelayedParseMsg) err = do
           loc <- clang_getCursorLocation curr
-          HandlerResult . Just . (loc,) <$> parseFailNoInfo e.ctx e.exception curr
+          HandlerResult . Just . (loc,) . selfOnly <$>
+            parseFailNoInfo e.ctx e.exception curr
       | otherwise = return HandlerRethrow
 
 {-------------------------------------------------------------------------------
   Functions for each kind of declaration
 -------------------------------------------------------------------------------}
-
-type Parser l = CXCursor -> ParseDecl (Next ParseDecl [ParseResult l Parse])
 
 -- | Parse declarations with available parse context
 parseDeclNested ::
@@ -82,7 +80,7 @@ parseDeclNested macroLang enclosing ctx =
 parseDeclTopLevel ::
      Macro.Lang l
   -> CXCursor
-  -> ParseDecl (Next ParseDecl (CXSourceLocation, [ParseResult l Parse]))
+  -> ParseDecl (Next ParseDecl (CXSourceLocation, ParsedDecl l))
 parseDeclTopLevel macroLang curr = do
     -- By getting and attaching the location to all parse results, we
     -- potentially get the location twice. We could store the 'CXSourceLocation'
@@ -90,11 +88,6 @@ parseDeclTopLevel macroLang curr = do
     -- stored in the 'DeclInfo'.
     loc       <- clang_getCursorLocation curr
     nextDecls <- parseDecl' macroLang [] Nothing curr
-    -- Note the subtle difference between `foldContinue` and
-    -- `foldContinueWith []`: the 'Functor' instance of 'Next' drops values on
-    -- `Continue Nothing`, so a parser using `foldContinue` contributes no entry
-    -- to the result list here, whereas `foldContinueWith []` contributes an
-    -- empty entry (with location attached).
     pure $ (loc,) <$> nextDecls
 
 -- | Auxiliary function; use 'parseDeclNested' or 'parseDeclTopLevel'
@@ -106,15 +99,15 @@ parseDecl' ::
   -> Parser l
 parseDecl' macroLang enclosing mCtx = withCursorKindNoCtx $ \case
       -- Ordinary kinds that we parse
-      Right CXCursor_FunctionDecl    -> parseDeclWith enclosing (push C.NameKindOrdinary NotRequiredForScoping) (functionDecl macroLang)
-      Right CXCursor_VarDecl         -> parseDeclWith enclosing (push C.NameKindOrdinary NotRequiredForScoping) (varDecl macroLang)
-      Right CXCursor_TypedefDecl     -> parseDeclWith enclosing (push C.NameKindOrdinary RequiredForScoping)    typedefDecl
-      Right CXCursor_MacroDefinition -> parseDeclWith enclosing (push C.NameKindMacro    NotRequiredForScoping) (macroDefinition macroLang)
+      Right CXCursor_FunctionDecl    -> parseDeclWith enclosing (push C.NameKindOrdinary NotRequiredForScoping) (leaf functionDecl)
+      Right CXCursor_VarDecl         -> parseDeclWith enclosing (push C.NameKindOrdinary NotRequiredForScoping) (leaf varDecl)
+      Right CXCursor_TypedefDecl     -> parseDeclWith enclosing (push C.NameKindOrdinary RequiredForScoping)    (leaf typedefDecl)
+      Right CXCursor_MacroDefinition -> parseDeclWith enclosing (push C.NameKindMacro    NotRequiredForScoping) (leaf $ macroDefinition macroLang)
 
       -- Tagged kinds that we parse
       Right CXCursor_StructDecl -> parseDeclWith enclosing (push (C.NameKindTagged C.TagKindStruct) NotRequiredForScoping) (structDecl macroLang)
       Right CXCursor_UnionDecl  -> parseDeclWith enclosing (push (C.NameKindTagged C.TagKindUnion)  NotRequiredForScoping) (unionDecl macroLang)
-      Right CXCursor_EnumDecl   -> parseDeclWith enclosing (push (C.NameKindTagged C.TagKindEnum)   NotRequiredForScoping) enumDecl
+      Right CXCursor_EnumDecl   -> parseDeclWith enclosing (push (C.NameKindTagged C.TagKindEnum)   NotRequiredForScoping) (leaf enumDecl)
 
       -- Process macro expansions independent of any selection predicates
       Right CXCursor_MacroExpansion -> macroExpansion
@@ -148,8 +141,15 @@ parseDecl' macroLang enclosing mCtx = withCursorKindNoCtx $ \case
           -- declaration, and so we must panic.
           unavoidablePanicUnrecognizedKind eKind
         Just ctx ->
-          failUnrecognizedKind ctx eKind >=> foldContinueWith
+          failUnrecognizedKind ctx eKind >=> foldContinueWith . selfOnly
   where
+    -- Embed the parser of a declaration that returns no nested declarations
+    leaf ::
+         ([C.EnclosingRef Parse] -> ParseCtx -> C.PrelimDeclId -> C.DeclInfo -> LeafParser l)
+      -> [C.EnclosingRef Parse] -> ParseCtx -> C.PrelimDeclId -> C.DeclInfo -> Parser l
+    leaf parser enclosing' ctx declId info =
+        fmap (fmap selfOnly) . parser enclosing' ctx declId info
+
     push :: C.NameKind -> RequiredForScoping -> ParseCtx
     push kind scoping =
       let ctx = DeclCtx kind scoping
@@ -219,18 +219,18 @@ macroDefinition ::
   => Macro.Lang l
   -> [C.EnclosingRef Parse]
   -> ParseCtx
-  -> C.PrelimDeclId -> C.DeclInfo -> Parser l
+  -> C.PrelimDeclId -> C.DeclInfo -> LeafParser l
 macroDefinition macroLang enclosing ctx declId info = \curr -> do
     tokens <- getMacroTokens curr
     case getMacroName declId of
       Nothing -> do
-        failures <- parseFail ctx declId info ParseMacroDefinitionNoMacroName
-        foldContinueWith failures
+        failure <- parseFail ctx declId info ParseMacroDefinitionNoMacroName
+        foldContinueWith failure
       Just macroName -> do
         let raw = readRawMacro tokens
         recordMacroDefinition macroName info.loc raw
         emptyMacros <- getEmptyMacros
-        foldContinueWith [mkResult emptyMacros raw]
+        foldContinueWith $ mkResult emptyMacros raw
   where
     mkResult ::
          EmptyMacros
@@ -327,22 +327,14 @@ structDecl macroLang enclosing ctx declId info = \curr -> do
 
         -- Recursively parse all members of the struct. These members include
         -- field declarations and nested struct/union declarations.
-        parseMembersWith ty ctx (parseDeclNested macroLang enclosing') $ \membersResult ->
-          -- The parse results of nested struct/union declarations are returned
-          -- regardless of the parse status of field declarations.
-          --
-          -- NOTE: the parse results *must* be returned here. The
-          -- 'withImplicitFields' algorithm relies on it. They must also come
-          -- first; see <https://github.com/well-typed/hs-bindgen/issues/2310>.
-          (membersResult.declMembers ++) <$>
-            -- If we failed to parse any of the field declarations, then we will
-            -- not return a struct object, because it will have missing fields
-            -- that are therefore inaccessible in Haskell.
-            case membersResult.fieldMembers of
-              Left failMsg ->
-                parseFail ctx declId info failMsg
-              Right fields ->
-                pure [parseSucceed (mkStruct fields)]
+        parseMembersWith ty ctx (parseDeclNested macroLang enclosing') $ \case
+          -- If we failed to parse any of the field declarations, then we will
+          -- not return a struct object, because it will have missing fields
+          -- that are therefore inaccessible in Haskell.
+          Left failMsg ->
+            parseFail ctx declId info failMsg
+          Right fields ->
+            pure $ parseSucceed (mkStruct fields)
 
       DefinitionUnavailable ->
         let decl :: C.Decl l Parse
@@ -354,7 +346,7 @@ structDecl macroLang enclosing ctx declId info = \curr -> do
               , kind      = opaqueUnknownSize
               , ann       = NoAnn
               }
-        in  foldContinueWith [parseSucceed decl]
+        in  foldContinueWith $ selfOnly $ parseSucceed decl
       DefinitionElsewhere _ ->
         foldContinue
   where
@@ -411,22 +403,14 @@ unionDecl macroLang enclosing ctx declId info = \curr -> do
 
         -- Recursively parse all members of the union. These members include
         -- field declarations and nested struct/union declarations.
-        parseMembersWith ty ctx (parseDeclNested macroLang enclosing') $ \membersResult ->
-          -- The parse results of nested struct/union declarations are returned
-          -- regardless of the parse status of field declarations.
-          --
-          -- NOTE: the parse results *must* be returned here. The
-          -- 'withImplicitFields' algorithm relies on it. They must also come
-          -- first; see <https://github.com/well-typed/hs-bindgen/issues/2310>.
-          (membersResult.declMembers ++) <$>
-            -- If we failed to parse any of the field declarations, then we will
-            -- not return a union object, because it will have missing fields
-            -- that are therefore inaccessible in Haskell.
-            case membersResult.fieldMembers of
-              Left failMsg ->
-                parseFail ctx declId info failMsg
-              Right fields ->
-                pure [parseSucceed (mkUnion fields)]
+        parseMembersWith ty ctx (parseDeclNested macroLang enclosing') $ \case
+          -- If we failed to parse any of the field declarations, then we will
+          -- not return a union object, because it will have missing fields
+          -- that are therefore inaccessible in Haskell.
+          Left failMsg ->
+            parseFail ctx declId info failMsg
+          Right fields ->
+            pure $ parseSucceed (mkUnion fields)
 
       DefinitionUnavailable -> do
         let decl :: C.Decl l Parse
@@ -438,7 +422,7 @@ unionDecl macroLang enclosing ctx declId info = \curr -> do
               , kind      = opaqueUnknownSize
               , ann       = NoAnn
               }
-        foldContinueWith [parseSucceed decl]
+        foldContinueWith $ selfOnly $ parseSucceed decl
       DefinitionElsewhere _ ->
         foldContinue
   where
@@ -463,7 +447,7 @@ typedefDecl ::
   -> ParseCtx
   -> C.PrelimDeclId
   -> C.DeclInfo
-  -> Parser l
+  -> LeafParser l
 typedefDecl enclosing ctx declId info = \curr -> do
     typedefType <-
       fromCXType ctx =<< clang_getTypedefDeclUnderlyingType curr
@@ -484,7 +468,7 @@ typedefDecl enclosing ctx declId info = \curr -> do
           , kind      = declKind
           , ann       = NoAnn
           }
-    foldContinueWith [parseSucceed decl]
+    foldContinueWith $ parseSucceed decl
 
 -- | Alignment of a typedef in bytes, if @_Alignof@ accepts the typedef
 getTypedefAlignment :: MonadIO m => CXCursor -> m (Maybe Int)
@@ -546,7 +530,7 @@ enumDecl ::
   -> ParseCtx
   -> C.PrelimDeclId
   -> C.DeclInfo
-  -> Parser l
+  -> LeafParser l
 enumDecl enclosing ctx declId info = \curr -> do
     classification <- HighLevel.classifyDeclaration curr
     case classification of
@@ -593,9 +577,9 @@ enumDecl enclosing ctx declId info = \curr -> do
 
         let mkEnum ::
                  [Either DelayedParseMsg (C.EnumConstant Parse)]
-              -> ParseDecl [ParseResult l Parse]
+              -> ParseDecl (ParseResult l Parse)
             mkEnum eConstants = case partitionEithers eConstants of
-              ([], constants) -> pure $ (:[]) $ parseSucceed $ C.Decl{
+              ([], constants) -> pure $ parseSucceed $ C.Decl{
                   info      = info
                 , id        = declId
                 , comment   = CommentNotAttached
@@ -624,7 +608,7 @@ enumDecl enclosing ctx declId info = \curr -> do
               , kind      = opaqueUnknownSize
               , ann       = NoAnn
               }
-        foldContinueWith [parseSucceed decl]
+        foldContinueWith $ parseSucceed decl
       DefinitionElsewhere _ ->
         foldContinue
 
@@ -644,23 +628,22 @@ enumConstantDecl sign = \curr -> do
 
 functionDecl ::
      forall l.
-     Macro.Lang l
-  -> [C.EnclosingRef Parse]
+     [C.EnclosingRef Parse]
   -> ParseCtx
   -> C.PrelimDeclId
   -> C.DeclInfo
-  -> Parser l
-functionDecl macroLang enclosing ctx declId info =
+  -> LeafParser l
+functionDecl enclosing ctx declId info =
     withCursorVisibility ctx declId info $ \visibility ->
       withCursorLinkage ctx declId info $ \linkage ->
         aux visibility linkage
   where
-    aux :: Visibility -> Linkage -> Parser l
+    aux :: Visibility -> Linkage -> LeafParser l
     aux visibility linkage curr = do
       declCls    <- HighLevel.classifyDeclaration curr
       typ        <- fromCXType ctx =<< clang_getCursorType curr
       guardTypeFunction curr typ >>= \case
-        Left rs -> foldContinueWith rs
+        Left failure -> foldContinueWith failure
         Right functionSig -> do
           functionAnn <- getReparseInfo curr
           let mkDecl :: C.FunctionPurity -> C.Decl l Parse
@@ -683,21 +666,16 @@ functionDecl macroLang enclosing ctx declId info =
             -- declaration.
             DefinitionElsewhere _->
               foldContinue
-            _ -> foldRecurseWith nestedDecl $ \nestedDecls -> do
-              let declsAndAttrs = concat nestedDecls
-                  (parseRs, attrs) = partitionEithers declsAndAttrs
-                  (fails, decls)   = partitionEithers $
-                                       map getParseResultEitherDecl parseRs
-                  purity = C.decideFunctionPurity attrs
-                  (unnamedDecls, otherDecls) = partitionUnnamedDecls decls
+            _ -> foldRecurseWith nestedDecl $ \nested -> do
+              let (fails, attrs) = partitionEithers $ concat nested
 
               -- This declaration may act as a definition.
               let isDefn = declCls == Definition
 
-              (fails ++) <$>
-                if not (null unnamedDecls) then do
-                  parseFail ctx declId info ParseUnsupportedUnnamedInSignature
-                else
+              case fails of
+                -- If there are errors, report the first one.
+                msg:_ -> parseFail ctx declId info msg
+                [] ->
                   let nonPublicVisibility = [
                           ParseNonPublicVisibility
                         | visibilityCanCauseErrors visibility linkage isDefn
@@ -707,15 +685,14 @@ functionDecl macroLang enclosing ctx declId info =
                         | isDefn && linkage == ExternalLinkage
                         ]
                       msgs = nonPublicVisibility ++ potentialDuplicate
-                      funDeclResult = parseSucceedWith msgs (mkDecl purity)
-                  in pure $ map parseSucceed otherDecls ++ [funDeclResult]
+                  in pure $ parseSucceedWith msgs (mkDecl $ C.decideFunctionPurity attrs)
 
     guardTypeFunction ::
          CXCursor
       -> C.Type Parse
       -> ParseDecl (
             Either
-              [ParseResult l Parse]
+              (ParseResult l Parse)
               (FunSig (C.FunctionArg Parse) (C.FunctionRes Parse))
           )
     guardTypeFunction curr ty =
@@ -744,22 +721,19 @@ functionDecl macroLang enclosing ctx declId info =
               (parseFail ctx declId info $
                  ParseExpectedFunctionType $ show otherType)
 
-    -- Look for (unsupported) declarations inside function parameters, and for
-    -- function attributes. Function attributes are returned separately, so that
-    -- we can pair them with the parent function.
-    nestedDecl :: Fold ParseDecl [Either (ParseResult l Parse) C.FunctionPurity]
+    -- Look for (unsupported) unnamed tags defined in the function signature,
+    -- and for function attributes.
+    nestedDecl :: Fold ParseDecl [Either DelayedParseMsg C.FunctionPurity]
     nestedDecl = simpleFold $ \curr -> do
         kind <- fromSimpleEnum <$> clang_getCursorKind curr
-        let enclosing' :: [C.EnclosingRef Parse]
-            enclosing' = C.EnclosingRef declId : enclosing
         case kind of
           -- 'ParmDecl' sometimes appear in nested in the AST
           Right CXCursor_ParmDecl ->
             foldRecurseWith nestedDecl (return . concat)
 
-          -- Nested declarations
-          Right CXCursor_StructDecl -> fmap (fmap Left) <$> parseDeclNested macroLang enclosing' ctx curr
-          Right CXCursor_UnionDecl  -> fmap (fmap Left) <$> parseDeclNested macroLang enclosing' ctx curr
+          -- Tags defined in the signature
+          Right CXCursor_StructDecl -> nestedTag C.TagKindStruct curr
+          Right CXCursor_UnionDecl  -> nestedTag C.TagKindUnion  curr
 
           -- Harmless
           Right CXCursor_TypeRef        -> foldContinue
@@ -767,8 +741,8 @@ functionDecl macroLang enclosing ctx declId info =
           Right CXCursor_UnexposedAttr  -> foldContinue
 
           -- @const@ and @pure@ function attributes.
-          Right CXCursor_ConstAttr -> foldContinueWith $ [Right C.HaskellPureFunction]
-          Right CXCursor_PureAttr  -> foldContinueWith $ [Right C.CPureFunction]
+          Right CXCursor_ConstAttr -> foldContinueWith [Right C.HaskellPureFunction]
+          Right CXCursor_PureAttr  -> foldContinueWith [Right C.CPureFunction]
 
           -- @visibility@ attributes. The visibility itself the value is
           -- obtained using 'getCursorVisibility'.
@@ -790,27 +764,27 @@ functionDecl macroLang enclosing ctx declId info =
 
           -- Fail on anything else. We could instead use 'foldContinue' here,
           -- but this is safer.
-          otherKind -> do
-            failures <-
-              parseFail ctx declId info
-                (ParseUnexpectedCursorKind otherKind)
-            foldContinueWith $ map Left failures
+          otherKind -> foldContinueWith [Left $ ParseUnexpectedCursorKind otherKind]
+
+    nestedTag :: C.TagKind -> CXCursor -> ParseDecl (Next ParseDecl [Either DelayedParseMsg a])
+    nestedTag tagKind curr =
+        fmap (\msg -> [Left msg]) <$>
+          failIfUnnamed ParseUnsupportedUnnamedInSignature tagKind curr
 
 -- | Global variable declaration
 varDecl ::
      forall l.
-     Macro.Lang l
-  -> [C.EnclosingRef Parse]
+     [C.EnclosingRef Parse]
   -> ParseCtx
   -> C.PrelimDeclId
   -> C.DeclInfo
-  -> Parser l
-varDecl macroLang enclosing ctx declId info = do
+  -> LeafParser l
+varDecl enclosing ctx declId info = do
     withCursorVisibility ctx declId info $ \visibility ->
       withCursorLinkage ctx declId info $ \linkage ->
         aux visibility linkage
   where
-    aux :: Visibility -> Linkage -> Parser l
+    aux :: Visibility -> Linkage -> LeafParser l
     aux visibility linkage curr = do
       declCls    <- HighLevel.classifyDeclaration curr
       typ        <- fromCXType ctx =<< clang_getCursorType curr
@@ -831,61 +805,55 @@ varDecl macroLang enclosing ctx declId info = do
         -- declaration.
         DefinitionElsewhere _->
           foldContinue
-        _ -> foldRecurseWith nestedDecl $ \nestedRs -> do
-          let
-            (fails, nestedDecls)    = partitionEithers $
-                                        map getParseResultEitherDecl $
-                                          concat nestedRs
-            (unnamedDecls, otherDecls) = partitionUnnamedDecls nestedDecls
-
+        _ -> foldRecurseWith (nestedDecl cls) $ \fails -> do
           -- This declaration may act as a definition even if it has no
           -- initialiser.
           isTentative <- HighLevel.classifyTentativeDefinition curr
           let isDefn = declCls == Definition
                      || (isTentative && declCls == DefinitionUnavailable)
 
-          (fails ++) <$>
-            let nonPublicVisibility = [
-                    ParseNonPublicVisibility
-                  | visibilityCanCauseErrors visibility linkage isDefn
-                  ]
-                potentialDuplicate = [
-                    ParsePotentialDuplicateSymbol (visibility == PublicVisibility)
-                  | isDefn && linkage == ExternalLinkage
-                  ]
-                msgs = nonPublicVisibility ++ potentialDuplicate
-             in case cls of
-                  VarGlobal IsExtern
-                    | not (null unnamedDecls) -> do
-                      parseFail ctx declId info ParseUnsupportedUnnamedInExtern
-                  VarGlobal _
-                    | C.isCanonicalTypeVoid' typ -> do
-                      parseFail ctx declId info ParseUnsupportedVoidGlobal
-                  VarGlobal _ -> do
-                    globalAnn <- getReparseInfo curr
-                    pure $ (map parseSucceed (unnamedDecls ++ otherDecls) ++) $
-                      singleton $ parseSucceedWith msgs $
-                        mkDecl $ C.DeclGlobal C.Global{
-                            typ = typ
-                          , instances = InstancesNotResolved
-                          , ann = globalAnn
-                          }
-                  VarThreadLocal ->
-                    parseFail ctx declId info ParseUnsupportedTLS
-                  VarUnsupported storage ->
-                    parseFail ctx declId info $ ParseUnknownStorageClass storage
-    -- Look for nested declarations inside the global variable type
-    nestedDecl :: Fold ParseDecl [ParseResult l Parse]
-    nestedDecl =
-        let enclosing' = C.EnclosingRef declId : enclosing
-        in simpleFold $ withCursorKind ctx $ \case
-          -- Reference to previously declared type can safely be skipped
-          CXCursor_TypeRef -> skip
+          let nonPublicVisibility = [
+                  ParseNonPublicVisibility
+                | visibilityCanCauseErrors visibility linkage isDefn
+                ]
+              potentialDuplicate = [
+                  ParsePotentialDuplicateSymbol (visibility == PublicVisibility)
+                | isDefn && linkage == ExternalLinkage
+                ]
+              msgs = nonPublicVisibility ++ potentialDuplicate
+          case fails of
+            -- If there are errors, report the first one.
+            msg:_ -> parseFail ctx declId info msg
+            [] -> case cls of
+              VarGlobal _
+                | C.isCanonicalTypeVoid' typ -> do
+                  parseFail ctx declId info ParseUnsupportedVoidGlobal
+              VarGlobal _ -> do
+                globalAnn <- getReparseInfo curr
+                pure $ parseSucceedWith msgs $
+                  mkDecl $ C.DeclGlobal C.Global{
+                      typ = typ
+                    , instances = InstancesNotResolved
+                    , ann = globalAnn
+                    }
+              VarThreadLocal ->
+                parseFail ctx declId info ParseUnsupportedTLS
+              VarUnsupported storage ->
+                parseFail ctx declId info $ ParseUnknownStorageClass storage
 
-          -- Nested /new/ declarations
-          CXCursor_StructDecl -> parseDeclNested macroLang enclosing' ctx
-          CXCursor_UnionDecl  -> parseDeclNested macroLang enclosing' ctx
-          CXCursor_EnumDecl   -> parseDeclNested macroLang enclosing' ctx
+    -- Look for reasons to reject the variable: an (unsupported) unnamed tag
+    -- defined in the type of an extern variable, or an unexpected cursor kind.
+    nestedDecl :: VarClassification -> Fold ParseDecl DelayedParseMsg
+    nestedDecl cls = simpleFold $ \curr -> do
+        kind <- fromSimpleEnum <$> clang_getCursorKind curr
+        case kind of
+          -- Reference to previously declared type can safely be skipped
+          Right CXCursor_TypeRef -> foldContinue
+
+          -- Tags defined in the type
+          Right CXCursor_StructDecl -> nestedTag cls C.TagKindStruct curr
+          Right CXCursor_UnionDecl  -> nestedTag cls C.TagKindUnion  curr
+          Right CXCursor_EnumDecl   -> nestedTag cls C.TagKindEnum   curr
 
           -- Initializers
           --
@@ -894,17 +862,17 @@ varDecl macroLang enclosing ctx declId info = do
           --
           -- The order here roughly matches the order of 'CXCursor'.
           -- <https://clang.llvm.org/doxygen/group__CINDEX.html#gaaccc432245b4cd9f2d470913f9ef0013>
-          CXCursor_IntegerLiteral      -> skip
-          CXCursor_FloatingLiteral     -> skip
-          CXCursor_ImaginaryLiteral    -> skip
-          CXCursor_StringLiteral       -> skip
-          CXCursor_ParenExpr           -> skip
-          CXCursor_UnaryOperator       -> skip
-          CXCursor_BinaryOperator      -> skip
-          CXCursor_ConditionalOperator -> skip
-          CXCursor_CStyleCastExpr      -> skip
-          CXCursor_InitListExpr        -> skip
-          CXCursor_CXXBoolLiteralExpr  -> skip -- Since C23
+          Right CXCursor_IntegerLiteral      -> foldContinue
+          Right CXCursor_FloatingLiteral     -> foldContinue
+          Right CXCursor_ImaginaryLiteral    -> foldContinue
+          Right CXCursor_StringLiteral       -> foldContinue
+          Right CXCursor_ParenExpr           -> foldContinue
+          Right CXCursor_UnaryOperator       -> foldContinue
+          Right CXCursor_BinaryOperator      -> foldContinue
+          Right CXCursor_ConditionalOperator -> foldContinue
+          Right CXCursor_CStyleCastExpr      -> foldContinue
+          Right CXCursor_InitListExpr        -> foldContinue
+          Right CXCursor_CXXBoolLiteralExpr  -> foldContinue -- Since C23
 
           -- Some initializers are \"unexposed\".
           --
@@ -921,37 +889,51 @@ varDecl macroLang enclosing ctx declId info = do
           --
           -- The only other example I'm currently aware of is characters
           -- ('CXCursor_CharacterLiteral').
-          CXCursor_UnexposedExpr -> skip
-          CXCursor_DeclRefExpr   -> skip
+          Right CXCursor_UnexposedExpr -> foldContinue
+          Right CXCursor_DeclRefExpr   -> foldContinue
 
           -- @visibility@ attributes, where the value is obtained using
           -- @clang_getCursorVisibility@.
-          CXCursor_VisibilityAttr -> skip
+          Right CXCursor_VisibilityAttr -> foldContinue
 
           -- Attributes for which @libclang@ has no dedicated cursor kind, such
           -- as @availability@ and @swift_private@.
-          CXCursor_UnexposedAttr -> skip
+          Right CXCursor_UnexposedAttr -> foldContinue
 
           -- Windows @__declspec(dllimport)@ / @__declspec(dllexport)@
           -- attributes. These do not affect the generated Haskell bindings.
-          CXCursor_DLLImport -> skip
-          CXCursor_DLLExport -> skip
+          Right CXCursor_DLLImport -> foldContinue
+          Right CXCursor_DLLExport -> foldContinue
 
           -- We are not interested in assembler labels.
-          CXCursor_AsmLabelAttr -> skip
+          Right CXCursor_AsmLabelAttr -> foldContinue
 
           -- Function types
-          CXCursor_ParmDecl -> skip
+          Right CXCursor_ParmDecl -> foldContinue
 
           -- Fail on anything we don't recognize
-          otherKind -> \_curr -> do
-            failures <-
-              parseFail ctx declId info
-                (ParseUnexpectedCursorKind $ Right otherKind)
-            foldContinueWith failures
+          otherKind -> foldContinueWith $ ParseUnexpectedCursorKind otherKind
 
-    skip :: MonadIO m => b -> m (Next m a)
-    skip = const foldContinue
+    nestedTag ::
+         VarClassification
+      -> C.TagKind -> CXCursor -> ParseDecl (Next ParseDecl DelayedParseMsg)
+    nestedTag = \case
+        VarGlobal IsExtern -> failIfUnnamed ParseUnsupportedUnnamedInExtern
+        _otherwise         -> \_ _ -> foldContinue
+
+-- | Report the message if a tag defined in a variable or function is unnamed
+--
+-- The top-level traversal returns the parse result of the tag, so we do not
+-- parse it here.
+failIfUnnamed ::
+     DelayedParseMsg
+  -> C.TagKind
+  -> CXCursor
+  -> ParseDecl (Next ParseDecl DelayedParseMsg)
+failIfUnnamed msg tagKind curr =
+    C.prelimDeclIdAtCursor curr (C.NameKindTagged tagKind) >>= \case
+      C.PrelimDeclIdUnnamed{} -> foldContinueWith msg
+      C.PrelimDeclIdNamed{}   -> foldContinue
 
 {-------------------------------------------------------------------------------
   Utility: dispatching based on the cursor kind
@@ -964,24 +946,10 @@ failUnrecognizedKind ::
      ParseCtx
   -> Either CInt CXCursorKind
   -> CXCursor
-  -> ParseDecl [ParseResult l Parse]
+  -> ParseDecl (ParseResult l Parse)
 failUnrecognizedKind ctx eKind curr =
     let msg = ParseUnexpectedCursorKind eKind
     in  parseFailNoInfo ctx msg curr
-
--- | Obtain cursor kind and run continuation
---
--- Only run continuation if the cursor kind can be obtain, otherwise fail with a
--- 'HsBindgen.Frontend.Pass.Parse.Msg.DelayedParseMsg'.
-withCursorKind ::
-     ParseCtx
-  -> (CXCursorKind -> Parser l)
-  -> Parser l
-withCursorKind ctx k = \curr -> do
-    mKind <- fromSimpleEnum <$> clang_getCursorKind curr
-    case mKind of
-      Right kind -> k kind curr
-      Left  i    -> failUnrecognizedKind ctx (Left i) curr >>= foldContinueWith
 
 {-------------------------------------------------------------------------------
   Info that we collect for all declarations
@@ -1002,7 +970,7 @@ withDeclInfo ctx declLoc k = \curr -> do
       CursorDeclInfo info ->
         k declId info curr
       CursorDeclInfoNotAttempted reason info ->
-        foldContinueWith [parseNotAttempted reason declId info]
+        foldContinueWith $ selfOnly $ parseNotAttempted reason declId info
 
 -- | The linkage of a linker symbol determines whether or not a linker symbol is
 -- visible to the linker outside the translation unit it is defined in.
@@ -1022,8 +990,8 @@ withCursorLinkage ::
      ParseCtx
   -> C.PrelimDeclId
   -> C.DeclInfo
-  -> (Linkage -> Parser l)
-  -> Parser l
+  -> (Linkage -> LeafParser l)
+  -> LeafParser l
 withCursorLinkage ctx declId info k = \curr -> do
     simpleLinkage   <- clang_getCursorLinkage curr
     case fromSimpleLinkage simpleLinkage of
@@ -1066,8 +1034,8 @@ withCursorVisibility ::
      ParseCtx
   -> C.PrelimDeclId
   -> C.DeclInfo
-  -> (Visibility -> Parser l)
-  -> Parser l
+  -> (Visibility -> LeafParser l)
+  -> LeafParser l
 withCursorVisibility ctx declId info k = \curr -> do
     simpleVisibility  <- clang_getCursorVisibility curr
     case fromSimpleVisibility simpleVisibility of
@@ -1106,20 +1074,6 @@ opaqueUnknownSize = C.DeclOpaque C.Opaque{
       size      = Nothing
     , instances = InstancesNotResolved
     }
-
--- | Partition declarations into named and unnamed
---
--- We are only interested in the name of the declaration /itself/; if a named
--- declaration /contains/ unnamed declarations, that's perfectly fine.
-partitionUnnamedDecls ::
-     [C.Decl l Parse]
-  -> ([C.Decl l Parse], [C.Decl l Parse])
-partitionUnnamedDecls =
-    List.partition $ \decl -> declIdIsUnnamed decl.id
-  where
-    declIdIsUnnamed :: C.PrelimDeclId -> Bool
-    declIdIsUnnamed C.PrelimDeclIdUnnamed{} = True
-    declIdIsUnnamed _otherwise           = False
 
 -- | Whether a global variable has @extern@ storage class
 --

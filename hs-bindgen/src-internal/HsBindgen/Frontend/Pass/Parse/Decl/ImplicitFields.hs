@@ -25,8 +25,7 @@ import Data.Text qualified as Text
 
 import Clang.LowLevel.Core (CXType, CallFailed, clang_Type_getOffsetOf)
 
-import HsBindgen.Frontend.Analysis.Deps (depsOfRegularField, depsOfStruct,
-                                         depsOfUnion)
+import HsBindgen.Frontend.Analysis.Deps (depsOfRegularField)
 import HsBindgen.Frontend.Pass.Parse.IsPass (IsAnon (isAnon), Parse)
 import HsBindgen.Frontend.Pass.Parse.IsPass qualified as Origin (FieldOrigin (..))
 import HsBindgen.Frontend.Pass.Parse.Msg (ParseImplicitFieldsMsg (..))
@@ -40,7 +39,7 @@ import HsBindgen.IR.Pass (CommentNotAttached (..), DeclRef (..),
   Inputs
 -------------------------------------------------------------------------------}
 
--- | A list of nested struct\/union declarations and field declarations
+-- | A list of directly nested struct\/union declarations and field declarations
 newtype Inputs l = Inputs {
     nestedDecls :: [Either (C.Decl l Parse) (C.RegularField Parse)]
   }
@@ -75,9 +74,11 @@ data Outputs =
 
 -- | Detect implicit fields and generate entries in the C AST for them
 --
--- PRECONDITION: the inputs must include all nested struct\/union\/field
--- declarations that are present in the C source. If any failed to parse and are
--- not included, then it is unsafe to use 'withImplicitFields'.
+-- PRECONDITION: the inputs must include all struct\/union\/field declarations
+-- directly nested in the enclosing object. If any failed to parse and are not
+-- included, then it is unsafe to use 'withImplicitFields'. An anonymous
+-- struct\/union nested more deeply needs no implicit field of the enclosing
+-- object: an implicit field of its own enclosing object references it.
 --
 -- Unnamed bit-fields, used to specify padding, are already filtered out.
 --
@@ -226,16 +227,14 @@ classifyInputs inputs = Classification {
     (nestedDecls, regularFields) = partitionEithers $ fmap numberedIn membersNumbered
 
     -- | A struct\/union declaration requires an implicit field if the
-    -- declaration is anonymous, and if we have not already created an implicit
-    -- field for that declaration
+    -- declaration is anonymous, and if no regular field references it
     candidates :: [Numbered (C.Decl l Parse)]
     candidates = [
           decl
-        | let decls = fmap (.numberee) nestedDecls
-              fields = fmap (.numberee) regularFields
+        | let fields = fmap (.numberee) regularFields
         , decl <- nestedDecls
         , isAnon decl.numberee
-        , not (isReferenced decl.numberee fields decls)
+        , not (isReferenced decl.numberee fields)
         ]
 
 numberedIn :: Numbered (Either a b) -> Either (Numbered a) (Numbered b)
@@ -249,26 +248,14 @@ isAnon decl = case decl.kind of
     C.DeclUnion  union  -> union.ann.isAnon
     _                   -> False
 
--- | Check if a target declaration is referenced by any fields, nested structs,
--- or nested unions.
---
--- Note: the nested structs and unions should include implicit fields.
+-- | Check if a target declaration is referenced by any fields
 isReferenced ::
      C.Decl l Parse
      -- | Fields that are declared directly in the enclosing object
   -> [C.RegularField Parse]
-     -- | Struct and union declarations (recursively) nested in the enclosing
-     -- object
-  -> [C.Decl l Parse]
   -> Bool
-isReferenced decl fields decls =
-       decl.id `elem` map fst (concatMap depsOfRegularField fields)
-    || decl.id `elem` map fst (concatMap depsOfStructOrUnion decls)
-  where
-    depsOfStructOrUnion d = case d.kind of
-        C.DeclStruct struct -> depsOfStruct struct
-        C.DeclUnion  union  -> depsOfUnion  union
-        _ -> []
+isReferenced decl fields =
+    decl.id `elem` map fst (concatMap depsOfRegularField fields)
 
 {-------------------------------------------------------------------------------
   Implicit field
