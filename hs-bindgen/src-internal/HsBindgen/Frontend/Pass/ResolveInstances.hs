@@ -185,32 +185,28 @@ lookupActive lookupUse ref = case lookupUse ref.declId of
 refError :: DeclIdPair -> RefError -> M a
 refError ref = Left . ResolveInstancesUnresolvedRef . UnresolvedRef ref.hsIdent
 
--- | The value accessors of a field of an anonymous declaration, by the C name
--- of the field
-type LookupAnonField = C.AnonRef In -> C.ScopedName -> M ValueAccessors
+-- | The value accessors of the fields of an anonymous declaration, by the C
+-- name of the field
+type LookupAnonFields = C.AnonRef In -> M (Map C.ScopedName ValueAccessors)
 
--- | Look up the value accessors of a field of an anonymous declaration
+-- | Look up the value accessors of the fields of an anonymous declaration
 --
 -- The anonymous declaration is the type of an implicit field, a 'NeedsShape'
 -- dependency, and so, the visit order resolves it first. With deeper nesting,
--- the field is itself an indirect field of the anonymous declaration.
-lookupAnonField :: LookupUse l -> LookupAnonField
-lookupAnonField lookupUse (C.AnonRef anonRef) name = case anonRef of
+-- a field is itself an indirect field of the anonymous declaration.
+lookupAnonFields :: LookupUse l -> LookupAnonFields
+lookupAnonFields lookupUse (C.AnonRef anonRef) = case anonRef of
     -- "HsBindgen.Frontend.Pass.ResolveBindingSpecs" drops the indirect fields
-    -- that go via an external binding
-    RefExt _ext -> panicPure "indirect field via an external binding"
+    -- that go via an external binding, so we look up none of its fields
+    RefExt _ext -> pure Map.empty
     RefLocal ref -> do
       decl <- lookupActive lookupUse ref
-      let fields :: Map C.ScopedName ValueAccessors
-          fields = case decl.kind of
-            C.DeclStruct struct -> fieldsAccessors
-              (map C.FieldRegular (toList $ C.flamStructField struct.flam)
-                ++ struct.fields)
-            C.DeclUnion union -> fieldsAccessors union.fields
-            _otherwise -> panicPure "implicit field of a type other than struct or union"
-      case Map.lookup name fields of
-        Just accessors -> pure accessors
-        Nothing        -> panicPure $ "unknown field of anonymous declaration: " ++ show name
+      pure $ case decl.kind of
+        C.DeclStruct struct -> fieldsAccessors
+          (map C.FieldRegular (toList $ C.flamStructField struct.flam)
+            ++ struct.fields)
+        C.DeclUnion union -> fieldsAccessors union.fields
+        _otherwise -> panicPure "implicit field of a type other than struct or union"
 
 -- | Whether we generate the value accessors of each field, the indirect fields
 -- included, by C name
@@ -275,8 +271,8 @@ processDeclKind ::
   -> C.DeclKind l In
   -> M (WithMsgs (C.DeclKind l Out))
 processDeclKind sugars lookupUse = \case
-    C.DeclStruct               struct   -> first C.DeclStruct      <$> processStruct  lookupAnonField' lookupRef' struct
-    C.DeclUnion                union    -> first C.DeclUnion       <$> processUnion   lookupAnonField' lookupRef' union
+    C.DeclStruct               struct   -> first C.DeclStruct      <$> processStruct  lookupAnonFields' lookupRef' struct
+    C.DeclUnion                union    -> first C.DeclUnion       <$> processUnion   lookupAnonFields' lookupRef' union
     C.DeclTypedef              typedef  -> noMsgs $ C.DeclTypedef  <$> processTypedef sugars   lookupRef' typedef
     C.DeclEnum                 enum     -> first C.DeclEnum        <$> processEnum    sugars   lookupRef' enum
     C.DeclUntaggedEnumConstant cnst     -> noMsgs $ C.DeclUntaggedEnumConstant <$> processEnumConstant     lookupRef' cnst
@@ -288,8 +284,8 @@ processDeclKind sugars lookupUse = \case
     lookupRef' :: LookupRef
     lookupRef' = lookupRef lookupUse
 
-    lookupAnonField' :: LookupAnonField
-    lookupAnonField' = lookupAnonField lookupUse
+    lookupAnonFields' :: LookupAnonFields
+    lookupAnonFields' = lookupAnonFields lookupUse
 
 {-------------------------------------------------------------------------------
   Structs
@@ -301,11 +297,11 @@ processDeclKind sugars lookupUse = \case
 -- the type of the bit-field (@HasCBitfield.peek@ and @poke@). Without it, we
 -- generate no marshalling instances, with a warning.
 processStruct ::
-     LookupAnonField
+     LookupAnonFields
   -> LookupRef
   -> C.Struct In
   -> M (WithMsgs (C.Struct Out))
-processStruct lookupAnonField' lookupRef' struct = do
+processStruct lookupAnonFields' lookupRef' struct = do
     resolved <-
       Resolve.resolveCandidates lookupRef'
         (Resolve.getCandidateInsts Inst.supportedInstances.struct)
@@ -314,7 +310,7 @@ processStruct lookupAnonField' lookupRef' struct = do
     -- The regular and implicit fields of a struct are record fields, whose
     -- types lack no instance
     fields' <-
-      map fst <$> mapM (processField lookupAnonField' lookupRef' recordField) struct.fields
+      map fst <$> mapM (processField lookupAnonFields' lookupRef' recordField) struct.fields
     flam'   <-
       C.traverseFlamField
         (fmap fst . processRegularField lookupRef' recordField)
@@ -402,14 +398,14 @@ processStruct lookupAnonField' lookupRef' struct = do
 -- generate no value accessors for the field, nor for the indirect fields
 -- through it, with a warning.
 processUnion ::
-     LookupAnonField
+     LookupAnonFields
   -> LookupRef
   -> C.Union In
   -> M (WithMsgs (C.Union Out))
-processUnion lookupAnonField' lookupRef' union = do
+processUnion lookupAnonFields' lookupRef' union = do
     -- A union has no candidate instances: all its instances are known
     (fields', lacks) <-
-      unzip <$> mapM (processField lookupAnonField' lookupRef' unionField) union.fields
+      unzip <$> mapM (processField lookupAnonFields' lookupRef' unionField) union.fields
     insts <-
       newtypeInsts lookupRef' Nothing Map.empty (knownInsts fields') Hs.ByteArray
     let msgs :: [DelayedResolveInstancesMsg]
@@ -508,17 +504,17 @@ accessorsUnless = \case
     Just _lacks -> NoValueAccessors
 
 processField ::
-     LookupAnonField
+     LookupAnonFields
   -> LookupRef
   -> AccessorsNeed
   -> C.Field In
   -> M (C.Field Out, Maybe FieldLacks)
-processField lookupAnonField' lookupRef' need = \case
+processField lookupAnonFields' lookupRef' need = \case
     C.FieldRegular field ->
       first C.FieldRegular <$> processRegularField lookupRef' need field
     C.FieldImplicit field ->
       first C.FieldImplicit <$>
-        processImplicitField lookupAnonField' lookupRef' need field
+        processImplicitField lookupAnonFields' lookupRef' need field
 
 processRegularField ::
      LookupRef
@@ -542,28 +538,26 @@ processRegularField lookupRef' need field = do
       )
 
 processImplicitField ::
-     LookupAnonField
+     LookupAnonFields
   -> LookupRef
   -> AccessorsNeed
   -> C.ImplicitField In
   -> M (C.ImplicitField Out, Maybe FieldLacks)
-processImplicitField lookupAnonField' lookupRef' need field = do
+processImplicitField lookupAnonFields' lookupRef' need field = do
     lacks <-
       checkField lookupRef' field.info.name.cName
         (map (.info.name.cName) field.indirect)
         field.typ.hs
         (need field.width)
+    inAnon <- lookupAnonFields' field.typRef.c
     let accessors :: ValueAccessors
         accessors = accessorsUnless lacks
-    indirect' <-
-      mapM (processIndirectField (lookupAnonField' field.typRef.c) accessors)
-        field.indirect
     pure (
         C.ImplicitField{
             info      = coercePass field.info
           , typRef    = coercePass field.typRef
           , offset    = field.offset
-          , indirect  = indirect'
+          , indirect  = map (processIndirectField inAnon accessors) field.indirect
           , accessors = accessors
           , ann       = field.ann
           }
@@ -573,13 +567,11 @@ processImplicitField lookupAnonField' lookupRef' need field = do
 -- | The value accessors of an indirect field compose those of its implicit
 -- field with those of the field of the anonymous declaration
 processIndirectField ::
-     (C.ScopedName -> M ValueAccessors) -- ^ Field of the anonymous declaration
-  -> ValueAccessors                     -- ^ Implicit field
+     Map C.ScopedName ValueAccessors -- ^ Fields of the anonymous declaration
+  -> ValueAccessors                  -- ^ Implicit field
   -> C.IndirectField In
-  -> M (C.IndirectField Out)
-processIndirectField lookupInAnon implicitAccessors field = do
-    inAnon <- lookupInAnon field.ann.fieldNameInAnon.cName
-    pure C.IndirectField{
+  -> C.IndirectField Out
+processIndirectField anonFields implicitAccessors field = C.IndirectField{
         info      = coercePass field.info
       , typ       = coercePass field.typ
       , offset    = field.offset
@@ -590,6 +582,15 @@ processIndirectField lookupInAnon implicitAccessors field = do
           _otherwise                             -> NoValueAccessors
       , ann       = coercePassAnn (Proxy @'("IndirectField", In, Out)) field.ann
       }
+  where
+    name :: C.ScopedName
+    name = field.ann.fieldNameInAnon.cName
+
+    inAnon :: ValueAccessors
+    inAnon = case Map.lookup name anonFields of
+      Just accessors -> accessors
+      Nothing        ->
+        panicPure $ "unknown field of anonymous declaration: " ++ show name
 
 {-------------------------------------------------------------------------------
   Typedefs

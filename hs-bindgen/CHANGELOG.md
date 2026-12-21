@@ -228,9 +228,10 @@
   `union` bit-field needs `Bitfield` of its type instead of `Storable`. A
   `union` field whose type lacks `Storable`, and so gets no value accessors,
   now comes with a warning as well ("The type of field ... has no Storable
-  instance"). See [issue #1621][is-1621].
+  instance"). See issues [#1621][is-1621] and [#2253][is-2253].
 
 [is-1621]: https://github.com/well-typed/hs-bindgen/issues/1621
+[is-2253]: https://github.com/well-typed/hs-bindgen/issues/2253
 
 * A tagged `enum` now depends on the `typedef` that fixes its underlying type
   (C23, e.g., `enum E : T { A };`). Previously, if `T` was not selected,
