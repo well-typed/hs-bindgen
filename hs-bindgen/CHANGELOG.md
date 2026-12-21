@@ -233,6 +233,14 @@
 [is-1621]: https://github.com/well-typed/hs-bindgen/issues/1621
 [is-2253]: https://github.com/well-typed/hs-bindgen/issues/2253
 
+* A bit-field of an anonymous `struct` or `union` member, accessed from the
+  enclosing type (e.g., `y` in `struct S { struct { char y : 3; }; };`), now
+  gets a `HasCBitfield` instance, and the `HasField` instance on a pointer to
+  the enclosing type returns a `BitfieldPtr`. Previously, it got a `HasCField`
+  instance instead, and the pointer referred to a whole value of the type of
+  the bit-field, so that reading and writing through it accessed the wrong
+  bits.
+
 * A tagged `enum` now depends on the `typedef` that fixes its underlying type
   (C23, e.g., `enum E : T { A };`). Previously, if `T` was not selected,
   `hs-bindgen` panicked ("Type not found"); now `E` is deselected with a

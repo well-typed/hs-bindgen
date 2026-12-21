@@ -94,6 +94,7 @@ hstypes:
       - sA_anon'a
   instances:
   - Generic
+  - HasCBitfield
   - HasCField
   - HasField
   - HasFieldCompat
@@ -130,6 +131,7 @@ hstypes:
       - sUS_anon'y
   instances:
   - Generic
+  - HasCBitfield
   - HasCField
   - HasField
   - HasFieldCompat
@@ -147,6 +149,7 @@ hstypes:
       - unwrapSUS_anon'y
   instances:
   - Generic
+  - HasCBitfield
   - HasCField
   - HasField
   - HasFieldCompat
@@ -212,6 +215,7 @@ hstypes:
       - unwrapUA
   instances:
   - Generic
+  - HasCBitfield
   - HasCField
   - HasField
   - HasFieldCompat

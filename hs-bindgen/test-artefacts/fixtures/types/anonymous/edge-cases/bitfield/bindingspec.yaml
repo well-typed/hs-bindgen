@@ -29,6 +29,7 @@ hstypes:
   instances:
   - Eq
   - Generic
+  - HasCBitfield
   - HasCField
   - HasField
   - HasFieldCompat
@@ -67,6 +68,7 @@ hstypes:
   instances:
   - Eq
   - Generic
+  - HasCBitfield
   - HasCField
   - HasField
   - HasFieldCompat
@@ -87,6 +89,7 @@ hstypes:
   instances:
   - Eq
   - Generic
+  - HasCBitfield
   - HasCField
   - HasField
   - HasFieldCompat

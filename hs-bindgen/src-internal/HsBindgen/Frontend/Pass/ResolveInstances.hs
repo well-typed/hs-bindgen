@@ -368,13 +368,13 @@ processStruct lookupAnonFields' lookupRef' struct = do
         -- A struct with only non-bit-fields trivially satisfies
         -- 'Inst.HasCBitfield', but we do not generate such trivial instances,
         -- so as not to confuse the user.
-        if any (isJust . (.width)) struct.fields
+        if any isJust (fieldWidths struct.fields)
           then Just Inst.HasCBitfield
           else Nothing
         -- A struct with only bit-fields trivially satisfies 'Inst.HasCField',
         -- but we do not generate such trivial instances, so as not to confuse
         -- the user.
-      , if any (isNothing . (.width)) struct.fields
+      , if any isNothing (fieldWidths struct.fields)
           then Just Inst.HasCField
           else Nothing
       , if null struct.fields then Nothing else Just Inst.HasFieldPtr
@@ -427,13 +427,13 @@ processUnion lookupAnonFields' lookupRef' union = do
         -- A union with only non-bit-fields trivially satisfies
         -- 'Inst.HasCBitfield', but we do not generate such trivial instances,
         -- so as not to confuse the user.
-      , if any (isJust . (.width)) union.fields
+      , if any isJust (fieldWidths union.fields)
           then Just Inst.HasCBitfield
           else Nothing
         -- A union with only bit-fields trivially satisfies 'Inst.HasCField',
         -- but we do not generate such trivial instances, so as not to confuse
         -- the user.
-      , if any (isNothing . (.width)) union.fields
+      , if any isNothing (fieldWidths union.fields)
           then Just Inst.HasCField
           else Nothing
       , if null union.fields then Nothing else Just Inst.HasFieldPtr
@@ -456,6 +456,13 @@ valueAccessorInsts fields
   = Set.fromList [Inst.HasField, Inst.HasFieldCompat]
   | otherwise
   = Set.empty
+
+-- | The widths of the fields that get @HasCField@ or @HasCBitfield@ instances,
+-- indirect fields included (see @flattenField@ in the backend)
+fieldWidths :: [C.Field p] -> [Maybe Int]
+fieldWidths = concatMap $ \case
+    C.FieldRegular  field -> [field.width]
+    C.FieldImplicit field -> field.width : map (.width) field.indirect
 
 -- | The instance the value accessors of a regular or implicit field need of its
 -- type, if any, given its width (if a bit-field)

@@ -278,7 +278,7 @@ instance UpdateUseSites C.IndirectField where
             info = info'
           , typ = typ'
           , offset = field.offset
-          , width = Nothing
+          , width = field.width
           , path = path'
           , accessors = InstancesNotResolved
           , ann = field.ann

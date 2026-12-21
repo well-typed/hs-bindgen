@@ -488,16 +488,18 @@ instance HasCField.HasCField SA "sA_anon'a" where
   offset# = \_ -> \_ -> 8
 
 instance ( ty ~ HsBindgen.Runtime.LibC.CTime
-         ) => BG.HasField "sA_a" (BG.Ptr SA) (BG.Ptr ty) where
+         ) => BG.HasField "sA_a" (BG.Ptr SA) (BitfieldPtr.BitfieldPtr ty) where
 
-  getField = HasCField.fromPtr (BG.Proxy @"sA_a")
+  getField = HasCBitfield.toPtr (BG.Proxy @"sA_a")
 
-instance HasCField.HasCField SA "sA_a" where
+instance HasCBitfield.HasCBitfield SA "sA_a" where
 
-  type CFieldType SA "sA_a" =
+  type CBitfieldType SA "sA_a" =
     HsBindgen.Runtime.LibC.CTime
 
-  offset# = \_ -> \_ -> 8
+  bitfieldOffset# = \_ -> \_ -> 64
+
+  bitfieldWidth# = \_ -> \_ -> 3
 
 {-| __C declaration:__ @y@
 
@@ -692,16 +694,18 @@ instance HasCField.HasCField UA "uA_anon'a" where
   offset# = \_ -> \_ -> 0
 
 instance ( ty ~ HsBindgen.Runtime.LibC.CTime
-         ) => BG.HasField "uA_a" (BG.Ptr UA) (BG.Ptr ty) where
+         ) => BG.HasField "uA_a" (BG.Ptr UA) (BitfieldPtr.BitfieldPtr ty) where
 
-  getField = HasCField.fromPtr (BG.Proxy @"uA_a")
+  getField = HasCBitfield.toPtr (BG.Proxy @"uA_a")
 
-instance HasCField.HasCField UA "uA_a" where
+instance HasCBitfield.HasCBitfield UA "uA_a" where
 
-  type CFieldType UA "uA_a" =
+  type CBitfieldType UA "uA_a" =
     HsBindgen.Runtime.LibC.CTime
 
-  offset# = \_ -> \_ -> 0
+  bitfieldOffset# = \_ -> \_ -> 0
+
+  bitfieldWidth# = \_ -> \_ -> 3
 
 instance (ty ~ BG.CInt) => BG.HasField "uA_y" (BG.Ptr UA) (BG.Ptr ty) where
 
@@ -837,17 +841,19 @@ instance HasCField.HasCField SUS_anon'y "sUS_anon'y_anon'a" where
   offset# = \_ -> \_ -> 0
 
 instance ( ty ~ HsBindgen.Runtime.LibC.CTime
-         ) => BG.HasField "sUS_anon'y_a" (BG.Ptr SUS_anon'y) (BG.Ptr ty) where
+         ) => BG.HasField "sUS_anon'y_a" (BG.Ptr SUS_anon'y) (BitfieldPtr.BitfieldPtr ty) where
 
   getField =
-    HasCField.fromPtr (BG.Proxy @"sUS_anon'y_a")
+    HasCBitfield.toPtr (BG.Proxy @"sUS_anon'y_a")
 
-instance HasCField.HasCField SUS_anon'y "sUS_anon'y_a" where
+instance HasCBitfield.HasCBitfield SUS_anon'y "sUS_anon'y_a" where
 
-  type CFieldType SUS_anon'y "sUS_anon'y_a" =
+  type CBitfieldType SUS_anon'y "sUS_anon'y_a" =
     HsBindgen.Runtime.LibC.CTime
 
-  offset# = \_ -> \_ -> 0
+  bitfieldOffset# = \_ -> \_ -> 0
+
+  bitfieldWidth# = \_ -> \_ -> 3
 
 {-| __C declaration:__ @struct SUS@
 
@@ -992,16 +998,18 @@ instance HasCField.HasCField SUS "sUS_y" where
   offset# = \_ -> \_ -> 8
 
 instance ( ty ~ HsBindgen.Runtime.LibC.CTime
-         ) => BG.HasField "sUS_a" (BG.Ptr SUS) (BG.Ptr ty) where
+         ) => BG.HasField "sUS_a" (BG.Ptr SUS) (BitfieldPtr.BitfieldPtr ty) where
 
-  getField = HasCField.fromPtr (BG.Proxy @"sUS_a")
+  getField = HasCBitfield.toPtr (BG.Proxy @"sUS_a")
 
-instance HasCField.HasCField SUS "sUS_a" where
+instance HasCBitfield.HasCBitfield SUS "sUS_a" where
 
-  type CFieldType SUS "sUS_a" =
+  type CBitfieldType SUS "sUS_a" =
     HsBindgen.Runtime.LibC.CTime
 
-  offset# = \_ -> \_ -> 8
+  bitfieldOffset# = \_ -> \_ -> 64
+
+  bitfieldWidth# = \_ -> \_ -> 3
 
 {-| __C declaration:__ @struct T@
 
