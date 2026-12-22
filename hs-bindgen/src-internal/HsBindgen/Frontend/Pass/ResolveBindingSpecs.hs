@@ -560,6 +560,7 @@ instance Resolve C.RegularField l where
         , info      = coercePass field.info
         , offset    = field.offset
         , width     = field.width
+        , size      = field.size
         , accessors = InstancesNotResolved
         , ann       = field.ann
         }
@@ -622,6 +623,7 @@ resolveIndirectField ctx field = do
       , info      = coercePass field.info
       , offset    = field.offset
       , width     = field.width
+      , size      = field.size
       , path      = path'
       , accessors = InstancesNotResolved
       , ann       = field.ann

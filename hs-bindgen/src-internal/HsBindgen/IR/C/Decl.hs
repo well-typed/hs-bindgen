@@ -590,6 +590,8 @@ data RegularField p = RegularField {
       -- | Offset in bits
     , offset    :: Int
     , width     :: Maybe Int
+      -- | Size in bytes; C has none for a bit-field or a flexible array member
+    , size      :: Maybe Int
       -- | Whether we generate the value accessors of the field
     , accessors :: FieldAccessors p
     , ann       :: Ann "RegularField" p
@@ -631,6 +633,8 @@ data IndirectField p = IndirectField {
       -- | Offset in bits
     , offset :: Int
     , width  :: Maybe Int
+      -- | Size in bytes; C has none for a bit-field or a flexible array member
+    , size   :: Maybe Int
       -- | The path of recursively nested anonymous structs\/unions that
       -- eventually leads to the origin of the indirect field
       --
@@ -840,6 +844,7 @@ instance (
       , typ = coercePassTypes (Proxy @'(p, p')) field.typ
       , offset = field.offset
       , width = field.width
+      , size  = field.size
       , accessors = field.accessors
       , ann = field.ann
       }
@@ -872,6 +877,7 @@ instance (
       , typ = coercePassTypes (Proxy @'(p, p')) field.typ
       , offset = field.offset
       , width = field.width
+      , size  = field.size
       , path = fmap (coercePassAnonRef (Proxy @'(p, p'))) field.path
       , accessors = field.accessors
       , ann = coercePassAnn (Proxy @'("IndirectField", p, p')) field.ann

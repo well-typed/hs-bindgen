@@ -506,6 +506,7 @@ processRegularField lookupRef' need field = do
           , typ       = coercePass field.typ
           , offset    = field.offset
           , width     = field.width
+          , size      = field.size
           , accessors = accessorsUnless lacks
           , ann       = field.ann
           }
@@ -551,6 +552,7 @@ processIndirectField anonFields implicitAccessors field = C.IndirectField{
       , typ       = coercePass field.typ
       , offset    = field.offset
       , width     = field.width
+      , size      = field.size
       , path      = map coercePass field.path
       , accessors = case (implicitAccessors, inAnon) of
           (HasValueAccessors, HasValueAccessors) -> HasValueAccessors

@@ -176,6 +176,7 @@ instance Update C.RegularField where
         , typ       = coercePass field.typ
         , offset    = field.offset
         , width     = field.width
+        , size      = field.size
         , accessors = InstancesNotResolved
         , ann       = ann'
         }
@@ -200,6 +201,7 @@ instance Update C.IndirectField where
         , typ       = coercePass field.typ
         , offset    = field.offset
         , width     = field.width
+        , size      = field.size
         , path      = fmap coercePass field.path
         , accessors = InstancesNotResolved
         , ann       = ann'
