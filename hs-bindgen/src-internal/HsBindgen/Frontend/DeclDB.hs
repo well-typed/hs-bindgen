@@ -320,9 +320,8 @@ entryKind = \case
 -- the resolved results ('buildDB'), detecting conflicts even with macros that
 -- we cannot resolve.
 --
--- The analysis of the macro definitions decides whether a macro redefinition
--- is a conflict, and is recorded in the database as the set of ambiguous
--- macros.
+-- The analysis of macro (un)definitions decides whether a macro conflicts, and
+-- is recorded in the database as the set of ambiguous macros.
 fromParseResults ::
      forall l. Macro.HasTypes l
   => Macro.Lang l
@@ -431,8 +430,8 @@ buildDB ambiguityAnalysis isMainHeader =
 
           checkWith :: C.DeclId -> Maybe (IsConflict l)
           checkWith oldId = do
-            old <- Map.lookup oldId db.entries
-            pure $ checkIsConflict ambiguityAnalysis isMainHeader new (oldId, old)
+            let old = (oldId,) <$> Map.lookup oldId db.entries
+            checkIsConflict ambiguityAnalysis isMainHeader new old
 
           altDeclId :: C.NameKind -> C.DeclId
           altDeclId kind = C.DeclId{
@@ -514,20 +513,92 @@ data IsConflict l =
     Redefinition (Entry l Out)
   | SingleConflict (Set C.DeclId) C.Conflict
 
+-- | Check whether a declaration can be added to a 'DeclDB'
+--
+-- Given the 'C.DeclId' of the candidate, if an entry already exists in the
+-- 'DeclDB' for that identifier, we check if the candidate and the existing
+-- entry conflict (see 'checkTwo'). They will typically not be conflicts if the
+-- candidate and existing entry can be recognized as duplicates, or in the case
+-- of macros benign redefinitions.
+--
+-- When there is no existing entry, there can still be a conflict if the
+-- candidate is a macro (see 'checkOne'). An ambiguous macro (a macro with a
+-- non-benign redefinitions and/or undefinitions) is marked as a conflict
+-- because it is unusable.
+checkIsConflict ::
+     forall l. Macro.HasTypes l
+  => Ambiguity.Analysis
+  -> IsMainHeader
+     -- | Candidate to become a new entry in the 'DeclDB'
+  -> ParseResult l Out
+     -- | Old entry in the 'DeclDB' (if it exists)
+  -> Maybe (C.DeclId, Entry l Out)
+  -> Maybe (IsConflict l)
+checkIsConflict ambiguityAnalysis isMainHeader new oldMay = case oldMay of
+    Nothing           -> checkOne ambiguityAnalysis new
+    Just (oldId, old) -> Just $
+      checkTwo ambiguityAnalysis isMainHeader new (oldId, old)
+
+-- | Check whether a new macro declaration conflicts (without an existing entry
+-- in the 'DeclDB')
+--
+-- Some macro @#define@'s may not be parsed successfully as a 'C.Decl', or they
+-- may not reach the 'DeclDB' because they failed to advance through a frontend
+-- pass. Macro @#undef@'s are never represented as a 'C.Decl'. Regardless, we
+-- should not generate bindings for a macro if it has a non-benign redefinition
+-- or if it is undefined somewhere. In such cases, the C macro is not considered
+-- part of the public API of the C code: we'd be unable to reference that C
+-- macro at all.
+--
+-- For the sake of simplicity, we will use the ambiguity analysis here. A macro
+-- is ambiguous if it has non-benign redefinitions (@#undef@'s included) in the
+-- translation unit. If a macro is ambiguous, then we mark it as a conflict.
+--
+-- A downside of using ambiguity analysis is that it is conservative. It may
+-- mark some macros as ambiguous even though they are not problematic in
+-- practice. However, it would arguably be too complex to make the analysis
+-- exact. So, we favour a conservative approach, though we may still improve the
+-- ambiguity analysis in the future.
+checkOne ::
+     Ambiguity.Analysis
+  -> ParseResult l Out
+  -> Maybe (IsConflict l)
+checkOne ambiguityAnalysis new
+  | C.NameKindMacro <- newId.name.kind
+  = case ambiguous of
+      Ambiguity.Ambiguous -> Just $
+        SingleConflict (Set.singleton newId) $
+        C.conflictFromList [newLoc]
+      Ambiguity.Unambiguous -> Nothing
+  | otherwise
+  = Nothing
+  where
+    newId :: C.DeclId
+    newId = parseResultId new
+
+    newLoc :: SingleLoc C.DeclPath
+    newLoc = (parseResultInfo new).loc
+
+    ambiguous :: Ambiguity.Ambiguity
+    ambiguous = Ambiguity.ambiguity ambiguityAnalysis $
+        Ambiguity.Name newId.name.text
+
 -- | Check whether a new declaration conflicts with an existing entry
 --
 -- A macro that is defined more than once is not a conflict if the analysis of
 -- the macro definitions deems the redefinition benign. Two ordinary
 -- declarations are not a conflict if they are successfully parsed to the same
 -- kind of declaration.
-checkIsConflict ::
+checkTwo ::
      forall l. Macro.HasTypes l
   => Ambiguity.Analysis
   -> IsMainHeader
+     -- | Candidate to become a new entry in the 'DeclDB'
   -> ParseResult l Out
+     -- | Old entry in the 'DeclDB' (if it exists)
   -> (C.DeclId, Entry l Out)
   -> IsConflict l
-checkIsConflict ambiguityAnalysis isMainHeader new (oldId, old)
+checkTwo ambiguityAnalysis isMainHeader new (oldId, old)
     | C.NameKindMacro <- newId.name.kind
     , C.NameKindMacro <- oldId.name.kind
     = case (redefinition, old) of

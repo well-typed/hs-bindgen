@@ -10,7 +10,6 @@ module Example.FunPtr
 
 import qualified HsBindgen.Runtime.Support as BG
 import qualified HsBindgen.Runtime.Support.CAPI
-import Example
 import Prelude (IO, fmap)
 
 $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unlines
@@ -18,7 +17,7 @@ $(HsBindgen.Runtime.Support.CAPI.addCSource (HsBindgen.Runtime.Support.CAPI.unli
   , "/* test_macrosundef_Example_get_foo */"
   , "__attribute__ ((const))"
   , "void (*hs_bindgen_71864e8181a7e9dd (void)) ("
-  , "  T arg1"
+  , "  signed int arg1"
   , ")"
   , "{"
   , "  return &foo;"
@@ -30,16 +29,16 @@ foreign import ccall unsafe "hs_bindgen_71864e8181a7e9dd" hs_bindgen_71864e8181a
      IO (BG.FunPtr ())
 
 -- __unique:__ @test_macrosundef_Example_get_foo@
-hs_bindgen_71864e8181a7e9dd :: IO (BG.FunPtr (T -> IO ()))
+hs_bindgen_71864e8181a7e9dd :: IO (BG.FunPtr (BG.CInt -> IO ()))
 hs_bindgen_71864e8181a7e9dd =
   fmap BG.fromFFIType hs_bindgen_71864e8181a7e9dd_base
 
 {-# NOINLINE foo #-}
 {-| __C declaration:__ @foo@
 
-    __defined at:__ @macros\/undef.h 4:6@
+    __defined at:__ @macros\/undef.h 6:6@
 
     __exported by:__ @macros\/undef.h@
 -}
-foo :: BG.FunPtr (T -> IO ())
+foo :: BG.FunPtr (BG.CInt -> IO ())
 foo = BG.unsafePerformIO hs_bindgen_71864e8181a7e9dd
