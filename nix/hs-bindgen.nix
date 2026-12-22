@@ -18,7 +18,6 @@ let
     ghc914 = "ghc914";
   };
   llvms = {
-    llvm18 = "18";
     llvm19 = "19";
     llvm20 = "20";
     llvm21 = "21";
@@ -77,20 +76,16 @@ in
       inherit (pkgsDefault) llvmPackages;
     };
     base = pkgs.mkShell {
-      nativeBuildInputs =
-        let
-          hpkgs = pkgs.haskell.packages.ghc912;
-        in
-        [
-          hpkgs.ghc
-          hpkgs.cabal-install
+      nativeBuildInputs = [
+        pkgs.haskellPackages.ghc
+        pkgs.haskellPackages.cabal-install
 
-          pkgs.llvmPackages.clang
-          pkgs.llvmPackages.libclang
-          pkgs.llvmPackages.llvm
+        pkgs.llvmPackages.clang
+        pkgs.llvmPackages.libclang
+        pkgs.llvmPackages.llvm
 
-          pkgsOverlay.hsBindgenHook
-        ];
+        pkgsOverlay.hsBindgenHook
+      ];
       shellHook = import ./hs-bindgen-shell-hook.nix { inherit (pkgs) git llvmPackages; };
     };
   };
