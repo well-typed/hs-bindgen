@@ -25,6 +25,9 @@ ctypes:
   cname: td_aligned
   hsname: TdAligned
 - headers: binding-specs/rep/emptydata/staticsize.h
+  cname: struct squashed
+  hsname: Squashed
+- headers: binding-specs/rep/emptydata/staticsize.h
   cname: counter
   hsname: Counter
 - headers: binding-specs/rep/emptydata/staticsize.h
@@ -47,6 +50,8 @@ hstypes:
 - hsname: TdUnion
   representation: emptydata
 - hsname: TdAligned
+  representation: emptydata
+- hsname: Squashed
   representation: emptydata
 - hsname: Counter
   representation: emptydata

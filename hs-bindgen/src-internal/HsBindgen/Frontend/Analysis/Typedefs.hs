@@ -9,6 +9,7 @@ module HsBindgen.Frontend.Analysis.Typedefs (
   , Conclusion(..)
   , Squash(..)
   , fromDecls
+  , squashedAlignment
   ) where
 
 import Data.Map.Strict qualified as Map
@@ -125,6 +126,13 @@ data Conclusion =
 
 conclude :: C.DeclId -> Conclusion -> TypedefAnalysis
 conclude declId conclusion = TypedefAnalysis $ Map.singleton declId conclusion
+
+-- | The 'C.alignment' of the typedef squashed into a declaration, if any
+squashedAlignment :: TypedefAnalysis -> C.DeclId -> Maybe Int
+squashedAlignment analysis targetId = do
+    UseNameOf typedefId <- Map.lookup targetId  analysis.map
+    Squash    squash    <- Map.lookup typedefId analysis.map
+    squash.typedefAlignment
 
 {-------------------------------------------------------------------------------
   Analysis proper

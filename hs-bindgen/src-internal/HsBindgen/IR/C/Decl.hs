@@ -202,12 +202,17 @@ data Opaque (p :: Pass) = Opaque {
 -- the otherwise field-less Haskell type.
 data OpaqueSize = OpaqueSize {
       sizeof    :: Int
+      -- | See the alignment of t'Struct'
     , alignment :: Int
     }
   deriving stock (Show, Eq, Generic)
 
 data Struct (p :: Pass) = Struct {
       sizeof    :: Int
+      -- | Alignment in bytes
+      --
+      -- From @MangleNames@ on, at least the alignment of the typedef squashed
+      -- into this type, if any.
     , alignment :: Int
     , fields    :: [Field p]
     , flam      :: Flam p
@@ -263,6 +268,7 @@ mapFlamField f = \case
 
 data Union (p :: Pass) = Union {
       sizeof    :: Int
+      -- | See the alignment of t'Struct'
     , alignment :: Int
     , fields    :: [Field p]
     , instances :: Instances p
@@ -365,6 +371,7 @@ data Enum (p :: Pass) = Enum {
       -- binding
       typ       :: Types p
     , sizeof    :: Int
+      -- | See the alignment of t'Struct'
     , alignment :: Int
       -- | From @ResolveInstances@ on, empty if the underlying type lacks the
       -- instances the pattern synonyms of the constants need

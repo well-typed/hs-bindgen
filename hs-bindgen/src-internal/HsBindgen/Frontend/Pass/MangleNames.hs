@@ -31,6 +31,9 @@ import HsBindgen.Util.Tracer (withCallStack)
 {-------------------------------------------------------------------------------
   Top-level
 
+  Before naming anything, 'raiseAlignment' passes the alignment of each squashed
+  typedef on to its target.
+
   Name mangling proceeds in three traversals:
 
   1. 'createNames' chooses top-level names and all within-declaration names
@@ -118,6 +121,13 @@ mangleNames lookupBaseModule fieldNaming unit = (
     typedefAnalysis :: TypedefAnalysis.TypedefAnalysis
     typedefAnalysis = TypedefAnalysis.fromDecls placedTogether unit.db.declUseGraph decls
 
+    alignedDecls :: [C.Decl l ResolveBindingSpecs]
+    alignedDecls = [
+          maybe decl (`raiseAlignment` decl) $
+            TypedefAnalysis.squashedAlignment typedefAnalysis decl.id
+        | decl <- decls
+        ]
+
     mangleCandidateConfig :: MangleCandidate Maybe
     mangleCandidateConfig = MangleCandidate.mangleCandidateDefault
 
@@ -129,7 +139,7 @@ mangleNames lookupBaseModule fieldNaming unit = (
     failures1   :: [MangleNamesFailure]
     msgs1       :: Map C.DeclId (NonEmpty DelayedMangleNamesMsg)
     (declsC, squashes, nameMap, nameMapDups, failures1, msgs1) =
-      createNames typedefAnalysis mangleCandidateConfig fieldNaming decls
+      createNames typedefAnalysis mangleCandidateConfig fieldNaming alignedDecls
 
     -- Each squashed typedef, with the type it was squashed into
     squashTargets :: Map C.DeclId C.DeclId
@@ -179,6 +189,29 @@ mangleNames lookupBaseModule fieldNaming unit = (
         , msgs   =
             map DelayedMangleNames $ foldMap toList $ Map.lookup decl.id msgs1
         }
+
+-- | Raise the alignment of a squash target to that of the squashed typedef
+--
+-- An attribute can also give the typedef a lower alignment than its target. We
+-- then keep that of the target, as C code can use the target by its tag.
+--
+-- Panics if the declaration is not a tagged type, as only those are squash
+-- targets.
+raiseAlignment ::
+     (HasCallStack, Id p ~ C.DeclId)
+  => Int -- ^ Alignment of the squashed typedef
+  -> C.Decl l p
+  -> C.Decl l p
+raiseAlignment typedefAlignment decl = decl & #kind %~ \case
+    C.DeclStruct x -> C.DeclStruct $ x & #alignment %~ raise
+    C.DeclUnion  x -> C.DeclUnion  $ x & #alignment %~ raise
+    C.DeclEnum   x -> C.DeclEnum   $ x & #alignment %~ raise
+    C.DeclOpaque x -> C.DeclOpaque $ x & #size %~ fmap (over #alignment raise)
+    _otherwise     -> panicPure $
+      "raiseAlignment: unexpected squash target " ++ show decl.id
+  where
+    raise :: Int -> Int
+    raise = max typedefAlignment
 
 -- | Panics if a declaration has more than one result
 mangleResults ::
