@@ -138,6 +138,7 @@ library internal
     HsBindgen.Backend.HsModule.Render
     HsBindgen.Backend.HsModule.Translation
     HsBindgen.Backend.HsModule.Translation.Doxygen
+    HsBindgen.Backend.LayoutAssertions
     HsBindgen.Backend.Level
     HsBindgen.Backend.Plan
     HsBindgen.Backend.Runtime
@@ -600,6 +601,7 @@ test-suite test-hs-bindgen
     Test.HsBindgen.Unit.ClangArgs
     Test.HsBindgen.Unit.Digraph
     Test.HsBindgen.Unit.Frontend
+    Test.HsBindgen.Unit.LayoutAssertions
     Test.HsBindgen.Unit.Pretty
     Test.HsBindgen.Unit.RootDirective
     Test.HsBindgen.Unit.Runtime

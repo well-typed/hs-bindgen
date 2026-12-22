@@ -20,6 +20,7 @@ import Test.HsBindgen.THFixtures qualified as THFixtures
 import Test.HsBindgen.Unit.ClangArgs qualified as Unit.ClangArgs
 import Test.HsBindgen.Unit.Digraph qualified as Unit.Digraph
 import Test.HsBindgen.Unit.Frontend qualified as Unit.Frontend
+import Test.HsBindgen.Unit.LayoutAssertions qualified as Unit.LayoutAssertions
 import Test.HsBindgen.Unit.Pretty qualified as Unit.Pretty
 import Test.HsBindgen.Unit.RootDirective qualified as Unit.RootDirective
 import Test.HsBindgen.Unit.Runtime qualified as Unit.Runtime
@@ -44,6 +45,7 @@ main = defaultMain $
             Unit.ClangArgs.tests testResources
           , Unit.Digraph.tests
           , Unit.Frontend.tests testResources
+          , Unit.LayoutAssertions.tests testResources
           , Unit.Tracer.tests
           , Unit.Pretty.tests
           , Unit.RootDirective.tests
