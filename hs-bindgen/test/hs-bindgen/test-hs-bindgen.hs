@@ -7,6 +7,7 @@ import Test.HsBindgen.Frontend.LanguageC qualified as Frontend.LanguageC
 import Test.HsBindgen.Frontend.Pass.PrepareReparse qualified as Frontend.Pass.PrepareReparse
 import Test.HsBindgen.Golden qualified as Golden
 import Test.HsBindgen.Integration.ExitCode qualified as Integration.ExitCode
+import Test.HsBindgen.Integration.LayoutAssertions qualified as Integration.LayoutAssertions
 import Test.HsBindgen.Integration.OverwritePolicy qualified as Integration.OverwritePolicy
 import Test.HsBindgen.Macro.Analysis.Ambiguity qualified as Macro.Analysis.Ambiguity
 import Test.HsBindgen.Macro.Analysis.Locations qualified as Macro.Analysis.Locations
@@ -53,6 +54,7 @@ main = defaultMain $
           ]
       , testGroup "integration tests" [
             Integration.ExitCode.tests testResources
+          , Integration.LayoutAssertions.tests testResources
           , Integration.OverwritePolicy.tests testResources
           ]
       , testGroup "property tests" [
