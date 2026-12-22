@@ -359,7 +359,7 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
             C.DeclStruct s    -> (True, Just (C.OpaqueSize s.sizeof s.alignment))
             C.DeclUnion  u    -> (True, Just (C.OpaqueSize u.sizeof u.alignment))
             C.DeclEnum   e    -> (True, Just (C.OpaqueSize e.sizeof e.alignment))
-            C.DeclTypedef td  -> (True, underlyingOpaqueSize declDB (C.typedefType td.typ))
+            C.DeclTypedef td  -> (True, typedefOpaqueSize declDB td)
             C.DeclOpaque o    -> (True, o.size)
             C.DeclMacro macro -> case macro of
               MacroType{}  -> (True,  Nothing)
@@ -396,28 +396,34 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
       -- Return different decl?
       return (decl, Just BindingSpec.HsTypeRepTypeAlias)
 
--- | Size and alignment of an @emptydata@ type's underlying C type, when it can
--- be determined at this pass.
+-- | Size and alignment of an @emptydata@ typedef, when they can be determined
+-- at this pass.
 --
 -- 'DeclDB.desugarCType' desugars typedef references and 'C.dequalify' strips
 -- qualifiers, so a typedef to a struct or union surfaces as a 'C.TypeRef' to
--- its declaration, whose layout we recover via the declaration database.
+-- its declaration, whose size we recover via the declaration database.
 -- Primitives, pointers, and enums do not desugar to a type with such a
 -- reference and yield 'Nothing', since their sizes are not available in this
 -- frontend pass.
-underlyingOpaqueSize ::
+--
+-- The alignment is that of the typedef itself, see 'C.Typedef'.
+typedefOpaqueSize ::
      DeclDB l PreviousPass
-  -> C.Type PreviousPass
+  -> C.Typedef PreviousPass
   -> Maybe C.OpaqueSize
-underlyingOpaqueSize declDB ty =
-    case C.dequalify $ DeclDB.desugarCType declDB ty of
-      C.TypeRef (RefLocal declId) -> do
-        decl <- DeclDB.lookup declId declDB
-        case decl.kind of
-          C.DeclStruct s -> pure (C.OpaqueSize s.sizeof s.alignment)
-          C.DeclUnion  u -> pure (C.OpaqueSize u.sizeof u.alignment)
-          _otherwise     -> Nothing
-      _otherwise       -> Nothing
+typedefOpaqueSize declDB typedef =
+    C.OpaqueSize <$> underlyingSize <*> typedef.alignment
+  where
+    underlyingSize :: Maybe Int
+    underlyingSize =
+        case C.dequalify $ DeclDB.desugarCType declDB $ C.typedefType typedef.typ of
+          C.TypeRef (RefLocal declId) -> do
+            decl <- DeclDB.lookup declId declDB
+            case decl.kind of
+              C.DeclStruct s -> pure s.sizeof
+              C.DeclUnion  u -> pure u.sizeof
+              _otherwise     -> Nothing
+          _otherwise       -> Nothing
 
 -- Pass two: deep
 --

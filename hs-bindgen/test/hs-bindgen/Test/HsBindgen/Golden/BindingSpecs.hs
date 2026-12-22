@@ -246,9 +246,9 @@ test_enum_mismatch =
 --
 -- A single header exercises every emptydata case in one place: structs, unions,
 -- and enums (whose layout is known directly), typedefs resolved to a complete
--- underlying type (directly, through a chain, and to a union), and the cases
--- with no size available at this pass (a typedef to a primitive, an opaque
--- forward declaration, and a macro naming a pointer).
+-- underlying type (directly, through a chain, to a union, and with an alignment
+-- of its own), and the cases with no size available at this pass (a typedef to
+-- a primitive, an opaque forward declaration, and a macro naming a pointer).
 --
 -- The typedefs' underlying types live in an included header; program slicing
 -- keeps them out of the generated output.

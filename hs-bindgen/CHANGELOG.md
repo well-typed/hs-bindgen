@@ -184,6 +184,11 @@
 
 ### Bug fixes
 
+* The `StaticSize` instance of a `typedef` with the `emptydata` representation
+  now has the alignment of the `typedef`, which an attribute can change (e.g.,
+  `typedef struct S T __attribute__((aligned(16)));`). Previously, it had the
+  alignment of the underlying type.
+
 * An untagged `enum` whose underlying type is a `typedef` (C23, e.g.,
   `enum : uint8_t { A, B };`) no longer panics ("Expected TypePrim"). Its
   constants are pattern synonyms of the `typedef`'s Haskell type, and they

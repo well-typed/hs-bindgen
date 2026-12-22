@@ -8,6 +8,7 @@ module Example
     , Example.TdStruct
     , Example.TdChain
     , Example.TdUnion
+    , Example.TdAligned
     , Example.Counter
     , Example.OpaqueFwd
     , Example.MacroPtr
@@ -101,9 +102,23 @@ instance Marshal.StaticSize TdUnion where
 
   staticAlignment = \_ -> (8 :: Int)
 
+{-| __C declaration:__ @td_aligned@
+
+    __defined at:__ @binding-specs\/rep\/emptydata\/staticsize.h 22:21@
+
+    __exported by:__ @binding-specs\/rep\/emptydata\/staticsize.h@
+-}
+data TdAligned
+
+instance Marshal.StaticSize TdAligned where
+
+  staticSizeOf = \_ -> (16 :: Int)
+
+  staticAlignment = \_ -> (16 :: Int)
+
 {-| __C declaration:__ @counter@
 
-    __defined at:__ @binding-specs\/rep\/emptydata\/staticsize.h 23:13@
+    __defined at:__ @binding-specs\/rep\/emptydata\/staticsize.h 26:13@
 
     __exported by:__ @binding-specs\/rep\/emptydata\/staticsize.h@
 -}
@@ -111,7 +126,7 @@ data Counter
 
 {-| __C declaration:__ @struct opaque_fwd@
 
-    __defined at:__ @binding-specs\/rep\/emptydata\/staticsize.h 25:8@
+    __defined at:__ @binding-specs\/rep\/emptydata\/staticsize.h 28:8@
 
     __exported by:__ @binding-specs\/rep\/emptydata\/staticsize.h@
 -}
@@ -119,7 +134,7 @@ data OpaqueFwd
 
 {-| __C declaration:__ @macro macro_ptr@
 
-    __defined at:__ @binding-specs\/rep\/emptydata\/staticsize.h 27:9@
+    __defined at:__ @binding-specs\/rep\/emptydata\/staticsize.h 30:9@
 
     __exported by:__ @binding-specs\/rep\/emptydata\/staticsize.h@
 -}
