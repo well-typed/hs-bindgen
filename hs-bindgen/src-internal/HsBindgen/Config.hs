@@ -5,6 +5,7 @@ module HsBindgen.Config (
   , BaseModuleName(..)
   , BackendConfig(..)
   , FieldNamingStrategy(..)
+  , AssertLayout(..)
   , QualifiedStyle(..)
   , ModuleRenderConfig(..)
   , toBindgenConfig
@@ -47,6 +48,8 @@ data Config_ path = Config {
   , emptyMacros         :: EmptyMacros
   , macroFallback       :: MacroFallback
 
+    -- * Backend
+  , assertLayout :: AssertLayout
   }
   deriving stock (Eq, Show, Generic)
   deriving stock (Functor, Foldable, Traversable)
@@ -76,6 +79,7 @@ toBindgenConfig config uniqueId baseModuleName choice =
     , backend = BackendConfig {
           uniqueId       = uniqueId
         , categoryChoice = choice
+        , assertLayout   = config.assertLayout
         }
     }
 

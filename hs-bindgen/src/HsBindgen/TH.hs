@@ -43,6 +43,9 @@ module HsBindgen.TH (
   , Parse.EmptyMacros(..)
   , ApplyMacroFallback.MacroFallback(..)
 
+    -- ** Layout assertions
+  , Config.AssertLayout(..)
+
     -- ** Binding categories
   , Category.ByCategory(..)
   , Category.Choice(..)
