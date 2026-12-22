@@ -676,16 +676,8 @@ functionDecl enclosing ctx declId info =
                 -- If there are errors, report the first one.
                 msg:_ -> parseFail ctx declId info msg
                 [] ->
-                  let nonPublicVisibility = [
-                          ParseNonPublicVisibility
-                        | visibilityCanCauseErrors visibility linkage isDefn
-                        ]
-                      potentialDuplicate = [
-                          ParsePotentialDuplicateSymbol (visibility == PublicVisibility)
-                        | isDefn && linkage == ExternalLinkage
-                        ]
-                      msgs = nonPublicVisibility ++ potentialDuplicate
-                  in pure $ parseSucceedWith msgs (mkDecl $ C.decideFunctionPurity attrs)
+                  pure $ parseSucceedWith (symbolMsgs visibility linkage isDefn) $
+                    mkDecl $ C.decideFunctionPurity attrs
 
     guardTypeFunction ::
          CXCursor
@@ -812,15 +804,6 @@ varDecl enclosing ctx declId info = do
           let isDefn = declCls == Definition
                      || (isTentative && declCls == DefinitionUnavailable)
 
-          let nonPublicVisibility = [
-                  ParseNonPublicVisibility
-                | visibilityCanCauseErrors visibility linkage isDefn
-                ]
-              potentialDuplicate = [
-                  ParsePotentialDuplicateSymbol (visibility == PublicVisibility)
-                | isDefn && linkage == ExternalLinkage
-                ]
-              msgs = nonPublicVisibility ++ potentialDuplicate
           case fails of
             -- If there are errors, report the first one.
             msg:_ -> parseFail ctx declId info msg
@@ -830,7 +813,7 @@ varDecl enclosing ctx declId info = do
                   parseFail ctx declId info ParseUnsupportedVoidGlobal
               VarGlobal _ -> do
                 globalAnn <- getReparseInfo curr
-                pure $ parseSucceedWith msgs $
+                pure $ parseSucceedWith (symbolMsgs visibility linkage isDefn) $
                   mkDecl $ C.DeclGlobal C.Global{
                       typ = typ
                     , instances = InstancesNotResolved
@@ -1125,6 +1108,23 @@ classifyVarDecl = \curr -> do
           _otherwise -> return $ VarUnsupported storage
       _otherwise ->
         return VarThreadLocal
+
+-- | Messages about the linker symbol of a function or global variable
+symbolMsgs ::
+     Visibility
+  -> Linkage
+  -> Bool
+     -- ^ Whether the declaration acts as a definition; see
+     -- 'visibilityCanCauseErrors'
+  -> [DelayedParseMsg]
+symbolMsgs visibility linkage isDefn = concat [
+      [ ParseNonPublicVisibility
+      | visibilityCanCauseErrors visibility linkage isDefn
+      ]
+    , [ ParsePotentialDuplicateSymbol (visibility == PublicVisibility)
+      | isDefn && linkage == ExternalLinkage
+      ]
+    ]
 
 -- | Check if a function declaration or global variable declaration has a
 -- problematic case of non-public visibility.
