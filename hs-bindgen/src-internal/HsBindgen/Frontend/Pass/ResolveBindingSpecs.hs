@@ -625,6 +625,7 @@ instance Resolve C.Typedef l where
         -> C.Typedef ResolveBindingSpecs
       reconstruct typedefType' = C.Typedef {
             typ = typedefType'
+          , alignment = typedef.alignment
           , instances = InstancesNotResolved
           , ann = typedef.ann
           }

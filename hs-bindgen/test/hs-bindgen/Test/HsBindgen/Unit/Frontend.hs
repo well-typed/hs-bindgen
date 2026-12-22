@@ -2,6 +2,7 @@ module Test.HsBindgen.Unit.Frontend (tests) where
 
 import Data.List
 import System.FilePath ((</>))
+import System.IO.Temp (withSystemTempDirectory)
 import Test.Tasty
 import Test.Tasty.HUnit
 
@@ -12,8 +13,11 @@ import HsBindgen.Cache
 import HsBindgen.Config.Internal
 import HsBindgen.Errors
 import HsBindgen.Frontend
+import HsBindgen.Frontend.DeclDB qualified as DeclDB
+import HsBindgen.Frontend.Pass.Final (Final)
 import HsBindgen.Frontend.Pass.Parse.IsPass
 import HsBindgen.Frontend.Pass.Parse.Result
+import HsBindgen.Frontend.TranslationUnit (TranslationUnit (..))
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.Macro
@@ -34,6 +38,9 @@ tests getTestResources = testGroup "Test.HsBindgen.Unit.Frontend" [
       testGroup "Parse" [
           testParseSourceOrder getTestResources
         , testParseReparseInvocations getTestResources
+        ]
+    , testGroup "Final" [
+          testFinalTypedefAlignments getTestResources
         ]
     ]
 
@@ -140,6 +147,51 @@ testParseReparseInvocations getTestResources =
     reparseInfoNames = \case
       ReparseNeeded _ invocations -> map (.name) (toList invocations)
       ReparseNotNeeded            -> []
+
+{-------------------------------------------------------------------------------
+  Tests of the final translation unit
+-------------------------------------------------------------------------------}
+
+-- | The database has the alignment of each typedef, squashed or not
+testFinalTypedefAlignments :: IO TestResources -> TestTree
+testFinalTypedefAlignments getTestResources =
+  testCase "FinalTypedefAlignments" $
+    withSystemTempDirectory "hs-bindgen-test" $ \tmpDir -> do
+      writeFile (tmpDir </> "typedef_alignments.h") $ unlines [
+          "#define INT int"
+        , "typedef int a_active;"
+        , "typedef int b_active_aligned __attribute__((aligned(16)));"
+        , "typedef INT c_active_macro;"
+        , "typedef struct incomplete d_squashed_incomplete;"
+        , "typedef struct { int x; } e_squashed;"
+        , "typedef struct { int x; } f_squashed_aligned __attribute__((aligned(16)));"
+        ]
+      unit <-
+        execFrontend getTestResources c11 [tmpDir] "typedef_alignments.h" $
+          getCached . (.final)
+      assertEqual "typedef alignments" expected [
+          (declId.name.text, alignment)
+        | (declId, entry) <- DeclDB.toList unit.db
+        , Just alignment  <- [typedefAlignment entry]
+        ]
+  where
+    expected :: [(Text, Maybe Int)]
+    expected = [
+          ("a_active"             , Just 4)
+        , ("b_active_aligned"     , Just 16)
+        , ("c_active_macro"       , Just 4)
+        , ("d_squashed_incomplete", Nothing)
+        , ("e_squashed"           , Just 4)
+        , ("f_squashed_aligned"   , Just 16)
+        ]
+
+    -- 'Nothing' if the entry is not a typedef
+    typedefAlignment :: DeclDB.Entry l Final -> Maybe (Maybe Int)
+    typedefAlignment = \case
+        DeclDB.Active decl
+          | C.DeclTypedef typedef <- decl.kind -> Just typedef.alignment
+        DeclDB.Squashed _ target               -> Just target.typedefAlignment
+        _otherwise                             -> Nothing
 
 {-------------------------------------------------------------------------------
   Auxiliary functions

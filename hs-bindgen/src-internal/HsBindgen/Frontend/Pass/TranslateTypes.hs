@@ -177,6 +177,7 @@ processTypedef typedef = do
     registerSugarInfoM $ Sugar hs
     pure C.Typedef{
         typ = typ'
+      , alignment = typedef.alignment
       , instances = InstancesNotResolved
       , ann = typedef.ann
       }

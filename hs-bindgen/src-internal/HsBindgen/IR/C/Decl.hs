@@ -272,6 +272,11 @@ data Union (p :: Pass) = Union {
 
 data Typedef (p :: Pass) = Typedef {
       typ       :: TypedefType p
+      -- | Alignment in bytes; C has none for a typedef of an incomplete type
+      --
+      -- An attribute can make it differ from the alignment of the underlying
+      -- type: @typedef struct {..} foo __attribute__((aligned(16)))@.
+    , alignment :: Maybe Int
     , instances :: Instances p
     , ann       :: Ann "Typedef" p
     }
@@ -872,6 +877,7 @@ instance (
     ) => CoercePass Typedef p p' where
   coercePass typedef = Typedef{
         typ       = coercePass typedef.typ
+      , alignment = typedef.alignment
       , instances = typedef.instances
       , ann       = typedef.ann
       }

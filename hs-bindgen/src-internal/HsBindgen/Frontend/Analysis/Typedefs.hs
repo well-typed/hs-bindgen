@@ -52,7 +52,8 @@ instance Monoid TypedefAnalysis where
       }
 
 data Squash = SquashTypedef {
-      targetId :: C.DeclId
+      targetId         :: C.DeclId
+    , typedefAlignment :: Maybe Int
     }
   deriving stock (Eq, Show, Generic)
 
@@ -159,7 +160,8 @@ analyseTypedef placedTogether declUseGraph typedefDecl typedef =
         | shouldSquash payload
         -> mconcat [
                conclude typedefDecl.id $ Squash $ SquashTypedef {
-                   targetId = payload.id
+                   targetId         = payload.id
+                 , typedefAlignment = typedef.alignment
                  }
              , conclude payload.id $ UseNameOf typedefDecl.id
              ]

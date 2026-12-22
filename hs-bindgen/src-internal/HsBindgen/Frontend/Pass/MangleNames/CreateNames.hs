@@ -695,6 +695,7 @@ createTypedef hsName typedef = do
         pure $ C.TypedefOther (coercePass typ)
     pure C.Typedef{
         typ = typ'
+      , alignment = typedef.alignment
       , instances = InstancesNotResolved
       , ann = names
       }

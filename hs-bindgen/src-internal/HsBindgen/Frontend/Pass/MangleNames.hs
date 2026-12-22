@@ -192,7 +192,11 @@ mangleResults decls squashes failures =
       [ (decl.id.declId, DeclDB.Advanced decl)
       | decl <- decls
       ]
-    , [ (declId, DeclDB.Squash DeclDB.SquashTarget{c = s.targetId, hs = hsName})
+    , [ (declId, DeclDB.Squash DeclDB.SquashTarget{
+              c                = s.targetId
+            , hs               = hsName
+            , typedefAlignment = s.typedefAlignment
+            })
       | (declId, hsName, s) <- squashes
       ]
       -- A declaration may fail more than once, e.g. in several clashes; the

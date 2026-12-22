@@ -189,9 +189,11 @@ instance ZipReparsed C.IndirectField where
 
 instance ZipReparsed C.Typedef where
   zipReparsed typedefPre typedef = do
-      typ' <- zipTypedefType typedefPre.typ typedef.typ
+      typ'       <- zipTypedefType typedefPre.typ typedef.typ
+      alignment' <- checkEq typedefPre.alignment typedef.alignment
       success C.Typedef{
           typ = typ'
+        , alignment = alignment'
         , instances = InstancesNotResolved
         , ann = NoAnn
         }

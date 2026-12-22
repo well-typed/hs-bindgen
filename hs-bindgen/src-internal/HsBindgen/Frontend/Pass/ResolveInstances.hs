@@ -576,6 +576,7 @@ processTypedef sugars lookupRef' typedef = do
         pure (C.TypedefOther (coercePass typ), insts)
     pure C.Typedef{
         typ       = typ'
+      , alignment = typedef.alignment
       , instances = insts
       , ann       = typedef.ann
       }

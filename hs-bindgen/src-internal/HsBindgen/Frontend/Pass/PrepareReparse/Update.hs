@@ -210,6 +210,7 @@ instance Update C.Typedef where
       ann' <- updateReparseInfo (typedefTag declId) typedef.ann
       pure C.Typedef {
           typ = coercePass typedef.typ
+        , alignment = typedef.alignment
         , instances = InstancesNotResolved
         , ann = ann'
         }

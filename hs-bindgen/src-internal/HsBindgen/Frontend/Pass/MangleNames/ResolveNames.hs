@@ -338,6 +338,7 @@ instance Resolve C.Typedef where
     typ' <- C.traverseTypedefType (resolve ownerId) (resolve ownerId) typedef.typ
     pure C.Typedef{
         typ = typ'
+      , alignment = typedef.alignment
       , instances = InstancesNotResolved
       , ann = typedef.ann
       }
