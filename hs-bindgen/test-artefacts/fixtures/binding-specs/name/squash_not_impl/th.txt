@@ -1,0 +1,1 @@
+-- addDependentFile test-artefacts/headers/golden/binding-specs/name/squash_not_impl.h

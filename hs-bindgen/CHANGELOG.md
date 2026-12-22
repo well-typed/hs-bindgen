@@ -197,6 +197,9 @@
   type class or strategy that is not supported for declaration kind.
 
 * A "not implemented" warning is emitted if a prescriptive binding specification
+  configures squashing that is not done by default.
+
+* A "not implemented" warning is emitted if a prescriptive binding specification
   requires an instance that is not generated, omits an instance that is
   generated, or specifies a strategy that is not used to generate the instance.
 

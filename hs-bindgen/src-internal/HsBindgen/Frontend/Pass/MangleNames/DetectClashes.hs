@@ -5,16 +5,19 @@ module HsBindgen.Frontend.Pass.MangleNames.DetectClashes (
 import Data.Either (partitionEithers)
 import Data.Foldable qualified as Foldable
 import Data.Map qualified as Map
+import Data.Set qualified as Set
 
 import Clang.HighLevel.Types
 
+import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.Config.Prelims (BaseModuleName, FieldNamingStrategy (..))
 import HsBindgen.Frontend.Pass.MangleNames.CreateNames
 import HsBindgen.Frontend.Pass.MangleNames.Error
 import HsBindgen.Frontend.Pass.MangleNames.IsPass
 import HsBindgen.Frontend.Pass.MangleNames.Names
+import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass
 import HsBindgen.Frontend.Pass.TypecheckMacros.IsPass
-import HsBindgen.Imports ()
+import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.Language.Haskell qualified as Hs
 
@@ -46,7 +49,7 @@ detectClashes ::
   -> [C.Decl l CreateNames]
   -> (NameRegistry, [MangleNamesFailure])
 detectClashes nameBaseModule strategy nameMap decls =
-    (registry, collisionFailures (collisions registry) ++ deriveFailures)
+    (registry, collisionFailures (collisions registry) ++ deriveFailures ++ specSquashFailures)
   where
     registry :: NameRegistry
     deriveFailures :: [MangleNamesFailure]
@@ -78,6 +81,44 @@ detectClashes nameBaseModule strategy nameMap decls =
           Nothing    -> reg
 
         (failures, successes) = partitionEithers $ derivedNames topScope strategy nameMap owner loc decl.kind
+
+    -- TODO <https://github.com/well-typed/hs-bindgen/issues/1436>
+    -- Make squashing of typedefs configurable
+    specSquashFailures :: [MangleNamesFailure]
+    specSquashFailures =
+        -- 3. Put in order (module, Haskell name, C name)
+          concat
+        . reverse
+        -- 2. Create failures for those that collide
+        . Map.foldlWithKey' step []
+        -- 1. Create a map of declarations where the same Haskell name is
+        -- specified for more than one C declaration in a prescriptive binding
+        -- specification:
+        . Map.filter ((> 1) . Set.size)
+        $ Map.fromListWith Set.union
+            [ ((nameBaseModule decl.id, hsName), Set.singleton decl.id)
+            | decl <- decls
+            , Just cTypeSpec <- [decl.ann.cSpec]
+            , Just hsName <- [cTypeSpec.hsName]
+            ]
+      where
+        step ::
+            [[MangleNamesFailure]]
+          -> (BaseModuleName, Hs.Name Hs.NsTypeConstr)
+          -> Set C.DeclId
+          -> [[MangleNamesFailure]]
+        step acc (baseModuleName, name) cDeclIds =
+          let inScope = (== (BaseModuleScope baseModuleName)) . (.scope)
+          in  case filter inScope <$> lookupTypeConstr name registry of
+                Just origins | length origins > 1 ->
+                  [ MangleNamesFailure{
+                        id  = cDeclId
+                      , err = MangleNamesCollisionError $
+                          DetectClashesSpecSquashingNotImpl cDeclId
+                      }
+                  | cDeclId <- Set.toAscList cDeclIds
+                  ] : acc
+                _otherwise -> acc
 
 -- | Looking up created names for scoped names can fail
 type DerivedNamesResult = Either MangleNamesFailure (NameRole, Scope, SingleLoc C.DeclPath, Hs.SomeName)

@@ -36,6 +36,7 @@ module HsBindgen.Frontend.Pass.MangleNames.Names (
   , NameOrigin(..)
   , NameRegistry
   , emptyNameRegistry
+  , lookupTypeConstr
   , registerName
   , registerSomeName
   , Collision(..)
@@ -242,6 +243,9 @@ data NameRegistry = NameRegistry {
 
 emptyNameRegistry :: NameRegistry
 emptyNameRegistry = NameRegistry Map.empty Map.empty Map.empty
+
+lookupTypeConstr :: Hs.Name Hs.NsTypeConstr -> NameRegistry -> Maybe [NameOrigin]
+lookupTypeConstr name reg = Map.lookup name reg.typeConstrs
 
 -- | Register a created name, retaining its type-level namespace
 registerName :: forall ns.
