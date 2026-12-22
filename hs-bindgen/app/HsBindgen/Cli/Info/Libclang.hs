@@ -92,7 +92,7 @@ exec global opts = do
     -- provide diagnostic flags, as they cause Clang to exit without building an AST.
     --
     -- If trace is CXError_ASTReadError make it debug level which should
-    -- supress it but still make it available if needed with Debug level
+    -- suppress it but still make it available if needed with Debug level
     -- logging
     --
     tracerConfigWithoutASTReadError =

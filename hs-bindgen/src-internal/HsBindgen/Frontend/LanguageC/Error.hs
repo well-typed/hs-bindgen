@@ -34,9 +34,9 @@ data Error =
     -- The reparser constructs an hs-bindgen AST from a language-c AST,
     -- inserting references to macro types. We can skip the current reparse if
     -- we are in a known case where no references to macro types can be inserted
-    -- anymore, which would mean reparsing is just the identity funcion. Such is
-    -- the case when we try to reparse a type that references a struct or union.
-    -- In such cases skipping is useful because a reference to a *nested*
+    -- anymore, which would mean reparsing is just the identity function. Such
+    -- is the case when we try to reparse a type that references a struct or
+    -- union. In such cases skipping is useful because a reference to a *nested*
     -- struct\/union would otherwise incur an 'UpdateUnsupported' or
     -- 'UpdateUnexpected' error.
     --

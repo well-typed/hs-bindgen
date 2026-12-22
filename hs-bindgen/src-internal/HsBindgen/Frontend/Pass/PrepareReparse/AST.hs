@@ -30,7 +30,7 @@ import HsBindgen.IR.C qualified as C
   Before preprocessing
 -------------------------------------------------------------------------------}
 
--- | A header file for reparse targets before macro prepocessing
+-- | A header file for reparse targets before macro preprocessing
 --
 -- The goal of the @PrepareReparse@ pass is to expand macro invocations in
 -- reparse targets that would make the reparser fail. In general, all macro
@@ -74,7 +74,7 @@ newtype MacroName = MacroName String
   After preprocessing
 -------------------------------------------------------------------------------}
 
--- | A header file for reparse targets after macro prepocessing
+-- | A header file for reparse targets after macro preprocessing
 --
 -- After running the @clang@ executable on a printed 'PreHeader' (and cutting
 -- out all code from the included original header file), we are left with a file

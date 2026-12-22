@@ -117,7 +117,7 @@ test_omit_type =
           Just "test-artefacts/headers/golden/binding-specs/omit_type_p.yaml"
 
 {-------------------------------------------------------------------------------
-  Compatibiity
+  Compatibility
 -------------------------------------------------------------------------------}
 
 -- | Both V1 and V2 external binding specifications can be parsed

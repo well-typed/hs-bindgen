@@ -141,7 +141,7 @@ instance PrettyForTrace ResolveBindingSpecsMsg where
       ResolveBindingSpecsPreRepMismatch ->
         "Incompatible representation in prescriptive binding specification"
       ResolveBindingSpecsPreNumFieldsMismatch ->
-        "Number of fields in prescriptive binding specificaiton does not match actual fields"
+        "Number of fields in prescriptive binding specification does not match actual fields"
       ResolveBindingSpecsPreEmptyData ->
         "Declaration opaqued by prescriptive binding specification"
       ResolveBindingSpecsPreEmptyDataInvalid ->

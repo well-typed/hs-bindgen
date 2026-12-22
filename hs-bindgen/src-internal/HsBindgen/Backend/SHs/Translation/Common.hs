@@ -98,7 +98,7 @@ asNaryTApp = go []
 
 -- | Shift an expression
 --
--- Typically an expression needs to be shifted to accomodate newly bound
+-- Typically an expression needs to be shifted to accommodate newly bound
 -- variables. For example, this happens when an expression is moved under a
 -- lambda.
 shiftExpr :: SExpr ctx -> SExpr (S ctx)
@@ -106,7 +106,7 @@ shiftExpr = shiftNExpr (AS AZ)
 
 -- | Shift an expression @n@ times
 --
--- Typically an expression needs to be shifted to accomodate newly bound
+-- Typically an expression needs to be shifted to accommodate newly bound
 -- variables. For example, this happens when an expression is moved under a
 -- lambda.
 shiftNExpr :: Add n ctx ctx' -> SExpr ctx -> SExpr ctx'

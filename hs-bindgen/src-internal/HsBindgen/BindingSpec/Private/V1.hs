@@ -124,7 +124,7 @@ data CTypeSpec = CTypeSpec {
 -- | C @enum@ specification
 data CEnumSpec =
     CEnumOpen   -- ^ C @enum@ may have values other than those declared
-  | CEnumClosed -- ^ C @enum@ may only have declared vlaues
+  | CEnumClosed -- ^ C @enum@ may only have declared values
   deriving stock (Bounded, Enum)
 
 --------------------------------------------------------------------------------

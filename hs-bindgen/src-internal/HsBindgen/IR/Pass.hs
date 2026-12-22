@@ -67,7 +67,7 @@ import HsBindgen.IR.Pass.Types
 
 -- | Class alias for all pass classes
 --
--- An instance is /not/ declared in this module.  Each pass should explicilty
+-- An instance is /not/ declared in this module.  Each pass should explicitly
 -- declare the instance, so that an error is shown at that location if any
 -- @Pass*@ instances are missing.
 class (

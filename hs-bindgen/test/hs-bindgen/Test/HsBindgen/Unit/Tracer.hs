@@ -210,13 +210,13 @@ instance Arbitrary TestTrace where
 apply :: IsTrace l a => CustomLogLevel l a -> a -> l
 apply (CustomLogLevel f) tr = f tr (getDefaultLogLevel tr)
 
-applys :: IsTrace l a => [CustomLogLevel l a] -> a -> l
-applys = apply . mconcat
+applies :: IsTrace l a => [CustomLogLevel l a] -> a -> l
+applies = apply . mconcat
 
 prop_constLevelLastWins ::
   [ConstCustomLogLevel] -> ConstCustomLogLevel -> TestTrace -> Property
 prop_constLevelLastWins xs x tr =
-  applys (map unConstCustomLogLevel $ xs ++ [x]) tr
+  applies (map unConstCustomLogLevel $ xs ++ [x]) tr
   === apply (unConstCustomLogLevel x) tr
 
 prop_adaptLevelAssociative ::

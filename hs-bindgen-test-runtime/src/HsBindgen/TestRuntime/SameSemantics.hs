@@ -32,7 +32,7 @@ import Test.Tasty.QuickCheck (Property, counterexample)
 -- the default implementation of 'sameSemantics' is '(==)'.  Exceptions include:
 --
 -- * The 'FC.CBool' instance uses the semantics of C conditionals: @0@
---   represents 'False', while any number greather than @0@ represents 'True'.
+--   represents 'False', while any number greater than @0@ represents 'True'.
 -- * In instances for floating point types, @NaN@ is semantically equal to
 --   itself, even though @NaN /= NaN@.
 class SameSemantics a where

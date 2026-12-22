@@ -655,7 +655,7 @@ applyIndirections indirections ty = foldr apply ty indirections
 -------------------------------------------------------------------------------}
 
 -- TODO <https://github.com/well-typed/hs-bindgen/issues/2376>: possibly use a
--- better return type that dinstinguishes bewteen:
+-- better return type that dinstinguishes between:
 -- * Failed to lookup an identifier
 -- * Looked up an identifier but it did not resolve to a type declaration
 -- * Success
@@ -664,7 +664,7 @@ type TypeLookup p = Id p -> Maybe (Type p)
 -- | Desugar a type by erasing typedefs and macro types
 --
 -- TODO <https://github.com/well-typed/hs-bindgen/issues/2376>: possibly use a
--- better result type that dinstinguishes bewteen:
+-- better result type that dinstinguishes between:
 -- * Failed to desugar (parts of) the input type
 -- * Succeeded to desugar the input type fully
 desugar ::

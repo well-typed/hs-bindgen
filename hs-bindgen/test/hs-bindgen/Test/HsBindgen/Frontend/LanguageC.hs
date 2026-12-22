@@ -104,7 +104,7 @@ prop_reparseGlobal_complexType_roundtripCanonical ty =
 -- canonical. When we put any representation into the reparser, we expect to get
 -- the canonical representation out.
 --
--- Each canonical representation corresponds to a unqiue value of our AST for C
+-- Each canonical representation corresponds to a unique value of our AST for C
 -- types.
 newtype CanonicalType = CanonicalType { unwrap :: C.Type PrePass }
   deriving stock (Show, Eq)
@@ -122,7 +122,7 @@ instance Arbitrary CanonicalType where
 -- is canonical. When we put any representation into the reparser, we expect to
 -- get the canonical representation out.
 --
--- Each canonical representation corresponds to a unqiue value of our AST for
+-- Each canonical representation corresponds to a unique value of our AST for
 -- primitive C types.
 newtype CanonicalPrimType = CanonicalPrimType { unwrap :: C.PrimType }
   deriving stock (Show, Eq)
@@ -134,7 +134,7 @@ instance Arbitrary CanonicalPrimType where
 -- canonical. When we put any representation into the reparser, we expect to get
 -- the canonical representation out.
 --
--- Each canonical representation corresponds to a unqiue value of our AST for
+-- Each canonical representation corresponds to a unique value of our AST for
 -- complex C types.
 newtype CanonicalComplexType = CanonicalComplexType { unwrap :: C.PrimFloatType }
   deriving stock (Show, Eq)

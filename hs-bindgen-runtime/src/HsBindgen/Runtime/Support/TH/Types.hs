@@ -1,7 +1,7 @@
 {-# LANGUAGE TemplateHaskell #-}
 
 -- | This module provides TH splices that generate FFI wrappers and
--- 'ToFunPtr' instances that are called in different modules to paralellize
+-- 'ToFunPtr' instances that are called in different modules to parallelize
 -- compilation and compile time code generation.
 --
 module HsBindgen.Runtime.Support.TH.Types (

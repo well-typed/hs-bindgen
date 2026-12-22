@@ -347,14 +347,14 @@ mapFromFFI dynFor size funExpr = case dynFor of
           , size    = size
           })
 
--- | Create a convertion expression that is applied to function arguments.
+-- | Create a conversion expression that is applied to function arguments.
 --
 -- This is used to convert function arguments to\/from FFI types.
 mkConvArg :: BindgenGlobalTerm -> ConvArg
 mkConvArg g =  ConvArg $ \_typ idx ->
     SHs.eBindgenGlobal g  `EApp` SHs.EBound idx
 
--- | Create a convertion expression that is applied to a function result.
+-- | Create a conversion expression that is applied to a function result.
 --
 -- This is used to convert a function result to\/from an FFI type.
 mkConvRes :: BindgenGlobalTerm -> ConvRes
