@@ -297,6 +297,15 @@
 
 [is-2308]: https://github.com/well-typed/hs-bindgen/issues/2308
 
+* An `extern` variable or a function that defines a tagged `struct` or `union`
+  with an unnamed `struct` or `union` nested in it (e.g.,
+  `extern struct s { struct { int a; } in; } v;`) is now bound. Previously, it
+  was dropped with an `Unexpected unnamed declaration` warning, which is meant
+  for variables and functions whose own type is unnamed. See [issue
+  #2310][is-2310].
+
+[is-2310]: https://github.com/well-typed/hs-bindgen/issues/2310
+
 * Improve trace messages: If a `struct` or `union` fails to parse because a
   nested declaration fails to parse; the nested declaration which failed to
   parse is now reported. In particular, the failure of an unnamed nested

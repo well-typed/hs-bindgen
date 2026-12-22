@@ -1,0 +1,179 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+hsmodule: Example
+ctypes:
+- headers: declarations/unnamed_in_tagged.h
+  cname: struct var_field
+  hsname: Var_field
+- headers: declarations/unnamed_in_tagged.h
+  cname: struct @var_field_in
+  hsname: Var_field_in
+- headers: declarations/unnamed_in_tagged.h
+  cname: struct var_anon
+  hsname: Var_anon
+- headers: declarations/unnamed_in_tagged.h
+  cname: union @var_anon_anon'b
+  hsname: Var_anon_anon'b
+- headers: declarations/unnamed_in_tagged.h
+  cname: struct fun_field
+  hsname: Fun_field
+- headers: declarations/unnamed_in_tagged.h
+  cname: struct @fun_field_in
+  hsname: Fun_field_in
+- headers: declarations/unnamed_in_tagged.h
+  cname: struct fun_anon
+  hsname: Fun_anon
+- headers: declarations/unnamed_in_tagged.h
+  cname: struct @fun_anon_anon'e
+  hsname: Fun_anon_anon'e
+hstypes:
+- hsname: Fun_anon
+  representation:
+    record:
+      constructor: Fun_anon
+      fields:
+      - fun_anon_anon'e
+      - fun_anon_k
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Fun_anon_anon'e
+  representation:
+    record:
+      constructor: Fun_anon_anon'e
+      fields:
+      - fun_anon_anon'e_e
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Fun_field
+  representation:
+    record:
+      constructor: Fun_field
+      fields:
+      - fun_field_in
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Fun_field_in
+  representation:
+    record:
+      constructor: Fun_field_in
+      fields:
+      - fun_field_in_d
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Var_anon
+  representation:
+    record:
+      constructor: Var_anon
+      fields:
+      - var_anon_anon'b
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Var_anon_anon'b
+  representation:
+    newtype:
+      constructor: Var_anon_anon'b
+      fields:
+      - unwrapVar_anon_anon'b
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsUnion
+  - ReadRaw
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Var_field
+  representation:
+    record:
+      constructor: Var_field
+      fields:
+      - var_field_in
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Var_field_in
+  representation:
+    record:
+      constructor: Var_field_in
+      fields:
+      - var_field_in_a
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
