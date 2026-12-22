@@ -48,18 +48,18 @@ import HsBindgen.Macro.Syntax (readRawMacro)
 -- declaration.
 topLevelDecl ::
      Macro.Lang l
-  -> Fold ParseDecl (CXSourceLocation, ParsedDecl l)
+  -> Fold ParseDecl (CXSourceLocation, ParseResultTree l)
 topLevelDecl macroLang =
     foldWithHandler handleParseExceptions (parseDeclTopLevel macroLang)
   where
     handleParseExceptions ::
          CXCursor
       -> SomeException
-      -> ParseDecl (HandlerResult (Maybe (CXSourceLocation, ParsedDecl l)))
+      -> ParseDecl (HandlerResult (Maybe (CXSourceLocation, ParseResultTree l)))
     handleParseExceptions curr err
       | Just e <- fromException @(ExceptionInCtx DelayedParseMsg) err = do
           loc <- clang_getCursorLocation curr
-          HandlerResult . Just . (loc,) . selfOnly <$>
+          HandlerResult . Just . (loc,) . Leaf <$>
             parseFailNoInfo e.ctx e.exception curr
       | otherwise = return HandlerRethrow
 
@@ -80,9 +80,9 @@ parseDeclNested macroLang enclosing ctx =
 parseDeclTopLevel ::
      Macro.Lang l
   -> CXCursor
-  -> ParseDecl (Next ParseDecl (CXSourceLocation, ParsedDecl l))
+  -> ParseDecl (Next ParseDecl (CXSourceLocation, ParseResultTree l))
 parseDeclTopLevel macroLang curr = do
-    -- By getting and attaching the location to all parse results, we
+    -- By getting and attaching the location to each tree of parse results, we
     -- potentially get the location twice. We could store the 'CXSourceLocation'
     -- next to all parse results and use it to retrieve the single location
     -- stored in the 'DeclInfo'.
@@ -141,14 +141,14 @@ parseDecl' macroLang enclosing mCtx = withCursorKindNoCtx $ \case
           -- declaration, and so we must panic.
           unavoidablePanicUnrecognizedKind eKind
         Just ctx ->
-          failUnrecognizedKind ctx eKind >=> foldContinueWith . selfOnly
+          failUnrecognizedKind ctx eKind >=> foldContinueWith . Leaf
   where
-    -- Embed the parser of a declaration that returns no nested declarations
+    -- Turn the result of a 'LeafParser' into a tree
     leaf ::
          ([C.EnclosingRef Parse] -> ParseCtx -> C.PrelimDeclId -> C.DeclInfo -> LeafParser l)
       -> [C.EnclosingRef Parse] -> ParseCtx -> C.PrelimDeclId -> C.DeclInfo -> Parser l
     leaf parser enclosing' ctx declId info =
-        fmap (fmap selfOnly) . parser enclosing' ctx declId info
+        fmap (fmap Leaf) . parser enclosing' ctx declId info
 
     push :: C.NameKind -> RequiredForScoping -> ParseCtx
     push kind scoping =
@@ -346,7 +346,7 @@ structDecl macroLang enclosing ctx declId info = \curr -> do
               , kind      = opaqueUnknownSize
               , ann       = NoAnn
               }
-        in  foldContinueWith $ selfOnly $ parseSucceed decl
+        in  foldContinueWith $ Leaf $ parseSucceed decl
       DefinitionElsewhere _ ->
         foldContinue
   where
@@ -422,7 +422,7 @@ unionDecl macroLang enclosing ctx declId info = \curr -> do
               , kind      = opaqueUnknownSize
               , ann       = NoAnn
               }
-        foldContinueWith $ selfOnly $ parseSucceed decl
+        foldContinueWith $ Leaf $ parseSucceed decl
       DefinitionElsewhere _ ->
         foldContinue
   where
@@ -953,7 +953,7 @@ withDeclInfo ctx declLoc k = \curr -> do
       CursorDeclInfo info ->
         k declId info curr
       CursorDeclInfoNotAttempted reason info ->
-        foldContinueWith $ selfOnly $ parseNotAttempted reason declId info
+        foldContinueWith $ Leaf $ parseNotAttempted reason declId info
 
 -- | The linkage of a linker symbol determines whether or not a linker symbol is
 -- visible to the linker outside the translation unit it is defined in.

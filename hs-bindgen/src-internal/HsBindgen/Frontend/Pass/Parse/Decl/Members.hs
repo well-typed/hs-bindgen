@@ -21,9 +21,10 @@ import HsBindgen.Frontend.Pass.Parse.Monad.Decl (ParseDecl, Parser)
 import HsBindgen.Frontend.Pass.Parse.Msg (DelayedParseMsg (ParseImplicitFieldFailed, ParseNestedDeclsFailed),
                                           NestedDeclFailure (..))
 import HsBindgen.Frontend.Pass.Parse.Result (ParseFailure (..),
-                                             ParseResult (..), ParsedDecl (..),
+                                             ParseResult (..), ParseResultTree,
                                              getParseResultMaybeDecl,
-                                             parseResultId)
+                                             parseResultId, parseResultTree,
+                                             rootResult)
 import HsBindgen.IR.C qualified as C
 
 -- | Parse all members of a struct\/union
@@ -39,7 +40,7 @@ parseMembersWith ::
      -- The fields are 'Left' if any nested struct\/union declarations or field
      -- declarations failed to be parsed.
   -> (Either DelayedParseMsg [C.Field Parse] -> ParseDecl (ParseResult l Parse))
-  -> ParseDecl (Next ParseDecl (ParsedDecl l))
+  -> ParseDecl (Next ParseDecl (ParseResultTree l))
 parseMembersWith ty ctx parseObject k =
     foldRecurseWith (parseMember ctx parseObject) $ \xs -> do
       let -- Always return all nested declarations, regardless of their parse
@@ -49,7 +50,7 @@ parseMembersWith ty ctx parseObject k =
           foldExceptions = [e | ParseMemberResultFoldException e <- xs]
           fails          = mapMaybe memberFailure declMembers
           successes      = foldMap memberInputs xs
-      fmap (ParsedDecl declMembers) $ if
+      fmap (parseResultTree declMembers) $ if
         -- If any nested declarations failed to parse, then we can't parse the
         -- current declaration for fear of missing (implicit) fields.
         | Just fails' <- NE.nonEmpty fails
@@ -86,7 +87,7 @@ parseMembersWith ty ctx parseObject k =
 -- | The result of parsing a single member of a struct\/union
 data ParseMemberResult l =
     ParseMemberResultFoldException (FoldException (ExceptionInCtx DelayedParseMsg))
-  | ParseMemberResultDecl (ParsedDecl l)
+  | ParseMemberResultDecl (ParseResultTree l)
   | ParseMemberResultField (C.RegularField Parse)
 
 -- | Parse successes, for detecting implicit fields
@@ -98,7 +99,7 @@ memberInputs = \case
     ParseMemberResultFoldException _ ->
       IFields.inputEmpty
     ParseMemberResultDecl d ->
-      foldMap IFields.inputDecl $ getParseResultMaybeDecl d.self
+      foldMap IFields.inputDecl $ getParseResultMaybeDecl (rootResult d)
     ParseMemberResultField x ->
       IFields.inputField x
 
@@ -106,9 +107,9 @@ memberInputs = \case
 --
 -- A failed nested declaration fails all enclosing declarations, so the failure
 -- of the member accounts for those of its descendants.
-memberFailure :: ParsedDecl l -> Maybe NestedDeclFailure
+memberFailure :: ParseResultTree l -> Maybe NestedDeclFailure
 memberFailure member =
-    case (member.self, parseResultId member.self) of
+    case (result, parseResultId result) of
       (ParseResultSuccess{}, _) ->
         Nothing
       (_failure, C.PrelimDeclIdNamed name) ->
@@ -117,6 +118,8 @@ memberFailure member =
         Just $ NestedUnnamedDeclFailed unnamedId failure.msg
       (ParseResultNotAttempted{}, C.PrelimDeclIdUnnamed unnamedId) ->
         Just $ NestedUnnamedDeclUnavailable unnamedId
+  where
+    result = rootResult member
 
 -- | Parse a single member of a struct\/union
 parseMember ::

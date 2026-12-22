@@ -82,9 +82,9 @@ type ParseDecl = Eff ParseDeclMonad
 data ParseDeclMonad a
 
 -- | Parse the declaration at a cursor
-type Parser l = CXCursor -> ParseDecl (Next ParseDecl (ParsedDecl l))
+type Parser l = CXCursor -> ParseDecl (Next ParseDecl (ParseResultTree l))
 
--- | Parse a declaration that returns no nested declarations
+-- | Parse a declaration that is always a 'Leaf' of the 'ParseResultTree'
 type LeafParser l = CXCursor -> ParseDecl (Next ParseDecl (ParseResult l Parse))
 
 -- | Support for 'ParseDecl' (internal type, not exported)
