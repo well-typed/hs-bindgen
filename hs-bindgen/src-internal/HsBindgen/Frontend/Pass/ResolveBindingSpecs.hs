@@ -416,7 +416,11 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
         lift $ insertTrace decl.id ResolveBindingSpecsPreRepMismatch
         return Nothing
       where
-        -- TODO <https://github.com/well-typed/hs-bindgen/issues/1758>
+        -- TODO <https://github.com/well-typed/hs-bindgen/issues/308>
+        -- Choose between newtype and typealias for C typedefs
+        --
+        -- TODO <https://github.com/well-typed/hs-bindgen/issues/1531>
+        -- Choose between newtype and typealias for C enums
         notImpl = do
           lift $ insertTrace decl.id ResolveBindingSpecsPreTypeAliasNotImpl
           return $ Just BindingSpec.HsTypeRepTypeAlias

@@ -871,6 +871,8 @@ checkSpec supStratsMap insts = \case
           Just supStrats -> case oInstSpec of
             BindingSpec.Omit
               | Set.member typeClass insts ->
+                  -- TODO <https://github.com/well-typed/hs-bindgen/issues/1528>
+                  -- Implement prescriptive binding spec omit instance
                   [ResolveInstancesOmitNotImplemented typeClass]
               | otherwise -> []
             BindingSpec.Require instSpec -> catMaybes [
@@ -878,11 +880,17 @@ checkSpec supStratsMap insts = \case
                   Just strat | Set.notMember strat supStrats.strategies -> Just $
                     ResolveInstancesStrategyNotSupported typeClass strat
                   Just strat | supStrats.defStrategy /= Just strat -> Just $
+                    -- TODO <https://github.com/well-typed/hs-bindgen/issues/1766>
+                    -- Implement prescriptive binding spec strategies
                     ResolveInstancesStrategyNotImplemented typeClass strat
                   _otherwise | Set.notMember typeClass insts -> Just $
+                    -- TODO <https://github.com/well-typed/hs-bindgen/issues/1528>
+                    -- Implement prescriptive binding spec require instance
                     ResolveInstancesRequireNotImplemented typeClass
                   _otherwise -> Nothing
               , if null instSpec.constraints
                   then Nothing
+                  -- TODO <https://github.com/well-typed/hs-bindgen/issues/648>
+                  -- Generate instances with constraints
                   else Just $ ResolveInstancesConstraintsNotImplemented typeClass
               ]
