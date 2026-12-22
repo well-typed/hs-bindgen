@@ -21,9 +21,12 @@ module HsBindgen.IR.C.LocationInfo (
   , DeclLocs(..)
   , declLocsMin
   , declLocsToList
+  , declLocsToSet
   ) where
 
 import Data.List.NonEmpty qualified as NonEmpty
+import Data.Set (Set)
+import Data.Set qualified as Set
 import Text.SimplePrettyPrint (CtxDoc, (><))
 import Text.SimplePrettyPrint qualified as PP
 
@@ -169,3 +172,9 @@ declLocsToList :: DeclLocs -> [SingleLoc C.DeclPath]
 declLocsToList = \case
     DeclLoc          loc      -> [loc]
     DeclLocsConflict conflict -> NonEmpty.toList $ C.conflictToList conflict
+
+-- | All source locations, discarding the single vs conflict distinction.
+declLocsToSet :: DeclLocs -> Set (SingleLoc C.DeclPath)
+declLocsToSet = \case
+    DeclLoc          loc      -> Set.singleton loc
+    DeclLocsConflict conflict -> C.conflictToSet conflict

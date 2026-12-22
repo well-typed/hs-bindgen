@@ -12,7 +12,10 @@ module HsBindgen.IR.C.Conflict (
     -- * Construction
   , conflictBetween
   , conflictInsert
+  , conflictAppendSet
   , conflictFromList
+  , conflictFromSet
+  , conflictToSet
     -- * Query
   , conflictToList
   , conflictGetMinimumLoc
@@ -69,11 +72,16 @@ conflictBetween l1 l2 = Conflict $ Set.fromList [l1, l2]
 conflictInsert :: Conflict -> SingleLoc C.DeclPath -> Conflict
 conflictInsert (Conflict xs) x = Conflict $ Set.insert x xs
 
--- | Precondition: The length of the list must be 2 or longer.
---
--- TODO <https://github.com/well-typed/hs-bindgen/issues/1577>
+conflictAppendSet :: Conflict -> Set (SingleLoc C.DeclPath) -> Conflict
+conflictAppendSet (Conflict xs) ys = Conflict $ Set.union xs ys
+
+-- | Precondition: The length of the list must be 2 or more.
 conflictFromList :: [SingleLoc C.DeclPath] -> Conflict
 conflictFromList ls = Conflict $ Set.fromList ls
+
+-- | Precondition: The size of the set must be 2 or more.
+conflictFromSet :: Set (SingleLoc C.DeclPath) -> Conflict
+conflictFromSet ls = Conflict ls
 
 {-------------------------------------------------------------------------------
   Query
@@ -82,6 +90,9 @@ conflictFromList ls = Conflict $ Set.fromList ls
 conflictToList :: Conflict -> NonEmpty (SingleLoc C.DeclPath)
  -- 'NonEmpty.fromList' safe due to invariant.
 conflictToList conflict = NonEmpty.fromList $ Set.toList conflict.locs
+
+conflictToSet :: Conflict -> Set (SingleLoc C.DeclPath)
+conflictToSet conflict = conflict.locs
 
 -- | Attempts to get the “minimum” location.
 --

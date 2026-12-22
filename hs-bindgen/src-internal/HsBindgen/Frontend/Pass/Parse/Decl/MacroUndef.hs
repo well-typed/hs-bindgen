@@ -9,21 +9,28 @@ import Control.Monad.IO.Class (MonadIO (liftIO))
 import Control.Monad.IO.Unlift (MonadUnliftIO (withRunInIO))
 import Data.Maybe (catMaybes)
 import Foreign.C (CUInt)
+import GHC.Stack (HasCallStack)
 import Text.Parsec qualified as Parsec
 
 import Clang.HighLevel qualified as HighLevel
-import Clang.HighLevel.Types (SourcePath, Token, TokenSpelling)
+import Clang.HighLevel.Types (MultiLoc (multiLocExpansion), Range (rangeStart),
+                              SingleLoc (singleLocColumn, singleLocLine),
+                              SourcePath, Token (tokenExtent), TokenSpelling)
 import Clang.LowLevel.Core (CXFile, CXSourceLocationArray, CXSourceRange,
                             CXTranslationUnit, clang_getFileName,
                             clang_getFileSize, clang_getInclusions,
-                            clang_getLocationForOffset, clang_getRange)
+                            clang_getLocation, clang_getLocationForOffset,
+                            clang_getRange)
 
-import HsBindgen.Frontend.Pass.Parse.Monad.Decl (MacroUndefinition (MacroUndefinition),
+import HsBindgen.Errors (panicPure)
+import HsBindgen.Frontend.Pass.Parse.Builtin (Source (..), getLocationSource)
+import HsBindgen.Frontend.Pass.Parse.Monad.Decl (MacroUndefinition (..),
                                                  ParseDecl,
                                                  recordMacroUndefinitions,
                                                  traceImmediateGlobal)
-import HsBindgen.Frontend.Pass.Parse.Msg (ImmediateParseMsg (ParseMacroUndefs),
-                                          ParseMacroUndefsMsg (ParseMacroUndefsNoSourceRangeForFile))
+import HsBindgen.Frontend.Pass.Parse.Msg (ImmediateParseMsg (..),
+                                          ParseMacroUndefsMsg (..))
+import HsBindgen.IR.C qualified as C
 import HsBindgen.Macro.Parse (Parser, isIdentifier, isIdentifierOrKeyword,
                               isOfSpellingNormal, isPreprocessingDirective,
                               isPunctuation, runParser, spelling, token)
@@ -42,21 +49,59 @@ import HsBindgen.Macro.Parse (Parser, isIdentifier, isIdentifierOrKeyword,
 --
 -- The parse results are stored as state in the 'ParseDecl' monad. Use
 -- 'getMacroUndefinitions' to retrieve the parse results.
-macroUndefDecls :: CXTranslationUnit -> ParseDecl ()
+macroUndefDecls :: HasCallStack => CXTranslationUnit -> ParseDecl ()
 macroUndefDecls tu = withRunInIO $ \runInIO -> do
     let visitor' x y z = runInIO (visitor x y z)
     clang_getInclusions tu visitor'
   where
-    visitor :: CXFile -> CXSourceLocationArray -> CUInt -> ParseDecl ()
+    visitor ::
+         HasCallStack
+      => CXFile
+      -> CXSourceLocationArray
+      -> CUInt
+      -> ParseDecl ()
     visitor includedFile _inclusionStack _includeLen = do
         fileName <- liftIO $ clang_getFileName includedFile
         getFileRange tu includedFile >>= \case
+          -- Without a source range for the file, we can't tokenize the file, so
+          -- we trace a global, bug-level message
           Nothing -> do
-            traceImmediateGlobal (ParseMacroUndefs (ParseMacroUndefsNoSourceRangeForFile fileName))
+            traceImmediateGlobal $ ParseMacroUndefs $
+              ParseMacroUndefsNoSourceRangeForFile fileName
           Just range -> do
             tokens <- HighLevel.clang_tokenize tu range
-            let undefs = runParser (parseAllMacroUndefs <* Parsec.eof) tokens
-            recordMacroUndefinitions fileName undefs
+            case runParser (parseAllMacroUndefs <* Parsec.eof) tokens of
+              -- A @parsec@ error should not occur because the parser is built
+              -- in such a way that it consumes all tokens. So, if an error
+              -- occurs, then we trace a global bug-level message.
+              Left e -> do
+                traceImmediateGlobal $ ParseMacroUndefs $
+                  ParseMacroUndefsParseError fileName e
+              Right undefs -> do
+                undefs' <- mapM getDeclPath undefs
+                recordMacroUndefinitions undefs'
+      where
+        -- A 'MacroUndefinition' stores its location so that it can be reported
+        -- to the user as part of conflict resolution in the DeclDB. However,
+        -- after parsing the tokens, the location does not quite store the right
+        -- representation for its file path: we need 'C.DeclPath' instead of
+        -- 'SourcePath'. The conversion happens here.
+        getDeclPath ::
+             HasCallStack
+          => MacroUndefinition SourcePath
+          -> ParseDecl (MacroUndefinition C.DeclPath)
+        getDeclPath undef = do
+            cxLoc <- liftIO $ clang_getLocation tu includedFile
+                                (fromIntegral undef.loc.singleLocLine)
+                                (fromIntegral undef.loc.singleLocColumn)
+            source <- getLocationSource cxLoc
+            let loc' = case source of
+                  SourceBuiltin      -> panicPure "getDeclPath: an #undef can not be builtin"
+                  SourceDecl declLoc -> declLoc
+            pure MacroUndefinition {
+                name = undef.name
+              , loc  = loc'
+              }
 
 -- | Construct the full source location range for a file in a translation unit
 --
@@ -88,7 +133,7 @@ getFileRange tu file = do
 -- > #else
 -- > #undef B
 -- > #endif
-parseAllMacroUndefs :: Parser [MacroUndefinition]
+parseAllMacroUndefs :: Parser [MacroUndefinition SourcePath]
 parseAllMacroUndefs = fmap catMaybes $ Parsec.many $ asum [
       Just <$> Parsec.try parseMacroUndef
     , Nothing <$ Parsec.anyToken
@@ -109,9 +154,14 @@ parseAllMacroUndefs = fmap catMaybes $ Parsec.many $ asum [
 -- > f AB\
 -- > C
 --
-parseMacroUndef :: Parser MacroUndefinition
-parseMacroUndef = MacroUndefinition . spelling <$> (hash *> undef *> identifier)
+parseMacroUndef :: Parser (MacroUndefinition SourcePath)
+parseMacroUndef = mkMacroUndefinition <$> hash <*> undef <*> identifier
   where
+    mkMacroUndefinition _h _u i = MacroUndefinition {
+          name = spelling i
+        , loc = i.tokenExtent.rangeStart.multiLocExpansion
+        }
+
     hash, undef, identifier :: Parser (Token SourcePath TokenSpelling)
     hash       = token $ \t -> t <$ guard (isHash  t)
     undef      = token $ \t -> t <$ guard (isUndef t)

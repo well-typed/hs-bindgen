@@ -319,6 +319,7 @@ library internal
     HsBindgen.Macro.Analysis.Ambiguity
     HsBindgen.Macro.Analysis.Ambiguity.Parse
     HsBindgen.Macro.Analysis.Ambiguity.Types
+    HsBindgen.Macro.Analysis.Locations
     HsBindgen.Macro.Empty
     HsBindgen.Macro.Error
     HsBindgen.Macro.Flip
@@ -587,6 +588,7 @@ test-suite test-hs-bindgen
     Test.HsBindgen.Integration.ExitCode
     Test.HsBindgen.Integration.OverwritePolicy
     Test.HsBindgen.Macro.Analysis.Ambiguity
+    Test.HsBindgen.Macro.Analysis.Locations
     Test.HsBindgen.Macro.CExpr
     Test.HsBindgen.Macro.Infra
     Test.HsBindgen.Macro.Syntax

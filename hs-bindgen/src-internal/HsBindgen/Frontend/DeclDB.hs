@@ -68,6 +68,7 @@ import Data.List.NonEmpty (nonEmpty)
 import Data.Map.Strict qualified as Map
 import Data.Ord (comparing)
 import Data.Set qualified as Set
+import Data.Text qualified as Text
 
 import Clang.HighLevel.Types
 
@@ -96,6 +97,7 @@ import HsBindgen.IR.Translation (DeclIdPair (..))
 import HsBindgen.Language.Haskell qualified as Hs
 import HsBindgen.Macro.Analysis.Ambiguity qualified as Ambiguity
 import HsBindgen.Macro.Analysis.Ambiguity.Types qualified as Ambiguity
+import HsBindgen.Macro.Analysis.Locations qualified as Locs
 import HsBindgen.Macro.Error
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
@@ -326,11 +328,12 @@ fromParseResults ::
      forall l. Macro.HasTypes l
   => Macro.Lang l
   -> Ambiguity.Analysis
+  -> Locs.Analysis
   -> IsMainHeader
   -> [ParseResult l In]
   -> DeclDB l Out
-fromParseResults macroLang ambiguityAnalysis isMainHeader parseResults =
-    buildDB ambiguityAnalysis isMainHeader $
+fromParseResults macroLang ambiguityAnalysis locsAnalysis isMainHeader parseResults =
+    buildDB ambiguityAnalysis locsAnalysis isMainHeader $
       resolveMacros macroLang declIds parseResults
   where
     declIds :: Set C.DeclId
@@ -391,10 +394,11 @@ resolveMacros macroLang allDeclIds = map resolveResult
 buildDB ::
      forall l. Macro.HasTypes l
   => Ambiguity.Analysis
+  -> Locs.Analysis
   -> IsMainHeader
   -> [ParseResult l Out]
   -> DeclDB l Out
-buildDB ambiguityAnalysis isMainHeader =
+buildDB ambiguityAnalysis locsAnalysis isMainHeader =
     finish . Foldable.foldl' aux Build{
         entries   = Map.empty
       , parseMsgs = Map.empty
@@ -431,7 +435,7 @@ buildDB ambiguityAnalysis isMainHeader =
           checkWith :: C.DeclId -> Maybe (IsConflict l)
           checkWith oldId = do
             let old = (oldId,) <$> Map.lookup oldId db.entries
-            checkIsConflict ambiguityAnalysis isMainHeader new old
+            checkIsConflict ambiguityAnalysis locsAnalysis isMainHeader new old
 
           altDeclId :: C.NameKind -> C.DeclId
           altDeclId kind = C.DeclId{
@@ -528,16 +532,17 @@ data IsConflict l =
 checkIsConflict ::
      forall l. Macro.HasTypes l
   => Ambiguity.Analysis
+  -> Locs.Analysis
   -> IsMainHeader
      -- | Candidate to become a new entry in the 'DeclDB'
   -> ParseResult l Out
      -- | Old entry in the 'DeclDB' (if it exists)
   -> Maybe (C.DeclId, Entry l Out)
   -> Maybe (IsConflict l)
-checkIsConflict ambiguityAnalysis isMainHeader new oldMay = case oldMay of
-    Nothing           -> checkOne ambiguityAnalysis new
+checkIsConflict ambiguityAnalysis locsAnalysis isMainHeader new oldMay = case oldMay of
+    Nothing           -> checkOne ambiguityAnalysis locsAnalysis new
     Just (oldId, old) -> Just $
-      checkTwo ambiguityAnalysis isMainHeader new (oldId, old)
+      checkTwo ambiguityAnalysis locsAnalysis isMainHeader new (oldId, old)
 
 -- | Check whether a new macro declaration conflicts (without an existing entry
 -- in the 'DeclDB')
@@ -561,14 +566,15 @@ checkIsConflict ambiguityAnalysis isMainHeader new oldMay = case oldMay of
 -- ambiguity analysis in the future.
 checkOne ::
      Ambiguity.Analysis
+  -> Locs.Analysis
   -> ParseResult l Out
   -> Maybe (IsConflict l)
-checkOne ambiguityAnalysis new
+checkOne ambiguityAnalysis locsAnalysis new
   | C.NameKindMacro <- newId.name.kind
   = case ambiguous of
       Ambiguity.Ambiguous -> Just $
         SingleConflict (Set.singleton newId) $
-        C.conflictFromList [newLoc]
+        C.conflictFromSet newLocs
       Ambiguity.Unambiguous -> Nothing
   | otherwise
   = Nothing
@@ -578,6 +584,17 @@ checkOne ambiguityAnalysis new
 
     newLoc :: SingleLoc C.DeclPath
     newLoc = (parseResultInfo new).loc
+
+    -- | Locations for all (un)definitions of the macro name are reported
+    newLocs :: Set (SingleLoc C.DeclPath)
+    newLocs =
+        Set.insert newLoc $
+        fromMaybe noLocs $
+        Locs.getLocs newId.name.text locsAnalysis
+      where
+        -- NOTE: If we see a macro 'C.Decl', then it should have been analysed
+        -- as well, so this panic should never occur in theory
+        noLocs = panicPure ("no locations available for " <>  Text.unpack (C.renderDeclId newId))
 
     ambiguous :: Ambiguity.Ambiguity
     ambiguous = Ambiguity.ambiguity ambiguityAnalysis $
@@ -592,13 +609,14 @@ checkOne ambiguityAnalysis new
 checkTwo ::
      forall l. Macro.HasTypes l
   => Ambiguity.Analysis
+  -> Locs.Analysis
   -> IsMainHeader
      -- | Candidate to become a new entry in the 'DeclDB'
   -> ParseResult l Out
      -- | Old entry in the 'DeclDB' (if it exists)
   -> (C.DeclId, Entry l Out)
   -> IsConflict l
-checkTwo ambiguityAnalysis isMainHeader new (oldId, old)
+checkTwo ambiguityAnalysis locsAnalysis isMainHeader new (oldId, old)
     | C.NameKindMacro <- newId.name.kind
     , C.NameKindMacro <- oldId.name.kind
     = case (redefinition, old) of
@@ -626,6 +644,21 @@ checkTwo ambiguityAnalysis isMainHeader new (oldId, old)
     newLoc :: SingleLoc C.DeclPath
     newLoc = (parseResultInfo new).loc
 
+    -- | In case the candidate is a macro, all locations for (un)definitions of
+    -- the macro name are reported
+    newLocs :: Set (SingleLoc C.DeclPath)
+    newLocs
+      | C.NameKindMacro <- newId.name.kind
+      = Set.insert newLoc $
+        fromMaybe noLocs $
+        Locs.getLocs newId.name.text locsAnalysis
+      | otherwise
+      = Set.singleton newLoc
+      where
+        -- NOTE: If we see a macro 'C.Decl', then it should have been analysed
+        -- as well, so this panic should never occur in theory
+        noLocs = panicPure ("no locations available for " <>  Text.unpack (C.renderDeclId newId))
+
     redefinition :: Ambiguity.Redefinition
     redefinition =
       Ambiguity.redefinition ambiguityAnalysis $
@@ -641,10 +674,10 @@ checkTwo ambiguityAnalysis isMainHeader new (oldId, old)
       let conflict :: C.Conflict
           conflict = case old of
             Unusable (UnusableConflict c) ->
-              C.conflictInsert c newLoc
+              C.conflictAppendSet c newLocs
             _otherwise ->
-              C.conflictFromList $
-                newLoc : C.declLocsToList (entryToLoc old)
+              C.conflictFromSet $
+                newLocs `Set.union` C.declLocsToSet (entryToLoc old)
       in SingleConflict (Set.fromList [newId, oldId]) conflict
 
 -- TODO <https://github.com/well-typed/hs-bindgen/issues/2282>

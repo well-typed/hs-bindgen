@@ -133,7 +133,7 @@ data ParseState = ParseState {
       --
       -- Once parsing is done, macro definitions and undefinitions are analysed
       -- for ambiguity; see "HsBindgen.Macro.Analysis.Ambiguity".
-    , macroUndefinitions :: [MacroUndefinition]
+    , macroUndefinitions :: [MacroUndefinition C.DeclPath]
       -- | Where did Clang expand macros, and what are their names?
       --
       -- Declarations with expanded macros need to be reparsed.
@@ -156,14 +156,16 @@ modifyParseState f = wrapEff $ \support -> modifyIORef support.state f
 
 recordMacroDefinition ::
      Text
+  -> SingleLoc C.DeclPath
   -> Either MacroParseError (Runtime.Macro.Raw (Token SourcePath TokenSpelling))
   -> ParseDecl ()
-recordMacroDefinition macroName macro =
+recordMacroDefinition macroName loc macro =
     modifyParseState $ #macroDefinitions %~ (macroDefinition:)
   where
     macroDefinition :: MacroDefinition
     macroDefinition = MacroDefinition {
           name  = macroName
+        , loc   = loc
         , macro = macro
         }
 
@@ -171,14 +173,12 @@ getMacroDefinitions :: ParseDecl [MacroDefinition]
 getMacroDefinitions = reverse . (.macroDefinitions) <$> getParseState
 
 recordMacroUndefinitions ::
-     Text -- ^ File name
-  -> Either MacroParseError [MacroUndefinition]
+     [MacroUndefinition C.DeclPath]
   -> ParseDecl ()
-recordMacroUndefinitions fileName = \case
-    Left e       -> traceImmediateGlobal (ParseMacroUndefs (ParseMacroUndefsParseError fileName e))
-    Right undefs -> modifyParseState $ #macroUndefinitions %~ (++undefs)
+recordMacroUndefinitions undefs =
+    modifyParseState $ #macroUndefinitions %~ (++undefs)
 
-getMacroUndefinitions :: ParseDecl [MacroUndefinition]
+getMacroUndefinitions :: ParseDecl [MacroUndefinition C.DeclPath]
 getMacroUndefinitions = reverse . (.macroUndefinitions) <$> getParseState
 
 recordMacroExpansionAt ::

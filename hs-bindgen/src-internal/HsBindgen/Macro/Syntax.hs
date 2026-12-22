@@ -19,22 +19,39 @@ import Clang.HighLevel.Types (MultiLoc (multiLocExpansion),
 
 import HsBindgen.Runtime.Macro qualified as Runtime.Macro
 
+import HsBindgen.IR.C qualified as C
 import HsBindgen.Macro.Error (MacroParseError)
 import HsBindgen.Macro.Parse
 
 data MacroDefinition = MacroDefinition {
     name  :: Text
+    -- | The location of the macro definition
+    --
+    -- This points to the identifier that is being defined.
+    --
+    -- We store this location so that it can be reported to users as part of
+    -- conflict resolution in the DeclDB.
+  , loc   :: SingleLoc C.DeclPath
     -- | The definition, read into a raw macro: name, parameters and body
     --
     -- Reading is language-independent and happens once, while parsing; see
     -- 'readRawMacro'.
   , macro :: Either MacroParseError (Runtime.Macro.Raw (Token SourcePath TokenSpelling))
   }
-
-data MacroUndefinition = MacroUndefinition {
-    name :: Text
-  }
   deriving stock Show
+
+data MacroUndefinition path = MacroUndefinition {
+    name      :: Text
+    -- | The location of the macro undefinition
+    --
+    -- This points to the identifier that is being undefined.
+    --
+    -- We store this location so that it can be reported to users as part of
+    -- conflict resolution in the DeclDB.
+  , loc       :: SingleLoc path
+  }
+
+deriving stock instance Show (SingleLoc path) => Show (MacroUndefinition path)
 
 data MacroInvocation = MacroInvocation {
     name     :: Text
