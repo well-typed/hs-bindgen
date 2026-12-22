@@ -193,6 +193,9 @@
 * Record/`newtype` constructor and field names specified via a prescriptive
   binding specification are now used.
 
+* When a type is given an `emptydata` representation in a prescriptive binding
+  specification, the `StaticSize` instance may be omitted.
+
 * A warning is emitted if a prescriptive binding specification specifies a
   type class or strategy that is not supported for declaration kind.
 

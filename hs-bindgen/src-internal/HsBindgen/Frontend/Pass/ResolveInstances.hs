@@ -262,7 +262,7 @@ processDeclKind sugars lookupUse mSpecInstanceMap = \case
     C.DeclUntaggedEnumConstant cnst ->
       noMsgs $ C.DeclUntaggedEnumConstant <$> processEnumConstant lookupRef' cnst
     C.DeclOpaque opaque ->
-      noMsgs $ pure $ C.DeclOpaque $ processOpaque opaque
+      first C.DeclOpaque <$> processOpaque mSpecInstanceMap opaque
     C.DeclMacro macro ->
       first C.DeclMacro <$> processMacro lookupRef' mSpecInstanceMap macro
     C.DeclFunction function ->
@@ -705,19 +705,25 @@ processEnumConstant lookupRef' cnst = do
   Opaque types
 -------------------------------------------------------------------------------}
 
-processOpaque :: C.Opaque In -> C.Opaque Out
-processOpaque opaque = C.Opaque{
-      size      = opaque.size
-    , instances = insts
-    }
+processOpaque ::
+     Maybe SpecInstanceMap
+  -> C.Opaque In
+  -> M (WithMsgs (C.Opaque Out))
+processOpaque mSpecInstanceMap opaque =
+    pure (
+        C.Opaque{
+            size      = opaque.size
+          , instances = insts
+          }
+      , checkSpec Inst.supportedInstances.emptydata insts mSpecInstanceMap
+      )
   where
-    -- TODO <https://github.com/well-typed/hs-bindgen/issues/1528>
-    -- Do not generate a 'StaticSize' instance if it is omitted in a
-    -- prescriptive binding specification.
     insts :: Set Inst.TypeClass
     insts = case opaque.size of
-      Just _size -> Set.singleton Inst.StaticSize
-      Nothing    -> Set.empty
+      Nothing -> Set.empty
+      Just{}  -> case Map.lookup Inst.StaticSize =<< mSpecInstanceMap of
+        Just BindingSpec.Omit -> Set.empty
+        _otherwise            -> Set.singleton Inst.StaticSize
 
 {-------------------------------------------------------------------------------
   Macros

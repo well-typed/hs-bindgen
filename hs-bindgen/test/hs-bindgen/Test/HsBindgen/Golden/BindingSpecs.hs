@@ -79,6 +79,7 @@ testCases = [
     , test_inst_strat_not_impl
     , test_inst_require_not_impl
     , test_inst_constraints_not_impl
+    , test_inst_emptydata_omit_staticsize
       -- * Function arguments with typedefs
     , test_fun_arg_typedef_array
     , test_fun_arg_typedef_array_known_size
@@ -605,6 +606,12 @@ test_inst_constraints_not_impl =
       guard $ name == "struct pt"
       guard $ typeClass == Inst.Show
       return $ Expected ()
+
+test_inst_emptydata_omit_staticsize :: TestCase
+test_inst_emptydata_omit_staticsize =
+    defaultTest "binding-specs/instances/emptydata_omit_staticsize"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/instances/emptydata_omit_staticsize_p.yaml"
 
 {-------------------------------------------------------------------------------
   Function arguments with typedefs

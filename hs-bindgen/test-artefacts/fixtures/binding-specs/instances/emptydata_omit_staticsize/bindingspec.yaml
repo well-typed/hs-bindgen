@@ -1,0 +1,13 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+hsmodule: Example
+ctypes:
+- headers: binding-specs/instances/emptydata_omit_staticsize.h
+  cname: struct pt
+  hsname: Pt
+hstypes:
+- hsname: Pt
+  representation: emptydata
+  instances:
+  - omit: StaticSize
