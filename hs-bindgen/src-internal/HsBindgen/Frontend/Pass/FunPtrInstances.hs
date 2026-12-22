@@ -217,8 +217,8 @@ processFunType hd loc sig = do
     when (isLocalInstance db hd (C.TypeFun sig) && not seen) $ do
       mSigOk <- classifyCached loc key funType
       forM_ mSigOk $ \sigOk -> case hd of
-        -- TODO https://github.com/well-typed/hs-bindgen/issues/2365
-        -- Reduce @Elem@ of an array typedef or an external array type.
+        -- TODO <https://github.com/well-typed/hs-bindgen/issues/2460>: Reduce
+        -- @Elem@ of an array typedef or an external array type.
         HeadFunType | Hs.nominalHasTypeFamily key -> do
           addMessage $ FunPtrInstancesTypeFamily loc
           modify $ \st -> st{seen = Set.insert (hd, key) st.seen}

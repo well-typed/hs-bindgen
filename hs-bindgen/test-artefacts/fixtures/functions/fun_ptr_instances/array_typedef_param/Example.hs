@@ -31,7 +31,7 @@ import Prelude (Bounded, Enum, Eq, IO, Integral, Num, Ord, Read, Real, Show, fma
 
 {-| __C declaration:__ @T@
 
-    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 3:13@
+    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 6:13@
 
     __exported by:__ @functions\/fun_ptr_instances\/array_typedef_param.h@
 -}
@@ -75,7 +75,7 @@ instance HasCField.HasCField T "unwrapT" where
 
 {-| __C declaration:__ @A@
 
-    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 4:11@
+    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 7:11@
 
     __exported by:__ @functions\/fun_ptr_instances\/array_typedef_param.h@
 -}
@@ -111,7 +111,7 @@ instance HasCField.HasCField A "unwrapA" where
 
 {-| __C declaration:__ @F@
 
-    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 10:14@
+    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 13:14@
 
     __exported by:__ @functions\/fun_ptr_instances\/array_typedef_param.h@
 -}

@@ -41,7 +41,7 @@ hs_bindgen_54b0e4d35b7eab53 =
 
 {-| __C declaration:__ @a@
 
-    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 7:6@
+    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 10:6@
 
     __exported by:__ @functions\/fun_ptr_instances\/array_typedef_param.h@
 -}

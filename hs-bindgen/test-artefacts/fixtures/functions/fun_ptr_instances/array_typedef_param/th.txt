@@ -28,7 +28,7 @@
 -- }
 {-| __C declaration:__ @T@
 
-    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 3:13@
+    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 6:13@
 
     __exported by:__ @functions\/fun_ptr_instances\/array_typedef_param.h@
 -}
@@ -60,7 +60,7 @@ instance HasCField T "unwrapT"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @A@
 
-    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 4:11@
+    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 7:11@
 
     __exported by:__ @functions\/fun_ptr_instances\/array_typedef_param.h@
 -}
@@ -79,7 +79,7 @@ instance HasCField A "unwrapA"
           offset# = \_ -> \_ -> 0
 {-| __C declaration:__ @F@
 
-    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 10:14@
+    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 13:14@
 
     __exported by:__ @functions\/fun_ptr_instances\/array_typedef_param.h@
 -}
@@ -127,14 +127,14 @@ hs_bindgen_e18829d03b61c1a3 :: FunPtr (Ptr (Elem A) -> IO ()) ->
 hs_bindgen_e18829d03b61c1a3 = \x_0 -> fmap fromFFIType (hs_bindgen_e18829d03b61c1a3_base (toFFIType x_0))
 {-| __C declaration:__ @a@
 
-    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 7:6@
+    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 10:6@
 
     __exported by:__ @functions\/fun_ptr_instances\/array_typedef_param.h@
 -}
 a_safe :: FunPtr (Ptr (Elem A) -> IO ()) -> IO ()
 {-| __C declaration:__ @a@
 
-    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 7:6@
+    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 10:6@
 
     __exported by:__ @functions\/fun_ptr_instances\/array_typedef_param.h@
 -}
@@ -150,14 +150,14 @@ hs_bindgen_54b0e4d35b7eab53 :: FunPtr (Ptr (Elem A) -> IO ()) ->
 hs_bindgen_54b0e4d35b7eab53 = \x_0 -> fmap fromFFIType (hs_bindgen_54b0e4d35b7eab53_base (toFFIType x_0))
 {-| __C declaration:__ @a@
 
-    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 7:6@
+    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 10:6@
 
     __exported by:__ @functions\/fun_ptr_instances\/array_typedef_param.h@
 -}
 a_unsafe :: FunPtr (Ptr (Elem A) -> IO ()) -> IO ()
 {-| __C declaration:__ @a@
 
-    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 7:6@
+    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 10:6@
 
     __exported by:__ @functions\/fun_ptr_instances\/array_typedef_param.h@
 -}
@@ -174,14 +174,14 @@ hs_bindgen_a00185fdfc403c08 = fmap fromFFIType hs_bindgen_a00185fdfc403c08_base
 {-# NOINLINE a_funptr #-}
 {-| __C declaration:__ @a@
 
-    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 7:6@
+    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 10:6@
 
     __exported by:__ @functions\/fun_ptr_instances\/array_typedef_param.h@
 -}
 a_funptr :: FunPtr (FunPtr (Ptr (Elem A) -> IO ()) -> IO ())
 {-| __C declaration:__ @a@
 
-    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 7:6@
+    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 10:6@
 
     __exported by:__ @functions\/fun_ptr_instances\/array_typedef_param.h@
 -}

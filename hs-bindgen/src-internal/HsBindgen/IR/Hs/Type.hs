@@ -125,12 +125,12 @@ typeRefIdent = \case
 -- > PtrArrayElem (ConstArray 3 t) /= Ptr t
 -- > nominal (PtrArrayElem (ConstArray 3 t)) == nominal (Ptr t)
 --
--- 'nominal' sees only the 'Type'. A reference in it ('TypRef', 'ExtBinding') shows a name, not the definition behind it, so 'nominal'
--- compares references by name. This is nominal equality as long as no type
--- appears under two names. A newtype has one name only. So does the only type
--- synonym we generate, for a struct with a flexible array member
--- (@type S = WithFlam T S_Aux@): we refer to it by its name, never by its
--- expansion.
+-- 'nominal' sees only the 'Type'. A reference in it ('TypRef', 'ExtBinding')
+-- shows a name, not the definition behind it, so 'nominal' compares references
+-- by name. This is nominal equality as long as no type appears under two names.
+-- A newtype has one name only. So does the only type synonym we generate, for a
+-- struct with a flexible array member (@type S = WithFlam T S_Aux@): we refer
+-- to it by its name, never by its expansion.
 --
 -- Two types that compare equal are always nominally equal. The converse fails
 -- where a name hides what GHC sees through:
