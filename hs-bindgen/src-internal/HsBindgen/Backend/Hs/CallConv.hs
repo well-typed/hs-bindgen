@@ -19,8 +19,10 @@ import HsBindgen.Language.Haskell qualified as Hs
   Definition
 -------------------------------------------------------------------------------}
 
--- | The 'CallConvUserlandCapi' requires a wrapper on the C side with a
--- corresponding import.
+-- | C code that follows the root header
+--
+-- Either a wrapper with a corresponding import, as the 'CallConvUserlandCapi'
+-- requires, or an assertion (see "HsBindgen.Backend.LayoutAssertions").
 newtype CWrapper = CWrapper {
       definition :: String
     }
@@ -38,7 +40,8 @@ newtype CWrapper = CWrapper {
 -- generation stage.
 --
 -- We emit nothing when there are no wrappers, so that a module without wrappers
--- does not gain a C translation unit.
+-- does not gain a C translation unit. With 'HsBindgen.Config.AssertLayout', a
+-- module with types gains one for its assertions.
 getCWrappersSource :: [C.RootDirective C.HashIncludeArg] -> [CWrapper] -> String
 getCWrappersSource _         [] = ""
 getCWrappersSource directives wrappers =

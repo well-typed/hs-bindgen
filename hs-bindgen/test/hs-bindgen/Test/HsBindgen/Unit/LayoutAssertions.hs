@@ -1,5 +1,6 @@
 module Test.HsBindgen.Unit.LayoutAssertions (tests) where
 
+import Data.IORef (modifyIORef', newIORef, readIORef)
 import Data.List (isPrefixOf, stripPrefix)
 import Data.Text qualified as Text
 import System.FilePath ((</>))
@@ -7,14 +8,19 @@ import System.IO.Temp (withSystemTempDirectory)
 import Test.Tasty
 import Test.Tasty.HUnit
 
-import HsBindgen.Artefact (Artefact (..), FrontendPass (..))
+import HsBindgen
+import HsBindgen.Artefact (FrontendPass (..))
+import HsBindgen.Backend (BackendMsg (..))
+import HsBindgen.Backend.Category (ByCategory (..), Choice (..))
 import HsBindgen.Backend.Hs.CallConv (CWrapper (..))
 import HsBindgen.Backend.LayoutAssertions
+import HsBindgen.Config.Internal
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.TranslationUnit (TranslationUnit (..))
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Translation (DeclIdPair (..))
+import HsBindgen.Util.Tracer
 
 import Test.Common.HsBindgen.Trace.Predicate
 import Test.HsBindgen.Golden.Infra.TestCase
@@ -297,8 +303,31 @@ tests getTestResources = testGroup "Test.HsBindgen.Unit.LayoutAssertions" [
             ]
             [loweredAlignment]
         ]
+    , testGroup "option" [
+          testCase "assert" $ do
+            actual <- runOption getTestResources macroField $
+              #assertLayout .~ AssertLayout
+            actual.wrappers @?= 5
+            actual.notices  @?= [SkippedFieldIsMacro $ C.ScopedName "x"]
+        , testCase "do not assert" $ do
+            actual <- runOption getTestResources macroField $
+              #assertLayout .~ DoNotAssertLayout
+            actual.wrappers @?= 0
+            actual.notices  @?= []
+        , testCase "assert without types" $ do
+            actual <- runOption getTestResources macroField $
+                ( #assertLayout .~ AssertLayout )
+              . ( #categoryChoice % #cType .~ ExcludeCategory )
+            actual.wrappers @?= 0
+            actual.notices  @?= []
+        ]
     ]
   where
+    -- Two assertions, for the size and the alignment, between three pragmas; and
+    -- one skipped field
+    macroField :: Input
+    macroField = header ["struct s { int x; };", "#define x 1"]
+
     typedefS, structS :: C.DeclName
     typedefS = C.DeclName{text = "s", kind = C.NameKindOrdinary}
     structS  = C.DeclName{text = "s", kind = C.NameKindTagged C.TagKindStruct}
@@ -465,7 +494,64 @@ data Actual = Actual{
 
 -- | The assertions for all active declarations, sorted by name
 run :: IO TestResources -> Input -> IO Actual
-run getTestResources input =
+run getTestResources input = withInput input $ \test ->
+    runTestHsBindgenSuccess (const $ pure ()) getTestResources test $ do
+      unit <- FrontendPassA FinalPass
+      let decls  = DeclDB.active DeclDB.AnyOrder unit.db
+          result = layoutAssertions unit.db decls
+      pure Actual{
+          active     = map (Text.unpack . C.renderDeclNameC . (.id.declId.name)) decls
+        , assertions = map (.definition) result.assertions
+        , skipped    = map (.msg) result.skipped
+        }
+
+data ActualOption = ActualOption{
+      -- | Number of C wrappers, assertions included
+      wrappers :: Int
+      -- | Reported at level 'Notice'
+    , notices  :: [SkippedAssertions]
+    }
+
+-- | The bindings with the given backend configuration
+runOption ::
+     IO TestResources
+  -> Input
+  -> (BackendConfig -> BackendConfig)
+  -> IO ActualOption
+runOption getTestResources input onBackend = withInput input $ \test -> do
+    noticesRef <- newIORef []
+    let report :: Report SafeTraceMsg
+        report level trace _str = case trace of
+            SafeBackendMsg (BackendSkippedAssertions skipped) | level == Notice ->
+              modifyIORef' noticesRef (skipped.msg :)
+            _otherwise ->
+              pure ()
+
+        tracerConfig :: TracerConfig SafeLevel SafeTraceMsg
+        tracerConfig = def{
+              outputConfig = OutputConfigCustom OutputCustom{
+                  report    = report
+                , ansiColor = DisableAnsiColor
+                }
+            }
+    result <-
+      runTestHsBindgenWith
+        tracerConfig
+        (const $ pure ())
+        getTestResources
+        (test & #onBackend .~ onBackend)
+        SingleHeaderMode
+        RealRun
+        (sum . map (length . fst) . toList <$> getFinalDecls)
+    case result of
+      Left err       -> assertFailure $ show err
+      Right wrappers -> do
+        notices <- reverse <$> readIORef noticesRef
+        pure ActualOption{wrappers = wrappers, notices = notices}
+
+-- | Write the input to a temporary directory
+withInput :: Input -> (TestCase -> IO a) -> IO a
+withInput input k =
     withSystemTempDirectory "hs-bindgen-test" $ \tmpDir -> do
       let writeLines :: FilePath -> [String] -> IO FilePath
           writeLines file ls = do
@@ -474,19 +560,9 @@ run getTestResources input =
       void $ writeLines headerName input.header
       prescriptive <- traverse (writeLines "prescriptive.yaml") input.prescriptive
       external     <- traverse (writeLines "external.yaml") input.external
-      let test :: TestCase
-          test = defaultTest "layout"
-            & #inputDir         .~ tmpDir
-            & #cStandard        .~ c11
-            & #tracePredicate   .~ tolerateAll
-            & #specPrescriptive .~ prescriptive
-            & #specExternal     .~ toList external
-      runTestHsBindgenSuccess (const $ pure ()) getTestResources test $ do
-        unit <- FrontendPassA FinalPass
-        let decls  = DeclDB.active DeclDB.AnyOrder unit.db
-            result = layoutAssertions unit.db decls
-        pure Actual{
-            active     = map (Text.unpack . C.renderDeclNameC . (.id.declId.name)) decls
-          , assertions = map (.definition) result.assertions
-          , skipped    = map (.msg) result.skipped
-          }
+      k $ defaultTest "layout"
+        & #inputDir         .~ tmpDir
+        & #cStandard        .~ c11
+        & #tracePredicate   .~ tolerateAll
+        & #specPrescriptive .~ prescriptive
+        & #specExternal     .~ toList external

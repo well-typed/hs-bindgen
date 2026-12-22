@@ -16,6 +16,8 @@ module HsBindgen.Backend.LayoutAssertions (
 import Data.Either (partitionEithers)
 import Data.Map.Strict qualified as Map
 import Data.Text qualified as Text
+import Text.SimplePrettyPrint ((><))
+import Text.SimplePrettyPrint qualified as PP
 
 import HsBindgen.Backend.Hs.CallConv (CWrapper (..))
 import HsBindgen.Frontend.DeclDB (DeclDB)
@@ -24,6 +26,7 @@ import HsBindgen.Frontend.Pass.Final (Final)
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Translation (DeclIdPair (..), ScopedNamePair (..))
+import HsBindgen.Util.Tracer
 
 data LayoutAssertions = LayoutAssertions{
       -- | They must follow the root header in the C translation unit, in this
@@ -61,6 +64,41 @@ data TypedefAlignment = TypedefAlignment{
     , typeAlignment    :: Int
     }
   deriving stock (Show, Eq)
+
+instance PrettyForTrace SkippedAssertions where
+  prettyForTrace = \case
+      SkippedTypeIsMacro name -> PP.hsep [
+          "Skipped all layout assertions: there is also a macro"
+        , PP.singleQuotes $ PP.text name.text
+        ]
+      SkippedTypedefNotActive name -> PP.hsep [
+          "Skipped all layout assertions: there are no bindings for"
+        , prettyForTrace name >< ","
+        , "which may be the only name of the type in C"
+        ]
+      SkippedTypedefOpaque name -> PP.hsep [
+          "Skipped all layout assertions: the bindings have a separate, opaque type for"
+        , prettyForTrace name >< ","
+        , "which may be the only name of the type in C"
+        ]
+      SkippedAlignment typedefAlignment -> PP.hsep [
+          "Skipped the assertion of the alignment: it is"
+        , PP.show typedefAlignment.typeAlignment
+        , "in the bindings, but"
+        , PP.show typedefAlignment.typedefAlignment
+        , "for the typedef"
+        , prettyForTrace typedefAlignment.typedef
+        ]
+      SkippedFieldIsMacro field -> PP.hsep [
+          "Skipped the layout assertions of the field"
+        , prettyForTrace field >< ":"
+        , "there is also a macro of this name"
+        ]
+
+instance IsTrace SafeLevel SkippedAssertions where
+  getDefaultLogLevel = const SafeNotice
+  getSource          = const HsBindgen
+  getTraceId         = const "skipped-layout-assertions"
 
 -- | Assertions for the given declarations
 layoutAssertions ::

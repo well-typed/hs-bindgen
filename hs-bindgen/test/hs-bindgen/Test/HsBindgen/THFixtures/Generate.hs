@@ -15,7 +15,9 @@ import HsBindgen.Config.ClangArgs (ClangArgsConfig (..))
 import HsBindgen.Config.Internal
 import HsBindgen.IR.C qualified as C
 
-import Test.HsBindgen.Golden.Infra.TestCase (TestCase (..), getTestBootConfig,
+import Test.HsBindgen.Golden.Infra.TestCase (TestCase (..),
+                                             getTestBackendConfig,
+                                             getTestBootConfig,
                                              testInputDirectives)
 import Test.HsBindgen.Resources
 
@@ -29,7 +31,7 @@ generateModule testResources tc = unlines $ List.intercalate [""] [
       languagePragmas
     , moduleHeader bootConfig
     , imports
-    , letBlock bootConfig (testInputDirectives tc)
+    , letBlock bootConfig (getTestBackendConfig tc) (testInputDirectives tc)
     ]
   where
     bootConfig :: BootConfig
@@ -78,8 +80,12 @@ imports = [
     , "import Optics ((%), (&), (.~))"
     ]
 
-letBlock :: BootConfig -> [C.UncheckedRootDirective] -> [String]
-letBlock bootConfig directives = [
+letBlock ::
+     BootConfig
+  -> BackendConfig
+  -> [C.UncheckedRootDirective]
+  -> [String]
+letBlock bootConfig backendConfig directives = [
       "let cfg :: Config"
     , "    cfg = def"
     , "      & #clang % #builtinIncDir                 .~ " ++ builtinIncDir'
@@ -90,6 +96,7 @@ letBlock bootConfig directives = [
     , "      & #clang % #argsAfter                     .~ " ++ argsAfter'
     , "      & #bindingSpec % #extBindingSpecs         .~ " ++ extBindingSpecs'
     , "      & #bindingSpec % #prescriptiveBindingSpec .~ " ++ prescriptiveBindingSpec'
+    , "      & #assertLayout                           .~ " ++ assertLayout'
     , "    thCategoryChoice :: ByCategory Choice"
     , "    thCategoryChoice = ByCategory{"
     , "        cType     = IncludeTypeCategory"
@@ -128,3 +135,4 @@ letBlock bootConfig directives = [
     extBindingSpecs' = show bootConfig.bindingSpec.extBindingSpecs
     prescriptiveBindingSpec' =
       show bootConfig.bindingSpec.prescriptiveBindingSpec
+    assertLayout' = show backendConfig.assertLayout
