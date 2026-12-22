@@ -227,7 +227,7 @@ macroDefinition macroLang enclosing ctx declId info = \curr -> do
         foldContinueWith failures
       Just macroName -> do
         let raw = readRawMacro tokens
-        recordMacroDefinition macroName raw
+        recordMacroDefinition macroName info.loc raw
         emptyMacros <- getEmptyMacros
         foldContinueWith [mkResult emptyMacros raw]
   where

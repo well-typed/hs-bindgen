@@ -1,4 +1,4 @@
--- | Ambiguity analysis for macro definitions
+-- | Ambiguity analysis for macro (un)definitions
 --
 -- Intended for qualified import:
 --
@@ -91,7 +91,7 @@ parseDefinition def =
         where
           def' = definition m
 
-parseUndefinition :: MacroUndefinition -> Undefinition
+parseUndefinition :: MacroUndefinition loc -> Undefinition
 parseUndefinition undef = Undefinition { name = Name undef.name }
 
 -- | Reduce a macro definition to its spelling and the names it depends on

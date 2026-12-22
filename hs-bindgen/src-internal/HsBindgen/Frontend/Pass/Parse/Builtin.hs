@@ -1,6 +1,7 @@
 module HsBindgen.Frontend.Pass.Parse.Builtin (
-    CursorSource(..)
+    Source(..)
   , getCursorSource
+  , getLocationSource
   , checkIsBuiltin
   ) where
 
@@ -14,15 +15,18 @@ import HsBindgen.Frontend.RootHeader qualified as RootHeader
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 
--- | Where a cursor is defined
-data CursorSource =
+-- | Where a declaration is defined
+data Source =
     -- | Built into Clang, such as @__INT_MAX__@
     SourceBuiltin
     -- | A declaration; for a @-D@ option, at its presumed line and column
   | SourceDecl (SingleLoc C.DeclPath)
 
-getCursorSource :: MonadIO m => CXCursor -> m CursorSource
-getCursorSource curr = getExpansion curr >>= \case
+getCursorSource :: MonadIO m => CXCursor -> m Source
+getCursorSource curr = clang_getCursorLocation curr >>= getLocationSource
+
+getLocationSource :: MonadIO m => CXSourceLocation -> m Source
+getLocationSource cxLoc = getLocationExpansion cxLoc >>= \case
     ExpansionBuiltin         -> pure SourceBuiltin
     ExpansionCommandLine loc -> pure $ SourceDecl loc
     ExpansionFile loc        -> SourceDecl <$> traverse declPath loc
@@ -41,7 +45,7 @@ getCursorSource curr = getExpansion curr >>= \case
 -- ordinary declaration, which the type parser, visiting every type reference,
 -- would discard.
 checkIsBuiltin :: MonadIO m => CXCursor -> m (Maybe Text)
-checkIsBuiltin curr = getExpansion curr >>= \case
+checkIsBuiltin curr = getCursorExpansion curr >>= \case
     ExpansionBuiltin -> Just <$> clang_getCursorSpelling curr
     _otherwise       -> return Nothing
 
@@ -53,7 +57,7 @@ checkIsBuiltin curr = getExpansion curr >>= \case
 commandLineName :: SourcePath
 commandLineName = SourcePath "<command line>"
 
--- | Expansion location of a cursor
+-- | Expansion location
 --
 --Internal! (May contain a pointer 'CXFile' that is freed when the translation
 --unit goes).
@@ -66,9 +70,13 @@ data Expansion =
     -- when the translation unit goes
   | ExpansionFile (SingleLoc CXFile)
 
-getExpansion :: MonadIO m => CXCursor -> m Expansion
-getExpansion curr = do
+getCursorExpansion :: MonadIO m => CXCursor -> m Expansion
+getCursorExpansion curr = do
     start <- clang_getCursorLocation curr
+    getLocationExpansion start
+
+getLocationExpansion :: MonadIO m => CXSourceLocation -> m Expansion
+getLocationExpansion start = do
     (file, line, col, offset) <- clang_getExpansionLocation start
     if not (isNullPtr file)
       then return $ ExpansionFile $ mkLoc file line col offset

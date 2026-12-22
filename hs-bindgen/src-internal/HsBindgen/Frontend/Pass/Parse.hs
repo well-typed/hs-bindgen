@@ -22,6 +22,7 @@ import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Pass
 import HsBindgen.Macro.Analysis.Ambiguity qualified as Ambiguity
+import HsBindgen.Macro.Analysis.Locations qualified as Locs
 import HsBindgen.Macro.Interface qualified as Macro
 
 {-------------------------------------------------------------------------------
@@ -32,7 +33,7 @@ parseDecls ::
      forall l.
      Macro.Lang l
   -> ParseDecl.Env
-  -> IO ([ParseResult l Parse], Ambiguity.Analysis)
+  -> IO ([ParseResult l Parse], Ambiguity.Analysis, Locs.Analysis)
 parseDecls macroLang parseEnv = do
     root <- clang_getTranslationUnitCursor parseEnv.unit
     ParseDecl.run parseEnv $ do
@@ -41,6 +42,7 @@ parseDecls macroLang parseEnv = do
       let resultsOriginalOrder :: [ParseResult l Parse]
           resultsOriginalOrder = concatMap snd resultsWithLocs
       ambiguityAnalysis <- analyseMacroAmbiguity
+      locsAnalysis <- analyseMacroLocations
       -- 'resultsOriginalOrder' is in sequence order (see the orderings in
       -- "HsBindgen.Frontend.DeclDB"). We additionally record the source
       -- order of each declaration in its 'sourceOrderIndex', obtained by
@@ -50,7 +52,7 @@ parseDecls macroLang parseEnv = do
       -- 'clang_isBeforeInTranslationUnit', available only with Clang >= 20.1.
       -- On older versions we leave 'sourceOrderIndex' as 'Nothing' and return
       -- the declarations in sequence order, unchanged.
-      (,ambiguityAnalysis) <$> case clang_isBeforeInTranslationUnit of
+      (,ambiguityAnalysis, locsAnalysis) <$> case clang_isBeforeInTranslationUnit of
         Just isBeforeInUnit -> do
           let isBefore (a, _) (b, _) = isBeforeInUnit a b
           resultsSourceOrder :: [ParseResult l Parse] <-
@@ -71,14 +73,21 @@ parseDecls macroLang parseEnv = do
           ParseDecl.traceImmediateGlobal ParseSourceOrderUnavailable
           pure resultsOriginalOrder
 
--- | Analyse all macro definitions for ambiguity
+-- | Analyse all macro (un)definitions for ambiguity
 analyseMacroAmbiguity :: ParseDecl.ParseDecl Ambiguity.Analysis
 analyseMacroAmbiguity = do
-    definitions <- map Ambiguity.parseDefinition <$> ParseDecl.getMacroDefinitions
+    definitions   <- map Ambiguity.parseDefinition   <$> ParseDecl.getMacroDefinitions
     undefinitions <- map Ambiguity.parseUndefinition <$> ParseDecl.getMacroUndefinitions
     forM_ (NE.nonEmpty $ mapMaybe Ambiguity.isFailure definitions) $
       ParseDecl.traceImmediateGlobal . ParseMacroDefinitionAnalysisFailed
     pure $ Ambiguity.analyse definitions undefinitions
+
+-- | Analyse all macro (un)definition locations
+analyseMacroLocations :: ParseDecl.ParseDecl Locs.Analysis
+analyseMacroLocations = do
+    definitions   <- ParseDecl.getMacroDefinitions
+    undefinitions <- ParseDecl.getMacroUndefinitions
+    pure $ Locs.analyse definitions undefinitions
 
 -- | Stable merge sort using a monadic strict-less-than predicate.
 --

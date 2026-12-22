@@ -9,6 +9,7 @@ import Test.HsBindgen.Golden qualified as Golden
 import Test.HsBindgen.Integration.ExitCode qualified as Integration.ExitCode
 import Test.HsBindgen.Integration.OverwritePolicy qualified as Integration.OverwritePolicy
 import Test.HsBindgen.Macro.Analysis.Ambiguity qualified as Macro.Analysis.Ambiguity
+import Test.HsBindgen.Macro.Analysis.Locations qualified as Macro.Analysis.Locations
 import Test.HsBindgen.Macro.CExpr qualified as Macro.CExpr
 import Test.HsBindgen.Macro.Syntax qualified as Macro.Syntax
 import Test.HsBindgen.Macro.Syntax.Clang qualified as Macro.Syntax.Clang
@@ -35,6 +36,7 @@ main = defaultMain $
         Frontend.LanguageC.tests
       , Frontend.Pass.PrepareReparse.tests
       , Macro.Analysis.Ambiguity.tests
+      , Macro.Analysis.Locations.tests
       , Macro.CExpr.tests
       , Macro.Syntax.tests
       , Macro.Syntax.Clang.tests

@@ -519,6 +519,17 @@ test_parse_macro_typedef_scope_multiple =
 
 test_undef :: TestCase
 test_undef = defaultTest "macros/undef"
+      & #tracePredicate .~ multiTracePredicate expected trace
+  where
+    expected :: [C.DeclName]
+    expected = ["macro T"]
+
+    trace :: TraceMsg -> Maybe (TraceExpectation C.DeclName)
+    trace = \case
+      MatchSelect name@"macro T" SelectConflict{} ->
+        Just $ Expected name
+      _ ->
+        Nothing
 
 test_wrong_source_location :: TestCase
 test_wrong_source_location =

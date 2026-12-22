@@ -10,11 +10,12 @@ import Test.Tasty (TestTree, testGroup)
 import Test.Tasty.HUnit (Assertion, assertFailure, testCase, (@=?))
 import Test.Tasty.QuickCheck
 
-import Clang.HighLevel.Types (MultiLoc, Range, SourcePath)
+import Clang.HighLevel.Types (MultiLoc, Range, SingleLoc (..), SourcePath)
 import Clang.Paths (RealPath (..), getSourcePathText)
 
 import HsBindgen.Runtime.Macro qualified as Runtime.Macro
 
+import HsBindgen.IR.C qualified as C
 import HsBindgen.Macro.Analysis.Ambiguity
 import HsBindgen.Macro.Analysis.Ambiguity.Types
 import HsBindgen.Macro.Syntax (MacroDefinition (..), MacroInvocation (..),
@@ -242,6 +243,9 @@ assertParseError = \case
 mkMacroDefinition :: Text -> [Piece] -> MacroDefinition
 mkMacroDefinition name pieces = MacroDefinition {
       name  = name
+      -- NOTE: we use a default location since the ambiguity analysis doesn't
+      -- use the loc at all
+    , loc   = SingleLoc C.InRootHeader 0 0 0
     , macro = readRawMacro (layout pieces)
     }
 

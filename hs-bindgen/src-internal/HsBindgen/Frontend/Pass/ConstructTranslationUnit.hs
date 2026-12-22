@@ -10,6 +10,7 @@ import HsBindgen.Frontend.Pass.Parse.Result
 import HsBindgen.Frontend.Predicate (IsMainHeader)
 import HsBindgen.Frontend.TranslationUnit qualified as C
 import HsBindgen.Macro.Analysis.Ambiguity qualified as Ambiguity
+import HsBindgen.Macro.Analysis.Locations qualified as Locs
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
 
@@ -23,13 +24,14 @@ constructTranslationUnit ::
      forall l. Macro.HasTypes l
   => Macro.Lang l
   -> Ambiguity.Analysis
+  -> Locs.Analysis
   -> IsMainHeader
   -> [ParseResult l PreviousPass]
   -> IncludeGraph
   -> C.TranslationUnit l ConstructTranslationUnit
-constructTranslationUnit macroLang ambiguityAnalysis isMainHeader parseResults includeGraph =
+constructTranslationUnit macroLang ambiguityAnalysis locsAnalysis isMainHeader parseResults includeGraph =
     C.TranslationUnit{
         includeGraph = includeGraph
       , db           =
-          DeclDB.fromParseResults macroLang ambiguityAnalysis isMainHeader parseResults
+          DeclDB.fromParseResults macroLang ambiguityAnalysis locsAnalysis isMainHeader parseResults
       }
