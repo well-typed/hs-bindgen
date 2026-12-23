@@ -99,9 +99,9 @@ source as well. See [C stages][manual:c-stages].
 Options configuring `libclang`:
 
 - `-I DIR` - Add include directory
-- `--gnu` - Enable GNU extensions
-- `--c-standard STANDARD` - Specify C standard (c89, c99, c11, c17)
-- `--clang-option OPT` - Pass arbitrary option to Clang
+- `--clang-option OPT` - Pass arbitrary option to Clang; for example,
+  `--clang-option=-std=c11` selects the C standard (by default, Clang uses a
+  standard with GNU extensions)
 - `--clang-option-before OPT` - Pass option before managed options
 - `--clang-option-after OPT` - Pass option after managed options
 
@@ -147,7 +147,6 @@ hs-bindgen-cli preprocess \
     --hs-output-dir hs-project/src \
     --create-output-dirs \
     --module Generated.Pcap \
-    --gnu \
     --select-by-header-path pcap.h \
     --enable-program-slicing \
     --select-except-deprecated \
@@ -157,12 +156,14 @@ hs-bindgen-cli preprocess \
 
 ### Verbosity
 
-The `-v` option controls verbosity:
+The `-v` option controls verbosity. Each level includes the messages of the
+levels before it:
 
-- `-v1` - Warnings only
-- `-v2` - Info messages
-- `-v3` - Debug messages
-- `-v4` - Trace messages
+- `-v0` - Errors
+- `-v1` - Warnings
+- `-v2` - Notices (default)
+- `-v3` - Info messages
+- `-v4` - Debug messages
 
 Higher verbosity levels show which declarations are selected or deselected, and which macros succeed or fail to parse.
 
@@ -249,14 +250,15 @@ arguments:
 [ "-I", "./c-lib"
 , "--module=MyBindings"
 , "--unique-id", "org.example.mybindings"
-, "--gnu"
 , "--enable-program-slicing"
 , "mylib.h"
 ]
 ```
 
-This list contains the same arguments you would pass to `hs-bindgen-cli
-preprocess`, in standard Haskell list syntax.
+This list contains the same arguments you would pass to
+`hs-bindgen-cli preprocess`, in standard Haskell list syntax. Options about
+where and how to write files, such as `--hs-output-dir` and `--overwrite-files`,
+are not accepted, because GHC determines the output file.
 
 The `.lhs` file can contain arbitrary content: it is simply passed to the
 preprocessor.  The preprocessor is responsible for parsing the file and
@@ -271,7 +273,7 @@ When `cabal build` is invoked:
 2. Cabal invokes the following command:
 
     ```
-    hs-bindgen-cli tool-support literate src/MyBindings.lhs
+    hs-bindgen-cli tool-support literate -h LABEL src/MyBindings.lhs OUTPUT_FILE
     ```
 
 3. `hs-bindgen-cli` reads the configuration in `src/MyBindings.lhs` and
@@ -282,7 +284,8 @@ When `cabal build` is invoked:
       -I ./c-lib \
       --module=MyBindings \
       --unique-id org.example.mybindings \
-      --gnu \
+      --hs-output-dir OUTPUT_DIR \
+      --single-file --safe '' \
       --enable-program-slicing \
       mylib.h
     ```
@@ -315,14 +318,20 @@ import HsBindgen.TH
 Add `hs-bindgen` to `build-depends` in your `.cabal` file:
 
 ```cabal
-build-depends: base, hs-bindgen, hs-bindgen-runtime
+build-depends: base, hs-bindgen, hs-bindgen-runtime, optics
 ```
+
+The generated code needs further language extensions, which depend on the
+headers; if any are missing, `hs-bindgen` fails and lists them. Bindings to
+functions also need the constructors of the C types they use in scope, for
+example from `Foreign.C.Types`. See the [complete example](#complete-example).
 
 ### Basic usage
 
 Use `withHsBindgen` with `hashInclude` to generate bindings:
 
 ```haskell
+{-# LANGUAGE OverloadedLabels #-}
 {-# LANGUAGE TemplateHaskell #-}
 
 module MyBindings where
@@ -356,8 +365,8 @@ The `Config` type configures binding generation.  Common fields:
     error, because the package root would be discarded
   - `AbsDir "/path"` - Absolute path; a relative path is resolved against the
     working directory of the compiler invocation and therefore warned about
-- `#clang % #gnu` - GNU extensions (`GnuEnabled` or `GnuDisabled`)
-- `#clang % #cStandard` - C standard (e.g., `C99`, `C11`)
+- `#clang % #argsInner` - Arbitrary Clang options, like `--clang-option` (e.g.,
+  `["-std=c11"]`)
 - `#selectionPredicate` - Select a subset of declarations
 - `#programSlicing`     - Use or do not use program slicing
 
@@ -367,20 +376,27 @@ See the `HsBindgen.TH` module documentation for all configuration options.
 
 The `ConfigTH` type configures Template Haskell behavior:
 
-- `#verbosity` - Log level (`Verbosity Silent`, `Verbosity Warning`,
-  `Verbosity Info`, `Verbosity Debug`)
-- `#customLogLevelSettings` - Fine-grained logging (e.g.,
+- `#verbosity` - Log level (`Verbosity Error`, `Verbosity Warning`,
+  `Verbosity Notice`, `Verbosity Info`, `Verbosity Debug`)
+- `#customLogLevels` - Fine-grained logging (e.g.,
   `[EnableMacroWarnings]`)
 
 ### Complete example
 
 ```haskell
-{-# LANGUAGE TemplateHaskell #-}
 {-# LANGUAGE DataKinds #-}
+{-# LANGUAGE DerivingStrategies #-}
+{-# LANGUAGE DerivingVia #-}
+{-# LANGUAGE MagicHash #-}
 {-# LANGUAGE OverloadedLabels #-}
+{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TemplateHaskell #-}
+{-# LANGUAGE TypeFamilies #-}
+{-# LANGUAGE UndecidableInstances #-}
 
 module CompleteExample where
 
+import Foreign.C.Types
 import HsBindgen.TH
 import Optics ((&), (%), (.~))
 
@@ -390,15 +406,15 @@ let cfg :: Config
                   PkgDir "my-c-library"
                 , AbsDir "/usr/local/include"
                 ]
-            & #clang % #gnu .~ GnuEnabled
-            & #clang % #cStandard .~ C11
-            & #select % #predicate .~ SelectByHeaderPath (Regex "mylib\\.h")
-            & #select % #programSlicing .~ ProgramSlicingEnabled
+            & #clang % #argsInner .~ ["-std=gnu11"]
+            & #selectionPredicate .~
+                BIf (SelectHeader (HeaderPathMatches "mylib\\.h"))
+            & #programSlicing .~ EnableProgramSlicing
 
     cfgTH :: ConfigTH
     cfgTH = def
               & #verbosity .~ Verbosity Info
-              & #customLogLevelSettings .~ [EnableMacroWarnings]
+              & #customLogLevels .~ [EnableMacroWarnings]
  in withHsBindgen cfg cfgTH $
       hashInclude "mylib.h"
 ```
