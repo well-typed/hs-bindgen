@@ -2,22 +2,14 @@
 --
 -- > import HsBindgen.Frontend.Pass.Parse.Decl.ImplicitFields as IFields
 module HsBindgen.Frontend.Pass.Parse.Decl.ImplicitFields (
-    -- * Inputs
-    Inputs
-  , inputEmpty
-  , inputField
-  , inputDecl
-    -- * Outputs
-  , Outputs (..)
-    -- * Top-level
-  , EnclosingObject(..)
+    EnclosingObject(..)
+  , Member(..)
   , withImplicitFields
   ) where
 
 import Control.Exception (try)
 import Control.Monad.Except (ExceptT (..), MonadError (throwError), liftEither,
                              runExceptT)
-import Data.Either (partitionEithers)
 import Data.Foldable (minimumBy)
 import Data.List (sortOn)
 import Data.List.NonEmpty qualified as NonEmpty
@@ -29,52 +21,27 @@ import HsBindgen.Frontend.Analysis.Deps (depsOfRegularField)
 import HsBindgen.Frontend.Pass.Parse.IsPass (IsAnon (isAnon), Parse)
 import HsBindgen.Frontend.Pass.Parse.IsPass qualified as Origin (FieldOrigin (..))
 import HsBindgen.Frontend.Pass.Parse.Msg (ParseImplicitFieldsMsg (..))
-import HsBindgen.Imports (Bifunctor (bimap), MonadIO (..), NonEmpty, forM)
+import HsBindgen.Imports (MonadIO (..), NonEmpty, forM)
 import HsBindgen.IR.C qualified as C
 import HsBindgen.IR.Pass (CommentNotAttached (..), DeclRef (..),
                           InstancesNotResolved (..),
                           PassScopedName (ScopedName))
 
 {-------------------------------------------------------------------------------
-  Inputs
--------------------------------------------------------------------------------}
-
--- | A list of directly nested struct\/union declarations and field declarations
-newtype Inputs l = Inputs {
-    nestedDecls :: [Either (C.Decl l Parse) (C.RegularField Parse)]
-  }
-  deriving newtype (Semigroup, Monoid)
-
-inputEmpty :: Inputs l
-inputEmpty = Inputs []
-
-inputField :: C.RegularField Parse -> Inputs l
-inputField x = Inputs [Right x]
-
-inputDecl :: C.Decl l Parse -> Inputs l
-inputDecl x = Inputs [Left x]
-
-{-------------------------------------------------------------------------------
-  Outputs
--------------------------------------------------------------------------------}
-
-data Outputs =
-    -- | An exception occurred
-    OutputFail {
-        exception :: ParseImplicitFieldsMsg
-      }
-    -- | All regular and implicit fields
-  | OutputSuccess {
-        fields    :: [C.Field Parse]
-      }
-
-{-------------------------------------------------------------------------------
   Top-level
 -------------------------------------------------------------------------------}
 
+-- | A member of a struct\/union
+data Member decl =
+    -- | A field, such as @int x;@
+    MemberField (C.RegularField Parse)
+    -- | A nested declaration, such as @struct inner { .. }@
+  | MemberDecl decl
+  deriving stock (Functor, Foldable, Traversable)
+
 -- | Detect implicit fields and generate entries in the C AST for them
 --
--- PRECONDITION: the inputs must include all struct\/union\/field declarations
+-- PRECONDITION: the members must include all struct\/union\/field declarations
 -- directly nested in the enclosing object. If any failed to parse and are not
 -- included, then it is unsafe to use 'withImplicitFields'. An anonymous
 -- struct\/union nested more deeply needs no implicit field of the enclosing
@@ -85,7 +52,8 @@ data Outputs =
 -- === Algorithm description
 --
 -- Implicit fields for nested anonymous structs and unions are not reported by
--- @libclang@, so we detect them instead.
+-- @libclang@ (<https://github.com/llvm/llvm-project/issues/122257>), so we
+-- detect them instead.
 --
 -- Given an enclosing object struct\/union $E$, and a nested anonymous
 -- struct\/union $A$, the goal is to compute the offset of the (hidden) implicit
@@ -168,23 +136,22 @@ withImplicitFields ::
        MonadIO m
      )
   => EnclosingObject
-  -> Inputs l
-  -> m Outputs
-withImplicitFields encObj inputs = do
-    resultsE <- runM $ mapM getImplicitField' classifications.candidates
-    case resultsE of
-      Left e -> pure OutputFail {
-          exception = e
-        }
-      Right implicitFields -> pure OutputSuccess {
-          fields =
-              fmap (.numberee)
-            $ sortOn (.number)
-            $ fmap (fmap C.FieldRegular) classifications.regularFields
-                ++ fmap (fmap C.FieldImplicit) implicitFields
-        }
+     -- | Members of the enclosing object, in source order
+  -> [Member (C.Decl l Parse)]
+     -- | All regular and implicit fields, in source order
+  -> m (Either ParseImplicitFieldsMsg [C.Field Parse])
+withImplicitFields encObj members =
+    fmap (fmap mergeFields) $
+      runM $ mapM getImplicitField' classifications.candidates
   where
-    classifications = classifyInputs inputs
+    classifications = classifyMembers members
+
+    mergeFields :: [Numbered (C.ImplicitField Parse)] -> [C.Field Parse]
+    mergeFields implicitFields =
+          fmap (.numberee)
+        $ sortOn (.number)
+        $ fmap (fmap C.FieldRegular) classifications.regularFields
+            ++ fmap (fmap C.FieldImplicit) implicitFields
 
     getImplicitField' ::
         Numbered (C.Decl l Parse)
@@ -193,7 +160,7 @@ withImplicitFields encObj inputs = do
         Numbered decl.number <$> getImplicitField encObj decl.numberee
 
 {-------------------------------------------------------------------------------
-  Inputs classification
+  Classification of members
 -------------------------------------------------------------------------------}
 
 data Classification l = Classification {
@@ -211,20 +178,25 @@ data Numbered a = Numbered {
   }
   deriving stock (Functor, Foldable, Traversable)
 
-classifyInputs :: forall l. Inputs l -> Classification l
-classifyInputs inputs = Classification {
+classifyMembers ::
+     forall l.
+     [Member (C.Decl l Parse)]
+  -> Classification l
+classifyMembers members = Classification {
       regularFields = regularFields
     , candidates = candidates
     }
   where
     -- | Number all the declarations so that we can re-sort them at the end of
     -- the algorithm
-    membersNumbered ::
-      [Numbered (Either (C.Decl l Parse) (C.RegularField Parse))]
-    membersNumbered = zipWith Numbered [0..] inputs.nestedDecls
+    membersNumbered :: [Numbered (Member (C.Decl l Parse))]
+    membersNumbered = zipWith Numbered [0..] members
+
     nestedDecls :: [Numbered (C.Decl l Parse)]
+    nestedDecls = [Numbered n decl | Numbered n (MemberDecl decl) <- membersNumbered]
+
     regularFields :: [Numbered (C.RegularField Parse)]
-    (nestedDecls, regularFields) = partitionEithers $ fmap numberedIn membersNumbered
+    regularFields = [Numbered n field | Numbered n (MemberField field) <- membersNumbered]
 
     -- | A struct\/union declaration requires an implicit field if the
     -- declaration is anonymous, and if no regular field references it
@@ -236,9 +208,6 @@ classifyInputs inputs = Classification {
         , isAnon decl.numberee
         , not (isReferenced decl.numberee fields)
         ]
-
-numberedIn :: Numbered (Either a b) -> Either (Numbered a) (Numbered b)
-numberedIn x = bimap (Numbered x.number) (Numbered x.number) x.numberee
 
 -- | Check if a target declaration is anonymous with respect to an enclosing
 -- object.

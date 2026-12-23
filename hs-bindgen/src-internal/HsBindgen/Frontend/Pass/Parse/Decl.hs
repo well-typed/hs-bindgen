@@ -313,28 +313,20 @@ structDecl macroLang enclosing ctx declId info = \curr -> do
                 , kind      = C.DeclStruct C.Struct{
                       sizeof    = fromIntegral sizeof
                     , alignment = fromIntegral alignment
-                    , fields    = mapMaybe removePaddingFields regularFields
+                    , fields    = fields
                     , flam      = maybe C.NoFlam (`C.Flam` NoAnn) mFlam
                     , instances = InstancesNotResolved
                     , ann       = IsAnon isAnon
                     }
                 }
               where
-                (regularFields, mFlam) = partitionFLAM allFields
+                (fields, mFlam) = partitionFLAM allFields
 
             enclosing' :: [C.EnclosingRef Parse]
             enclosing' = C.EnclosingRef declId : enclosing
 
-        -- Recursively parse all members of the struct. These members include
-        -- field declarations and nested struct/union declarations.
-        parseMembersWith ty ctx (parseDeclNested macroLang enclosing') $ \case
-          -- If we failed to parse any of the field declarations, then we will
-          -- not return a struct object, because it will have missing fields
-          -- that are therefore inaccessible in Haskell.
-          Left failMsg ->
-            parseFail ctx declId info failMsg
-          Right fields ->
-            pure $ parseSucceed (mkStruct fields)
+        parseMembersWith
+          ctx declId info ty (parseDeclNested macroLang enclosing' ctx) mkStruct
 
       DefinitionUnavailable ->
         let decl :: C.Decl l Parse
@@ -393,7 +385,7 @@ unionDecl macroLang enclosing ctx declId info = \curr -> do
                 , kind      = C.DeclUnion C.Union{
                              sizeof    = fromIntegral sizeof
                            , alignment = fromIntegral alignment
-                           , fields    = mapMaybe removePaddingFields fields
+                           , fields    = fields
                            , instances = InstancesNotResolved
                            , ann       = IsAnon isAnon
                            }
@@ -401,16 +393,8 @@ unionDecl macroLang enclosing ctx declId info = \curr -> do
             enclosing' :: [C.EnclosingRef Parse]
             enclosing' = C.EnclosingRef declId : enclosing
 
-        -- Recursively parse all members of the union. These members include
-        -- field declarations and nested struct/union declarations.
-        parseMembersWith ty ctx (parseDeclNested macroLang enclosing') $ \case
-          -- If we failed to parse any of the field declarations, then we will
-          -- not return a union object, because it will have missing fields
-          -- that are therefore inaccessible in Haskell.
-          Left failMsg ->
-            parseFail ctx declId info failMsg
-          Right fields ->
-            pure $ parseSucceed (mkUnion fields)
+        parseMembersWith
+          ctx declId info ty (parseDeclNested macroLang enclosing' ctx) mkUnion
 
       DefinitionUnavailable -> do
         let decl :: C.Decl l Parse
@@ -425,21 +409,6 @@ unionDecl macroLang enclosing ctx declId info = \curr -> do
         foldContinueWith $ Leaf $ parseSucceed decl
       DefinitionElsewhere _ ->
         foldContinue
-  where
-
--- An unnamed bit-field is used to specify padding, using a specified
--- padding width or zero to instruct the compiler to not pack any more
--- fields into the current storage unit.  This predicate is used to filter
--- out such bit-fields.
-removePaddingFields :: C.Field Parse -> Maybe (C.Field Parse)
-removePaddingFields = \case
-    C.FieldRegular field ->
-      if Text.null field.info.name.text && isJust field.width
-      then Nothing
-      else Just (C.FieldRegular field)
-    C.FieldImplicit field ->
-      -- implicit fields don't have a bit-width
-      Just (C.FieldImplicit field)
 
 typedefDecl ::
      forall l.

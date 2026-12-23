@@ -3,134 +3,86 @@ module HsBindgen.Frontend.Pass.Parse.Decl.Members (
     parseMembersWith
   ) where
 
+import Data.Bifunctor (first)
+import Data.Either (partitionEithers)
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.List.NonEmpty qualified as NE
-import Data.Maybe (mapMaybe)
+import Data.Maybe (isJust)
+import Data.Text qualified as Text
 
 import Clang.Enum.Simple (fromSimpleEnum)
 import Clang.HighLevel.Types (Fold, FoldException (exception), Next,
-                              foldContinueWith, foldRecurseWith, foldTry)
+                              foldContinue, foldContinueWith, foldRecurseWith,
+                              foldTry)
 import Clang.LowLevel.Core (CXCursorKind (CXCursor_FieldDecl), CXType,
                             clang_getCursorKind)
 
 import HsBindgen.Frontend.Pass.Parse.Context (ExceptionInCtx (exception),
                                               ParseCtx)
 import HsBindgen.Frontend.Pass.Parse.Decl.Field (regularFieldDecl)
+import HsBindgen.Frontend.Pass.Parse.Decl.ImplicitFields (Member (..))
 import HsBindgen.Frontend.Pass.Parse.Decl.ImplicitFields qualified as IFields
 import HsBindgen.Frontend.Pass.Parse.IsPass (Parse)
-import HsBindgen.Frontend.Pass.Parse.Monad.Decl (ParseDecl, Parser)
+import HsBindgen.Frontend.Pass.Parse.Monad.Decl (ParseDecl, Parser, parseFail)
 import HsBindgen.Frontend.Pass.Parse.Msg (DelayedParseMsg (ParseImplicitFieldFailed, ParseNestedDeclsFailed),
                                           NestedDeclFailure (..))
 import HsBindgen.Frontend.Pass.Parse.Result (ParseFailure (..),
+                                             ParseNotAttempted (..),
                                              ParseResult (..), ParseResultTree,
-                                             getParseResultMaybeDecl,
-                                             parseResultId, parseResultTree,
-                                             rootResult)
+                                             ParseSuccess (..), parseResultTree,
+                                             parseSucceed, rootResult)
 import HsBindgen.IR.C qualified as C
 
--- | Parse all members of a struct\/union
+-- | Parse a struct\/union by parsing all its members
+--
+-- The struct\/union itself fails if any of its members fails: we do not generate
+-- bindings with missing fields.
 parseMembersWith ::
-     -- | Type of the enclosing object
-     CXType
-  -> ParseCtx
-     -- | How to parse a non-field declaration (e.g., a union or struct
-     -- declaration)
-  -> (ParseCtx -> Parser l)
-     -- | How to parse the enclosing object itself, given its fields
-     --
-     -- The fields are 'Left' if any nested struct\/union declarations or field
-     -- declarations failed to be parsed.
-  -> (Either DelayedParseMsg [C.Field Parse] -> ParseDecl (ParseResult l Parse))
+     -- | Context of the struct\/union
+     ParseCtx
+     -- | Identifier of the struct\/union
+  -> C.PrelimDeclId
+  -> C.DeclInfo
+     -- | Type of the struct\/union
+  -> CXType
+     -- | How to parse a member that is not a field: a nested declaration, but
+     -- also, for example, an attribute or a static assertion
+  -> Parser l
+     -- | Construct the struct\/union from its regular and implicit fields, in
+     -- source order and without padding
+  -> ([C.Field Parse] -> C.Decl l Parse)
   -> ParseDecl (Next ParseDecl (ParseResultTree l))
-parseMembersWith ty ctx parseObject k =
-    foldRecurseWith (parseMember ctx parseObject) $ \xs -> do
-      let -- Always return all nested declarations, regardless of their parse
-          -- status: no other traversal returns them. The @Select@ pass will
-          -- handle deselecting declarations if necessary.
-          declMembers    = [d | ParseMemberResultDecl d <- xs]
-          foldExceptions = [e | ParseMemberResultFoldException e <- xs]
-          fails          = mapMaybe memberFailure declMembers
-          successes      = foldMap memberInputs xs
-      fmap (parseResultTree declMembers) $ if
-        -- If any nested declarations failed to parse, then we can't parse the
-        -- current declaration for fear of missing (implicit) fields.
-        | Just fails' <- NE.nonEmpty fails
-        -> k $ Left (ParseNestedDeclsFailed fails')
-        -- If any exceptions occurred during folding, only return the first one
-        | Just foldExceptions' <- NE.nonEmpty foldExceptions
-        -> k $ Left (NE.head foldExceptions').exception.exception
-        -- Local declarations inside structs\/unions that are not used by any
-        -- fields result in implicit fields. Unfortunately, @libclang@ does
-        -- not make these visible
-        -- <https://github.com/llvm/llvm-project/issues/122257>. This matters,
-        -- because we need the offsets of these implicit fields. For now we
-        -- therefore only try to detect the situation and report an error when
-        -- it happens. Hopefully this is anyway very rare.
-        --
-        -- Implicit fields might exist for fields of nested anonymous
-        -- structs\/unions that failed to parse. At this point, we have already
-        -- checked that there are no failed parses. So all nested anonymous
-        -- structs\/unions were parsed successfully, and we can properly detect
-        -- implicit fields using 'IFields.withImplicitFields'.
-        | otherwise
-        -> do -- From the regular members, derive implicit fields and include them in
-              -- the list of members
-              members <- IFields.withImplicitFields (IFields.EnclosingObject ty) successes
-              k $ case members of
-                -- Some implicit fields were not successfully detected. It is unsafe
-                -- to return an incomplete list of implicit and regular fields, so we
-                -- return a failure message instead.
-                IFields.OutputFail exc ->
-                  Left (ParseImplicitFieldFailed exc)
-                IFields.OutputSuccess fields ->
-                  Right fields
+parseMembersWith ctx declId info ty parseNonField mkDecl =
+    foldRecurseWith (parseMember ctx parseNonField) $ \members -> do
+      result <- case checkMembers members of
+        Left failures ->
+          parseFail ctx declId info $ membersFailedMsg failures
+        Right parsed -> do
+          -- All members parsed, as 'IFields.withImplicitFields' requires
+          mFields <- IFields.withImplicitFields (IFields.EnclosingObject ty) parsed
+          case mFields of
+            Left  err    -> parseFail ctx declId info $ ParseImplicitFieldFailed err
+            Right fields -> pure $ parseSucceed (mkDecl fields)
+      -- Always return all nested declarations, regardless of their parse
+      -- status: no other traversal returns them. The @Select@ pass will handle
+      -- deselecting declarations if necessary.
+      pure $ parseResultTree [tree | Right (MemberDecl tree) <- members] result
 
--- | The result of parsing a single member of a struct\/union
-data ParseMemberResult l =
-    ParseMemberResultFoldException (FoldException (ExceptionInCtx DelayedParseMsg))
-  | ParseMemberResultDecl (ParseResultTree l)
-  | ParseMemberResultField (C.RegularField Parse)
-
--- | Parse successes, for detecting implicit fields
---
--- The member itself, not the declarations nested in it; see the precondition
--- of 'IFields.withImplicitFields'.
-memberInputs :: ParseMemberResult l -> IFields.Inputs l
-memberInputs = \case
-    ParseMemberResultFoldException _ ->
-      IFields.inputEmpty
-    ParseMemberResultDecl d ->
-      foldMap IFields.inputDecl $ getParseResultMaybeDecl (rootResult d)
-    ParseMemberResultField x ->
-      IFields.inputField x
-
--- | Failure of the member declaration itself
---
--- A failed nested declaration fails all enclosing declarations, so the failure
--- of the member accounts for those of its descendants.
-memberFailure :: ParseResultTree l -> Maybe NestedDeclFailure
-memberFailure member =
-    case (result, parseResultId result) of
-      (ParseResultSuccess{}, _) ->
-        Nothing
-      (_failure, C.PrelimDeclIdNamed name) ->
-        Just $ NestedNamedDeclFailed name
-      (ParseResultFailure failure, C.PrelimDeclIdUnnamed unnamedId) ->
-        Just $ NestedUnnamedDeclFailed unnamedId failure.msg
-      (ParseResultNotAttempted{}, C.PrelimDeclIdUnnamed unnamedId) ->
-        Just $ NestedUnnamedDeclUnavailable unnamedId
-  where
-    result = rootResult member
+{-------------------------------------------------------------------------------
+  Members
+-------------------------------------------------------------------------------}
 
 -- | Parse a single member of a struct\/union
+--
+-- 'Left' if parsing the member threw an exception. A 'MemberDecl' may have
+-- failed to parse, too.
 parseMember ::
      ParseCtx
-     -- | How to parse a non-field declaration (e.g., a union or struct
-     -- declaration)
-  -> (ParseCtx -> Parser l)
-  -> Fold ParseDecl (ParseMemberResult l)
-parseMember ctx parseObject =
-    fmap (either ParseMemberResultFoldException id) $
-    foldTry $ \curr -> do
+     -- | How to parse a member that is not a field
+  -> Parser l
+  -> Fold ParseDecl (Either DelayedParseMsg (Member (ParseResultTree l)))
+parseMember ctx parseNonField =
+    fmap (first getMsg) $ foldTry $ \curr -> do
       kind <- fromSimpleEnum <$> clang_getCursorKind curr
       case kind of
         Right CXCursor_FieldDecl -> do
@@ -138,6 +90,78 @@ parseMember ctx parseObject =
           -- Field declarations can have struct\/union declarations as children in
           -- the clang AST; however, those are duplicates of declarations that
           -- appear elsewhere, so here we choose not to recurse.
-          foldContinueWith $ ParseMemberResultField field
-        _otherwise -> do
-          fmap ParseMemberResultDecl <$> parseObject ctx curr
+          if isPadding field
+            then foldContinue
+            else foldContinueWith $ MemberField field
+        _otherwise ->
+          fmap MemberDecl <$> parseNonField curr
+  where
+    getMsg :: FoldException (ExceptionInCtx DelayedParseMsg) -> DelayedParseMsg
+    getMsg err = err.exception.exception
+
+-- | Is this an unnamed bit-field?
+--
+-- An unnamed bit-field specifies padding: its width is that of the padding, or
+-- zero to instruct the compiler to not pack any more fields into the current
+-- storage unit.
+isPadding :: C.RegularField Parse -> Bool
+isPadding field = Text.null field.info.name.text && isJust field.width
+
+{-------------------------------------------------------------------------------
+  Failures
+-------------------------------------------------------------------------------}
+
+-- | Why a struct\/union fails because of one of its members
+data MemberFailure =
+    -- | A nested declaration has a parse result, but not a successful one
+    NestedDeclFailed NestedDeclFailure
+    -- | Parsing a field or nested declaration threw an exception, so there is no
+    -- parse result
+  | MemberException DelayedParseMsg
+
+-- | All members if all of them parsed, or else all failures; in source order
+checkMembers ::
+     [Either DelayedParseMsg (Member (ParseResultTree l))]
+  -> Either (NonEmpty MemberFailure) [Member (C.Decl l Parse)]
+checkMembers members =
+    case partitionEithers (map checkMember members) of
+      ([]    , parsed)  -> Right parsed
+      (f : fs, _parsed) -> Left (f :| fs)
+  where
+    checkMember ::
+         Either DelayedParseMsg (Member (ParseResultTree l))
+      -> Either MemberFailure (Member (C.Decl l Parse))
+    checkMember = \case
+        Left  msg    -> Left (MemberException msg)
+        Right member -> first NestedDeclFailed $ traverse checkNestedDecl member
+
+-- | The nested declaration itself, or its failure
+--
+-- Does not inspect the declarations nested in it.
+checkNestedDecl ::
+     ParseResultTree l
+  -> Either NestedDeclFailure (C.Decl l Parse)
+checkNestedDecl tree =
+    case rootResult tree of
+      ParseResultSuccess success ->
+        Right success.decl
+      ParseResultNotAttempted notAttempted -> Left $
+        case notAttempted.id of
+          C.PrelimDeclIdNamed   name      -> NestedNamedDeclFailed name
+          C.PrelimDeclIdUnnamed unnamedId -> NestedUnnamedDeclUnavailable unnamedId
+      ParseResultFailure failure -> Left $
+        case failure.id of
+          C.PrelimDeclIdNamed   name      -> NestedNamedDeclFailed name
+          C.PrelimDeclIdUnnamed unnamedId -> NestedUnnamedDeclFailed unnamedId failure.msg
+
+-- | The failure of a struct\/union, given those of its members
+--
+-- Reports all failed nested declarations or, if there are none, only the first
+-- failure.
+membersFailedMsg :: NonEmpty MemberFailure -> DelayedParseMsg
+membersFailedMsg failures =
+    case [failure | NestedDeclFailed failure <- NE.toList failures] of
+      f : fs -> ParseNestedDeclsFailed (f :| fs)
+      []     -> case NE.head failures of
+        NestedDeclFailed failure -> ParseNestedDeclsFailed (NE.singleton failure)
+        MemberException  msg     -> msg
