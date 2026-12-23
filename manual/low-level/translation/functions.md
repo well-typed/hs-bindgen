@@ -349,7 +349,7 @@ withFunPtr myCallback $ \funPtr -> do
 -- Or manually manage the function pointer lifetime with bracket
 bracket
   (toFunPtr myCallback)
-  (freeHaskellFunPtr . unwrapProgressUpdate)
+  freeHaskellFunPtr
   (\funPtr -> onProgressChanged (ProgressUpdate funPtr))
 ```
 
@@ -381,20 +381,23 @@ struct MeasurementHandler {
 void registerHandler(struct MeasurementHandler *handler);
 ```
 
-In Haskell we can make use of the `ToFunPtr` to construct the
-`MeasurementHandler` record.
+In Haskell we can make use of `toFunPtr` to construct the `MeasurementHandler`
+record. The types of these fields have no typedef, so there are no `_Aux`
+newtypes to wrap the functions in; we pass them to `toFunPtr` directly. The
+instance for the type of `onError`, `CInt -> IO ()`, comes from
+`hs-bindgen-runtime`, because the type is not domain-specific.
 
 ```haskell
 alloca $ \handlerPtr -> do
-  onReceivedPtr <- toFunPtr $ OnReceived_Aux $ \dataPtr -> do
+  onReceivedPtr <- toFunPtr $ \dataPtr -> do
     measurement <- peek dataPtr
     print measurement
 
-  validatePtr <- toFunPtr $ Validate_Aux $ \dataPtr -> do
+  validatePtr <- toFunPtr $ \dataPtr -> do
     -- validation logic
     return 1
 
-  onErrorPtr <- toFunPtr $ OnError_Aux $ \errorCode ->
+  onErrorPtr <- toFunPtr $ \errorCode ->
     putStrLn $ "Error: " ++ show errorCode
 
   poke handlerPtr $ MeasurementHandler
