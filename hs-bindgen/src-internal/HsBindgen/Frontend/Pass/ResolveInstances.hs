@@ -881,22 +881,26 @@ checkSpec supStratsMap insts = \case
                   -- Implement prescriptive binding spec omit instance
                   [ResolveInstancesOmitNotImplemented typeClass]
               | otherwise -> []
-            BindingSpec.Require instSpec -> catMaybes [
-                case instSpec.strategy of
-                  Just strat | Set.notMember strat supStrats.strategies -> Just $
-                    ResolveInstancesStrategyNotSupported typeClass strat
-                  Just strat | supStrats.defStrategy /= Just strat -> Just $
-                    -- TODO <https://github.com/well-typed/hs-bindgen/issues/1766>
-                    -- Implement prescriptive binding spec strategies
-                    ResolveInstancesStrategyNotImplemented typeClass strat
-                  _otherwise | Set.notMember typeClass insts -> Just $
-                    -- TODO <https://github.com/well-typed/hs-bindgen/issues/1528>
-                    -- Implement prescriptive binding spec require instance
-                    ResolveInstancesRequireNotImplemented typeClass
-                  _otherwise -> Nothing
-              , if null instSpec.constraints
-                  then Nothing
-                  -- TODO <https://github.com/well-typed/hs-bindgen/issues/648>
-                  -- Generate instances with constraints
-                  else Just $ ResolveInstancesConstraintsNotImplemented typeClass
-              ]
+            BindingSpec.Require instSpec
+              -- These type classes are handled in @FunPtrInstances@, so they
+              -- need to be ignored here.
+              | typeClass `elem` [Inst.FromFunPtr, Inst.ToFunPtr] -> []
+              | otherwise -> catMaybes [
+                    case instSpec.strategy of
+                      Just strat | Set.notMember strat supStrats.strategies -> Just $
+                        ResolveInstancesStrategyNotSupported typeClass strat
+                      Just strat | supStrats.defStrategy /= Just strat -> Just $
+                        -- TODO <https://github.com/well-typed/hs-bindgen/issues/1766>
+                        -- Implement prescriptive binding spec strategies
+                        ResolveInstancesStrategyNotImplemented typeClass strat
+                      _otherwise | Set.notMember typeClass insts -> Just $
+                        -- TODO <https://github.com/well-typed/hs-bindgen/issues/1528>
+                        -- Implement prescriptive binding spec require instance
+                        ResolveInstancesRequireNotImplemented typeClass
+                      _otherwise -> Nothing
+                  , if null instSpec.constraints
+                      then Nothing
+                      -- TODO <https://github.com/well-typed/hs-bindgen/issues/648>
+                      -- Generate instances with constraints
+                      else Just $ ResolveInstancesConstraintsNotImplemented typeClass
+                  ]
