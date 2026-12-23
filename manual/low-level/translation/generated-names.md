@@ -3,17 +3,9 @@
 There are two aspects to name generation: producing a name _candidate_, and then
 _fixing_ the candidate to conform to Haskell's naming rules. We discuss these
 two aspects separately below, but it's worth emphasizing up-front that the
-primary goal of the _default_ name mangler is to stick as close as possible to
-the names as they are in the C code. This makes it easier to guess what the
-Haskell name will be, and also is less likely to result in name clashes.
-
-> [!NOTE]
-> Many aspects of naming are configurable by providing an alternative
-> implementation of the `NameMangler`. Currently this requires using
-> `hs-bindgen` as a library; providing a syntax for modifying some aspects of
-> name mangling through the CLI is future work. Here we discuss the defaults.
-> The two aspects of name generation are captured by two separate abstractions
-> in the library: `ProduceCandidate` and `MangleCandidate`.
+primary goal of the name mangler is to stick as close as possible to the names
+as they are in the C code. This makes it easier to guess what the Haskell name
+will be, and also is less likely to result in name clashes.
 
 ## Name candidates
 
@@ -154,8 +146,8 @@ data Rect = Rect {
 
 #### Pointer `typedef`s
 
-For `typedef`s that are _pointers_ to structs, we add a `_Deref` suffix. For
-example, given
+For `typedef`s that are _pointers_ to untagged structs, we name the struct after
+the `typedef`, adding an `_Aux` suffix. For example, given
 
 ```c
 typedef struct {
@@ -168,12 +160,12 @@ we generate
 
 ```haskell
 newtype Config = Config {
-    unwrapConfig :: Ptr Config_Deref
+    unwrapConfig :: Ptr Config_Aux
   }
 
-data Config_Deref = Config_Deref {
-    config_Deref_width  :: CInt
-  , config_Deref_height :: CInt
+data Config_Aux = Config_Aux {
+    config_Aux_width  :: CInt
+  , config_Aux_height :: CInt
   }
 ```
 
@@ -190,7 +182,7 @@ to Haskell's naming rules.
 ### Invalid characters
 
 The name might contain invalid characters (characters that are invalid
-_anywhere_ in a Haskell name). By default we escape such characters.
+_anywhere_ in a Haskell name). We escape such characters.
 
 Note that in particular any character which does not satisfy
 [`isAlphaNum`][hackage:base:isAlphaNum] is always invalid. This is sometimes
@@ -201,7 +193,7 @@ which `isAlphaNum` returns `False`. After escaping, this name becomes
 
 > [!NOTE]
 > We could instead _drop_ such invalid characters, but since this could result
-> in name clashes we avoid dropping characters by default.
+> in name clashes we avoid dropping characters.
 
 > [!NOTE]
 > For this _particular_ example we could generate a better name if we
