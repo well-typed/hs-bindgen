@@ -792,11 +792,14 @@ More than one C type can be mapped to the same Haskell type.  Declaration
 `typedef struct pt { int x, y; } point;` introduces two C types: `struct pt` and
 `point`.  If `struct pt` is not used elsewhere, then `hs-bindgen` "squashes" the
 `typedef`, mapping both C types to a single Haskell record type named `Point`.
-Note that the `typedef` name is used to determine the Haskell type name.  If
-`struct pt` is used elsewhere, then `hs-bindgen` maps `struct pt` to a Haskell
-record type named `Pt` and maps `point` to a Haskell `newtype` named `Point`.
-To only generate a single Haskell type in this case, use a prescriptive binding
-specification that explicitly maps both C types to the same Haskell type.
+Note that the `typedef` name is used to determine the Haskell type name.
+
+If `struct pt` is used elsewhere, then `hs-bindgen` maps `struct pt` to a
+Haskell record type named `Pt` and maps `point` to a Haskell `newtype` named
+`Point`.  We plan on allowing use of a prescriptive binding specification to
+prescribe generation of a single type in this case, by explicitly mapping both
+C types to the same Haskell type as in the following example, but this feature
+is *not yet implemented*.
 
 ```yaml
 ctypes:
