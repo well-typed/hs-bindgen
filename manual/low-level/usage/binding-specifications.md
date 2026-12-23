@@ -6,7 +6,7 @@ separately-generated bindings.
 
 A binding specification used to guide the generation of bindings is called a
 *prescriptive binding specification*.  A prescriptive binding specification can
-be used to do specify custom names, the representation of types, which instances
+be used to specify custom names, the representation of types, which instances
 to generate or derive, how instances should be generated/derived, etc.
 
 A binding specification used for compositionality is called an
@@ -201,6 +201,7 @@ hstypes:
       - HasField
       - HasFieldCompat
       - HasFieldPtr
+      - IsStruct
       - ReadRaw
       - Show
       - StaticSize
@@ -293,7 +294,7 @@ Details:
   specifications, as the module being generated is always known.  If a binding
   specification is (also) used as an external binding specification, however,
   the `hsmodule` must be specified.  When using a type specified in an external
-  binding specification, `hs-bindgen` must known which module to import the type
+  binding specification, `hs-bindgen` must know which module to import the type
   from.
 * When writing a binding specification by hand, it is generally a good idea to
   use the versions for the version of `hs-bindgen` that you are using, which can
@@ -313,8 +314,8 @@ type, so it is not necessary to specify them all.
 
 ```haskell
 data CVector = CVector
-  { cVector_x :: RIP.CDouble
-  , cVector_y :: RIP.CDouble
+  { cVector_x :: BG.CDouble
+  , cVector_y :: BG.CDouble
   }
   deriving ...
 
@@ -365,6 +366,9 @@ hstypes:
       - Generic
       - HasCField
       - HasField
+      - HasFieldCompat
+      - HasFieldPtr
+      - IsStruct
       - ReadRaw
       - Show
       - StaticSize
@@ -387,15 +391,18 @@ By default, `hs-bindgen` generates the following `Len` implementation.
 
 ```haskell
 newtype Len = Len
-  { unwrapLen :: RIP.CDouble
+  { unwrapLen :: BG.CDouble
   }
-  deriving stock (Eq, RIP.Generic, Ord, Read, Show)
+  deriving stock (Eq, BG.Generic, Ord, Read, Show)
   deriving newtype
     ( ...
     )
 
-instance ( ty ~ RIP.CDouble
-         ) => RIP.HasField "unwrapLen" (RIP.Ptr Len) (RIP.Ptr ty) where ...
+instance ( ty ~ BG.CDouble
+         ) => BG.CompatHasField.HasField "unwrapLen" Len ty where ...
+
+instance ( ty ~ BG.CDouble
+         ) => BG.HasField "unwrapLen" (BG.Ptr Len) (BG.Ptr ty) where ...
 
 instance HasCField.HasCField Len "unwrapLen" where ...
 ```
@@ -403,13 +410,13 @@ instance HasCField.HasCField Len "unwrapLen" where ...
 We can define our own implementation in a hand-written `Vector.Types` module.
 
 ```haskell
-newtype Length = UnsafeWrap { unwrap :: Double }
+newtype Length = UnsafeWrap { unwrap :: CDouble }
   deriving stock (Eq, Ord)
-  deriving newtype (RIP.HasFFIType)
+  deriving newtype (BG.HasFFIType)
 
 instance Show Length where ...
 
-pattern Length :: Double -> Length
+pattern Length :: CDouble -> Length
 pattern Length x <- (unwrap -> x)
   where
     Length x
@@ -420,12 +427,14 @@ pattern Length x <- (unwrap -> x)
 When writing such code by hand, it is the user's responsibility to ensure that
 the Haskell type is compatible with the C type as well as usage of the type. See
 also [Platform-dependent types][manual:portability-platform-dependent-types]. In
-this case, the underlying type `Double` is compatible with the C `double` type.
+this case, the underlying type `CDouble` is compatible with the C `double` type.
 We must derive a `HasFFIType` instance for the bindings to work because the
 `len` type is the return type of function `vector_length`.
 
 To use this hand-written type, we need to create an external binding
-specification.
+specification. It must specify the `FFIType` associated with the `HasFFIType`
+instance, here `CDouble`; without it, `hs-bindgen` generates no binding for
+`vector_length`. See [FFI types][manual:ffi-types] for details.
 
 ```yaml
 version:
@@ -443,7 +452,11 @@ hstypes:
   - hsname: Length
     instances:
       - Eq
-      - HasFFIType
+      - class: HasFFIType
+        associated:
+          - type: FFIType
+            hsmodule: Foreign.C.Types
+            hsname: CDouble
       - Ord
       - Show
 ```
@@ -513,7 +526,11 @@ hstypes:
       - Enum
       - Eq
       - FiniteBits
-      - HasFFIType
+      - class: HasFFIType
+        associated:
+          - type: FFIType
+            hsmodule: HsBindgen.Runtime.LibC
+            hsname: Int32
       - Integral
       - Ix
       - Num
@@ -636,7 +653,7 @@ hs-bindgen-cli preprocess \
 ```
 
 The `--select-by-header-path 'game_internal\.h$'` option causes `hs-bindgen` to
-only generate bindings for declarations in the `game_internal.hs` header.
+only generate bindings for declarations in the `game_internal.h` header.
 Note that bindings for all declarations in that header are generated.
 
 If you would like to instead only generate bindings for declarations in the
@@ -701,7 +718,7 @@ used to implement compatibility, as follows.
 * By default, `hs-bindgen` uses *strict binding specification compatibility*.
   It can load any binding specification that has the same major version and a
   minor version that is not greater than the current minor version.  It may be
-  able to load binding a specification with a smaller major version, as
+  able to load a binding specification with a smaller major version, as
   determined by the changes between those versions.
 * Users may optionally use *allow-newer binding specification compatibility*
   instead.  CLI users can use the `--binding-spec-allow-newer` option for this.
@@ -720,8 +737,8 @@ following compatibility:
 * With either compatibility mode, it may be loaded by a version of `hs-bindgen`
   associated with a binding specification version where the major version is
   greater than 3, as determined by implementation details for the version.
-* It may not be loaded by any version of associated with a binding specification
-  version where the major version is less than 3.
+* It may not be loaded by any version of `hs-bindgen` associated with a binding
+  specification version where the major version is less than 3.
 
 #### `hsmodule`
 
@@ -875,6 +892,9 @@ hstypes:
   - Generic
   - HasCField
   - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
   - ReadRaw
   - Show
   - StaticSize

@@ -37,7 +37,7 @@ are declared `COMPLETE`.
 ```yaml
 ctypes:
   - headers: example.h
-    cname: index
+    cname: enum index
     enum: closed
 ```
 
@@ -71,7 +71,7 @@ patterns, as well as the `CEnum` instance (see below).
 
 ### Different types
 
-In the translation of `index` we used `CUInt`, corresponding to `unsingned int`
+In the translation of `index` we used `CUInt`, corresponding to `unsigned int`
 in C. This is the default, but sometimes the C compiler will choose a different
 type, and `hs-bindgen` will follow suit. For example, for
 
@@ -170,13 +170,20 @@ instance CEnum Index where
   toCEnum   = Index
   fromCEnum = unwrapIndex
 
-  declaredValues _ = declaredValuesFromList [
+  declaredValues _ = CEnum.declaredValuesFromList [
       (0, NonEmpty.singleton "A")
     , (1, NonEmpty.singleton "B")
     , (2, NonEmpty.singleton "C")
     ]
-  showsUndeclared    = showsWrappedUndeclared "Index"
-  readPrecundeclared = readPrecWrappedUndeclared "Index"
+  showsUndeclared    = CEnum.showsWrappedUndeclared "Index"
+  readPrecUndeclared = CEnum.readPrecWrappedUndeclared "Index"
+```
+
+The helper functions come from the module `HsBindgen.Runtime.CEnum`, which is
+intended to be imported qualified:
+
+```haskell
+import HsBindgen.Runtime.CEnum qualified as CEnum
 ```
 
 Functions `toCEnum` and `fromCEnum` correspond directly to `toEnum` and
@@ -204,17 +211,17 @@ instance SequentialCEnum Index where
 
 ## Show instance
 
-The `Show` we derive for enums also makes use of the `CENum` class:
+The `Show` we derive for enums also makes use of the `CEnum` class:
 
 ```haskell
 instance Show HTTP_status where
-  showsPrec = showsCEnum
+  showsPrec = CEnum.shows
 ```
 
 where
 
 ```haskell
-showsCEnum :: forall a. CEnum a => Int -> a -> ShowS
+CEnum.shows :: forall a. CEnum a => Int -> a -> ShowS
 ```
 
 makes use of the names in `declaredValues` whenever possible, and also uses the
@@ -240,9 +247,9 @@ results in
 
 The value of `HTTP_status 0` here comes from the `Bounded` instance inherited
 from the underlying `CUInt` (due to the `newtype` deriving clause). Since it has
-no pattern associated with it, `showsCEnum` falls back on `showsUndeclared`,
-which by default (`showsWrappedUndeclared`) uses the newtype constructor name
-`HTTP_status` instead.
+no pattern associated with it, `CEnum.shows` falls back on `showsUndeclared`,
+which by default (`CEnum.showsWrappedUndeclared`) uses the newtype constructor
+name `HTTP_status` instead.
 
 ### Overrides
 
@@ -285,11 +292,11 @@ showCursorKind = \case
     kind                   -> show kind
 ```
 
-We also provide a helper function `showCEnum` for C enums without a specialized
+We also provide a helper function `CEnum.show` for C enums without a specialized
 `Show` instance:
 
 ```haskell
-showCEnum :: forall a. CEnum a => a -> String
+CEnum.show :: forall a. CEnum a => a -> String
 ```
 
 It is also possible to prevent `hs-bindgen` from generating instances, as
@@ -302,23 +309,24 @@ Similar to the `Show` instance, we define the `Read` instance as
 
 ```haskell
 instance Read HTTP_status where
-  readPrec = readPrecCEnum
+  readPrec = CEnum.readPrec
 ```
 
 where
 
 ```haskell
-readPrecCEnum :: forall a. (CEnum a, Read (CEnumZ a)) => ReadPrec a
+CEnum.readPrec :: forall a. CEnum a => ReadPrec a
 ```
 
-`readPrecCEnum` uses the class method `readPrecUndeclared` to read undeclared
+`CEnum.readPrec` uses the class method `readPrecUndeclared` to read undeclared
 values. We also define default implementations for `readList`, and
 `readListPrec` as detailed in [Text.Read][hackage:base:Text.Read].
 
-The function `readPrecCEnum` parses declared and undeclared values. For example,
+The function `CEnum.readPrec` parses declared and undeclared values. For
+example,
 
 ```haskell
-read "Ok" :: HTTP_status == read "HTTP_status 200" :: HTTP_status
+(read "Ok" :: HTTP_status) == (read "HTTP_status 200" :: HTTP_status)
 ```
 
 evaluates to `True`.
@@ -348,7 +356,7 @@ We also provide a helper function for C enums without a specialized `Read`
 instance:
 
 ```haskell
-readEitherCEnum :: forall a. CEnum a => String -> a
+CEnum.readEither :: forall a. CEnum a => String -> Either String a
 ```
 
 It is also possible to prevent `hs-bindgen` from generating instances, as
@@ -388,7 +396,7 @@ Finally, some thoughts on enums and ordering.
 
 ### `fromCEnum`
 
-The `CENum` class insists if `a` has both a `CEnum` instance and an `Ord`
+The `CEnum` class insists if `a` has both a `CEnum` instance and an `Ord`
 instance, the `Ord` instance on `a` must be compatible with the `Ord` instance
 on the underlying integral type:
 
@@ -408,7 +416,7 @@ both the `AsCEnum` and the `AsSequentialCEnum` newtype wrappers we get
 
 ```haskell
 instance CEnum a => Enum (AsCEnum a) where
-  toEnum   = coerce       . toCENum   . fromIntegral
+  toEnum   = coerce       . toCEnum   . fromIntegral
   fromEnum = fromIntegral . fromCEnum . coerce
 ```
 

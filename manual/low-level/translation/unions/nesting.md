@@ -66,7 +66,7 @@ newtype SizeA
 -- Fields can be get or set using:
 -- > get @"sizeA_radius" :: SizeA  -> CFloat
 -- > set @"sizeA_radius" :: CFloat -> SizeA
--- > get @"sizeA_length" :: SizeA  -> Int
+-- > get @"sizeA_length" :: SizeA  -> CInt
 -- > set @"sizeA_length" :: CInt   -> SizeA
 
 data ShapeA = ShapeA
@@ -102,7 +102,7 @@ newtype SizeB
 -- Fields can be get or set using:
 -- > get @"sizeB_radius" :: SizeB  -> CFloat
 -- > set @"sizeB_radius" :: CFloat -> SizeB
--- > get @"sizeB_length" :: SizeB  -> Int
+-- > get @"sizeB_length" :: SizeB  -> CInt
 -- > set @"sizeB_length" :: CInt   -> SizeB
 
 data ShapeB = ShapeB
@@ -135,7 +135,7 @@ newtype SizeC
 -- Fields can be get or set using:
 -- > get @"sizeC_radius" :: SizeC  -> CFloat
 -- > set @"sizeC_radius" :: CFloat -> SizeC
--- > get @"sizeC_length" :: SizeC  -> Int
+-- > get @"sizeC_length" :: SizeC  -> CInt
 -- > set @"sizeC_length" :: CInt   -> SizeC
 
 data ShapeC = ShapeC
@@ -170,12 +170,12 @@ newtype ShapeD_size
 -- Fields can be get or set using:
 -- > get @"shapeD_size_radius" :: ShapeD_size -> CFloat
 -- > set @"shapeD_size_radius" :: CFloat      -> ShapeD_size
--- > get @"shapeD_size_length" :: ShapeD_size -> Int
+-- > get @"shapeD_size_length" :: ShapeD_size -> CInt
 -- > set @"shapeD_size_length" :: CInt        -> ShapeD_size
 
 data ShapeD = ShapeD
   { shapeD_tag  :: Shape_tag
-  , shapeD_size :: ShapedD_size
+  , shapeD_size :: ShapeD_size
   }
 ```
 
@@ -219,7 +219,7 @@ struct shapeE {
 ```
 
 Then, the anonymous union is named as in example D: We generate a Haskell name
-for the untagged union based on the name of the parent object (i.e., union) and
+for the untagged union based on the name of the parent object (i.e., struct) and
 the *newly assigned* field name. This leads to the following Haskell bindings:
 
 ```hs
@@ -227,7 +227,7 @@ newtype ShapeE_anon'radius
 -- Fields can be get or set using:
 -- > get @"shapeE_anon'radius_radius" :: ShapeE_anon'radius -> CFloat
 -- > set @"shapeE_anon'radius_radius" :: CFloat             -> ShapeE_anon'radius
--- > get @"shapeE_anon'radius_length" :: ShapeE_anon'radius -> Int
+-- > get @"shapeE_anon'radius_length" :: ShapeE_anon'radius -> CInt
 -- > set @"shapeE_anon'radius_length" :: CInt               -> ShapeE_anon'radius
 
 data ShapeE = ShapeE
@@ -281,10 +281,15 @@ supported. A warning-level trace message will be emitted in this case.
 
 <!-- sources and references -->
 
+[creference:scope]: https://en.cppreference.com/w/c/language/scope.html
 [creference:union]: https://en.cppreference.com/w/c/language/union.html
 [is-2178]: https://github.com/well-typed/hs-bindgen/issues/2178
 [manual:binding-specifications]: ../../usage/binding-specifications.md
 [manual:pointer-manipulation-api]: ../pointer-manipulation.md
 [manual:record-dot-syntax]: ../record-dot-syntax.md
 [manual:structs/nesting]: ../structs/nesting.md
+[manual:terminology-file-scope]: ../../../terminology.md#file-scope
+[manual:terminology-tag]: ../../../terminology.md#tag
+[manual:terminology-translation-unit]: ../../../terminology.md#translation-unit
+[manual:terminology-untagged-structunionenum]: ../../../terminology.md#untagged-structunionenum
 [manual:usage/binding-specs]: ../../usage/binding-specifications.md

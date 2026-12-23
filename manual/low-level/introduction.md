@@ -105,8 +105,7 @@ limit the range of the corresponding type. For the same reason we do not derive
 declared [complete][ghc:guide:pragmas-complete].
 
 > [!NOTE]
-> The `CENum` class will provide an alternative interface to `Enum` and
-> `Bounded`.
+> The `CEnum` class provides an alternative interface to `Enum` and `Bounded`.
 > <https://github.com/well-typed/hs-bindgen/pull/552>
 
 > [!NOTE]
@@ -177,7 +176,7 @@ poke (plusPtr ptr (fromIntegral fIELD_OFFSET)) (1234 :: Word32)
 Sometimes however such field offsets are not defined as offsets but rather as
 macro functions:
 
-```haskell
+```c
 #define PTR_TO_FIELD(ptr) ptr + 4
 ```
 

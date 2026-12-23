@@ -57,7 +57,7 @@ generate bindings for both calling conventions (see binding categories).
 
 ### Function pointers
 
-In theory, every C function is may be passed to other functions as a function
+In theory, every C function may be passed to other functions as a function
 pointer. For example, consider the following two function signatures:
 
 ```c
@@ -143,7 +143,7 @@ reference website. Still, the former case is similar in that a function type is
 "converted" to the corresponding pointer type. That is, it is safe to use
 function pointer values in place of function values (the latter is converted to
 the former), and it is safe to use function pointer types in place of function
-types (the latter is convert/adjusted to the former).
+types (the latter is converted/adjusted to the former).
 
 In the example below, the `f` argument of `apply1_pointer` is a pointer
 argument, and no adjustments are needed. The `f` argument of `apply1_nopointer`
@@ -349,7 +349,7 @@ withFunPtr myCallback $ \funPtr -> do
 -- Or manually manage the function pointer lifetime with bracket
 bracket
   (toFunPtr myCallback)
-  (freeHaskellFunPtr . unwrapProgressUpdate)
+  freeHaskellFunPtr
   (\funPtr -> onProgressChanged (ProgressUpdate funPtr))
 ```
 
@@ -381,20 +381,23 @@ struct MeasurementHandler {
 void registerHandler(struct MeasurementHandler *handler);
 ```
 
-In Haskell we can make use of the `ToFunPtr` to construct the
-`MeasurementHandler` record.
+In Haskell we can make use of `toFunPtr` to construct the `MeasurementHandler`
+record. The types of these fields have no typedef, so there are no `_Aux`
+newtypes to wrap the functions in; we pass them to `toFunPtr` directly. The
+instance for the type of `onError`, `CInt -> IO ()`, comes from
+`hs-bindgen-runtime`, because the type is not domain-specific.
 
 ```haskell
 alloca $ \handlerPtr -> do
-  onReceivedPtr <- toFunPtr $ OnReceived_Aux $ \dataPtr -> do
+  onReceivedPtr <- toFunPtr $ \dataPtr -> do
     measurement <- peek dataPtr
     print measurement
 
-  validatePtr <- toFunPtr $ Validate_Aux $ \dataPtr -> do
+  validatePtr <- toFunPtr $ \dataPtr -> do
     -- validation logic
     return 1
 
-  onErrorPtr <- toFunPtr $ OnError_Aux $ \errorCode ->
+  onErrorPtr <- toFunPtr $ \errorCode ->
     putStrLn $ "Error: " ++ show errorCode
 
   poke handlerPtr $ MeasurementHandler

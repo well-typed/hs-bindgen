@@ -44,8 +44,8 @@ struct point {
 
 struct rectangle {
   struct point topleft;
-  struct point bottomright
-}
+  struct point bottomright;
+};
 ```
 
 We generate Haskell bindings for these structs, which look roughly like so

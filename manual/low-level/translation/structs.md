@@ -146,7 +146,7 @@ Note: The `sizeof` C operator, when applied to a structure with a FLAM, gives
 the size of the structure as if the FLAM were empty.
 
 In a similar spirit, and since we do not know the length of the FLAM,
-`hs-bindgen` generates an auxiliary `newtype` that only contains the fixed-size
+`hs-bindgen` generates an auxiliary data type that only contains the fixed-size
 members of the structure
 
 ```haskell
@@ -162,9 +162,9 @@ type synonym
 type Surname = WithFlam FC.CChar Surname_Aux
 ```
 
-`WithFlam` is exported the module `HsBindgen.Runtime.FLAM`, which is part of the
-`hs-bindgen-runtime` package. `WithFlam` a tiny wrapper around the auxiliary
-data type
+`WithFlam` is exported by the module `HsBindgen.Runtime.FLAM`, which is part of
+the `hs-bindgen-runtime` package. `WithFlam` is a tiny wrapper around the
+auxiliary data type
 
 ```haskell
 data WithFlam elem aux = WithFlam
@@ -211,7 +211,7 @@ binding of a structure with FLAM,
     -- We need to allocate an array, we do that using the "IncompleteArray"
     -- module, also available in the `hs-bindgen` runtime.
     let arr = IA.fromList $ fmap FC.castCharToCChar "Rich"
-    bracket (IsA.withElemPtr arr $ \ptr -> surname_alloc (ConstPtr ptr)) surname_free $
+    bracket (IsA.withElemPtr arr $ \ptr -> surname_alloc (PtrConst.unsafeFromPtr ptr)) surname_free $
       \ptr -> do
         surname <- readRaw ptr
         putStrLn $ "The length of the surname is: " <> show (FLAM.numElems surname.aux)
@@ -227,7 +227,7 @@ For example,
 ```c
 struct square;
 
-struct square create_square(double side_length);
+struct square *create_square(double side_length);
 ```
 
 Consequently, `hs-bindgen` generates an opaque data type, while also generating

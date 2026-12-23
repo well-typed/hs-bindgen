@@ -1,6 +1,6 @@
 # Visibility
 
-In the scope of this document, by linker symbols (or symbolf or short) we mean
+In the scope of this document, by linker symbols (or symbols for short) we mean
 the names of function and global variable declarations.
 
 The *linkage* of a symbol determines whether or not a symbol is visible outside
@@ -41,7 +41,7 @@ linkage of declarations.
 
 ## Types of visibility
 
-There are [4 types of visibility][gcc:docs:attributes:visibility]: **default**,
+There are [4 types of visibility][gcc:docs:attributes-visibility]: **default**,
 **hidden**, **internal**, and **protected**. We leave out descriptions for
 **internal** and **protected** because they are rarely used in practice, and for
 our purposes of binding generation we can treat them as **hidden** (they lead to
@@ -54,7 +54,7 @@ linker errors in all the same way). We will call **hidden**, **internal** and
 * **Hidden:**  The symbol is *not* visible outside the shared object that it is
   defined in.
 
-[Visibility attributes][gcc:docs:attributes:visibility] in C code affect
+[Visibility attributes][gcc:docs:attributes-visibility] in C code affect
 visibility, but so do [GCC options][gcc:docs:options-visibility] and
 [Clang options][clang:docs:cli-visibility]. As such, it is technically not
 sufficient to look at the syntax of the C code to determine visibility.
@@ -62,7 +62,7 @@ Currently we obtain the visibility of functions and variables (see the
 `getCursorVisibility` function) purely syntactically regardless.
 
 TODO: we currently use `clang` for parsing in `hs-bindgen` without an
-`-fvisilibity` option. Should we? What if a shared library is compiled and
+`-fvisibility` option. Should we? What if a shared library is compiled and
 linked using `-fvisibility=hidden`, but we use clang in `hs-bindgen` with
 `-fvisibility=default`? It sounds like that would be wrong.
 
@@ -109,7 +109,7 @@ collect2: error: ld returned 1 exit status
 ```
 
 Even if a definition for `foo` is included in `A.c`, this definition is not
-visible outside outside of the shared object `libA.so`, so `libB.so` can not use
+visible outside of the shared object `libA.so`, so `libB.so` can not use
 it! Since we included the header `A.h` in `B.c`, `B.c` will roughly look like
 this after preprocessing:
 
@@ -136,11 +136,11 @@ says: "I'm exposing a function name from my library but I'm not letting you use
 the definition".
 
 Note that this error only occurs with dynamic libraries. If we were to create a
-*static* library out of `A`, then the visibiltity doesn't really lead to errors
+*static* library out of `A`, then the visibility doesn't really lead to errors
 when `A` and `B` are linked together, because `A` and `B` are then in the *same
-shared object*. Rather, the visibility nows determine which symbols are exposed
+shared object*. Rather, the visibility now determines which symbols are exposed
 from the shared object that includes both `A` and `B`. We currently have not
-experiment much with statically linking Haskell bindings with static C libraries
+experimented much with statically linking Haskell bindings with static C libraries
 (i.e., archives), but when we do we might have to revisit this manual section.
 
 ### Guidelines

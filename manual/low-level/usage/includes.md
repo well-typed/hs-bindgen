@@ -54,17 +54,20 @@ This section describes common Clang usage.  See
 
 Clang maintains separate C include search paths.
 
-The *bracket C include search path* takes precedence in resolution of bracket
-includes.  Clang constructs it with the following order:
+The *bracket C include search path* is used in resolution of bracket includes,
+and as a fallback in resolution of quote includes. Clang constructs it with the
+following order:
 
 1. Directories specified via `-I` command-line options
-2. Directories specified via `-isystem` command-line options
-3. Directories specified via environment variables
-4. Default include directories
-5. Directories specified via `-idirafter` command-line options
+2. Directories specified via environment variable `CPATH`
+3. Directories specified via `-isystem` command-line options
+4. Directories specified via environment variable `C_INCLUDE_PATH`
+5. Default include directories
+6. Directories specified via `-idirafter` command-line options
 
-The *quote C include search path* takes precedence in resolution of quote
-includes.  Clang constructs it from `-iquote` command-line options.
+The *quote C include search path* is only used in resolution of quote includes,
+where it takes precedence. Clang constructs it from `-iquote` command-line
+options.
 
 ### Clang command-line options
 
@@ -96,7 +99,7 @@ Reference:
 
 Environment variable `C_INCLUDE_PATH` is a delimited list of directory paths to
 be added to the bracket C include search path.  Environment variable `CPATH`
-does the same.
+does the same, but its directories are searched earlier, as described above.
 
 Linux example:
 
@@ -122,21 +125,24 @@ the bracket C include search path.
 ### Clang header resolution
 
 Header resolution for a bracket include is done by searching for the specified
-header relative to the following directories:
-
-1. Directories in the bracket C include search path, in order
-2. Directories in the quote C include search path, in order
+header relative to the directories in the bracket C include search path, in
+order. Clang does not search the quote C include search path. When a header is
+only found there, Clang reports an error that suggests using a quote include
+instead.
 
 Header resolution for a quote include is done by searching for the specified
 header relative to the following directories:
 
-1. Directory containing the header currently being processed
+1. Directory containing the file with the include directive
 2. Directories in the quote C include search path, in order
 3. Directories in the bracket C include search path, in order
-4. Current working directory
+
+Clang does not search the current working directory, unless it is one of these
+directories. For example, it is the first one when the source is read from
+standard input, or when running `clang foo.c` for a `foo.c` with a quote include.
 
 Quote includes are generally used for including headers within a C project.
-Since the directory containing the header currently being processed is checked
+Since the directory containing the file with the include directive is searched
 first, one rarely has to configure a quote C include search path.  Bracket
 includes are generally used for including headers of dependencies, including
 standard headers.
@@ -160,7 +166,7 @@ found" or similar include resolution errors.  By default, `hs-bindgen` attempts
 to determine and configure the builtin include directory automatically so that
 it does not have to be done manually.
 
-`hs-bingden` has two modes for configuring the builtin include directory:
+`hs-bindgen` has two modes for configuring the builtin include directory:
 
 * Clang configuration (`clang`) determines the builtin include directory using
   the Clang compiler, which must match the version of `libclang` being used.

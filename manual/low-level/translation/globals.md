@@ -129,7 +129,7 @@ typedef const int ConstInt;
 static ConstInt anotherGlobalConstant = 123;
 ```
 
-`hs-bindgen` uses `PtrConst` instead of `Ptr` for these non-constant global
+`hs-bindgen` uses `PtrConst` instead of `Ptr` for these constant global
 variables. Moreover, if a constant points to a value with a `Storable` instance,
 we generate additional utility functions that return the value of the constants
 directly:
@@ -167,7 +167,7 @@ indicates the `PtrConst` being internal. However, nothing prevents a user from
 `poke`-ing to a `PtrConst` in Haskell land, but it being a `PtrConst` should be
 a hint to the user not to do this.
 
-We've also add `NOINLINE` pragmas so that `globalConstant` and
+We've also added `NOINLINE` pragmas so that `globalConstant` and
 `anotherGlobalConstant` are evaluated only once.
 
 We can then use the generated bindings as follows:
@@ -416,8 +416,8 @@ Memory layout:
 Constant:
 
 ```haskell
--- If the type of the global had been const-qualified instead, like @const int
--- * b2@, we would also generate the following. Note that we do this for
+-- If the type of the global had been const-qualified instead, like @int * const
+-- b2@, we would also generate the following. Note that we do this for
 -- const-pointer-to-int, not for pointer-to-const-int. The "outer" type should
 -- be const-qualified, which is the pointer in this case, not the int.
 {-# NOINLINE b2 #-}
@@ -493,9 +493,9 @@ Constant:
 c2 :: Triplet
 ```
 
-# Arrays of unknown size: `int[]`
+### Arrays of unknown size: `int[]`
 
-The approach is here is exactly the same as for arrays of known size. The
+The approach here is exactly the same as for arrays of known size. The
 difference is only in the types: we use `IncompleteArray` instead of
 `ConstantArray`.
 
@@ -547,7 +547,7 @@ Constant:
 -- d2@, we would /not/ generate the following. It would fail to compile because
 -- 'IncompleteArray' does not have a 'Storable' instance, and therefore neither
 -- does the 'List' newtype.
-{-# NOINLINE 2 #-}
+{-# NOINLINE d2 #-}
 d2 :: List -- ERROR
 ```
 

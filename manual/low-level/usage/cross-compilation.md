@@ -4,7 +4,7 @@
 host platform where the tool runs. This is useful when developing on one
 architecture (e.g., x86_64) but deploying to another (e.g., aarch64 or ARM).
 
-## Generating cross-compiled bindings
+## Part A: Generating cross-compiled bindings
 
 This section covers the `hs-bindgen`-specific part: generating Haskell bindings
 with correct struct sizes and alignments for a target architecture.
@@ -60,13 +60,14 @@ Target: aarch64-unknown-linux-gnu
 
 ### Target headers (sysroot)
 
-When cross-compiling, the standard headers (e.g., `stdint.h`, `stddef.h`) must
+When cross-compiling, the standard headers (e.g., `stdint.h`, `stdlib.h`) must
 be for the target platform, not the host.  For simple headers that don't include
 standard library headers, the target specification alone may be sufficient.
 Headers that use types like `size_t` or include `<stdint.h>` require
 target-appropriate headers.
 
 #### Nix
+[t:nix]: #nix
 
 On NixOS or with Nix, obtain target headers using `pkgsCross`:
 
@@ -77,7 +78,7 @@ SYSROOT=$(nix build --print-out-paths \
 
 # Generate bindings with target headers
 BINDGEN_EXTRA_CLANG_ARGS="" \
-BINDGEN_BUILTIN_INCLUDE_DIR="" \
+BINDGEN_BUILTIN_INCLUDE_DIR=clang \
 hs-bindgen-cli preprocess \
   --clang-option="--target=aarch64-linux-gnu" \
   --clang-option="-isystem$SYSROOT/include" \
@@ -96,14 +97,19 @@ hs-bindgen-cli preprocess \
 > (not via the CC wrapper), or when using a raw compiler without a wrapper.
 
 > [!NOTE]
-> When cross-compiling on NixOS/Nix, the `BINDGEN_EXTRA_CLANG_ARGS` environment
-> variable set by the `hs-bindgen` Nix development shell (see `flake.nix`)
-> contains host-specific include paths that conflict with the target. Similarly,
-> `BINDGEN_BUILTIN_INCLUDE_DIR` controls where `hs-bindgen` looks for Clang's
-> built-in headers (like `stddef.h`); the `hs-bindgen` development shell sets it
-> to prevent heuristic searching, but those paths are host-specific. These
-> variables are specific to `hs-bindgen`'s Nix setup, not a general Nix
-> mechanism. Clear both when cross-compiling.
+> `hs-bindgen`'s Nix setup (its development shell and the packaged
+> `hs-bindgen-cli`) configures two [environment variables][manual:includes-env]
+> for the host. Override both when cross-compiling, as shown above:
+>
+> - `BINDGEN_EXTRA_CLANG_ARGS` contains host-specific include paths. With them,
+>   a header that is missing for the target silently resolves to the one of the
+>   host. Set the variable to the empty string.
+> - `BINDGEN_BUILTIN_INCLUDE_DIR` is the mode that determines how `hs-bindgen`
+>   configures the directory of Clang's built-in headers (like `stddef.h`). The
+>   Nix setup sets it to `disable`, because `BINDGEN_EXTRA_CLANG_ARGS` already
+>   specifies that directory. As the latter is now empty, set the mode to
+>   `clang`, the default. The built-in headers belong to Clang and support all
+>   of its targets, so they are not host-specific.
 
 Available cross-compilation targets in nixpkgs:
 
@@ -665,10 +671,13 @@ README says why.
 
 #### Environment variable conflicts
 
-On NixOS, clear `BINDGEN_EXTRA_CLANG_ARGS` when cross-compiling:
+With `hs-bindgen`'s Nix setup, override the environment variables that configure
+it for the host (see the note in [Nix][t:nix]):
 
 ```bash
-BINDGEN_EXTRA_CLANG_ARGS="" hs-bindgen-cli preprocess ...
+BINDGEN_EXTRA_CLANG_ARGS="" \
+BINDGEN_BUILTIN_INCLUDE_DIR=clang \
+hs-bindgen-cli preprocess ...
 ```
 
 #### `libclang.so` not found at compile time
@@ -755,6 +764,7 @@ Verify the binary architecture with `file ./your-app`.
 [ghc:wiki:external-interpreter]: https://gitlab.haskell.org/ghc/ghc/-/wikis/commentary/compiler/external-interpreter
 [hackage:zlib]: https://hackage.haskell.org/package/zlib
 [hackage:zlib-clib]: https://hackage.haskell.org/package/zlib-clib
+[manual:includes-env]: includes.md#hs-bindgen-environment-variables
 [qemu:docs:user-mode-emulation]: https://www.qemu.org/docs/master/user/main.html
 [source:Discover.hs]: ../../../hs-bindgen/src-internal/HsBindgen/Clang/Discover.hs
 [source:Test01.hs]: ../../../hs-bindgen/test/th/Test/TH/Test01.hs

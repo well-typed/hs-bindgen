@@ -125,6 +125,19 @@ typedef struct {
 > In this case, the `@` syntax is not used.  This is due to a limitation of
 > `libclang`.
 
+When the `typedef` is not for the untagged type itself, but, for example, for a
+pointer to it or an array of it, we add the suffix `_Aux` and use the `@`
+syntax. The following example introduces two types:
+
+* The `struct` type has name `struct @config_Aux`.
+* The `typedef` has name `config`.
+
+```c
+typedef struct {
+    int width, height;
+} *config;
+```
+
 ### Untagged global types
 
 The declaration for a global variable can use an untagged type.  In this case,
@@ -178,18 +191,39 @@ struct region {
 
 ### Untagged implicit field types
 
-When the field does not have a name, we construct a name based on the names of
-the `struct` or `union` and the first field in the untagged `struct`.
+When the field does not have a name, we first construct a name for the field: the
+prefix `anon'`, followed by the name of the first field in the untagged `struct`
+or `union`. We then construct the name of the type from the name of the field,
+as [above](#untagged-field-types).
 
 The following example introduces two types:
 
 * The outermost `struct` has name `struct s2`.
-* The untagged `struct` has name `struct @s2_x`.
+* The untagged `struct` has name `struct @s2_anon'x`.
 
 ```c
 struct s2 {
     struct {
         int x, y;
+    };
+};
+```
+
+The first field in the untagged `struct` or `union` may itself not have a name.
+In this case, we use the name constructed for that field, so the prefix is
+repeated. The following example introduces three types:
+
+* The outermost `struct` has name `struct s3`.
+* The untagged `struct` in `struct s3` has name `struct @s3_anon'anon'x`.
+* The innermost `struct` has name `struct @s3_anon'anon'x_anon'x`.
+
+```c
+struct s3 {
+    struct {
+        struct {
+            int x, y;
+        };
+        int z;
     };
 };
 ```
