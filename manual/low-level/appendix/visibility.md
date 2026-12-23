@@ -1,6 +1,6 @@
 # Visibility
 
-In the scope of this document, by linker symbols (or symbolf or short) we mean
+In the scope of this document, by linker symbols (or symbols for short) we mean
 the names of function and global variable declarations.
 
 The *linkage* of a symbol determines whether or not a symbol is visible outside
@@ -41,7 +41,7 @@ linkage of declarations.
 
 ## Types of visibility
 
-There are [4 types of visibility][gcc:docs:attributes:visibility]: **default**,
+There are [4 types of visibility][gcc:docs:attributes-visibility]: **default**,
 **hidden**, **internal**, and **protected**. We leave out descriptions for
 **internal** and **protected** because they are rarely used in practice, and for
 our purposes of binding generation we can treat them as **hidden** (they lead to
@@ -54,7 +54,7 @@ linker errors in all the same way). We will call **hidden**, **internal** and
 * **Hidden:**  The symbol is *not* visible outside the shared object that it is
   defined in.
 
-[Visibility attributes][gcc:docs:attributes:visibility] in C code affect
+[Visibility attributes][gcc:docs:attributes-visibility] in C code affect
 visibility, but so do [GCC options][gcc:docs:options-visibility] and
 [Clang options][clang:docs:cli-visibility]. As such, it is technically not
 sufficient to look at the syntax of the C code to determine visibility.

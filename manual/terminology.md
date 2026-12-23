@@ -135,10 +135,11 @@ function prototype scope (6.2.1).
 #### Anonymous struct/union
 [t:anonymous-structunion]: #anonymous-structunion
 
-A [field][t:field] that declares a nested [untagged][t:untagged] struct or union
-can optionally [omit the field name][t:unnamed-field]. In this case, the [nested
-struct/union][t:nested] is called an *anonymous struct/union* (6.7.3.2). See
-also [indirect fields][t:indirect-field].
+A [field][t:field] that declares a nested
+[untagged][t:untagged-structunionenum] struct or union can optionally [omit the
+field name][t:unnamed-field]. In this case, the [nested
+struct/union][t:nested-structunion] is called an *anonymous struct/union*
+(6.7.3.2). See also [indirect fields][t:indirect-field].
 
 The C standard calls the whole *field* an anonymous struct/union; we only apply
 that terminology to the [nested][t:nested-structunion] struct or union type. The
@@ -223,10 +224,9 @@ anonymous struct or union.
 
 The [named fields][t:named-field] of an [anonymous
 struct/union][t:anonymous-structunion] can be [accessed as if they were
-fields][dr-449] of the [enclosing struct/union][t:enclosing-structunion] as well
+fields][dr-499] of the [enclosing struct/union][t:enclosing-structunion] as well
 (6.7.3.2). With respect to the enclosing struct/union, such a field is called an
-*indirect field*. It is only a true a field of the anonymous struct/union
-[dr-449]: https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2396.htm#dr_499
+*indirect field*. It is only a true field of the anonymous struct/union.
 
 This applies recursively: if an anonymous struct/union has indirect fields, then
 the enclosing struct/union has its own indirect fields for those fields as well.
@@ -520,6 +520,7 @@ also apply to the compilation of the generated C source. See
 
 [c-standard]: https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf
 [creference:scope]: https://en.cppreference.com/w/c/language/scope.html
+[dr-499]: https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2396.htm#dr_499
 [manual:binding-specifications]: low-level/usage/binding-specifications.md
 [manual:c-stages]: low-level/usage/c-stages.md
 [manual:enums]: low-level/translation/enums.md
