@@ -11,7 +11,7 @@ Haskell bindings whenever getting or setting fields would be supported in the
 associated C code too. For the most part this is achieved by generating
 `GHC.Records.HasField` and `GHC.Records.Compat.HasField` instances, if they are
 not already [generated automatically by
-GHC][ghc:guide:solving-hasfield-constraints]. The record dot syntax desguars to
+GHC][ghc:guide:solving-hasfield-constraints]. The record dot syntax desugars to
 uses of the methods of these type classes.
 
 ## Feature list
@@ -144,7 +144,7 @@ Shape c_move_x (int delta, Shape s) {
 
 With *record dot syntax* in Haskell, we get something like this:
 
-```c
+```hs
 ds_move_x :: HasCallStack => CInt -> Shape -> Shape
 ds_move_x delta s = case s.tag of
     Rectangle_tag -> s {
