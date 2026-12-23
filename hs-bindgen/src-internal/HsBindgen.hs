@@ -19,7 +19,6 @@ module HsBindgen (
   , writeBindingsSingle
   , writeBindingsMultiple
   , writeBindingSpec
-  , writeTests
   , getDryRunListing
 
     -- ** Low-level artefacts
@@ -71,7 +70,7 @@ import HsBindgen.Boot
 import HsBindgen.Clang
 import HsBindgen.Config.Internal
 import HsBindgen.DryRun
-import HsBindgen.Errors (panicPure, throwPure_TODO)
+import HsBindgen.Errors (panicPure)
 import HsBindgen.Frontend
 import HsBindgen.Frontend.Analysis.DeclUseGraph (DeclUseGraph, UseDeclGraph)
 import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
@@ -503,20 +502,6 @@ writeBindingSpec filePolicy dirPolicy path = do
             , content     = ByteStringContent bs
             }
     Lift $ delay $ WriteToFile fileDescription
-
--- | Create test suite in directory.
-writeTests :: FilePath -> Artefact l ()
-writeTests _testDir = do
-    -- moduleBaseName  <- ModuleBaseName
-    -- rootDirectives  <- RootDirectives
-    -- hsDecls         <- HsDecls
-    -- liftIO $
-    --   genTests
-    --     rootDirectives
-    --     hsDecls
-    --     moduleBaseName
-    --     testDir
-    throwPure_TODO 22 "Test generation integrated into the artefact API"
 
 -- | What this @hs-bindgen@ run writes, as a dry run lists it
 --

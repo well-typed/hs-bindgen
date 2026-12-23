@@ -12,7 +12,6 @@ module HsBindgen.Macro.Parse (
   , spelling
     -- * Predicates
   , isOfCursorKind
-  , isOfSpellingExact
   , isOfSpellingNormal
   , isOfTokenKind
   , isIdentifier
@@ -132,10 +131,7 @@ identifierOrKeyword = token $ \t -> t <$ guard (isIdentifierOrKeyword t)
 isOfCursorKind :: CXCursorKind -> Token SourcePath TokenSpelling -> Bool
 isOfCursorKind kind t = fromSimpleEnum (tokenCursorKind t) == Right kind
 
-isOfSpellingExact :: Text -> Token SourcePath TokenSpelling -> Bool
-isOfSpellingExact spel t = spelling t == spel
-
--- | Like 'isOfSpellingExact', but with 'removeMultilines' applied
+-- | Compare the spelling, with 'removeMultilines' applied to both sides
 isOfSpellingNormal :: String -> Token SourcePath TokenSpelling -> Bool
 isOfSpellingNormal spel t =
     removeMultilines (Text.unpack (spelling t)) == removeMultilines spel

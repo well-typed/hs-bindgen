@@ -18,7 +18,6 @@ tested-with:
    || ==9.14.1
 
 extra-source-files:
-  bootstrap/*.h
   musl-include/**/*.h
   musl-include/COPYRIGHT
   musl-include/VERSION
@@ -333,11 +332,6 @@ library internal
     HsBindgen.NameHint
     HsBindgen.Orphans
     HsBindgen.Resolve
-    HsBindgen.Test
-    HsBindgen.Test.C
-    HsBindgen.Test.Hs
-    HsBindgen.Test.Internal
-    HsBindgen.Test.Readme
     HsBindgen.TH.Internal
     HsBindgen.TraceMsg
     HsBindgen.Util.Monad
@@ -441,7 +435,6 @@ executable hs-bindgen-cli
     HsBindgen.Cli
     HsBindgen.Cli.BindingSpec
     HsBindgen.Cli.BindingSpec.StdLib
-    HsBindgen.Cli.GenTests
     HsBindgen.Cli.Info
     HsBindgen.Cli.Info.BuiltinMacros
     HsBindgen.Cli.Info.Doxygen

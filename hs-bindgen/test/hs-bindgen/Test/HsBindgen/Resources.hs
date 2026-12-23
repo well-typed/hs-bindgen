@@ -21,7 +21,6 @@ module Test.HsBindgen.Resources (
   , getTestClangArgsConfig
     -- * Backend configuration
   , getTestDefaultBackendConfig
-  , getTestThBackendConfig
   , applyTestThCategoryChoice
   , testThCategoryChoice
   ) where
@@ -133,12 +132,6 @@ getTestDefaultBackendConfig :: TestName -> BackendConfig
 getTestDefaultBackendConfig testName = def{
       uniqueId = UniqueId (take 35 $ "test." <> testName)
     }
-
-getTestThBackendConfig :: TestName -> BackendConfig
-getTestThBackendConfig testName =
-    (getTestDefaultBackendConfig testName) {
-        categoryChoice = testThCategoryChoice
-      }
 
 -- | Apply TH-specific category choice to an existing 'BackendConfig',
 -- preserving all other settings (e.g. 'fieldNamingStrategy').

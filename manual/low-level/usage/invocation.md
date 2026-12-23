@@ -170,7 +170,6 @@ Higher verbosity levels show which declarations are selected or deselected, and 
 
 Besides `preprocess`, `hs-bindgen-cli` provides:
 
-- `gen-tests` - Generate test cases for bindings
 - `binding-spec` - Manage binding specifications
 - `info` - Query information (libclang, headers, etc.)
 

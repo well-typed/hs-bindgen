@@ -41,7 +41,7 @@ We release `hs-bindgen` and `hs-bindgen-runtime` to Hackage.
 * [ ] Regenerate the Nix expressions of our own packages
 
     ```
-    $ ./nix/generate.sh hs-bindgen hs-bindgen-runtime hs-bindgen-test-runtime
+    $ ./nix/generate.sh hs-bindgen hs-bindgen-runtime
     ```
 
 * [ ] Update the `hs-bindgen` version recorded in binding specifications

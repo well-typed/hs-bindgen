@@ -24,7 +24,6 @@ module HsBindgen.Frontend.Analysis.DeclUseGraph (
   , deleteDeps
   , deleteRevDeps
     -- ** Query
-  , getUseSitesTransitively
   , getUseSites
   , getUseSitesNoSelfReferences
     -- * Use-decl graph
@@ -170,10 +169,6 @@ deleteRevDeps declIds declUseGraph = DeclUseGraph{
 {-------------------------------------------------------------------------------
   Decl-use graph: query
 -------------------------------------------------------------------------------}
-
-getUseSitesTransitively :: DeclUseGraph -> Set C.DeclId -> Set C.DeclId
-getUseSitesTransitively declUseGraph declIds =
-    Digraph.reaches declIds declUseGraph.graph
 
 getUseSites :: DeclUseGraph -> C.DeclId -> [(C.DeclId, Dependency)]
 getUseSites declUseGraph declId =

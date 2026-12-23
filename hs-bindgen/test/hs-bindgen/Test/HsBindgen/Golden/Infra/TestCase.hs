@@ -24,9 +24,6 @@ module Test.HsBindgen.Golden.Infra.TestCase (
   , testTraceMulti
   , testDiagnostic
     -- ** Failing tests
-  , failingTestTrace
-  , failingTestSimple
-  , failingTestMulti
   , failingTestLibclangTrace
   , failingTestLibclangSimple
   , failingTestLibclangMulti
@@ -274,27 +271,6 @@ defaultFailingTest filename =
     defaultTest filename
       & #outcome  .~ FailureBindgen
       & #inputDir .~ "test-artefacts/headers/golden"
-
-failingTestTrace :: String -> TracePredicate Level TraceMsg -> TestCase
-failingTestTrace filename trace =
-    defaultFailingTest filename
-      & #tracePredicate .~ trace
-
-failingTestSimple ::
-     String
-  -> (TraceMsg -> Maybe (TraceExpectation ()))
-  -> TestCase
-failingTestSimple filename trace =
-    failingTestTrace filename $ singleTracePredicate trace
-
-failingTestMulti ::
-     (Ord a, RenderLabel a)
-  => String
-  -> [a]
-  -> (TraceMsg -> Maybe (TraceExpectation a))
-  -> TestCase
-failingTestMulti filename expected trace =
-    failingTestTrace filename $ multiTracePredicate expected trace
 
 defaultFailingTestLibclang :: String -> TestCase
 defaultFailingTestLibclang filename =

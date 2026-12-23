@@ -50,7 +50,6 @@ module HsBindgen.Frontend.DeclDB (
   , toList
   , lookupLoc
   , lookupAmbiguity
-  , keysSet
   , getOmitted
   , getSquashed
   ) where
@@ -1183,10 +1182,6 @@ lookupAmbiguity name db
         Ambiguity.Ambiguous
     | otherwise =
         Ambiguity.Unambiguous
-
--- | Get the identifiers of all declarations.
-keysSet :: DeclDB l p -> Set C.DeclId
-keysSet db = Map.keysSet db.entries
 
 -- | Get omitted entries, and typedefs squashed into omitted entries.
 getOmitted :: DeclDB l p -> Map C.DeclId RealPath

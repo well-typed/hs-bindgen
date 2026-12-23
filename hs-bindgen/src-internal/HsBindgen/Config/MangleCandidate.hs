@@ -8,10 +8,8 @@ module HsBindgen.Config.MangleCandidate (
   , parseCandidate
     -- * Standard instances
   , mangleCandidateDefault
-  , mangleCandidateHaskell
     -- * Constructing new instances
     -- ** Dealing with invalid characters
-  , dropInvalidChar
   , escapeInvalidChar
     -- ** Name rule sets
   , NameRuleSet(..)
@@ -20,7 +18,6 @@ module HsBindgen.Config.MangleCandidate (
   , singNameRuleSet
   , modifyFirstLetter
   , prefixInvalidFirst
-  , dropInvalidFirst
     -- ** Reserved names
   , appendSingleQuote
   ) where
@@ -55,7 +52,7 @@ data MangleCandidate m = MangleCandidate {
       --
       -- Called on characters that are invalid anywhere in a Haskell identifier.
       --
-      -- See 'dropInvalidChar' and 'escapeInvalidChar'.
+      -- See 'escapeInvalidChar'.
       onInvalidChar :: Char -> m String
 
       -- | Make the name conform to the name rule set
@@ -96,12 +93,6 @@ mangleCandidateDefault = MangleCandidate {
                          modifyFirstLetter (Just . prefixInvalidFirst "C" "c")
     , reservedNames  = allReservedNames
     , onReservedName = appendSingleQuote
-    }
-
-mangleCandidateHaskell :: MangleCandidate Maybe
-mangleCandidateHaskell = mangleCandidateDefault {
-      onInvalidChar = return . dropInvalidChar
-    , apply         = ApplyRuleset $ modifyFirstLetter dropInvalidFirst
     }
 
 {-------------------------------------------------------------------------------
@@ -200,10 +191,6 @@ parseCandidate mc candidate = do
   Dealing with invalid characters
 -------------------------------------------------------------------------------}
 
--- | Drop invalid characters
-dropInvalidChar :: Char -> String
-dropInvalidChar = const ""
-
 -- | Escape invalid characters
 --
 -- An invalid character transformed to a single quote (@'@) followed by the
@@ -293,7 +280,7 @@ data CannotApplyRuleset ns = CannotApplyRuleset{
 modifyFirstLetter :: forall ns.
      Hs.SingNamespace ns
   => (CannotApplyRuleset ns -> Maybe (Hs.Name ns))
-     -- ^ @onInvalidFirst@ (see 'prefixInvalidFirst' and 'dropInvalidFirst')
+     -- ^ @onInvalidFirst@ (see 'prefixInvalidFirst')
   -> Text -> Maybe (Hs.Name ns)
 modifyFirstLetter onInvalidFirst =
     aux (singNameRuleSet (Proxy @ns))
@@ -357,13 +344,6 @@ prefixInvalidFirst prefixOther prefixVar cannotApply =
     aux :: Maybe (Char, Char, Text) -> Text
     aux Nothing           = ""
     aux (Just (_, c, cs)) = Text.cons c cs
-
-dropInvalidFirst :: CannotApplyRuleset ns -> Maybe (Hs.Name ns)
-dropInvalidFirst cannotApply =
-    aux <$> cannotApply.usableSuffix
-  where
-    aux :: (Char, Char, Text) -> Hs.Name ns
-    aux (_, c, cs) = Hs.UnsafeName $ Text.cons c cs
 
 {-------------------------------------------------------------------------------
   Reserved names
