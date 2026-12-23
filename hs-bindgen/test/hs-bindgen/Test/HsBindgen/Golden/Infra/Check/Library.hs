@@ -26,9 +26,14 @@ import Test.Tasty (DependencyType (..), TestTree, after, askOption)
 import Test.Tasty.HUnit (assertBool, assertFailure, testCase)
 
 import HsBindgen
+import HsBindgen.ArtefactM (DirPolicy (..), FilePolicy (..))
+import HsBindgen.Config.Internal (ModuleRenderConfig (..))
 import HsBindgen.Imports
-import HsBindgen.Library (PlanError)
+import HsBindgen.Output (PlanError)
+import HsBindgen.Util.Tracer (Contravariant (..), SafeTrace (..),
+                              TracerConfig (..))
 
+import Test.Common.HsBindgen.Trace.Predicate (withTraceConfigPredicate)
 import Test.Common.Util.AnsiDiff (ansidiff)
 import Test.Common.Util.Tasty.Golden
 import Test.HsBindgen.Golden.Infra.LibraryTest
@@ -63,10 +68,32 @@ check getTestResources libraryTest' =
         , " && $(NF - 1) == \"library\""
         ]
 
+runLibrary ::
+     (String -> IO ())
+  -> IO TestResources
+  -> LibraryTest
+  -> FilePath
+  -> IO (Either BindgenError DryRunListing)
+runLibrary report getTestResources lib outputDir = do
+    resources <- getTestResources
+    let dirs   = fmap (resources.packageRoot </>) lib.libraryDirs
+        output = LibraryFiles outputDir ((outputDir </>) <$> lib.bindingSpecDir)
+        mrc    = ModuleRenderConfig { qualifiedStyle = lib.test.qualifiedStyle }
+    withTraceConfigPredicate report lib.libraryTraces $ \traceConfig -> do
+      -- Let the predicate collect safe messages without changing their levels.
+      let traceConfigSafe = def {
+              verbosity    = traceConfig.verbosity
+            , outputConfig = contramap SafeTrace traceConfig.outputConfig
+            }
+      runTestHsBindgenWith traceConfigSafe report getTestResources lib.test
+        (LibraryMode dirs) RealRun $
+          writeBindings mrc AllowFileOverwrite CreateOutputDirs output
+            >>= getDryRunListing
+
 -- | The run writes exactly the files of the golden directory
 --
--- The runner itself checks that it generates the files of the library plan. It
--- reports a difference as a bug, which the trace predicate rejects.
+-- If a renderer omits a planned file, the CLI reports a notice.
+-- The trace predicate treats that notice as a test failure.
 checkGolden :: IO TestResources -> LibraryTest -> TestTree
 checkGolden getTestResources libraryTest' =
     goldenTestSteps
@@ -85,15 +112,7 @@ checkGolden getTestResources libraryTest' =
     getActual :: (String -> IO ()) -> IO (ActualValue Files)
     getActual report =
         withSystemTempDirectory "hs-bindgen-library" $ \outputDir -> do
-          let bindingSpecDir = (outputDir </>) <$> libraryTest'.bindingSpecDir
-          result <-
-            runTestHsBindgenLibrary
-              report
-              getTestResources
-              libraryTest'.test
-              libraryTest'.libraryDirs
-              outputDir
-              bindingSpecDir
+          result <- runLibrary report getTestResources libraryTest' outputDir
           case result of
             Left err ->
               pure $ ActualFailed $
@@ -114,16 +133,8 @@ checkRejected getTestResources libraryTest' isExpected =
     testCase libraryTest'.test.name $
       withSystemTempDirectory "hs-bindgen-library" $ \tmpDir -> do
         let outputDir      = tmpDir </> "out"
-            bindingSpecDir = (outputDir </>) <$> libraryTest'.bindingSpecDir
-            report         = if debug then putStrLn else const (pure ())
-        result <-
-          runTestHsBindgenLibrary
-            report
-            getTestResources
-            libraryTest'.test
-            libraryTest'.libraryDirs
-            outputDir
-            bindingSpecDir
+            report = if debug then putStrLn else const (pure ())
+        result <- runLibrary report getTestResources libraryTest' outputDir
         case result of
           Left (BindgenPlanError err)
             | isExpected err -> pure ()

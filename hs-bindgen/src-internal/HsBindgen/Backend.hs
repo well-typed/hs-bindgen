@@ -1,16 +1,18 @@
+-- | Cache translation separately for each planned unit. A file request can
+-- check module names and paths before it forces any of these computations.
 module HsBindgen.Backend
   ( runBackend
   , BackendArtefact(..)
+  , Bindings(..)
   , BackendMsg(..)
   ) where
-
-import Data.Set qualified as Set
 
 import HsBindgen.Backend.Category
 import HsBindgen.Backend.Category.ApplyChoice
 import HsBindgen.Backend.Hs.AST qualified as Hs
 import HsBindgen.Backend.Hs.CallConv
 import HsBindgen.Backend.Hs.Translation qualified as Hs
+import HsBindgen.Backend.Plan
 import HsBindgen.Backend.SHs.AST qualified as SHs
 import HsBindgen.Backend.SHs.Simplify qualified as SHs
 import HsBindgen.Backend.SHs.Translation qualified as SHs
@@ -18,92 +20,63 @@ import HsBindgen.Boot
 import HsBindgen.Cache
 import HsBindgen.Config.Internal
 import HsBindgen.Frontend
-import HsBindgen.Frontend.DeclDB (DeclDB)
-import HsBindgen.Frontend.DeclDB qualified as DeclDB
-import HsBindgen.Frontend.Pass.Final
 import HsBindgen.Frontend.Pass.FunPtrInstances qualified as FunPtrInstances
-import HsBindgen.Frontend.TranslationUnit qualified as C
+import HsBindgen.Frontend.Placement
 import HsBindgen.Imports
-import HsBindgen.IR.C qualified as C
 import HsBindgen.Macro.Type qualified as Macro
 import HsBindgen.Util.Tracer
 
--- | The backend translates the parsed C declarations in to Haskell
--- declarations.
---
--- The backend is pure and should not emit warnings or errors.
+-- | A binding plan and the results that callers can request for it.
+-- File planning reads only the plan. A binding spec needs the filtered
+-- Haskell declarations. Rendering modules and Template Haskell also need
+-- the simplified declarations and C wrappers.
+data Bindings l = Bindings {
+      plan       :: BindingPlan l
+    , hsDecls    :: Cached (ByCategory_ [Hs.Decl l])
+    , finalDecls :: Cached (ByCategory_ ([CWrapper], [SHs.SDecl]))
+    }
+
+-- | All binding requests in one run share these caches.
+newtype BackendArtefact (m :: Mode) l = BackendArtefact {
+      bindings :: Cached (ByUnit m (Bindings l))
+    }
+
+-- | Plan the entire run before translating the units independently.
 runBackend ::
-     forall l. Macro.HasTypes l
+     forall m l. Macro.HasTypes l
   => Tracer BackendMsg
-  -> BindgenConfig
+  -> BackendConfig
   -> BootArtefact l
-  -> FrontendArtefact l
-  -> IO (BackendArtefact l)
+  -> FrontendArtefact m l
+  -> IO (BackendArtefact m l)
 runBackend tracer config boot frontend = do
-    -- 1. Reified C declarations to @Hs@ declarations.
-    backendHsDeclsAll <- cache "hsDeclsAll" $ do
-      final     <- frontend.final
+    bindings <- cache "units" $ do
+      placement <- frontend.placement
+      result    <- frontend.funPtrInstances
       sugars    <- frontend.sugars
-      insts     <- (.instances) <$> frontend.funPtrInstances
-      let declDB :: DeclDB l Final
-          declDB = final.db
-
-          -- TODO <https://github.com/well-typed/hs-bindgen/issues/2058>
-          --
-          -- Once all analyses have moved into the frontend, and source order is
-          -- available, the generation of all Haskell code should happen in
-          -- source order.
-          --
-          -- At the moment, the translation needs dependency order; the output
-          -- follows it, refined by source order.
-          cDecls :: [C.Decl l Final]
-          cDecls =
-            DeclDB.active (DeclDB.outputOrder final.includeGraph) declDB
-      pure $ Hs.generateDeclarations
-        config.backend.uniqueId
-        boot.baseModule
-        sugars
-        Set.empty
-        insts
-        cDecls
-
-    -- 2. Apply binding category choice.
-    backendHsDecls <- cache "hsDecls" $ do
-      decls <- backendHsDeclsAll
-      pure $ applyBindingCategoryChoice config.backend.categoryChoice decls
-
-    -- 3. @Hs@ declarations to simple @Hs@ declarations.
-    sHsDecls <- cache "sHsDecls" $ do
-      macroLang <- boot.macroLang
-      SHs.translateDecls macroLang boot.baseModule <$> backendHsDecls
-
-    -- 4. Simplify.
-    backendFinalDecls <- cache "finalDecls" $ SHs.simplifySHs <$> sHsDecls
-
-    pure $ BackendArtefact {
-        hsDecls             = backendHsDecls
-      , finalDecls          = backendFinalDecls
-      }
+      let plans = planBindings boot.baseModule config.categoryChoice
+                      placement result.unit result.instances
+      liftIO $ forM plans $ \plan -> do
+        let allDecls = Hs.generateDeclarations
+              config.uniqueId plan.baseModule sugars plan.callbackCategory
+              plan.instances plan.decls
+        hsDecls <- cache "hsDecls" $
+          pure (applyBindingCategoryChoice plan.categoryChoice allDecls)
+        finalDecls <- cache "finalDecls" $ do
+          macroLang <- boot.macroLang
+          SHs.simplifySHs . SHs.translateDecls macroLang plan.baseModule
+            <$> hsDecls
+        pure Bindings{plan = plan, hsDecls = hsDecls, finalDecls = finalDecls}
+    pure BackendArtefact{bindings = bindings}
   where
     cache :: String -> Cached a -> IO (Cached a)
     cache = cacheWith (contramap BackendCache tracer) . Just
 
 {-------------------------------------------------------------------------------
-  Backend
--------------------------------------------------------------------------------}
-
-data BackendArtefact l = BackendArtefact {
-      hsDecls    :: Cached (ByCategory_ [Hs.Decl l])
-    , finalDecls :: Cached (ByCategory_ ([CWrapper], [SHs.SDecl]))
-    }
-
-{-------------------------------------------------------------------------------
   Trace
 -------------------------------------------------------------------------------}
 
--- | Frontend trace messages
---
--- Most passes in the frontend have their own set of trace messages.
+-- | The backend reports cache activity at debug level.
 data BackendMsg = BackendCache CacheMsg
   deriving stock    (Show, Generic)
   deriving anyclass (PrettyForTrace, IsTrace SafeLevel)

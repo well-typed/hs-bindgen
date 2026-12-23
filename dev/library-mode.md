@@ -10,8 +10,7 @@ the feature for users.
 The examples build up one small library, `geometry`, step by step. Each step is
 a golden test of the `walkthrough` fixture. The headers are in
 `hs-bindgen/test-artefacts/headers/library/walkthrough/`, and the output of
-each step is in `hs-bindgen/test-artefacts/fixtures/library/walkthrough/`. The
-commands on this page run from the `hs-bindgen` package directory.
+each step is in `hs-bindgen/test-artefacts/fixtures/library/walkthrough/`.
 
 ## What a run produces
 
@@ -54,13 +53,13 @@ void shape_for_each_point(struct shape *shape, void (*visit)(struct point *point
 int svg_export(const struct shape *shape, const char *path);
 ```
 
-A dry run with these three input headers lists the modules that library mode
-generates for them, each with its header, and then the files it writes:
+From the repository root, run `preprocess` with `--dry-run` to see which
+modules and files these three headers would generate.
 
-```
-hs-bindgen-cli preprocess \
-    -I test-artefacts/headers/library/walkthrough \
-    --library test-artefacts/headers/library/walkthrough/geometry \
+```bash
+cabal run -v0 hs-bindgen-cli -- preprocess \
+    -I hs-bindgen/test-artefacts/headers/library/walkthrough \
+    --library hs-bindgen/test-artefacts/headers/library/walkthrough/geometry \
     --module Geometry \
     --unique-id org.example.geometry \
     --hs-output-dir generated \
@@ -95,10 +94,17 @@ generated/Geometry/Shape/Safe.hs
 generated/Geometry/Shape/Unsafe.hs
 ```
 
-The modules mirror the layout of the headers. Library mode turns each header
-into a *unit*: everything the run generates for that header.
+The first three lines pair each header with a *base module* (see
+[Nomenclature](nomenclature.md)). Everything the run generates for one
+header forms a *unit*. The unit for `shape.h` produces four Haskell modules
+and one binding specification. Its types module takes the base name
+`Geometry.Shape`. The others add a suffix, such as `Geometry.Shape.Safe`.
 
-A unit's module name is the `--module` prefix followed by the header's path
+The `writeBindings` artefact uses `planOutput` to work out the paths for
+the whole run and check for collisions before rendering any files. A dry
+run lists the files that `writeBindings` queues for writing.
+
+A header's base module name is the `--module` prefix followed by its path
 below the library directory, so `io/svg-export.h` becomes
 `Geometry.Io.Svg_export`. In each part of the path, dots are dropped and other
 characters that a module name cannot contain become `_`. Leading characters
@@ -106,10 +112,9 @@ that are not letters or digits are dropped, a leading digit gets a `C` in
 front, and the first letter is upper-cased. The test `layout/module_names` has
 an example of each rule.
 
-These rules are not injective and can give two headers the same module name.
-If the library also had a header `_shape.h` next to `shape.h`, and since leading
-underscores are removed, it becomes `Geometry.Shape` too. On such a collision,
-library mode stops before it writes anything (absolute paths shortened):
+Add `geometry/_shape.h` to the input headers. Dropping the leading underscore
+gives it the same base module as `shape.h`. Library mode reports the collision
+before writing any files (absolute paths shortened).
 
 ```
 Module name collision: .../geometry/_shape.h and .../geometry/shape.h both get the module name Geometry.Shape
@@ -117,8 +122,10 @@ Module name collision: .../geometry/_shape.h and .../geometry/shape.h both get t
   .../geometry/shape.h writes Geometry.Shape.bindingspec.yaml, Geometry/Shape.hs, Geometry/Shape/FunPtr.hs, Geometry/Shape/Safe.hs, Geometry/Shape/Unsafe.hs
 ```
 
-The check only counts headers that write at least one file, so if a selection
-predicate leaves `_shape.h` empty, the run goes through.
+The check only counts units that would write at least one file. Here,
+excluding the declarations in `_shape.h` still leaves a collision.
+The backend groups callback instances by base module, so it assigns the
+instances for `shape_filter` from `shape.h` to both units.
 
 Library mode rejects two units with the same module name even when their files
 do not overlap. Otherwise a header with only types and another with only
@@ -144,11 +151,8 @@ instances, in `Geometry.Shape`.
 `--gen-binding-spec-dir` gives every unit with types a binding specification,
 here for `Geometry.Point` and `Geometry.Shape`.
 
-We didn't inspect the generated code inside each module, but each module
-imports exactly the modules of the headers that its header includes. It would
-be fair to assume that the inner workings of Library mode would just walk the
-topological order of include dependency graph and process one header at a
-time. The next section shows why that is not enough.
+So far, the Haskell imports follow the C includes. Could we generate the
+bindings one header at a time, starting with `point.h`?
 
 ## Forward declarations
 
@@ -167,36 +171,34 @@ struct canvas {
 void canvas_draw(struct canvas *canvas, const struct shape *shape);
 ```
 
-This is valid C. The types module of `canvas.h` still needs the type from
-`shape.h`, but the include graph has no edge for that import, so a plan that
-follows include dependencies leaves it out.
+The forward declaration is enough for C to accept the pointer in
+`struct canvas`. To generate the Haskell binding, we need to know where
+`struct shape` is defined. Following the includes from `canvas.h` would
+never take us to `shape.h`. The reverse can happen too. A header can
+include another header without using any of its declarations.
 
-The relation that really captures dependencies is the usage declaration graph.
-The include graph and the usage graph can disagree in both directions. A
-header can include another header without using anything from it, and then its
-module imports nothing from the other. And as `canvas.h` shows, a module can
-need another module whose header it never includes.
+Both modes run the frontend once over all input headers. That lets it
+match the forward declaration in `canvas.h` to the definition in `shape.h`.
+The declaration use graph records that `struct canvas` uses `struct shape`.
 
-Placing declarations by usage needs every declaration of the library at once,
-so library mode handles the whole library in one run. The frontend runs up to
-the resolution of binding specifications. Placement then assigns each
-declaration to the unit of its header and derives the unit's module name.
-Declarations of a header outside the library directories, and declarations
-without a header, are *vendor declarations*, and they all go to one more unit
-(see [Vendor declarations](#vendor-declarations)). Name mangling, type
-translation and selection follow, and then library mode decides every file of
-the run. After that, the backend runs once per unit.
+After resolving binding specifications, the frontend assigns each active
+declaration to a unit. In library mode, `struct shape` belongs to
+`Geometry.Shape` because `shape.h` defines it. The same rule places
+`struct canvas` in `Geometry.Canvas`. Declarations outside the library
+directories and those without a header share the
+[vendor unit](#vendor-declarations).
+In single-header mode all declarations share one unit.
 
-In the code, the module name of a unit is a *base module* (see
-[Nomenclature](nomenclature.md)). The types module of the unit has that name,
-and its other modules add a suffix, such as `Geometry.Canvas.Safe`. The base
-module is also the scope of the unit's Haskell names: name mangling reports a
-clash only between names of one base module, so two headers can use the same
-name. A reference to a type of the same unit stays unqualified, because the
-other modules of the unit import its types module unqualified. A reference to a
-type of another unit is qualified with the types module of that unit, which the
-module then imports. `canvas_draw` in `Geometry.Canvas.Safe` refers to
-`Geometry.Shape.Shape` this way.
+The frontend needs this assignment before it mangles names. It checks for
+clashes within each base module, so two units with different base modules
+can use the same Haskell name. It resolves instances and selects declarations
+across all headers before the backend groups the selected declarations and
+callback instances by unit.
+
+Look at the two arguments of `canvas_draw` in `Geometry.Canvas.Safe`.
+The first uses `Canvas` because the module imports its own types module,
+`Geometry.Canvas`, unqualified. The second uses `Geometry.Shape.Shape`
+because the type comes from another unit.
 
 ## Import cycles
 

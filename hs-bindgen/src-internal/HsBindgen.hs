@@ -1,6 +1,8 @@
 module HsBindgen (
     hsBindgenMacroLang
-  , hsBindgenLibraryMacroLang
+  , Mode(..)
+  , ModeConfig(..)
+  , BindingOutput(..)
   , ExecutionMode(..)
   , DryRunListing(..)
   , ModuleHeaders(..)
@@ -13,12 +15,10 @@ module HsBindgen (
   , writeIncludeGraph
   , writeUseDeclGraph
   , writeDoxygen
-  , getBindings
+  , getFinalDecls
+  , getBindingSpec
   , getBindingsMultiple
   , writeBindings
-  , writeBindingsSingle
-  , writeBindingsMultiple
-  , writeBindingSpec
   , getDryRunListing
 
     -- ** Low-level artefacts
@@ -27,11 +27,7 @@ module HsBindgen (
   , getDeclDB
   , getUseDeclGraph
   , getDeclUseGraph
-  , getOmittedTypes
-  , getReifiedC
-  , getSquashedTypes
   , getDependencies
-  , getGetMainHeaders
 
     -- * Errors
   , BindgenError(..)
@@ -41,57 +37,35 @@ module HsBindgen (
 
     -- * Test infrastructure
   , hsBindgenEMacroLang
-  , hsBindgenLibraryEMacroLang
   ) where
 
-import Control.Exception (Exception (..), catch)
-import Control.Monad.Except (MonadError (..), withExceptT)
-import Control.Monad.Trans.Except (runExceptT)
-import Data.Map qualified as Map
-import Data.Set qualified as Set
+import Control.Exception (catch, try)
+import Control.Monad.Except (liftEither, runExceptT, throwError, withExceptT)
 import System.Exit (ExitCode (..), exitWith)
 import Text.SimplePrettyPrint qualified as PP
 
 import Clang.CStandard
-import Clang.Paths
+import Clang.Paths (RealPath, getRealPathText)
 
 import HsBindgen.Artefact
+import HsBindgen.Artefact.Bindings
 import HsBindgen.ArtefactM
 import HsBindgen.Backend
-import HsBindgen.Backend.Category
-import HsBindgen.Backend.HsModule.Render
-import HsBindgen.Backend.HsModule.Translation
-import HsBindgen.Backend.HsModule.Translation.Doxygen (ExportTags,
-                                                       computeExportTags,
-                                                       resolveExports)
-import HsBindgen.BindingSpec qualified as BindingSpec
-import HsBindgen.BindingSpec.Gen
 import HsBindgen.Boot
 import HsBindgen.Clang
 import HsBindgen.Config.Internal
 import HsBindgen.DryRun
-import HsBindgen.Errors (panicPure)
 import HsBindgen.Frontend
-import HsBindgen.Frontend.Analysis.DeclUseGraph (DeclUseGraph, UseDeclGraph)
 import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
-import HsBindgen.Frontend.Analysis.IncludeGraph (IncludeGraph)
 import HsBindgen.Frontend.Analysis.IncludeGraph qualified as IncludeGraph
-import HsBindgen.Frontend.DeclDB (DeclDB)
-import HsBindgen.Frontend.DeclDB qualified as DeclDB
-import HsBindgen.Frontend.Pass.Final
+import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.Predicate
-import HsBindgen.Frontend.ProcessIncludes qualified as ProcessIncludes
-import HsBindgen.Frontend.TranslationUnit qualified as C
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
-import HsBindgen.IR.Translation
-import HsBindgen.Language.Haskell qualified as Hs
-import HsBindgen.Library (OutputFile (..), OutputOrigin (..), OutputRoot (..),
-                          PlanError)
-import HsBindgen.Library.Runner (GeneratedFile (..), LibraryResult (..),
-                                 resultFiles, runLibrary)
 import HsBindgen.Macro.Interface qualified as Macro
 import HsBindgen.Macro.Type qualified as Macro
+import HsBindgen.Output (BindingOutput (..), FileLocation (..),
+                         PlanError (PlacementFailed))
 import HsBindgen.TraceMsg
 import HsBindgen.Util.Tracer
 
@@ -102,15 +76,17 @@ import HsBindgen.Util.Tracer
 hsBindgenMacroLang ::
      Macro.HasTypes l
   => (ClangCStandard -> IO (Macro.Lang l))
-  -> TracerConfig Level     TraceMsg
+  -> TracerConfig Level TraceMsg
   -> TracerConfig SafeLevel SafeTraceMsg
   -> BindgenConfig
+  -> ModeConfig m
   -> ExecutionMode
   -> [C.UncheckedRootDirective]
-  -> Artefact l a
+  -> Artefact m l a
   -> IO a
-hsBindgenMacroLang mkMacroLang tu ts b m i a = do
-    eRes <- hsBindgenEMacroLang mkMacroLang tu ts b m i a
+hsBindgenMacroLang mkMacroLang tu ts config mode executionMode inputs req = do
+    eRes <- hsBindgenEMacroLang mkMacroLang tu ts config
+              mode executionMode inputs req
       `catch` \(LibclangException msg) -> do
         print $ PP.string msg
         -- We specifically use exit code 3 here; it means that the call to
@@ -126,20 +102,22 @@ hsBindgenMacroLang mkMacroLang tu ts b m i a = do
 
 -- | Like 'hsBindgen' but does not exit with failure when an error has occurred.
 hsBindgenEMacroLang ::
-     forall a l. Macro.HasTypes l
+     Macro.HasTypes l
   => (ClangCStandard -> IO (Macro.Lang l))
-  -> TracerConfig Level     TraceMsg
+  -> TracerConfig Level TraceMsg
   -> TracerConfig SafeLevel SafeTraceMsg
   -> BindgenConfig
+  -> ModeConfig m
   -> ExecutionMode
   -> [C.UncheckedRootDirective]
-  -> Artefact l a
+  -> Artefact m l a
   -> IO (Either BindgenError a)
 hsBindgenEMacroLang
   mkMacroLang
   tracerConfigUnsafe
   tracerConfigSafe
   config
+  mode
   executionMode
   uncheckedRootDirectives
   artefacts = do
@@ -149,21 +127,23 @@ hsBindgenEMacroLang
           tracerBoot = contramap TraceBoot tracerUnsafe
       bootArtefact <-
         runBoot tracerBoot mkMacroLang config uncheckedRootDirectives
-      -- 2. Frontend. Single-header mode has no library directories.
+      -- 2. Frontend.
       let tracerFrontend :: Tracer FrontendMsg
           tracerFrontend = contramap TraceFrontend tracerUnsafe
       frontendArtefact <-
-        runFrontend tracerFrontend config.frontend [] bootArtefact
+        runFrontend tracerFrontend config.frontend mode bootArtefact
       -- 3. Backend.
       let tracerConfigBackend :: TracerConfig SafeLevel BackendMsg
           tracerConfigBackend = contramap SafeBackendMsg tracerConfigSafe
       backendArtefact <-
-        withTracerSafe tracerConfigBackend  $ \tracerSafe ->
-          runBackend tracerSafe config bootArtefact frontendArtefact
+        withTracerSafe tracerConfigBackend $ \tracerSafe ->
+          runBackend tracerSafe config.backend bootArtefact frontendArtefact
       -- 4. Artefacts.
       let tracerConfigArtefact :: TracerConfig SafeLevel ArtefactMsg
           tracerConfigArtefact = contramap SafeArtefactMsg tracerConfigSafe
-      withTracerSafe tracerConfigArtefact $ \tracerSafe ->
+      -- The frontend runs on demand. Catch placement failures inside
+      -- 'withTracer' so that an earlier error trace still takes precedence.
+      try $ withTracerSafe tracerConfigArtefact $ \tracerSafe ->
         runArtefacts
           tracerSafe
           config
@@ -176,153 +156,14 @@ hsBindgenEMacroLang
         tracerConfigDelayedIO = contramap SafeDelayedIOMsg tracerConfigSafe
     runExceptT $ withTracerSafe tracerConfigDelayedIO $ \tracerSafe ->
       case eRes of
-        Left er       -> throwError $ BindgenErrorReported er
-        Right (r, as) -> do
-          -- Before creating directories or writing output files, we verify
-          -- adherence to the provided policies.
+        Left er               -> throwError $ BindgenErrorReported er
+        Right (Left err)      ->
+          throwError $ BindgenPlanError (PlacementFailed err)
+        Right (Right (r, as)) -> do
+          liftEither $ first BindgenPlanError (checkPlan as)
           withExceptT BindgenDelayedIOError $ mapM_ checkPolicy as
           liftIO $ executeDelayedIOActions tracerSafe executionMode as
           pure r
-
-{-------------------------------------------------------------------------------
-  Library mode
--------------------------------------------------------------------------------}
-
--- | Entry point for library mode, parallel to 'hsBindgenMacroLang'.
---
--- Runs boot and the frontend once, plans the units, and runs the backend once
--- per unit (see "HsBindgen.Library"). Returns what the @hs-bindgen@ run writes,
--- as a dry run lists it.
---
-hsBindgenLibraryMacroLang ::
-     Macro.HasTypes l
-  => (ClangCStandard -> IO (Macro.Lang l))
-  -> TracerConfig Level     TraceMsg
-  -> TracerConfig SafeLevel SafeTraceMsg
-  -> BindgenConfig
-  -> ExecutionMode
-  -> [C.UncheckedRootDirective]
-  -> [FilePath]
-  -> ModuleRenderConfig
-  -> FilePolicy
-  -> DirPolicy
-  -> FilePath
-  -> Maybe FilePath
-  -> IO DryRunListing
-hsBindgenLibraryMacroLang
-  mkMacroLang tu ts b m i dirs mrc fp dp out mBsDir = do
-    eRes <- hsBindgenLibraryEMacroLang mkMacroLang tu ts b m i dirs mrc fp dp out mBsDir
-      `catch` \e ->
-        case fromException e of
-          Just (LibclangException msg) -> do
-            print $ PP.string msg
-            exitWith (ExitFailure 3)
-          _ -> throwIO e
-    case eRes of
-      Left err -> do
-        print $ prettyForTrace err
-        exitWith (ExitFailure 4)
-      Right r -> pure r
-
-hsBindgenLibraryEMacroLang ::
-     forall l. Macro.HasTypes l
-  => (ClangCStandard -> IO (Macro.Lang l))
-  -> TracerConfig Level     TraceMsg
-  -> TracerConfig SafeLevel SafeTraceMsg
-  -> BindgenConfig
-  -> ExecutionMode
-  -> [C.UncheckedRootDirective]
-  -> [FilePath]
-  -> ModuleRenderConfig
-  -> FilePolicy
-  -> DirPolicy
-  -> FilePath
-  -> Maybe FilePath
-  -> IO (Either BindgenError DryRunListing)
-hsBindgenLibraryEMacroLang
-  mkMacroLang
-  tracerConfigUnsafe
-  tracerConfigSafe
-  config
-  executionMode
-  uncheckedRootDirectives
-  libraryDirs
-  mrc
-  filePolicy
-  dirPolicy
-  outputDir
-  mBindingSpecDir = do
-    eRes <- withTracer tracerConfigUnsafe $ \tracerUnsafe -> do
-      -- Boot.
-      let tracerBoot :: Tracer BootMsg
-          tracerBoot = contramap TraceBoot tracerUnsafe
-      bootArtefact <-
-        runBoot tracerBoot mkMacroLang config uncheckedRootDirectives
-      -- Frontend. FromLibraryHeaders matches the headers under the library
-      -- directories.
-      let tracerFrontend :: Tracer FrontendMsg
-          tracerFrontend = contramap TraceFrontend tracerUnsafe
-      frontendArtefact <-
-        runFrontend tracerFrontend config.frontend libraryDirs bootArtefact
-      -- Library.
-      let tracerLibrary :: Tracer LibraryMsg
-          tracerLibrary = contramap TraceLibrary tracerUnsafe
-      eOutputs <-
-        runLibrary tracerLibrary tracerFrontend config bootArtefact
-                   frontendArtefact mrc libraryDirs
-                   (BindingSpec.getFormat <$> mBindingSpecDir)
-      case eOutputs of
-        Left planErr ->
-          pure (Left (BindgenPlanError planErr), [])
-        Right result -> do
-          let allFiles = resultFiles result
-
-              outputRootDir :: OutputRoot -> FilePath
-              outputRootDir HsOutputDir    = outputDir
-              outputRootDir BindingSpecDir = case mBindingSpecDir of
-                Just dir -> dir
-                Nothing  -> panicPure
-                  "binding specification file without a directory"
-
-              actions =
-                [ WriteToFile FileDescription {
-                      description = descriptionOf gf.file.origin
-                    , location    = RelativeFileLocation RelativeToOutputDir {
-                          outputDir = outputRootDir gf.file.root
-                        , localPath = gf.file.path
-                        }
-                    , filePolicy  = filePolicy
-                    , dirPolicy   = dirPolicy
-                    , content     = gf.content
-                    }
-                | gf <- allFiles
-                ]
-
-          pure (Right result.modules, actions)
-
-    let tracerConfigDelayedIO :: TracerConfig SafeLevel DelayedIOMsg
-        tracerConfigDelayedIO = contramap SafeDelayedIOMsg tracerConfigSafe
-    runExceptT $ withTracerSafe tracerConfigDelayedIO $ \tracerSafe ->
-      case eRes of
-        Left er                    -> throwError $ BindgenErrorReported er
-        Right (Left bindgenErr, _) -> throwError bindgenErr
-        Right ( Right unitHeaders
-              , delayedActions )   -> do
-          withExceptT BindgenDelayedIOError $ mapM_ checkPolicy delayedActions
-          liftIO $ executeDelayedIOActions tracerSafe executionMode delayedActions
-          pure DryRunListing{
-              modules = unitHeaders
-            , files   = delayedFiles delayedActions
-            }
-
--- | The description string for a 'DelayedIO' action, based on the origin of
--- the generated file
-descriptionOf :: OutputOrigin -> String
-descriptionOf = \case
-    UnitModule _ _       -> "Bindings"
-    UnitBootFile _       -> "Boot file"
-    GlobalCallbackModule -> "Global callback module"
-    BindingSpecFile _    -> "Binding specification"
 
 {-------------------------------------------------------------------------------
   High-level artefacts
@@ -336,7 +177,7 @@ writeIncludeGraph ::
   -> FilePolicy
   -> DirPolicy
   -> Maybe FilePath
-  -> Artefact l ()
+  -> Artefact m l ()
 writeIncludeGraph regex labelStyle format filePolicy dirPolicy mPath = do
     includeGraph <- getIncludeGraph
     let predicateUser :: RealPath -> Bool
@@ -355,7 +196,7 @@ writeIncludeGraph regex labelStyle format filePolicy dirPolicy mPath = do
         write filePolicy dirPolicy "include graph" (UserSpecified path) rendered
 
 -- | Write @use-decl@ graph to file.
-writeUseDeclGraph :: FilePolicy -> DirPolicy -> Maybe FilePath -> Artefact l ()
+writeUseDeclGraph :: FilePolicy -> DirPolicy -> Maybe FilePath -> Artefact m l ()
 writeUseDeclGraph filePolicy dirPolicy mPath = do
     useDeclGraph <- getUseDeclGraph
     let rendered = DeclUseGraph.renderMermaid useDeclGraph
@@ -366,7 +207,7 @@ writeUseDeclGraph filePolicy dirPolicy mPath = do
         write filePolicy dirPolicy "use-decl graph" (UserSpecified path) rendered
 
 -- | Write the parsed doxygen state to @STDOUT@ or a file.
-writeDoxygen :: FilePolicy -> DirPolicy -> Maybe FilePath -> Artefact l ()
+writeDoxygen :: FilePolicy -> DirPolicy -> Maybe FilePath -> Artefact m l ()
 writeDoxygen filePolicy dirPolicy mPath = do
     doxy <- DoxygenA
     let rendered = show doxy
@@ -376,256 +217,19 @@ writeDoxygen filePolicy dirPolicy mPath = do
       Just path ->
         write filePolicy dirPolicy "doxygen" (UserSpecified path) rendered
 
--- | Get bindings (single module).
-getBindings :: ModuleRenderConfig -> Artefact l String
-getBindings mrc = do
-    name   <- ModuleBaseName
-    dirs   <- RootDirectives
-    decls  <- FinalDecls
-    tags   <- getExportTags
-    when (all nullDecls decls) $ EmitTrace $ NoBindingsSingleModule name
-    config <- getConfig
-    let fns = config.frontend.fieldNamingStrategy
-    pure $ render $
-      translateModuleSingle fns mrc dirs name (resolveExports tags) decls
-
--- | Write bindings to file.
-writeBindings ::
-     ModuleRenderConfig
-  -> FilePolicy
+write
+  :: FilePolicy
   -> DirPolicy
-  -> FilePath
-  -> Artefact l ()
-writeBindings mrc filePolicy dirPolicy path = do
-    bindings <- getBindings mrc
-    write filePolicy dirPolicy "bindings" (UserSpecified path) bindings
-
--- | Write bindings to a directory (single module combining all categories).
---
--- Unlike 'writeBindings', this writes to a directory and automatically
--- constructs the file path from the module name, similar to
--- 'writeBindingsMultiple' but generating only one file.
-writeBindingsSingle ::
-     ModuleRenderConfig
-  -> FilePolicy
-  -> DirPolicy
-  -> FilePath
-  -> Artefact l ()
-writeBindingsSingle mrc filePolicy dirPolicy hsOutputDir = do
-    moduleBaseName <- ModuleBaseName
-    bindings       <- getBindings mrc
-    let localPath :: FilePath
-        localPath = Hs.moduleNamePath $
-            fromBaseModuleName moduleBaseName Nothing
-
-        location :: FileLocation
-        location = RelativeFileLocation RelativeToOutputDir{
-              outputDir = hsOutputDir
-            , localPath = localPath
-            }
-
-    write filePolicy dirPolicy "bindings" location bindings
-
--- | Get bindings (one module per binding category).
-getBindingsMultiple :: ModuleRenderConfig -> Artefact l (ByCategory_ (Maybe String))
-getBindingsMultiple mrc = do
-    name   <- ModuleBaseName
-    dirs   <- RootDirectives
-    decls  <- FinalDecls
-    tags   <- getExportTags
-    when (all nullDecls decls) $
-      EmitTrace $ NoBindingsMultipleModules name
-    config <- getConfig
-    let fns = config.frontend.fieldNamingStrategy
-    pure $ fmap render <$>
-      translateModuleMultiple
-        fns
-        mrc
-        dirs
-        name
-        Set.empty
-        (resolveExports tags)
-        decls
-
--- | Write bindings to files in provided output directory.
---
--- Each file contains a different binding category.
---
--- If no file is given, print to standard output.
-writeBindingsMultiple ::
-     ModuleRenderConfig
-  -> FilePolicy
-  -> DirPolicy
-  -> FilePath
-  -> Artefact l ()
-writeBindingsMultiple mrc filePolicy dirPolicy hsOutputDir = do
-    moduleBaseName     <- ModuleBaseName
-    bindingsByCategory <- getBindingsMultiple mrc
-    writeByCategory
-      filePolicy
-      dirPolicy
-      "Bindings"
-      hsOutputDir
-      moduleBaseName
-      bindingsByCategory
-
--- | Write binding specifications to file.
-writeBindingSpec ::
-     FilePolicy
-  -> DirPolicy
-  -> FilePath
-  -> Artefact l ()
-writeBindingSpec filePolicy dirPolicy path = do
-    moduleBaseName <- ModuleBaseName
-    includeGraph   <- getIncludeGraph
-    declDB         <- getDeclDB
-    getMainHeaders <- getGetMainHeaders
-    omittedTypes   <- getOmittedTypes
-    squashedTypes  <- getSquashedTypes
-    hsDecls        <- HsDecls
-    -- Binding specifications only specify types.
-    let bs =
-          genBindingSpec
-            (BindingSpec.getFormat path)
-            (fromBaseModuleName moduleBaseName (Just CType))
-            includeGraph
-            declDB
-            getMainHeaders
-            omittedTypes
-            squashedTypes
-            (view (lensForCategory CType) hsDecls)
-        fileDescription = FileDescription {
-              description = "Binding specifications"
-            , location    = UserSpecified path
-            , filePolicy  = filePolicy
-            , dirPolicy   = dirPolicy
-            , content     = ByteStringContent bs
-            }
-    Lift $ delay $ WriteToFile fileDescription
-
--- | What this @hs-bindgen@ run writes, as a dry run lists it
---
--- The base module of the @hs-bindgen@ run comes with the headers of every
--- reified declaration (see 'moduleHeaders'), since each one has a binding in
--- one of the modules: the CLI always generates at least one category of
--- binding for every kind of declaration. There is no base module if there is
--- nothing to bind. The files are those that earlier artefacts have delayed, so
--- this artefact comes last.
-getDryRunListing ::
-     [FilePath] -- ^ The @-I@ directories, canonicalized
-  -> Artefact l DryRunListing
-getDryRunListing includeDirs = do
-    name   <- ModuleBaseName
-    declDB <- getDeclDB
-    decls  <- getReifiedC
-    files  <- Lift $ delayedFiles <$> delayedSoFar
-    pure DryRunListing{
-        modules = [
-            moduleHeaders includeDirs declDB name decls
-          | not (null decls)
-          ]
-      , files   = files
-      }
-
-{-------------------------------------------------------------------------------
-  Low-level artefacts
--------------------------------------------------------------------------------}
-
-getConfig :: Artefact l BindgenConfig
-getConfig = Lift askConfig
-
-getGetMainHeaders :: Artefact l ProcessIncludes.GetMainHeaders
-getGetMainHeaders = (.getMainHeaders) <$> ParseInfoA
-
-getIncludeGraph :: Artefact l IncludeGraph
-getIncludeGraph = (.includeGraph) <$> ParseInfoA
-
-getDeclDB :: Artefact l (DeclDB l Final)
-getDeclDB = (.db) <$> FrontendPassA FinalPass
-
-getUseDeclGraph :: Artefact l UseDeclGraph
-getUseDeclGraph = DeclUseGraph.fromDeclUseGraph <$> getDeclUseGraph
-
-getDeclUseGraph :: Artefact l DeclUseGraph
-getDeclUseGraph = (.declUseGraph) <$> getDeclDB
-
-getOmittedTypes :: Artefact l [(C.DeclId, RealPath)]
-getOmittedTypes =
-    Map.toList . DeclDB.getOmitted <$> getDeclDB
-
--- | In the order of the generated bindings (see 'HsBindgen.Backend.runBackend')
-getReifiedC :: Artefact l [C.Decl l Final]
-getReifiedC = do
-    final <- FrontendPassA FinalPass
-    pure $
-      DeclDB.active (DeclDB.outputOrder final.includeGraph) final.db
-
--- TODO <https://github.com/well-typed/hs-bindgen/issues/1549>
--- When we properly record aliases, we may not need this anymore.
-getSquashedTypes :: Artefact l [(C.DeclId, (RealPath, Hs.Name Hs.NsTypeConstr))]
-getSquashedTypes = do
-  declDB <- getDeclDB
-  let translatedDeclIds =
-        Set.fromList $ map (.id.declId) $ DeclDB.active DeclDB.AnyOrder declDB
-  pure $ Map.toList $ DeclDB.getSquashed declDB translatedDeclIds
-
-getDependencies :: Artefact l [RealPath]
-getDependencies = IncludeGraph.toSortedList <$> getIncludeGraph
-
-{-------------------------------------------------------------------------------
-  Helpers
--------------------------------------------------------------------------------}
-
-write :: FilePolicy -> DirPolicy -> String -> FileLocation -> String -> Artefact l ()
+  -> String
+  -> FileLocation
+  -> String
+  -> Artefact m l ()
 write filePolicy dirPolicy what loc str
   | null str =
     EmitTrace $ SkipWriteToFileNoBindings loc
   | otherwise =
     Lift $ delay $
       WriteToFile $ FileDescription what loc filePolicy dirPolicy (StringContent str)
-
-writeByCategory ::
-     FilePolicy
-  -> DirPolicy
-  -> String
-  -> FilePath
-  -> BaseModuleName
-  -> ByCategory_ (Maybe String)
-  -> Artefact l ()
-writeByCategory filePolicy dirPolicy what dir moduleBaseName =
-    sequence_ . mapWithCategory_ writeCategory
-  where
-    writeCategory :: Category -> Maybe String -> Artefact l ()
-    writeCategory _    Nothing   = pure ()
-    writeCategory cat (Just str) =
-        write filePolicy dirPolicy whatWithCategory location str
-      where
-        localPath :: FilePath
-        localPath = Hs.moduleNamePath $
-            fromBaseModuleName moduleBaseName (Just cat)
-
-        whatWithCategory :: String
-        whatWithCategory = what ++ " (" ++ show cat ++ ")"
-
-        location :: FileLocation
-        location = RelativeFileLocation RelativeToOutputDir{
-              outputDir = dir
-            , localPath = localPath
-            }
-
-nullDecls :: ([a], [b]) -> Bool
-nullDecls (xs, ys) = null xs && null ys
-
-{-------------------------------------------------------------------------------
-  Export tags
--------------------------------------------------------------------------------}
-
--- | Fetch doxygen data and final C declarations, then precompute export tags.
-getExportTags :: Artefact l ExportTags
-getExportTags = do
-    doxy   <- DoxygenA
-    declDB <- getDeclDB
-    pure $ computeExportTags doxy $ DeclDB.active DeclDB.AnyOrder declDB
 
 {-------------------------------------------------------------------------------
   Errors

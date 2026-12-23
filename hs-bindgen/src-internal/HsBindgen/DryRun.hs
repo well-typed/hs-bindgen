@@ -7,9 +7,9 @@
 -- with 'renderDryRunListing'.
 --
 -- Single-header mode has at most one base module. Library mode has one for
--- each unit that writes a file (see "HsBindgen.Library"). The global callback
--- module of library mode binds no declaration of its own, so it appears among
--- the files only.
+-- each unit that writes a file (see "HsBindgen.Output"). The global
+-- callback module binds no declaration of its own, so it appears among the
+-- files only.
 module HsBindgen.DryRun (
     -- * Listing
     DryRunListing(..)

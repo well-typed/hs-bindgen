@@ -189,12 +189,8 @@ getColorForLevel = \case
   Bug     -> Red
   Error   -> Red
 
--- | Safe log or verbosity level to be used by the backend.
---
--- We intentionally limit 'SafeLevel' to debug and info messages. Notices,
--- warnings and errors should be handled in the frontend.
---
--- Traces with safe log levels can not abort the program.
+-- | The backend, artefacts and delayed writes can report progress and
+-- notices. Their traces cannot abort generation.
 data SafeLevel = SafeDebug | SafeInfo | SafeNotice
   deriving stock (Show, Eq, Ord, Bounded)
 

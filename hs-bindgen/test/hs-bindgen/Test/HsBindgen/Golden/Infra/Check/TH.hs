@@ -51,7 +51,7 @@ check getTestResources test =
         -- artefact manually.
         (deps, (dirs, decls)) <-
           runTestHsBindgenSuccess report getTestResources testTh
-            ((,) <$> getDependencies <*> ((,) <$> RootDirectives <*> FinalDecls))
+            ((,) <$> getDependencies <*> ((,) <$> RootDirectives <*> getFinalDecls))
 
         let fns :: FieldNamingStrategy
             fns = (.fieldNamingStrategy) $ getTestFrontendConfig test

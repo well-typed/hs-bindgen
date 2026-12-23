@@ -166,7 +166,7 @@ withHsBindgenMacroLang mkMacroLang config configTH hashIncludes = do
         uncheckedRootDirectives = reverse bindgenState.rootDirectives
 
         artefact ::
-          Artefact l
+          Artefact Single l
             ( [RealPath]
             , ( [C.RootDirective C.HashIncludeArg]
               , ([CWrapper], [SHs.SDecl])
@@ -174,7 +174,7 @@ withHsBindgenMacroLang mkMacroLang config configTH hashIncludes = do
             )
         artefact = (,)
           <$> getDependencies
-          <*> ((,) <$> RootDirectives <*> (Foldable.fold <$> FinalDecls))
+          <*> ((,) <$> RootDirectives <*> (Foldable.fold <$> getFinalDecls))
 
     (deps, (rootDirectives, decls)) <- liftIO $ do
         hsBindgenMacroLang
@@ -182,6 +182,7 @@ withHsBindgenMacroLang mkMacroLang config configTH hashIncludes = do
           tracerConfigUnsafe
           tracerConfigSafe
           bindgenConfig
+          SingleHeaderMode
           RealRun
           uncheckedRootDirectives
           artefact

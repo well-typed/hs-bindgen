@@ -5,10 +5,8 @@
 -- corresponds to recursion level, so the pretty-printer never has to carry an
 -- explicit depth field.
 --
--- Per-declaration tag computation lives upstream (see @computeExportTags@ in
--- "HsBindgen") and walks the final C declarations.  Consumers here perform a
--- single 'ExportTags' lookup keyed by the Haskell export name: no fallbacks,
--- no rediscovery of C information from the Hs AST.
+-- 'computeExportTags' walks the final C declarations for one unit.
+-- 'resolveExports' looks up each tag by the Haskell export name.
 module HsBindgen.Backend.HsModule.Translation.Doxygen (
     ExportTags
   , ExportGroupTag(..)
@@ -41,9 +39,9 @@ import Doxygen.Parser (Doxygen, lookupGroupInfo, lookupGroupMembership)
 
 -- | Per-Haskell-name precomputed export-section tag.
 --
--- Computed at the C-declaration level (see @computeExportTags@ in "HsBindgen")
--- and consumed by 'resolveExports'. Keys are Haskell names as they appear in
--- the export list.
+-- Keys are Haskell names as they appear in the export list.
+-- The namespace distinguishes a type @Foo@ from a pattern @Foo@.
+-- The examples below omit the namespace since all keys are type constructors.
 --
 -- Backend-synthesised companion declarations such as the @_Aux@ newtypes
 -- generated from typedef function pointers, or the FLAM auxiliary struct, are
@@ -62,7 +60,7 @@ import Doxygen.Parser (Doxygen, lookupGroupInfo, lookupGroupMembership)
 -- >   , ("Config_t",      Grouped ["Core"])
 -- >   , ("Color",         Grouped ["Core"])
 -- >   ]
-type ExportTags = Map Text ExportGroupTag
+type ExportTags = Map Hs.SomeName ExportGroupTag
 
 {-------------------------------------------------------------------------------
   Tagging
@@ -123,12 +121,12 @@ computeExportTags :: Doxygen -> [C.Decl l Final] -> ExportTags
 computeExportTags doxy decls =
     Map.fromList $ concatMap declTagEntries decls
   where
-    declTagEntries :: C.Decl l Final -> [(Text, ExportGroupTag)]
+    declTagEntries :: C.Decl l Final -> [(Hs.SomeName, ExportGroupTag)]
     declTagEntries decl =
         case declTag decl of
           Nothing  -> []
           Just tag ->
-            (decl.id.hsIdent.name.text, tag) : auxEntries decl.kind tag
+            (decl.id.hsIdent.name, tag) : auxEntries decl.kind tag
 
     -- | Compute the tag for a top-level or grouped declaration.  Returns
     -- 'Nothing' for nested declarations without a group (those flow through
@@ -143,14 +141,17 @@ computeExportTags doxy decls =
 
     -- | Extra entries for backend-synthesised companion decls that share
     -- their parent's group membership.
-    auxEntries :: C.DeclKind l Final -> ExportGroupTag -> [(Text, ExportGroupTag)]
+    auxEntries ::
+         C.DeclKind l Final
+      -> ExportGroupTag
+      -> [(Hs.SomeName, ExportGroupTag)]
     auxEntries kind tag = case kind of
       C.DeclTypedef typedef
         | C.TypedefFunIndirect _ _ _ (auxNames, _) <- typedef.typ ->
-            [(auxNames.typeConstr.text, tag)]
+            [(Hs.demoteNs auxNames.typeConstr, tag)]
       C.DeclStruct struct
         | C.Flam _ flamNames <- struct.flam ->
-            [(flamNames.aux.text, tag)]
+            [(Hs.demoteNs flamNames.aux, tag)]
       _ -> []
 
     -- | Resolve the full group title path (root to leaf) for a C name.
@@ -273,20 +274,20 @@ buildTree items@((seg : _, _) : _) =
 -- Type-constructor and pattern-synonym names are always exported.  Term-level
 -- names ('DForeignImport', 'DBinding') may be internal helpers, in which case
 -- 'Nothing' is returned.  Instances and deriving-instances return 'Nothing'.
-sdeclExportedName :: SDecl -> Maybe Text
+sdeclExportedName :: SDecl -> Maybe Hs.SomeName
 sdeclExportedName = \case
-    DTypSyn typSyn               -> Just typSyn.name.text
-    DRecord record               -> Just record.typ.text
-    DNewtype newtyp              -> Just newtyp.name.text
-    DEmptyData empty             -> Just empty.name.text
-    DForeignImport foreignImport -> termText foreignImport.name
-    DBinding binding             -> termText binding.name
-    DPatternSynonym patSyn       -> Just patSyn.name.text
+    DTypSyn typSyn               -> Just (Hs.demoteNs typSyn.name)
+    DRecord record               -> Just (Hs.demoteNs record.typ)
+    DNewtype newtyp              -> Just (Hs.demoteNs newtyp.name)
+    DEmptyData empty             -> Just (Hs.demoteNs empty.name)
+    DForeignImport foreignImport -> termName foreignImport.name
+    DBinding binding             -> termName binding.name
+    DPatternSynonym patSyn       -> Just (Hs.demoteNs patSyn.name)
     DCompletePragma _            -> Nothing
     DInst _                      -> Nothing
     DDerivingInstance _          -> Nothing
   where
-    termText :: Hs.TermName -> Maybe Text
-    termText = \case
-      Hs.ExportedName n -> Just n.text
+    termName :: Hs.TermName -> Maybe Hs.SomeName
+    termName = \case
+      Hs.ExportedName n -> Just (Hs.demoteNs n)
       Hs.InternalName _ -> Nothing

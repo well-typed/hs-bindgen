@@ -23,14 +23,18 @@ import Data.Char qualified as Char
 import Data.Text qualified as Text
 import System.FilePath
 
+import HsBindgen (SafeTraceMsg)
 import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.Config.Internal
 import HsBindgen.Errors (panicPure)
 import HsBindgen.Frontend.Predicate
 import HsBindgen.Imports
 import HsBindgen.Language.Haskell qualified as Hs
-import HsBindgen.Library (PlanError, bindingSpecFileName)
+import HsBindgen.Output (PlanError, bindingSpecFileName)
+import HsBindgen.Util.Tracer (Level, SafeTrace)
 
+import Test.Common.HsBindgen.Trace.Predicate (TracePredicate,
+                                              defaultTracePredicate)
 import Test.HsBindgen.Golden.Infra.TestCase
 import Test.HsBindgen.Resources
 
@@ -46,8 +50,11 @@ data LibraryTest = LibraryTest {
       -- configuration hooks.
       test           :: TestCase
 
+      -- | Check library notices separately from frontend warnings.
+    , libraryTraces  :: TracePredicate Level (SafeTrace SafeTraceMsg)
+
       -- | The @--library@ directories, relative to the package root
-    , libraryDirs    :: [FilePath]
+    , libraryDirs    :: NonEmpty FilePath
 
       -- | The @--gen-binding-spec-dir@ of the run, relative to the golden
       -- directory, if the run writes binding specifications
@@ -92,7 +99,8 @@ libraryTest topic name = LibraryTest{
                          & #onFrontend  .~
                              ( #selectionPredicate .~
                                  BIf (SelectHeader FromLibraryHeaders) )
-    , libraryDirs    = [headersDir </> name]
+    , libraryTraces  = defaultTracePredicate
+    , libraryDirs    = (headersDir </> name) :| []
     , bindingSpecDir = Nothing
     , dependencies   = []
     , outcome        = WritesGolden

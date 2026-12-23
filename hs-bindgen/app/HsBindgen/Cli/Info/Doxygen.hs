@@ -71,11 +71,12 @@ exec global opts =
       global.unsafe
       global.safe
       bindgenConfig
+      SingleHeaderMode
       RealRun
       opts.inputs
       artefact
   where
-    artefact :: Artefact CExpr ()
+    artefact :: Artefact Single CExpr ()
     artefact = writeDoxygen opts.filePolicy opts.dirPolicy opts.output
 
     bindgenConfig :: BindgenConfig

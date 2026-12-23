@@ -62,6 +62,7 @@ import HsBindgen.Frontend.Pass.TranslateTypes.IsPass
 import HsBindgen.Frontend.Pass.TranslateTypes.SugarInfo (SugarInfos)
 import HsBindgen.Frontend.Pass.TypecheckMacros
 import HsBindgen.Frontend.Pass.TypecheckMacros.IsPass
+import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.Predicate
 import HsBindgen.Frontend.ProcessIncludes
 import HsBindgen.Frontend.RootHeader (RootHeader, RootHeaderMsg)
@@ -229,6 +230,11 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 -- * Must be before "HsBindgen.Frontend.Pass.MangleNames" because prescriptive
 --   binding specs may specify arbitrary names
 --
+-- Before name mangling, 'placeDecls' assigns a base module to each active
+-- declaration. The selection still sees the entire translation unit.
+-- In library mode, forcing placement throws 'NoHeadersFound' if none of
+-- those declarations comes from a library header.
+--
 -- == 11. "HsBindgen.Frontend.Pass.MangleNames"
 --
 -- "HsBindgen.Frontend.Pass.MangleNames" assigns Haskell names for types,
@@ -306,15 +312,15 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 -- declarations only slicing selects. Doxygen links only the names it has read,
 -- so a reference to a name that only such a header declares stays plain text.
 runFrontend ::
-     forall l. (Macro.HasTypes l, HasCallStack)
+     forall m l. (Macro.HasTypes l, HasCallStack)
   => Tracer FrontendMsg
   -> FrontendConfig
-  -> [FilePath]
-     -- ^ Library directories, as given with @--library@. Empty in
-     -- single-header mode.
+  -> ModeConfig m
   -> BootArtefact l
-  -> IO (FrontendArtefact l)
-runFrontend tracer config libraryDirs boot = do
+  -> IO (FrontendArtefact m l)
+runFrontend tracer config modeConfig boot = do
+    (canonicalMode, isLibraryHeader) <- prepareMode modeConfig
+
     rootHeaderC <- cache "rootHeader" $ do
       (msgs, rootHeader) <- RootHeader.fromRootDirectives <$> boot.rootDirectives
       liftIO $ mapM_ (traceWith tracerRootHeader . withCallStack) msgs
@@ -326,10 +332,7 @@ runFrontend tracer config libraryDirs boot = do
       liftIO $ withClang (contramap FrontendClang tracer) setup $ \unit -> do
         (includeGraph, isMainHeader, isInMainHeaderDir, getMainHeadersAndInclude) <-
           processIncludes unit
-        canonicalLibraryDirs <- mapM canonicalizePath libraryDirs
-        let isLibraryHeader path =
-              isJust (findLibraryDir canonicalLibraryDirs path)
-            headerPredicates = HeaderPredicates {
+        let headerPredicates = HeaderPredicates {
                 isMainHeader      = isMainHeader
               , isInMainHeaderDir = isInMainHeaderDir
               , isLibraryHeader   = isLibraryHeader
@@ -498,11 +501,22 @@ runFrontend tracer config libraryDirs boot = do
       traceSorted (contramap FrontendResolveBindingSpecs tracer) msgsResolveBindingSpecs
       pure afterResolveBindingSpecs
 
+    -- Only name mangling and later passes need placement. Reject an empty
+    -- library here so that earlier requests, such as the include graph,
+    -- still succeed. The driver catches 'PlacementError' when it runs the
+    -- request that first forces this cache.
+    placement <- cache "placement" $ do
+      resolved <- resolveBindingSpecsPass
+      case placeDecls canonicalMode boot.baseModule resolved.db of
+        Left err     -> liftIO $ throwIO err
+        Right placed -> pure placed
+
     mangleNamesPass <- cache "mangleNames" $ do
+      placed <- placement
       afterResolveBindingSpecs <- resolveBindingSpecsPass
       let (afterMangleNames, msgsMangleNames) =
             mangleNames
-              (const (Just boot.baseModule))
+              (lookupBaseModule placed afterResolveBindingSpecs.db)
               config.fieldNamingStrategy
               afterResolveBindingSpecs
       traceSorted (contramap FrontendMangleNames tracer) msgsMangleNames
@@ -542,7 +556,7 @@ runFrontend tracer config libraryDirs boot = do
 
     pure FrontendArtefact{
         parseMeta                = parseMeta
-      , headerPredicates         = (.headerPredicates) <$> parsePass
+      , placement                = placement
       , parse                    = (.results) <$> parsePass
       , doxygen                  = (.doxygen) <$> parsePass
       , simplifyAST              = simplifyASTPass
@@ -587,6 +601,13 @@ runFrontend tracer config libraryDirs boot = do
     cache :: String -> Cached a -> IO (Cached a)
     cache = cacheWith (contramap (FrontendCache . SafeTrace) tracer) . Just
 
+    -- Selection and placement must agree on which headers belong to the library.
+    prepareMode :: ModeConfig m -> IO (ModeConfig m, IsLibraryHeader)
+    prepareMode SingleHeaderMode = pure (SingleHeaderMode, const False)
+    prepareMode (LibraryMode dirs) = do
+      paths <- traverse canonicalizePath dirs
+      pure (LibraryMode paths, isJust . findLibraryDir (toList paths))
+
     tracerRootHeader :: Tracer RootHeaderMsg
     tracerRootHeader = contramap FrontendRootHeader tracer
 
@@ -594,19 +615,19 @@ runFrontend tracer config libraryDirs boot = do
   Artefact
 -------------------------------------------------------------------------------}
 
-data FrontendArtefact l = FrontendArtefact {
+data FrontendArtefact (m :: Mode) l = FrontendArtefact {
       parseMeta                :: Cached ParseInfo
-    , headerPredicates         :: Cached HeaderPredicates
-    , parse                    :: Cached [ParseResult       l Parse]
+    , parse                    :: Cached [ParseResult l Parse]
     , doxygen                  :: Cached Doxygen
-    , simplifyAST              :: Cached [ParseResult       l SimplifyAST]
-    , fillUnnamedIds           :: Cached [ParseResult       l FillUnnamedIds]
-    , enrichComments           :: Cached [ParseResult       l EnrichComments]
+    , simplifyAST              :: Cached [ParseResult l SimplifyAST]
+    , fillUnnamedIds           :: Cached [ParseResult l FillUnnamedIds]
+    , enrichComments           :: Cached [ParseResult l EnrichComments]
     , constructTranslationUnit :: Cached (C.TranslationUnit l ConstructTranslationUnit)
     , typecheckMacros          :: Cached (C.TranslationUnit l TypecheckMacros)
     , applyMacroFallback       :: Cached (C.TranslationUnit l ApplyMacroFallback)
     , reparseMacroExpansions   :: Cached (C.TranslationUnit l ReparseMacroExpansions)
     , resolveBindingSpecs      :: Cached (C.TranslationUnit l ResolveBindingSpecs)
+    , placement                :: Cached (Placement m)
     , mangleNames              :: Cached (C.TranslationUnit l MangleNames)
     , translateTypes           :: Cached (C.TranslationUnit l TranslateTypes)
     , sugars                   :: Cached SugarInfos

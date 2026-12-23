@@ -101,6 +101,7 @@ library internal
     Data.Digraph
     HsBindgen
     HsBindgen.Artefact
+    HsBindgen.Artefact.Bindings
     HsBindgen.ArtefactM
     HsBindgen.Backend
     HsBindgen.Backend.Category
@@ -138,6 +139,7 @@ library internal
     HsBindgen.Backend.HsModule.Translation
     HsBindgen.Backend.HsModule.Translation.Doxygen
     HsBindgen.Backend.Level
+    HsBindgen.Backend.Plan
     HsBindgen.Backend.Runtime
     HsBindgen.Backend.SHs.AST
     HsBindgen.Backend.SHs.AST.Expr
@@ -271,6 +273,7 @@ library internal
     HsBindgen.Frontend.Pass.TypecheckMacros.IsPass
     HsBindgen.Frontend.Pass.TypecheckMacros.KnownTypes
     HsBindgen.Frontend.Pass.TypecheckMacros.Typecheck
+    HsBindgen.Frontend.Placement
     HsBindgen.Frontend.Predicate
     HsBindgen.Frontend.PrettyC
     HsBindgen.Frontend.ProcessIncludes
@@ -313,8 +316,6 @@ library internal
     HsBindgen.IR.Translation
     HsBindgen.Language.C
     HsBindgen.Language.Haskell
-    HsBindgen.Library
-    HsBindgen.Library.Runner
     HsBindgen.Macro.Analysis.Ambiguity
     HsBindgen.Macro.Analysis.Ambiguity.Parse
     HsBindgen.Macro.Analysis.Ambiguity.Types
@@ -331,6 +332,7 @@ library internal
     HsBindgen.Macro.Type
     HsBindgen.NameHint
     HsBindgen.Orphans
+    HsBindgen.Output
     HsBindgen.Resolve
     HsBindgen.TH.Internal
     HsBindgen.TraceMsg

@@ -2,7 +2,6 @@
 module HsBindgen.Backend.Hs.Translation (
     generateDeclarations
     -- * Predicting the output
-  , callbackCategory
   , declCategories
   ) where
 
@@ -66,17 +65,14 @@ generateDeclarations ::
      UniqueId
   -> BaseModuleName
   -> SugarInfos
-  -> Set BaseModuleName
-     -- ^ The source peers of the types module: the base modules whose types
-     -- modules it imports with @{-# SOURCE #-}@. Empty outside an import
-     -- cycle (see 'callbackCategory').
+  -> Category -- ^ Where to emit callback conversions and instances
   -> [FunPtrInstance] -- ^ In output order
   -> [C.Decl l Final]
   -> ByCategory_ [Hs.Decl l]
-generateDeclarations uniqueId baseModuleName sugars sourcePeers insts =
+generateDeclarations uniqueId baseModuleName sugars callbackCat insts =
     fmap reverse .
       foldl' partitionBindingCategories mempty .
-      generateDeclarations' uniqueId baseModuleName sugars (callbackCategory sourcePeers) insts
+      generateDeclarations' uniqueId baseModuleName sugars callbackCat insts
   where
     partitionBindingCategories ::
       ByCategory_ [a] -> WithCategory a  -> ByCategory_ [a]
@@ -88,18 +84,6 @@ data WithCategory a = WithCategory {
     _withCategoryCategory :: Category
   , _withCategoryDecl     :: a
   } deriving (Show)
-
--- | The category of the code behind callbacks
---
--- The conversions of a callback need the @FFIType@ equations of its argument
--- and result types. A types module with source peers sees their types through
--- boot files, which cannot carry these equations. So the conversions and the
--- @ToFunPtr@ and @FromFunPtr@ instances go to 'CCallback' when there are
--- source peers, and stay in 'CType' otherwise.
-callbackCategory :: Set BaseModuleName -> Category
-callbackCategory sourcePeers
-  | Set.null sourcePeers = CType
-  | otherwise            = CTerm CCallback
 
 generateDeclarations' ::
      UniqueId
@@ -113,8 +97,6 @@ generateDeclarations' uniqueId baseModuleName sugars callbackCat insts decs =
     concatMap (generateDecs uniqueId baseModuleName sugars funPtrNewtypes) decs
       ++ fFIStubsAndFunPtrInstances
   where
-    -- In the types module, to avoid orphan instances, or in the callback
-    -- module (see 'callbackCategory')
     fFIStubsAndFunPtrInstances :: [WithCategory (Hs.Decl l)]
     fFIStubsAndFunPtrInstances = [
           WithCategory callbackCat d
@@ -190,11 +172,11 @@ generateDecs uniqueId baseModuleName sugars funPtrNewtypes decl =
 -- declaration
 --
 -- 'generateDecs' generates at least one declaration in each of these
--- categories, and none in any other. Library mode uses this to predict which
+-- categories, and none in any other. File planning uses this to predict which
 -- modules it writes, so the two functions must agree.
 --
 -- The @ToFunPtr@ and @FromFunPtr@ instances are not among them:
--- 'generateDeclarations' puts the instances it is given in 'callbackCategory'.
+-- 'generateDeclarations' emits them in the category chosen by the planner.
 declCategories :: C.Decl l Final -> Set Category
 declCategories decl =
     case decl.kind of
