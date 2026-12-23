@@ -57,7 +57,7 @@ generate bindings for both calling conventions (see binding categories).
 
 ### Function pointers
 
-In theory, every C function is may be passed to other functions as a function
+In theory, every C function may be passed to other functions as a function
 pointer. For example, consider the following two function signatures:
 
 ```c
@@ -143,7 +143,7 @@ reference website. Still, the former case is similar in that a function type is
 "converted" to the corresponding pointer type. That is, it is safe to use
 function pointer values in place of function values (the latter is converted to
 the former), and it is safe to use function pointer types in place of function
-types (the latter is convert/adjusted to the former).
+types (the latter is converted/adjusted to the former).
 
 In the example below, the `f` argument of `apply1_pointer` is a pointer
 argument, and no adjustments are needed. The `f` argument of `apply1_nopointer`

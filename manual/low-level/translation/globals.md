@@ -167,7 +167,7 @@ indicates the `PtrConst` being internal. However, nothing prevents a user from
 `poke`-ing to a `PtrConst` in Haskell land, but it being a `PtrConst` should be
 a hint to the user not to do this.
 
-We've also add `NOINLINE` pragmas so that `globalConstant` and
+We've also added `NOINLINE` pragmas so that `globalConstant` and
 `anotherGlobalConstant` are evaluated only once.
 
 We can then use the generated bindings as follows:
@@ -416,8 +416,8 @@ Memory layout:
 Constant:
 
 ```haskell
--- If the type of the global had been const-qualified instead, like @const int
--- * b2@, we would also generate the following. Note that we do this for
+-- If the type of the global had been const-qualified instead, like @int * const
+-- b2@, we would also generate the following. Note that we do this for
 -- const-pointer-to-int, not for pointer-to-const-int. The "outer" type should
 -- be const-qualified, which is the pointer in this case, not the int.
 {-# NOINLINE b2 #-}
