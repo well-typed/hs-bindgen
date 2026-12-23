@@ -51,12 +51,8 @@ module HsBindgen.IR.C.Type (
   , splitOutermostFunType
   , applyIndirections
 
-    -- * Reductions
-  , TypeLookup
-  , desugar
-  , dequalify
-
     -- * Classification
+  , isCanonicalTypeRef
   , isCanonicalTypeVoid
   , isCanonicalTypeVoid'
   , isCanonicalTypeComplex
@@ -651,114 +647,15 @@ applyIndirections indirections ty = foldr apply ty indirections
       Qual q          -> TypeQual q
 
 {-------------------------------------------------------------------------------
-  Reductions
--------------------------------------------------------------------------------}
-
--- TODO <https://github.com/well-typed/hs-bindgen/issues/2376>: possibly use a
--- better return type that dinstinguishes between:
--- * Failed to lookup an identifier
--- * Looked up an identifier but it did not resolve to a type declaration
--- * Success
-type TypeLookup p = Id p -> Maybe (Type p)
-
--- | Desugar a type by erasing typedefs and macro types
---
--- TODO <https://github.com/well-typed/hs-bindgen/issues/2376>: possibly use a
--- better result type that dinstinguishes between:
--- * Failed to desugar (parts of) the input type
--- * Succeeded to desugar the input type fully
-desugar ::
-     forall p. PassMacro p
-  => TypeLookup p
-  -> Type p
-  -> Type p
-desugar lu = go
-  where
-    p :: Proxy p
-    p = Proxy
-
-    -- A declaration that an external binding replaces stays: the binding is
-    -- defined elsewhere ('RefExt')
-    lookupRef :: RefId p -> Maybe (Type p)
-    lookupRef = \case
-      RefLocal declId -> lu declId
-      RefExt _        -> Nothing
-
-    go :: Type p -> Type p
-    go = \case
-      -- Interesting cases: references
-      ty@(TypeRef     ref) -> fromMaybe ty $ lookupRef ref
-      ty@(TypeMacro   ref) -> fromMaybe ty $ lookupRef (macroIdId p <$> ref.name)
-
-      -- TODO <https://github.com/well-typed/hs-bindgen/issues/2376>: remove
-      -- these types of references in favor of TypRef
-      ty@(TypeTypedef ref) -> fromMaybe ty $ lookupRef ref.name
-      ty@TypeEnum{}        -> ty
-
-
-      -- Recursive cases
-      TypePointers   n    ty -> TypePointers   n    (go ty)
-      TypeConstArray n    ty -> TypeConstArray n    (go ty)
-      TypeIncompleteArray ty -> TypeIncompleteArray (go ty)
-      TypeBlock           ty -> TypeBlock           (go ty)
-      TypeQual       qual ty -> TypeQual       qual (go ty)
-
-      TypeFun sig -> TypeFun (bimap (desugarArg lu) go sig)
-
-      -- Base cases
-      TypePrim    pty -> TypePrim    pty
-      TypeComplex pty -> TypeComplex pty
-      TypeVoid        -> TypeVoid
-
-desugarArg ::
-     forall p. PassMacro p
-  => TypeLookup p
-  -> TypeFunArg p
-  -> TypeFunArg p
-desugarArg lu arg = TypeFunArgF {
-      typ = desugar lu arg.typ
-    , ann = arg.ann
-    }
-
-dequalify :: Type p -> Type p
-dequalify = go
-  where
-    go :: Type p -> Type p
-    go = \case
-      -- Interesting case: qualifiers
-      TypeQual _ ty -> go ty
-
-      -- Base cases: references
-      ty@TypeRef{}        -> ty
-      ty@TypeMacro{}      -> ty
-
-      -- TODO <https://github.com/well-typed/hs-bindgen/issues/2376>: remove
-      -- these types of references in favor of TypRef
-      ty@TypeTypedef{} -> ty
-      ty@TypeEnum{}    -> ty
-
-      -- Recursive cases
-      TypePointers   n    ty -> TypePointers   n    (go ty)
-      TypeConstArray n    ty -> TypeConstArray n    (go ty)
-      TypeIncompleteArray ty -> TypeIncompleteArray (go ty)
-      TypeBlock           ty -> TypeBlock           (go ty)
-
-      TypeFun sig -> TypeFun (bimap dequalifyArg go sig)
-
-      -- Base cases
-      TypePrim    pty -> TypePrim    pty
-      TypeComplex pty -> TypeComplex pty
-      TypeVoid        -> TypeVoid
-
-dequalifyArg :: TypeFunArg p -> TypeFunArg p
-dequalifyArg arg = TypeFunArgF {
-      typ = dequalify arg.typ
-    , ann = arg.ann
-    }
-
-{-------------------------------------------------------------------------------
   Classification: simple classifiers
 -------------------------------------------------------------------------------}
+
+isCanonicalTypeRef ::
+     forall tag p. (tag ~ Full, MacroUnderlying p ~ Type p)
+  => TypeF tag p -> Maybe (RefId p)
+isCanonicalTypeRef ty = case getCanonicalType (Right Refl) ty of
+    TypeRef ref -> Just ref
+    _otherwise  -> Nothing
 
 -- | Is the canonical type a @void@ type?
 isCanonicalTypeVoid ::

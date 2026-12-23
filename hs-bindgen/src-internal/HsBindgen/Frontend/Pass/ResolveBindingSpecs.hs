@@ -448,14 +448,14 @@ typedefOpaqueSize declDB typedef =
   where
     underlyingSize :: Maybe Int
     underlyingSize =
-        case C.dequalify $ DeclDB.desugarCType declDB $ C.typedefType typedef.typ of
-          C.TypeRef (RefLocal declId) -> do
+        case C.isCanonicalTypeRef $ C.typedefType typedef.typ of
+          Just (RefLocal declId) -> do
             decl <- DeclDB.lookup declId declDB
             case decl.kind of
               C.DeclStruct s -> pure s.sizeof
               C.DeclUnion  u -> pure u.sizeof
               _otherwise     -> Nothing
-          _otherwise       -> Nothing
+          Nothing                -> Nothing
 
 -- Pass two: deep
 --
