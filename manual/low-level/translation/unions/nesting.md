@@ -219,7 +219,7 @@ struct shapeE {
 ```
 
 Then, the anonymous union is named as in example D: We generate a Haskell name
-for the untagged union based on the name of the parent object (i.e., union) and
+for the untagged union based on the name of the parent object (i.e., struct) and
 the *newly assigned* field name. This leads to the following Haskell bindings:
 
 ```hs

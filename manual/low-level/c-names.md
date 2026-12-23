@@ -125,6 +125,19 @@ typedef struct {
 > In this case, the `@` syntax is not used.  This is due to a limitation of
 > `libclang`.
 
+When the `typedef` is not for the untagged type itself, but, for example, for a
+pointer to it or an array of it, we add the suffix `_Aux` and use the `@`
+syntax. The following example introduces two types:
+
+* The `struct` type has name `struct @config_Aux`.
+* The `typedef` has name `config`.
+
+```c
+typedef struct {
+    int width, height;
+} *config;
+```
+
 ### Untagged global types
 
 The declaration for a global variable can use an untagged type.  In this case,

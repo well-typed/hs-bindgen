@@ -171,8 +171,11 @@ data Config_Aux = Config_Aux {
 
 #### Top-level untagged types
 
-For top-level untagged type declarations we don't generate any code (such
-declarations are unusable).
+We name an untagged type in the declaration of a global variable after that
+variable: `struct { int a; } x;` results in a type `X`. The constants of a
+top-level untagged `enum` become pattern synonyms, without a type for the `enum`
+itself. We don't generate any code for other top-level untagged type
+declarations (such declarations are unusable).
 
 ## Fixing candidates
 
