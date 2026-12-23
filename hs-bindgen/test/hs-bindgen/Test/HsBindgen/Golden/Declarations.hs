@@ -24,6 +24,7 @@ testCases = [
       defaultTest "declarations/declarations_required_for_scoping"
     , defaultTest "declarations/forward_declaration"
     , defaultTest "declarations/opaque_declaration"
+    , defaultTest "declarations/unnamed_in_tagged"
       -- Bespoke tests
     , test_declaration_unselected_b
     , test_definitions

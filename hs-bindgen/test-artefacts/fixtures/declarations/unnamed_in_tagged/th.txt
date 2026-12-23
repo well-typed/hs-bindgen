@@ -1,0 +1,568 @@
+-- addDependentFile test-artefacts/headers/golden/declarations/unnamed_in_tagged.h
+-- #include <declarations/unnamed_in_tagged.h>
+-- void hs_bindgen_68f706ae2bec4d9f (
+--   struct fun_field *arg1
+-- )
+-- {
+--   *arg1 = (f_field)();
+-- }
+-- void hs_bindgen_de73c7008780059d (
+--   signed int arg1,
+--   struct fun_anon *arg2
+-- )
+-- {
+--   *arg2 = (f_anon)(arg1);
+-- }
+-- void hs_bindgen_a97d9b8c032ef2db (
+--   struct fun_field *arg1
+-- )
+-- {
+--   *arg1 = (f_field)();
+-- }
+-- void hs_bindgen_f3e697971deada64 (
+--   signed int arg1,
+--   struct fun_anon *arg2
+-- )
+-- {
+--   *arg2 = (f_anon)(arg1);
+-- }
+-- /* test_declarationsunnamed_in_tagged_Example_get_f_field */
+-- __attribute__ ((const))
+-- struct fun_field (*hs_bindgen_0a95a429d7e22371 (void)) (void)
+-- {
+--   return &f_field;
+-- }
+-- /* test_declarationsunnamed_in_tagged_Example_get_f_anon */
+-- __attribute__ ((const))
+-- struct fun_anon (*hs_bindgen_28d773145e5b123b (void)) (
+--   signed int arg1
+-- )
+-- {
+--   return &f_anon;
+-- }
+-- /* test_declarationsunnamed_in_tagged_Example_get_v_field */
+-- __attribute__ ((const))
+-- struct var_field *hs_bindgen_17e463b9dcd11c5b (void)
+-- {
+--   return &v_field;
+-- }
+-- /* test_declarationsunnamed_in_tagged_Example_get_v_anon */
+-- __attribute__ ((const))
+-- struct var_anon *hs_bindgen_889d0488211c817b (void)
+-- {
+--   return &v_anon;
+-- }
+{-| __C declaration:__ @struct \@var_field_in@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 5:27@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+data Var_field_in
+    = Var_field_in {var_field_in_a :: CInt
+                    {- ^ __C declaration:__ @a@
+
+                         __defined at:__ @declarations\/unnamed_in_tagged.h 5:40@
+
+                         __exported by:__ @declarations\/unnamed_in_tagged.h@
+                    -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Var_field_in
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Var_field_in
+    where readRaw = \ptr_0 -> pure Var_field_in <*> readRaw (Proxy @"var_field_in_a") ptr_0
+instance WriteRaw Var_field_in
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Var_field_in var_field_in_a_2 -> writeRaw (Proxy @"var_field_in_a") ptr_0 var_field_in_a_2
+deriving via (EquivStorable Var_field_in) instance Storable Var_field_in
+deriving via (IsStructViaReadRaw Var_field_in) instance IsStruct Var_field_in
+instance (~) ty CInt => HasField "var_field_in_a" Var_field_in ty
+    where hasField = \x_0 -> (\y_1 -> Var_field_in{var_field_in_a = y_1},
+                              getField @"var_field_in_a" x_0)
+instance (~) ty CInt =>
+         HasField "var_field_in_a" (Ptr Var_field_in) (Ptr ty)
+    where getField = fromPtr (Proxy @"var_field_in_a")
+instance HasCField Var_field_in "var_field_in_a"
+    where type CFieldType Var_field_in "var_field_in_a" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct var_field@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 5:15@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+data Var_field
+    = Var_field {var_field_in :: Var_field_in
+                 {- ^ __C declaration:__ @in@
+
+                      __defined at:__ @declarations\/unnamed_in_tagged.h 5:45@
+
+                      __exported by:__ @declarations\/unnamed_in_tagged.h@
+                 -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Var_field
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Var_field
+    where readRaw = \ptr_0 -> pure Var_field <*> readRaw (Proxy @"var_field_in") ptr_0
+instance WriteRaw Var_field
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Var_field var_field_in_2 -> writeRaw (Proxy @"var_field_in") ptr_0 var_field_in_2
+deriving via (EquivStorable Var_field) instance Storable Var_field
+deriving via (IsStructViaReadRaw Var_field) instance IsStruct Var_field
+instance (~) ty Var_field_in =>
+         HasField "var_field_in" Var_field ty
+    where hasField = \x_0 -> (\y_1 -> Var_field{var_field_in = y_1},
+                              getField @"var_field_in" x_0)
+instance (~) ty Var_field_in =>
+         HasField "var_field_in" (Ptr Var_field) (Ptr ty)
+    where getField = fromPtr (Proxy @"var_field_in")
+instance HasCField Var_field "var_field_in"
+    where type CFieldType Var_field "var_field_in" = Var_field_in
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @union \@var_anon_anon\'b@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 6:26@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+newtype Var_anon_anon'b
+    = Var_anon_anon'b {unwrapVar_anon_anon'b :: ByteArray}
+    deriving stock Generic
+deriving via (SizedByteArray 4
+                             4) instance StaticSize Var_anon_anon'b
+deriving via (SizedByteArray 4 4) instance ReadRaw Var_anon_anon'b
+deriving via (SizedByteArray 4 4) instance WriteRaw Var_anon_anon'b
+deriving via (EquivStorable Var_anon_anon'b) instance Storable Var_anon_anon'b
+deriving via (SizedByteArray 4 4) instance IsUnion Var_anon_anon'b
+instance (~) ty CInt =>
+         HasField "var_anon_anon'b_b" Var_anon_anon'b ty
+    where getField = getUnionPayload
+instance (~) ty CInt =>
+         HasField "var_anon_anon'b_b" Var_anon_anon'b ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"var_anon_anon'b_b" x_0)
+instance (~) ty CInt =>
+         HasField "var_anon_anon'b_b" (Ptr Var_anon_anon'b) (Ptr ty)
+    where getField = fromPtr (Proxy @"var_anon_anon'b_b")
+instance HasCField Var_anon_anon'b "var_anon_anon'b_b"
+    where type CFieldType Var_anon_anon'b "var_anon_anon'b_b" = CInt
+          offset# = \_ -> \_ -> 0
+instance (~) ty CFloat =>
+         HasField "var_anon_anon'b_c" Var_anon_anon'b ty
+    where getField = getUnionPayload
+instance (~) ty CFloat =>
+         HasField "var_anon_anon'b_c" Var_anon_anon'b ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"var_anon_anon'b_c" x_0)
+instance (~) ty CFloat =>
+         HasField "var_anon_anon'b_c" (Ptr Var_anon_anon'b) (Ptr ty)
+    where getField = fromPtr (Proxy @"var_anon_anon'b_c")
+instance HasCField Var_anon_anon'b "var_anon_anon'b_c"
+    where type CFieldType Var_anon_anon'b "var_anon_anon'b_c" = CFloat
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct var_anon@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 6:15@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+data Var_anon
+    = Var_anon {var_anon_anon'b :: Var_anon_anon'b
+                {- ^ __C declaration:__ @anon\'b@
+
+                     __defined at:__ @declarations\/unnamed_in_tagged.h 6:26@
+
+                     __exported by:__ @declarations\/unnamed_in_tagged.h@
+                -}}
+    deriving stock Generic
+instance StaticSize Var_anon
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Var_anon
+    where readRaw = \ptr_0 -> pure Var_anon <*> readRaw (Proxy @"var_anon_anon'b") ptr_0
+instance WriteRaw Var_anon
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Var_anon var_anon_anon'b_2 -> writeRaw (Proxy @"var_anon_anon'b") ptr_0 var_anon_anon'b_2
+deriving via (EquivStorable Var_anon) instance Storable Var_anon
+deriving via (IsStructViaReadRaw Var_anon) instance IsStruct Var_anon
+instance (~) ty Var_anon_anon'b =>
+         HasField "var_anon_anon'b" Var_anon ty
+    where hasField = \x_0 -> (\y_1 -> Var_anon{var_anon_anon'b = y_1},
+                              getField @"var_anon_anon'b" x_0)
+instance (~) ty Var_anon_anon'b =>
+         HasField "var_anon_anon'b" (Ptr Var_anon) (Ptr ty)
+    where getField = fromPtr (Proxy @"var_anon_anon'b")
+instance HasCField Var_anon "var_anon_anon'b"
+    where type CFieldType Var_anon "var_anon_anon'b" = Var_anon_anon'b
+          offset# = \_ -> \_ -> 0
+instance (~) ty CInt => HasField "var_anon_b" Var_anon ty
+    where getField = \x_0 -> getField @"var_anon_anon'b_b" (getField @"var_anon_anon'b" x_0)
+instance (~) ty CInt => HasField "var_anon_b" Var_anon ty
+    where hasField = \x_0 -> (\y_1 -> modifyField @"var_anon_anon'b" x_0 (\z_2 -> setField @"var_anon_anon'b_b" z_2 y_1),
+                              getField @"var_anon_b" x_0)
+instance (~) ty CInt =>
+         HasField "var_anon_b" (Ptr Var_anon) (Ptr ty)
+    where getField = fromPtr (Proxy @"var_anon_b")
+instance HasCField Var_anon "var_anon_b"
+    where type CFieldType Var_anon "var_anon_b" = CInt
+          offset# = \_ -> \_ -> 0
+instance (~) ty CFloat => HasField "var_anon_c" Var_anon ty
+    where getField = \x_0 -> getField @"var_anon_anon'b_c" (getField @"var_anon_anon'b" x_0)
+instance (~) ty CFloat => HasField "var_anon_c" Var_anon ty
+    where hasField = \x_0 -> (\y_1 -> modifyField @"var_anon_anon'b" x_0 (\z_2 -> setField @"var_anon_anon'b_c" z_2 y_1),
+                              getField @"var_anon_c" x_0)
+instance (~) ty CFloat =>
+         HasField "var_anon_c" (Ptr Var_anon) (Ptr ty)
+    where getField = fromPtr (Proxy @"var_anon_c")
+instance HasCField Var_anon "var_anon_c"
+    where type CFieldType Var_anon "var_anon_c" = CFloat
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct \@fun_field_in@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 7:20@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+data Fun_field_in
+    = Fun_field_in {fun_field_in_d :: CInt
+                    {- ^ __C declaration:__ @d@
+
+                         __defined at:__ @declarations\/unnamed_in_tagged.h 7:33@
+
+                         __exported by:__ @declarations\/unnamed_in_tagged.h@
+                    -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Fun_field_in
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Fun_field_in
+    where readRaw = \ptr_0 -> pure Fun_field_in <*> readRaw (Proxy @"fun_field_in_d") ptr_0
+instance WriteRaw Fun_field_in
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Fun_field_in fun_field_in_d_2 -> writeRaw (Proxy @"fun_field_in_d") ptr_0 fun_field_in_d_2
+deriving via (EquivStorable Fun_field_in) instance Storable Fun_field_in
+deriving via (IsStructViaReadRaw Fun_field_in) instance IsStruct Fun_field_in
+instance (~) ty CInt => HasField "fun_field_in_d" Fun_field_in ty
+    where hasField = \x_0 -> (\y_1 -> Fun_field_in{fun_field_in_d = y_1},
+                              getField @"fun_field_in_d" x_0)
+instance (~) ty CInt =>
+         HasField "fun_field_in_d" (Ptr Fun_field_in) (Ptr ty)
+    where getField = fromPtr (Proxy @"fun_field_in_d")
+instance HasCField Fun_field_in "fun_field_in_d"
+    where type CFieldType Fun_field_in "fun_field_in_d" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct fun_field@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 7:8@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+data Fun_field
+    = Fun_field {fun_field_in :: Fun_field_in
+                 {- ^ __C declaration:__ @in@
+
+                      __defined at:__ @declarations\/unnamed_in_tagged.h 7:38@
+
+                      __exported by:__ @declarations\/unnamed_in_tagged.h@
+                 -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Fun_field
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Fun_field
+    where readRaw = \ptr_0 -> pure Fun_field <*> readRaw (Proxy @"fun_field_in") ptr_0
+instance WriteRaw Fun_field
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Fun_field fun_field_in_2 -> writeRaw (Proxy @"fun_field_in") ptr_0 fun_field_in_2
+deriving via (EquivStorable Fun_field) instance Storable Fun_field
+deriving via (IsStructViaReadRaw Fun_field) instance IsStruct Fun_field
+instance (~) ty Fun_field_in =>
+         HasField "fun_field_in" Fun_field ty
+    where hasField = \x_0 -> (\y_1 -> Fun_field{fun_field_in = y_1},
+                              getField @"fun_field_in" x_0)
+instance (~) ty Fun_field_in =>
+         HasField "fun_field_in" (Ptr Fun_field) (Ptr ty)
+    where getField = fromPtr (Proxy @"fun_field_in")
+instance HasCField Fun_field "fun_field_in"
+    where type CFieldType Fun_field "fun_field_in" = Fun_field_in
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct \@fun_anon_anon\'e@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 8:19@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+data Fun_anon_anon'e
+    = Fun_anon_anon'e {fun_anon_anon'e_e :: CInt
+                       {- ^ __C declaration:__ @e@
+
+                            __defined at:__ @declarations\/unnamed_in_tagged.h 8:32@
+
+                            __exported by:__ @declarations\/unnamed_in_tagged.h@
+                       -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Fun_anon_anon'e
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Fun_anon_anon'e
+    where readRaw = \ptr_0 -> pure Fun_anon_anon'e <*> readRaw (Proxy @"fun_anon_anon'e_e") ptr_0
+instance WriteRaw Fun_anon_anon'e
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Fun_anon_anon'e fun_anon_anon'e_e_2 -> writeRaw (Proxy @"fun_anon_anon'e_e") ptr_0 fun_anon_anon'e_e_2
+deriving via (EquivStorable Fun_anon_anon'e) instance Storable Fun_anon_anon'e
+deriving via (IsStructViaReadRaw Fun_anon_anon'e) instance IsStruct Fun_anon_anon'e
+instance (~) ty CInt =>
+         HasField "fun_anon_anon'e_e" Fun_anon_anon'e ty
+    where hasField = \x_0 -> (\y_1 -> Fun_anon_anon'e{fun_anon_anon'e_e = y_1},
+                              getField @"fun_anon_anon'e_e" x_0)
+instance (~) ty CInt =>
+         HasField "fun_anon_anon'e_e" (Ptr Fun_anon_anon'e) (Ptr ty)
+    where getField = fromPtr (Proxy @"fun_anon_anon'e_e")
+instance HasCField Fun_anon_anon'e "fun_anon_anon'e_e"
+    where type CFieldType Fun_anon_anon'e "fun_anon_anon'e_e" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct fun_anon@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 8:8@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+data Fun_anon
+    = Fun_anon {fun_anon_anon'e :: Fun_anon_anon'e
+                {- ^ __C declaration:__ @anon\'e@
+
+                     __defined at:__ @declarations\/unnamed_in_tagged.h 8:19@
+
+                     __exported by:__ @declarations\/unnamed_in_tagged.h@
+                -},
+                fun_anon_k :: CInt
+                {- ^ __C declaration:__ @k@
+
+                     __defined at:__ @declarations\/unnamed_in_tagged.h 8:42@
+
+                     __exported by:__ @declarations\/unnamed_in_tagged.h@
+                -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Fun_anon
+    where staticSizeOf = \_ -> 8 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Fun_anon
+    where readRaw = \ptr_0 -> (pure Fun_anon <*> readRaw (Proxy @"fun_anon_anon'e") ptr_0) <*> readRaw (Proxy @"fun_anon_k") ptr_0
+instance WriteRaw Fun_anon
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Fun_anon fun_anon_anon'e_2
+                                                fun_anon_k_3 -> writeRaw (Proxy @"fun_anon_anon'e") ptr_0 fun_anon_anon'e_2 >> writeRaw (Proxy @"fun_anon_k") ptr_0 fun_anon_k_3
+deriving via (EquivStorable Fun_anon) instance Storable Fun_anon
+deriving via (IsStructViaReadRaw Fun_anon) instance IsStruct Fun_anon
+instance (~) ty Fun_anon_anon'e =>
+         HasField "fun_anon_anon'e" Fun_anon ty
+    where hasField = \x_0 -> (\y_1 -> Fun_anon{fun_anon_anon'e = y_1,
+                                               fun_anon_k = getField @"fun_anon_k" x_0},
+                              getField @"fun_anon_anon'e" x_0)
+instance (~) ty Fun_anon_anon'e =>
+         HasField "fun_anon_anon'e" (Ptr Fun_anon) (Ptr ty)
+    where getField = fromPtr (Proxy @"fun_anon_anon'e")
+instance HasCField Fun_anon "fun_anon_anon'e"
+    where type CFieldType Fun_anon "fun_anon_anon'e" = Fun_anon_anon'e
+          offset# = \_ -> \_ -> 0
+instance (~) ty CInt => HasField "fun_anon_e" Fun_anon ty
+    where getField = \x_0 -> getField @"fun_anon_anon'e_e" (getField @"fun_anon_anon'e" x_0)
+instance (~) ty CInt => HasField "fun_anon_e" Fun_anon ty
+    where hasField = \x_0 -> (\y_1 -> modifyField @"fun_anon_anon'e" x_0 (\z_2 -> setField @"fun_anon_anon'e_e" z_2 y_1),
+                              getField @"fun_anon_e" x_0)
+instance (~) ty CInt =>
+         HasField "fun_anon_e" (Ptr Fun_anon) (Ptr ty)
+    where getField = fromPtr (Proxy @"fun_anon_e")
+instance HasCField Fun_anon "fun_anon_e"
+    where type CFieldType Fun_anon "fun_anon_e" = CInt
+          offset# = \_ -> \_ -> 0
+instance (~) ty CInt => HasField "fun_anon_k" Fun_anon ty
+    where hasField = \x_0 -> (\y_1 -> Fun_anon{fun_anon_k = y_1,
+                                               fun_anon_anon'e = getField @"fun_anon_anon'e" x_0},
+                              getField @"fun_anon_k" x_0)
+instance (~) ty CInt =>
+         HasField "fun_anon_k" (Ptr Fun_anon) (Ptr ty)
+    where getField = fromPtr (Proxy @"fun_anon_k")
+instance HasCField Fun_anon "fun_anon_k"
+    where type CFieldType Fun_anon "fun_anon_k" = CInt
+          offset# = \_ -> \_ -> 4
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_Safe_f_field@
+foreign import ccall safe "hs_bindgen_68f706ae2bec4d9f" hs_bindgen_68f706ae2bec4d9f_base ::
+    Ptr ()
+ -> IO ()
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_Safe_f_field@
+hs_bindgen_68f706ae2bec4d9f :: Ptr Fun_field -> IO ()
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_Safe_f_field@
+hs_bindgen_68f706ae2bec4d9f = \x_0 -> fmap fromFFIType (hs_bindgen_68f706ae2bec4d9f_base (toFFIType x_0))
+{-| __C declaration:__ @f_field@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 7:44@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+f_field_safe :: IO Fun_field
+{-| __C declaration:__ @f_field@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 7:44@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+f_field_safe = allocaAndReadRaw (\res_0 -> hs_bindgen_68f706ae2bec4d9f res_0)
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_Safe_f_anon@
+foreign import ccall safe "hs_bindgen_de73c7008780059d" hs_bindgen_de73c7008780059d_base ::
+    CInt
+ -> Ptr ()
+ -> IO ()
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_Safe_f_anon@
+hs_bindgen_de73c7008780059d :: CInt -> Ptr Fun_anon -> IO ()
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_Safe_f_anon@
+hs_bindgen_de73c7008780059d = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_de73c7008780059d_base (toFFIType x_0) (toFFIType x_1))
+{-| __C declaration:__ @f_anon@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 8:47@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+f_anon_safe :: CInt -> IO Fun_anon
+{-| __C declaration:__ @f_anon@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 8:47@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+f_anon_safe = \x_0 -> allocaAndReadRaw (\res_1 -> hs_bindgen_de73c7008780059d x_0 res_1)
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_Unsafe_f_field@
+foreign import ccall unsafe "hs_bindgen_a97d9b8c032ef2db" hs_bindgen_a97d9b8c032ef2db_base ::
+    Ptr ()
+ -> IO ()
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_Unsafe_f_field@
+hs_bindgen_a97d9b8c032ef2db :: Ptr Fun_field -> IO ()
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_Unsafe_f_field@
+hs_bindgen_a97d9b8c032ef2db = \x_0 -> fmap fromFFIType (hs_bindgen_a97d9b8c032ef2db_base (toFFIType x_0))
+{-| __C declaration:__ @f_field@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 7:44@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+f_field_unsafe :: IO Fun_field
+{-| __C declaration:__ @f_field@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 7:44@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+f_field_unsafe = allocaAndReadRaw (\res_0 -> hs_bindgen_a97d9b8c032ef2db res_0)
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_Unsafe_f_anon@
+foreign import ccall unsafe "hs_bindgen_f3e697971deada64" hs_bindgen_f3e697971deada64_base ::
+    CInt
+ -> Ptr ()
+ -> IO ()
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_Unsafe_f_anon@
+hs_bindgen_f3e697971deada64 :: CInt -> Ptr Fun_anon -> IO ()
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_Unsafe_f_anon@
+hs_bindgen_f3e697971deada64 = \x_0 -> \x_1 -> fmap fromFFIType (hs_bindgen_f3e697971deada64_base (toFFIType x_0) (toFFIType x_1))
+{-| __C declaration:__ @f_anon@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 8:47@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+f_anon_unsafe :: CInt -> IO Fun_anon
+{-| __C declaration:__ @f_anon@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 8:47@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+f_anon_unsafe = \x_0 -> allocaAndReadRaw (\res_1 -> hs_bindgen_f3e697971deada64 x_0 res_1)
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_get_f_field@
+foreign import ccall unsafe "hs_bindgen_0a95a429d7e22371" hs_bindgen_0a95a429d7e22371_base ::
+    IO (FunPtr ())
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_get_f_field@
+hs_bindgen_0a95a429d7e22371 :: IO (FunPtr (IO Fun_field))
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_get_f_field@
+hs_bindgen_0a95a429d7e22371 = fmap fromFFIType hs_bindgen_0a95a429d7e22371_base
+{-# NOINLINE f_field_funptr #-}
+{-| __C declaration:__ @f_field@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 7:44@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+f_field_funptr :: FunPtr (IO Fun_field)
+{-| __C declaration:__ @f_field@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 7:44@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+f_field_funptr = unsafePerformIO hs_bindgen_0a95a429d7e22371
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_get_f_anon@
+foreign import ccall unsafe "hs_bindgen_28d773145e5b123b" hs_bindgen_28d773145e5b123b_base ::
+    IO (FunPtr ())
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_get_f_anon@
+hs_bindgen_28d773145e5b123b :: IO (FunPtr (CInt -> IO Fun_anon))
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_get_f_anon@
+hs_bindgen_28d773145e5b123b = fmap fromFFIType hs_bindgen_28d773145e5b123b_base
+{-# NOINLINE f_anon_funptr #-}
+{-| __C declaration:__ @f_anon@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 8:47@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+f_anon_funptr :: FunPtr (CInt -> IO Fun_anon)
+{-| __C declaration:__ @f_anon@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 8:47@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+f_anon_funptr = unsafePerformIO hs_bindgen_28d773145e5b123b
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_get_v_field@
+foreign import ccall unsafe "hs_bindgen_17e463b9dcd11c5b" hs_bindgen_17e463b9dcd11c5b_base ::
+    IO (Ptr ())
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_get_v_field@
+hs_bindgen_17e463b9dcd11c5b :: IO (Ptr Var_field)
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_get_v_field@
+hs_bindgen_17e463b9dcd11c5b = fmap fromFFIType hs_bindgen_17e463b9dcd11c5b_base
+{-# NOINLINE v_field #-}
+{-| __C declaration:__ @v_field@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 5:51@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+v_field :: Ptr Var_field
+{-| __C declaration:__ @v_field@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 5:51@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+v_field = unsafePerformIO hs_bindgen_17e463b9dcd11c5b
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_get_v_anon@
+foreign import ccall unsafe "hs_bindgen_889d0488211c817b" hs_bindgen_889d0488211c817b_base ::
+    IO (Ptr ())
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_get_v_anon@
+hs_bindgen_889d0488211c817b :: IO (Ptr Var_anon)
+-- __unique:__ @test_declarationsunnamed_in_tagged_Example_get_v_anon@
+hs_bindgen_889d0488211c817b = fmap fromFFIType hs_bindgen_889d0488211c817b_base
+{-# NOINLINE v_anon #-}
+{-| __C declaration:__ @v_anon@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 6:55@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+v_anon :: Ptr Var_anon
+{-| __C declaration:__ @v_anon@
+
+    __defined at:__ @declarations\/unnamed_in_tagged.h 6:55@
+
+    __exported by:__ @declarations\/unnamed_in_tagged.h@
+-}
+v_anon = unsafePerformIO hs_bindgen_889d0488211c817b

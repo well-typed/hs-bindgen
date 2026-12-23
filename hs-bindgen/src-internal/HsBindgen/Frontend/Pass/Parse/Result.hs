@@ -5,22 +5,27 @@ module HsBindgen.Frontend.Pass.Parse.Result (
   , ParseNotAttempted(..)
   , NotAttemptedReason(..)
   , ParseFailure(..)
+  , ParseResultTree(..)
+  , flatten
     -- * Convenience constructors
   , parseSucceed
   , parseSucceedWith
   , parseNotAttempted
+  , parseResultTree
     -- * Query
+  , rootResult
   , parseResultId
   , parseResultInfo
   , getParseResultMaybeDecl
-  , getParseResultEitherDecl
   ) where
 
+import Data.List.NonEmpty qualified as NE
 import Text.SimplePrettyPrint qualified as PP
 
 import Clang.Enum.Simple
 import Clang.LowLevel.Core
 
+import HsBindgen.Frontend.Pass.Parse.IsPass (Parse)
 import HsBindgen.Frontend.Pass.Parse.Msg
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
@@ -32,7 +37,7 @@ import HsBindgen.Util.Tracer
   Definition
 -------------------------------------------------------------------------------}
 
--- | Parse result
+-- | The parse result of a single declaration
 --
 -- NOTE: This does /NOT/ depend on the @Parse@ pass specifically: we transform
 -- these results in the @FillUnnamedIds@ pass.
@@ -94,6 +99,32 @@ deriving stock instance (
   , Macro.HasTypes l
   ) => Show (ParseSuccess l p)
 
+-- | The parse result of a declaration, and those of the declarations nested in
+--   it
+--
+-- See the invariant in "HsBindgen.Frontend.Pass.Parse".
+data ParseResultTree l =
+    -- | A declaration without nested declarations
+    --
+    -- This may be a struct or union, if all its members are fields.
+    Leaf (ParseResult l Parse)
+    -- | A declaration with nested declarations
+  | Node
+      -- | The nested declarations, each with its own nested results
+      (NonEmpty (ParseResultTree l))
+      -- | The result of the declaration itself
+      (ParseResult l Parse)
+
+deriving stock instance Macro.HasTypes l => Show (ParseResultTree l)
+
+-- | All results in the tree, nested declarations first
+flatten :: forall l. ParseResultTree l -> [ParseResult l Parse]
+flatten tree = go tree []
+  where
+    go :: ParseResultTree l -> [ParseResult l Parse] -> [ParseResult l Parse]
+    go (Leaf self)        acc = self : acc
+    go (Node nested self) acc = foldr go (self : acc) nested
+
 {-------------------------------------------------------------------------------
   Pretty-printing
 -------------------------------------------------------------------------------}
@@ -134,9 +165,23 @@ parseNotAttempted reason declId info = ParseResultNotAttempted ParseNotAttempted
     , reason = reason
     }
 
+-- | Assemble a tree from the nested declarations, if any, and the result of the
+--   declaration itself
+parseResultTree ::
+     [ParseResultTree l]
+  -> ParseResult l Parse
+  -> ParseResultTree l
+parseResultTree = maybe Leaf Node . NE.nonEmpty
+
 {-------------------------------------------------------------------------------
   Query
 -------------------------------------------------------------------------------}
+
+-- | The result of the declaration itself, without those nested in it
+rootResult :: ParseResultTree l -> ParseResult l Parse
+rootResult = \case
+    Leaf self   -> self
+    Node _ self -> self
 
 parseResultId :: ParseResult l p -> Id p
 parseResultId = \case
@@ -155,10 +200,6 @@ getParseResultMaybeDecl result =
     case result of
       ParseResultSuccess success -> Just $ success.decl
       _other                     -> Nothing
-
-getParseResultEitherDecl :: ParseResult l p -> Either (ParseResult l p) (C.Decl l p)
-getParseResultEitherDecl result =
-    maybe (Left result) Right $ getParseResultMaybeDecl result
 
 {-------------------------------------------------------------------------------
   CoercePass instances

@@ -7,6 +7,8 @@
 module HsBindgen.Frontend.Pass.Parse.Monad.Decl (
     -- * Definition
     ParseDecl
+  , Parser
+  , LeafParser
   , Env (..)
   , run
     -- * Functionality
@@ -78,6 +80,12 @@ import HsBindgen.Util.Tracer
 type ParseDecl = Eff ParseDeclMonad
 
 data ParseDeclMonad a
+
+-- | Parse the declaration at a cursor
+type Parser l = CXCursor -> ParseDecl (Next ParseDecl (ParseResultTree l))
+
+-- | Parse a declaration that is always a 'Leaf' of the 'ParseResultTree'
+type LeafParser l = CXCursor -> ParseDecl (Next ParseDecl (ParseResult l Parse))
 
 -- | Support for 'ParseDecl' (internal type, not exported)
 data ParseSupport = ParseSupport {
@@ -318,10 +326,10 @@ parseFail ::
   -> C.PrelimDeclId
   -> C.DeclInfo
   -> DelayedParseMsg
-  -> ParseDecl [ParseResult l Parse]
+  -> ParseDecl (ParseResult l Parse)
 parseFail ctx declId info msg = do
     maybeEmitScopingMsg ctx.outer.scoping declId info.loc
-    pure $ (:[]) $
+    pure $
       ParseResultFailure ParseFailure{
           id   = declId
         , info = info
@@ -336,7 +344,7 @@ parseFailNoInfo ::
      ParseCtx
   -> DelayedParseMsg
   -> CXCursor
-  -> ParseDecl [ParseResult l Parse]
+  -> ParseDecl (ParseResult l Parse)
 parseFailNoInfo ctx msg curr = do
     -- The declaration ID and the declaration information are not always
     -- available while parsing, and so are not part of the declaration context.
