@@ -394,6 +394,10 @@ enumDecs sugars decl enum spec =
             ]
           ]
 
+        -- TODO <https://github.com/well-typed/hs-bindgen/issues/2461>
+        --
+        -- The derived instance has the alignment of the underlying type, which
+        -- can differ from 'C.alignment' of the enum.
         primDecl :: [Hs.Decl l]
         primDecl = [
             Hs.DeclDeriveInstance Hs.DeriveInstance{
@@ -537,6 +541,11 @@ typedefDecs sugars funPtrNewtypes decl typedef spec = case typedef.typ of
             , comment = Nothing
             }
 
+        -- TODO <https://github.com/well-typed/hs-bindgen/issues/2461>
+        --
+        -- The derived @StaticSize@, @Storable@ and @Prim@ instances have the
+        -- alignment of the underlying type, which can differ from 'C.alignment'
+        -- of the typedef.
         optDecls :: [Hs.Decl l]
         optDecls =
             Hs.deriveDecls Inst.supportedInstances.typedef

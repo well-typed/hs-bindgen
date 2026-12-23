@@ -184,6 +184,23 @@
 
 ### Bug fixes
 
+* The `StaticSize` instance of a `typedef` with the `emptydata` representation
+  now has the alignment of the `typedef`, which an attribute can change (e.g.,
+  `typedef struct S T __attribute__((aligned(16)));`). Previously, it had the
+  alignment of the underlying type.
+
+* The Haskell type of a `struct`, `union` or `enum` into which `hs-bindgen`
+  squashes a `typedef` now has at least the alignment of the `typedef`, which an
+  attribute can raise (e.g.,
+  `typedef struct { int a; } T __attribute__((aligned(16)));`). Previously, it
+  had the alignment of the `struct`, `union` or `enum`, so that code allocating
+  a `T` from Haskell could violate the alignment that C assumes. This affects,
+  for example, `__pthread_unwind_buf_t` of glibc. The `Prim` instance of an
+  `enum` is an exception: it still has the alignment of the underlying type. See
+  [issue #2461][is-2461].
+
+[is-2461]: https://github.com/well-typed/hs-bindgen/issues/2461
+
 * An untagged `enum` whose underlying type is a `typedef` (C23, e.g.,
   `enum : uint8_t { A, B };`) no longer panics ("Expected TypePrim"). Its
   constants are pattern synonyms of the `typedef`'s Haskell type, and they

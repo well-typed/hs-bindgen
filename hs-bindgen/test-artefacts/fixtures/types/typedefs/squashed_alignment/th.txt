@@ -1,0 +1,469 @@
+-- addDependentFile test-artefacts/headers/golden/types/typedefs/squashed_alignment.h
+-- #include <types/typedefs/squashed_alignment.h>
+-- void hs_bindgen_ea8174f76515e97f (
+--   struct same_name *arg1
+-- )
+-- {
+--   (use_same_name)(arg1);
+-- }
+-- void hs_bindgen_5ff400a46d13b1a7 (
+--   struct lowered_same_name *arg1
+-- )
+-- {
+--   (use_lowered_same_name)(arg1);
+-- }
+-- void hs_bindgen_e4a505635a9f293a (
+--   struct same_name *arg1
+-- )
+-- {
+--   (use_same_name)(arg1);
+-- }
+-- void hs_bindgen_d4ee3e9d485de044 (
+--   struct lowered_same_name *arg1
+-- )
+-- {
+--   (use_lowered_same_name)(arg1);
+-- }
+-- /* test_typestypedefssquashed_alignm_Example_get_use_same_name */
+-- __attribute__ ((const))
+-- void (*hs_bindgen_c88aa2bbd55b94ea (void)) (
+--   struct same_name *arg1
+-- )
+-- {
+--   return &use_same_name;
+-- }
+-- /* test_typestypedefssquashed_alignm_Example_get_use_lowered_same_name */
+-- __attribute__ ((const))
+-- void (*hs_bindgen_a1ef67fc66a0bcf7 (void)) (
+--   struct lowered_same_name *arg1
+-- )
+-- {
+--   return &use_lowered_same_name;
+-- }
+{-| __C declaration:__ @struct raised_struct@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 7:9@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+data Raised_struct
+    = Raised_struct {raised_struct_a :: CInt
+                     {- ^ __C declaration:__ @a@
+
+                          __defined at:__ @types\/typedefs\/squashed_alignment.h 7:22@
+
+                          __exported by:__ @types\/typedefs\/squashed_alignment.h@
+                     -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Raised_struct
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 16 :: Int
+instance ReadRaw Raised_struct
+    where readRaw = \ptr_0 -> pure Raised_struct <*> readRaw (Proxy @"raised_struct_a") ptr_0
+instance WriteRaw Raised_struct
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Raised_struct raised_struct_a_2 -> writeRaw (Proxy @"raised_struct_a") ptr_0 raised_struct_a_2
+deriving via (EquivStorable Raised_struct) instance Storable Raised_struct
+deriving via (IsStructViaReadRaw Raised_struct) instance IsStruct Raised_struct
+instance (~) ty CInt => HasField "raised_struct_a" Raised_struct ty
+    where hasField = \x_0 -> (\y_1 -> Raised_struct{raised_struct_a = y_1},
+                              getField @"raised_struct_a" x_0)
+instance (~) ty CInt =>
+         HasField "raised_struct_a" (Ptr Raised_struct) (Ptr ty)
+    where getField = fromPtr (Proxy @"raised_struct_a")
+instance HasCField Raised_struct "raised_struct_a"
+    where type CFieldType Raised_struct "raised_struct_a" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @union raised_union@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 8:9@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+newtype Raised_union
+    = Raised_union {unwrapRaised_union :: ByteArray}
+    deriving stock Generic
+deriving via (SizedByteArray 4 16) instance StaticSize Raised_union
+deriving via (SizedByteArray 4 16) instance ReadRaw Raised_union
+deriving via (SizedByteArray 4 16) instance WriteRaw Raised_union
+deriving via (EquivStorable Raised_union) instance Storable Raised_union
+deriving via (SizedByteArray 4 16) instance IsUnion Raised_union
+instance (~) ty CInt => HasField "raised_union_a" Raised_union ty
+    where getField = getUnionPayload
+instance (~) ty CInt => HasField "raised_union_a" Raised_union ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"raised_union_a" x_0)
+instance (~) ty CInt =>
+         HasField "raised_union_a" (Ptr Raised_union) (Ptr ty)
+    where getField = fromPtr (Proxy @"raised_union_a")
+instance HasCField Raised_union "raised_union_a"
+    where type CFieldType Raised_union "raised_union_a" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @enum raised_enum@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 9:9@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+newtype Raised_enum
+    = Raised_enum {unwrapRaised_enum :: CUInt}
+    deriving stock (Eq, Generic, Ord)
+    deriving newtype (Bitfield, HasFFIType)
+instance StaticSize Raised_enum
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 16 :: Int
+instance ReadRaw Raised_enum
+    where readRaw = \ptr_0 -> pure Raised_enum <*> readRawByteOff ptr_0 (0 :: Int)
+instance WriteRaw Raised_enum
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Raised_enum unwrapRaised_enum_2 -> writeRawByteOff ptr_0 (0 :: Int) unwrapRaised_enum_2
+deriving via (EquivStorable Raised_enum) instance Storable Raised_enum
+deriving via CUInt instance Prim Raised_enum
+instance CEnum Raised_enum
+    where type CEnumZ Raised_enum = CUInt
+          toCEnum = Raised_enum
+          fromCEnum = getField @"unwrapRaised_enum"
+          declaredValues = \_ -> declaredValuesFromList [(0,
+                                                          singleton "RAISED")]
+          showsUndeclared = showsWrappedUndeclared "Raised_enum"
+          readPrecUndeclared = readPrecWrappedUndeclared "Raised_enum"
+          isDeclared = seqIsDeclared
+          mkDeclared = seqMkDeclared
+instance SequentialCEnum Raised_enum
+    where minDeclaredValue = RAISED
+          maxDeclaredValue = RAISED
+instance Show Raised_enum
+    where showsPrec = shows
+instance Read Raised_enum
+    where readPrec = readPrec
+          readList = readListDefault
+          readListPrec = readListPrecDefault
+instance (~) ty CUInt =>
+         HasField "unwrapRaised_enum" Raised_enum ty
+    where hasField = \x_0 -> (\y_1 -> Raised_enum{unwrapRaised_enum = y_1},
+                              getField @"unwrapRaised_enum" x_0)
+instance (~) ty CUInt =>
+         HasField "unwrapRaised_enum" (Ptr Raised_enum) (Ptr ty)
+    where getField = fromPtr (Proxy @"unwrapRaised_enum")
+instance HasCField Raised_enum "unwrapRaised_enum"
+    where type CFieldType Raised_enum "unwrapRaised_enum" = CUInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @RAISED@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 9:18@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+pattern RAISED :: Raised_enum
+pattern RAISED = Raised_enum 0
+{-| __C declaration:__ @struct same_name@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 12:16@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+data Same_name
+    = Same_name {same_name_a :: CInt
+                 {- ^ __C declaration:__ @a@
+
+                      __defined at:__ @types\/typedefs\/squashed_alignment.h 12:32@
+
+                      __exported by:__ @types\/typedefs\/squashed_alignment.h@
+                 -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Same_name
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 16 :: Int
+instance ReadRaw Same_name
+    where readRaw = \ptr_0 -> pure Same_name <*> readRaw (Proxy @"same_name_a") ptr_0
+instance WriteRaw Same_name
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Same_name same_name_a_2 -> writeRaw (Proxy @"same_name_a") ptr_0 same_name_a_2
+deriving via (EquivStorable Same_name) instance Storable Same_name
+deriving via (IsStructViaReadRaw Same_name) instance IsStruct Same_name
+instance (~) ty CInt => HasField "same_name_a" Same_name ty
+    where hasField = \x_0 -> (\y_1 -> Same_name{same_name_a = y_1},
+                              getField @"same_name_a" x_0)
+instance (~) ty CInt =>
+         HasField "same_name_a" (Ptr Same_name) (Ptr ty)
+    where getField = fromPtr (Proxy @"same_name_a")
+instance HasCField Same_name "same_name_a"
+    where type CFieldType Same_name "same_name_a" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct other_name@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 16:16@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+data Other_name_t
+    = Other_name_t {other_name_t_a :: CInt
+                    {- ^ __C declaration:__ @a@
+
+                         __defined at:__ @types\/typedefs\/squashed_alignment.h 16:33@
+
+                         __exported by:__ @types\/typedefs\/squashed_alignment.h@
+                    -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Other_name_t
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 16 :: Int
+instance ReadRaw Other_name_t
+    where readRaw = \ptr_0 -> pure Other_name_t <*> readRaw (Proxy @"other_name_t_a") ptr_0
+instance WriteRaw Other_name_t
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Other_name_t other_name_t_a_2 -> writeRaw (Proxy @"other_name_t_a") ptr_0 other_name_t_a_2
+deriving via (EquivStorable Other_name_t) instance Storable Other_name_t
+deriving via (IsStructViaReadRaw Other_name_t) instance IsStruct Other_name_t
+instance (~) ty CInt => HasField "other_name_t_a" Other_name_t ty
+    where hasField = \x_0 -> (\y_1 -> Other_name_t{other_name_t_a = y_1},
+                              getField @"other_name_t_a" x_0)
+instance (~) ty CInt =>
+         HasField "other_name_t_a" (Ptr Other_name_t) (Ptr ty)
+    where getField = fromPtr (Proxy @"other_name_t_a")
+instance HasCField Other_name_t "other_name_t_a"
+    where type CFieldType Other_name_t "other_name_t_a" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct raised_flam@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 19:9@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+data Raised_flam_Aux
+    = Raised_flam {raised_flam_len :: CInt
+                   {- ^ __C declaration:__ @len@
+
+                        __defined at:__ @types\/typedefs\/squashed_alignment.h 19:22@
+
+                        __exported by:__ @types\/typedefs\/squashed_alignment.h@
+                   -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Raised_flam_Aux
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 16 :: Int
+instance ReadRaw Raised_flam_Aux
+    where readRaw = \ptr_0 -> pure Raised_flam <*> readRaw (Proxy @"raised_flam_len") ptr_0
+instance WriteRaw Raised_flam_Aux
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Raised_flam raised_flam_len_2 -> writeRaw (Proxy @"raised_flam_len") ptr_0 raised_flam_len_2
+deriving via (EquivStorable Raised_flam_Aux) instance Storable Raised_flam_Aux
+deriving via (IsStructViaReadRaw Raised_flam_Aux) instance IsStruct Raised_flam_Aux
+instance (~) ty CInt =>
+         HasField "raised_flam_len" Raised_flam_Aux ty
+    where hasField = \x_0 -> (\y_1 -> Raised_flam{raised_flam_len = y_1},
+                              getField @"raised_flam_len" x_0)
+instance (~) ty CInt =>
+         HasField "raised_flam_len" (Ptr Raised_flam_Aux) (Ptr ty)
+    where getField = fromPtr (Proxy @"raised_flam_len")
+instance HasCField Raised_flam_Aux "raised_flam_len"
+    where type CFieldType Raised_flam_Aux "raised_flam_len" = CInt
+          offset# = \_ -> \_ -> 0
+instance Offset CChar Raised_flam_Aux
+    where offset = \_proxy_0 -> 4
+type Raised_flam = WithFlam CChar Raised_flam_Aux
+{-| __C declaration:__ @struct lowered_struct@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 24:9@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+data Lowered_struct
+    = Lowered_struct {lowered_struct_a :: CInt
+                      {- ^ __C declaration:__ @a@
+
+                           __defined at:__ @types\/typedefs\/squashed_alignment.h 24:22@
+
+                           __exported by:__ @types\/typedefs\/squashed_alignment.h@
+                      -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Lowered_struct
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Lowered_struct
+    where readRaw = \ptr_0 -> pure Lowered_struct <*> readRaw (Proxy @"lowered_struct_a") ptr_0
+instance WriteRaw Lowered_struct
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Lowered_struct lowered_struct_a_2 -> writeRaw (Proxy @"lowered_struct_a") ptr_0 lowered_struct_a_2
+deriving via (EquivStorable Lowered_struct) instance Storable Lowered_struct
+deriving via (IsStructViaReadRaw Lowered_struct) instance IsStruct Lowered_struct
+instance (~) ty CInt =>
+         HasField "lowered_struct_a" Lowered_struct ty
+    where hasField = \x_0 -> (\y_1 -> Lowered_struct{lowered_struct_a = y_1},
+                              getField @"lowered_struct_a" x_0)
+instance (~) ty CInt =>
+         HasField "lowered_struct_a" (Ptr Lowered_struct) (Ptr ty)
+    where getField = fromPtr (Proxy @"lowered_struct_a")
+instance HasCField Lowered_struct "lowered_struct_a"
+    where type CFieldType Lowered_struct "lowered_struct_a" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct lowered_same_name@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 28:16@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+data Lowered_same_name
+    = Lowered_same_name {lowered_same_name_a :: CInt
+                         {- ^ __C declaration:__ @a@
+
+                              __defined at:__ @types\/typedefs\/squashed_alignment.h 28:40@
+
+                              __exported by:__ @types\/typedefs\/squashed_alignment.h@
+                         -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Lowered_same_name
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Lowered_same_name
+    where readRaw = \ptr_0 -> pure Lowered_same_name <*> readRaw (Proxy @"lowered_same_name_a") ptr_0
+instance WriteRaw Lowered_same_name
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Lowered_same_name lowered_same_name_a_2 -> writeRaw (Proxy @"lowered_same_name_a") ptr_0 lowered_same_name_a_2
+deriving via (EquivStorable Lowered_same_name) instance Storable Lowered_same_name
+deriving via (IsStructViaReadRaw Lowered_same_name) instance IsStruct Lowered_same_name
+instance (~) ty CInt =>
+         HasField "lowered_same_name_a" Lowered_same_name ty
+    where hasField = \x_0 -> (\y_1 -> Lowered_same_name{lowered_same_name_a = y_1},
+                              getField @"lowered_same_name_a" x_0)
+instance (~) ty CInt =>
+         HasField "lowered_same_name_a" (Ptr Lowered_same_name) (Ptr ty)
+    where getField = fromPtr (Proxy @"lowered_same_name_a")
+instance HasCField Lowered_same_name "lowered_same_name_a"
+    where type CFieldType Lowered_same_name
+                          "lowered_same_name_a" = CInt
+          offset# = \_ -> \_ -> 0
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_Safe_use_same_name@
+foreign import ccall safe "hs_bindgen_ea8174f76515e97f" hs_bindgen_ea8174f76515e97f_base ::
+    Ptr ()
+ -> IO ()
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_Safe_use_same_name@
+hs_bindgen_ea8174f76515e97f :: Ptr Same_name -> IO ()
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_Safe_use_same_name@
+hs_bindgen_ea8174f76515e97f = \x_0 -> fmap fromFFIType (hs_bindgen_ea8174f76515e97f_base (toFFIType x_0))
+{-| __C declaration:__ @use_same_name@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 13:6@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+use_same_name_safe :: Ptr Same_name -> IO ()
+{-| __C declaration:__ @use_same_name@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 13:6@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+use_same_name_safe = hs_bindgen_ea8174f76515e97f
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_Safe_use_lowered_same_name@
+foreign import ccall safe "hs_bindgen_5ff400a46d13b1a7" hs_bindgen_5ff400a46d13b1a7_base ::
+    Ptr ()
+ -> IO ()
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_Safe_use_lowered_same_name@
+hs_bindgen_5ff400a46d13b1a7 :: Ptr Lowered_same_name -> IO ()
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_Safe_use_lowered_same_name@
+hs_bindgen_5ff400a46d13b1a7 = \x_0 -> fmap fromFFIType (hs_bindgen_5ff400a46d13b1a7_base (toFFIType x_0))
+{-| __C declaration:__ @use_lowered_same_name@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 29:6@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+use_lowered_same_name_safe :: Ptr Lowered_same_name -> IO ()
+{-| __C declaration:__ @use_lowered_same_name@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 29:6@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+use_lowered_same_name_safe = hs_bindgen_5ff400a46d13b1a7
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_Unsafe_use_same_name@
+foreign import ccall unsafe "hs_bindgen_e4a505635a9f293a" hs_bindgen_e4a505635a9f293a_base ::
+    Ptr ()
+ -> IO ()
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_Unsafe_use_same_name@
+hs_bindgen_e4a505635a9f293a :: Ptr Same_name -> IO ()
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_Unsafe_use_same_name@
+hs_bindgen_e4a505635a9f293a = \x_0 -> fmap fromFFIType (hs_bindgen_e4a505635a9f293a_base (toFFIType x_0))
+{-| __C declaration:__ @use_same_name@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 13:6@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+use_same_name_unsafe :: Ptr Same_name -> IO ()
+{-| __C declaration:__ @use_same_name@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 13:6@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+use_same_name_unsafe = hs_bindgen_e4a505635a9f293a
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_Unsafe_use_lowered_same_name@
+foreign import ccall unsafe "hs_bindgen_d4ee3e9d485de044" hs_bindgen_d4ee3e9d485de044_base ::
+    Ptr ()
+ -> IO ()
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_Unsafe_use_lowered_same_name@
+hs_bindgen_d4ee3e9d485de044 :: Ptr Lowered_same_name -> IO ()
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_Unsafe_use_lowered_same_name@
+hs_bindgen_d4ee3e9d485de044 = \x_0 -> fmap fromFFIType (hs_bindgen_d4ee3e9d485de044_base (toFFIType x_0))
+{-| __C declaration:__ @use_lowered_same_name@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 29:6@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+use_lowered_same_name_unsafe :: Ptr Lowered_same_name -> IO ()
+{-| __C declaration:__ @use_lowered_same_name@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 29:6@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+use_lowered_same_name_unsafe = hs_bindgen_d4ee3e9d485de044
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_get_use_same_name@
+foreign import ccall unsafe "hs_bindgen_c88aa2bbd55b94ea" hs_bindgen_c88aa2bbd55b94ea_base ::
+    IO (FunPtr ())
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_get_use_same_name@
+hs_bindgen_c88aa2bbd55b94ea :: IO (FunPtr (Ptr Same_name -> IO ()))
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_get_use_same_name@
+hs_bindgen_c88aa2bbd55b94ea = fmap fromFFIType hs_bindgen_c88aa2bbd55b94ea_base
+{-# NOINLINE use_same_name_funptr #-}
+{-| __C declaration:__ @use_same_name@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 13:6@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+use_same_name_funptr :: FunPtr (Ptr Same_name -> IO ())
+{-| __C declaration:__ @use_same_name@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 13:6@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+use_same_name_funptr = unsafePerformIO hs_bindgen_c88aa2bbd55b94ea
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_get_use_lowered_same_name@
+foreign import ccall unsafe "hs_bindgen_a1ef67fc66a0bcf7" hs_bindgen_a1ef67fc66a0bcf7_base ::
+    IO (FunPtr ())
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_get_use_lowered_same_name@
+hs_bindgen_a1ef67fc66a0bcf7 :: IO (FunPtr (Ptr Lowered_same_name ->
+                                           IO ()))
+-- __unique:__ @test_typestypedefssquashed_alignm_Example_get_use_lowered_same_name@
+hs_bindgen_a1ef67fc66a0bcf7 = fmap fromFFIType hs_bindgen_a1ef67fc66a0bcf7_base
+{-# NOINLINE use_lowered_same_name_funptr #-}
+{-| __C declaration:__ @use_lowered_same_name@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 29:6@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+use_lowered_same_name_funptr :: FunPtr (Ptr Lowered_same_name ->
+                                        IO ())
+{-| __C declaration:__ @use_lowered_same_name@
+
+    __defined at:__ @types\/typedefs\/squashed_alignment.h 29:6@
+
+    __exported by:__ @types\/typedefs\/squashed_alignment.h@
+-}
+use_lowered_same_name_funptr = unsafePerformIO hs_bindgen_a1ef67fc66a0bcf7

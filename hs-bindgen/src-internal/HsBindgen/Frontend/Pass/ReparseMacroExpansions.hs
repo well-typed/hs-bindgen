@@ -320,6 +320,7 @@ processTypedef decl typedef = do
       -> M (C.Typedef LanC)
     withReparse typ' = pure C.Typedef{
           typ = C.classifyTypedef typ'
+        , alignment = typedef.alignment
         , instances = InstancesNotResolved
         , ann = NoAnn
         }

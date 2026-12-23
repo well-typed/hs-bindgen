@@ -1,7 +1,7 @@
 -- | Fold declarations
 module HsBindgen.Frontend.Pass.Parse.Decl (topLevelDecl) where
 
-import Control.Exception (Exception (..), SomeException)
+import Control.Exception (Exception (..), SomeException, try)
 import Control.Monad ((>=>))
 import Data.Either (partitionEithers)
 import Data.List qualified as List
@@ -474,9 +474,11 @@ typedefDecl ::
 typedefDecl enclosing ctx declId info = \curr -> do
     typedefType <-
       fromCXType ctx =<< clang_getTypedefDeclUnderlyingType curr
+    alignment  <- getTypedefAlignment curr
     typedefAnn <- getReparseInfo curr
     let declKind = C.DeclTypedef C.Typedef{
             typ       = C.classifyTypedef typedefType
+          , alignment = alignment
           , instances = InstancesNotResolved
           , ann       = typedefAnn
           }
@@ -490,6 +492,12 @@ typedefDecl enclosing ctx declId info = \curr -> do
           , ann       = NoAnn
           }
     foldContinueWith [parseSucceed decl]
+
+-- | Alignment of a typedef in bytes, if @_Alignof@ accepts the typedef
+getTypedefAlignment :: MonadIO m => CXCursor -> m (Maybe Int)
+getTypedefAlignment curr = liftIO $ do
+    res <- try @CallFailed $ clang_Type_getAlignOf =<< clang_getCursorType curr
+    return $ either (const Nothing) (Just . fromIntegral) res
 
 macroExpansion :: Parser l
 macroExpansion = \curr -> do

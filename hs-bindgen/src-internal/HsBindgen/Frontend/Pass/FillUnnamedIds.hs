@@ -292,6 +292,7 @@ instance UpdateUseSites C.Typedef where
       reconstruct :: C.TypedefType FillUnnamedIds -> C.Typedef FillUnnamedIds
       reconstruct typedefType' = C.Typedef {
           typ = typedefType'
+        , alignment = typedef.alignment
         , instances = InstancesNotResolved
         , ann = typedef.ann
         }

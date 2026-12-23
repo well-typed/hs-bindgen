@@ -1,0 +1,221 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+hsmodule: Example
+ctypes:
+- headers: types/typedefs/squashed_alignment.h
+  cname: struct raised_struct
+  hsname: Raised_struct
+- headers: types/typedefs/squashed_alignment.h
+  cname: raised_struct
+  hsname: Raised_struct
+- headers: types/typedefs/squashed_alignment.h
+  cname: union raised_union
+  hsname: Raised_union
+- headers: types/typedefs/squashed_alignment.h
+  cname: raised_union
+  hsname: Raised_union
+- headers: types/typedefs/squashed_alignment.h
+  cname: enum raised_enum
+  hsname: Raised_enum
+  enum: open
+- headers: types/typedefs/squashed_alignment.h
+  cname: raised_enum
+  hsname: Raised_enum
+- headers: types/typedefs/squashed_alignment.h
+  cname: struct same_name
+  hsname: Same_name
+- headers: types/typedefs/squashed_alignment.h
+  cname: same_name
+  hsname: Same_name
+- headers: types/typedefs/squashed_alignment.h
+  cname: struct other_name
+  hsname: Other_name_t
+- headers: types/typedefs/squashed_alignment.h
+  cname: other_name_t
+  hsname: Other_name_t
+- headers: types/typedefs/squashed_alignment.h
+  cname: struct raised_flam
+  hsname: Raised_flam_Aux
+- headers: types/typedefs/squashed_alignment.h
+  cname: struct raised_flam
+  hsname: Raised_flam
+- headers: types/typedefs/squashed_alignment.h
+  cname: raised_flam
+  hsname: Raised_flam
+- headers: types/typedefs/squashed_alignment.h
+  cname: struct lowered_struct
+  hsname: Lowered_struct
+- headers: types/typedefs/squashed_alignment.h
+  cname: lowered_struct
+  hsname: Lowered_struct
+- headers: types/typedefs/squashed_alignment.h
+  cname: struct lowered_same_name
+  hsname: Lowered_same_name
+- headers: types/typedefs/squashed_alignment.h
+  cname: lowered_same_name
+  hsname: Lowered_same_name
+hstypes:
+- hsname: Lowered_same_name
+  representation:
+    record:
+      constructor: Lowered_same_name
+      fields:
+      - lowered_same_name_a
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Lowered_struct
+  representation:
+    record:
+      constructor: Lowered_struct
+      fields:
+      - lowered_struct_a
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Other_name_t
+  representation:
+    record:
+      constructor: Other_name_t
+      fields:
+      - other_name_t_a
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Raised_enum
+  representation:
+    newtype:
+      constructor: Raised_enum
+      fields:
+      - unwrapRaised_enum
+  instances:
+  - Bitfield
+  - CEnum
+  - Eq
+  - Generic
+  - HasCField
+  - class: HasFFIType
+    associated:
+    - type: FFIType
+      hsmodule: HsBindgen.Runtime.Support
+      hsname: CUInt
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - Ord
+  - Prim
+  - Read
+  - ReadRaw
+  - SequentialCEnum
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Raised_flam
+  representation: typealias
+- hsname: Raised_flam_Aux
+  representation:
+    record:
+      constructor: Raised_flam
+      fields:
+      - raised_flam_len
+  instances:
+  - Eq
+  - Flam_Offset
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Raised_struct
+  representation:
+    record:
+      constructor: Raised_struct
+      fields:
+      - raised_struct_a
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Raised_union
+  representation:
+    newtype:
+      constructor: Raised_union
+      fields:
+      - unwrapRaised_union
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsUnion
+  - ReadRaw
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Same_name
+  representation:
+    record:
+      constructor: Same_name
+      fields:
+      - same_name_a
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw

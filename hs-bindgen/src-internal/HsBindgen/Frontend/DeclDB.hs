@@ -185,6 +185,8 @@ deriving stock instance (IsPass p, Macro.HasTypes l) => Show (Entry l p)
 data SquashTarget = SquashTarget{
       c  :: C.DeclId
     , hs :: Hs.Name Hs.NsTypeConstr
+      -- | 'C.alignment' of the squashed typedef
+    , typedefAlignment :: Maybe Int
     }
   deriving stock (Show, Eq, Generic)
 

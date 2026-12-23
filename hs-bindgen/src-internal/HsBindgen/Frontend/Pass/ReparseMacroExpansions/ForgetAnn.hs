@@ -53,6 +53,7 @@ instance ForgetAnn C.IndirectField where
 instance ForgetAnn C.Typedef where
   forgetAnn typedef = C.Typedef{
           typ = coercePass typedef.typ
+        , alignment = typedef.alignment
         , instances = InstancesNotResolved
         , ann = NoAnn
         }

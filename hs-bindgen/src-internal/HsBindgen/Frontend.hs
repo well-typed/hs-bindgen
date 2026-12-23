@@ -234,8 +234,9 @@ import Doxygen.Parser (Doxygen, DoxygenException (..), Result (..),
 -- "HsBindgen.Frontend.Pass.MangleNames" assigns Haskell names for types,
 -- constructors, fields, etc. It also deals with name clashes that can arise
 -- from typedefs, squashing "unneeded" typedefs into
--- 'HsBindgen.Frontend.DeclDB.Squashed' entries. Declarations it cannot name
--- become unusable.
+-- 'HsBindgen.Frontend.DeclDB.Squashed' entries. If a squashed typedef has a
+-- larger alignment than its target, the target gets that alignment.
+-- Declarations it cannot name become unusable.
 --
 -- == 12. "HsBindgen.Frontend.Pass.TranslateTypes"
 --

@@ -22,6 +22,15 @@ ctypes:
   cname: td_union
   hsname: TdUnion
 - headers: binding-specs/rep/emptydata/staticsize.h
+  cname: td_aligned
+  hsname: TdAligned
+- headers: binding-specs/rep/emptydata/staticsize.h
+  cname: struct squashed
+  hsname: Squashed
+- headers: binding-specs/rep/emptydata/staticsize.h
+  cname: td_squashed
+  hsname: Squashed
+- headers: binding-specs/rep/emptydata/staticsize.h
   cname: counter
   hsname: Counter
 - headers: binding-specs/rep/emptydata/staticsize.h
@@ -42,6 +51,14 @@ hstypes:
 - hsname: OpaqueFwd
   representation: emptydata
 - hsname: Point2d
+  representation: emptydata
+  instances:
+  - StaticSize
+- hsname: Squashed
+  representation: emptydata
+  instances:
+  - StaticSize
+- hsname: TdAligned
   representation: emptydata
   instances:
   - StaticSize

@@ -9,6 +9,7 @@ module HsBindgen.Frontend.Analysis.Typedefs (
   , Conclusion(..)
   , Squash(..)
   , fromDecls
+  , squashedAlignment
   ) where
 
 import Data.Map.Strict qualified as Map
@@ -52,7 +53,8 @@ instance Monoid TypedefAnalysis where
       }
 
 data Squash = SquashTypedef {
-      targetId :: C.DeclId
+      targetId         :: C.DeclId
+    , typedefAlignment :: Maybe Int
     }
   deriving stock (Eq, Show, Generic)
 
@@ -125,6 +127,13 @@ data Conclusion =
 conclude :: C.DeclId -> Conclusion -> TypedefAnalysis
 conclude declId conclusion = TypedefAnalysis $ Map.singleton declId conclusion
 
+-- | The 'C.alignment' of the typedef squashed into a declaration, if any
+squashedAlignment :: TypedefAnalysis -> C.DeclId -> Maybe Int
+squashedAlignment analysis targetId = do
+    UseNameOf typedefId <- Map.lookup targetId  analysis.map
+    Squash    squash    <- Map.lookup typedefId analysis.map
+    squash.typedefAlignment
+
 {-------------------------------------------------------------------------------
   Analysis proper
 -------------------------------------------------------------------------------}
@@ -159,7 +168,8 @@ analyseTypedef placedTogether declUseGraph typedefDecl typedef =
         | shouldSquash payload
         -> mconcat [
                conclude typedefDecl.id $ Squash $ SquashTypedef {
-                   targetId = payload.id
+                   targetId         = payload.id
+                 , typedefAlignment = typedef.alignment
                  }
              , conclude payload.id $ UseNameOf typedefDecl.id
              ]
