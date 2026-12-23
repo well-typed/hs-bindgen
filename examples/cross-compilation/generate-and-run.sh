@@ -135,9 +135,8 @@ generate_bindings() {
         fi
     fi
 
+    # The BINDGEN_* environment variables are set in flake.nix.
     # `-pkg-config`: see "System pkg-config" in the README.
-    BINDGEN_EXTRA_CLANG_ARGS="" \
-    BINDGEN_BUILTIN_INCLUDE_DIR="" \
     cabal run --constraint='zlib -pkg-config' hs-bindgen-cli -- \
         preprocess \
         "${clang_opts[@]}" \

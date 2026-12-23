@@ -84,9 +84,13 @@
         ];
 
         # Common env vars for all shells
+        #
+        # The BINDGEN_* variables override the host-specific values of the
+        # hs-bindgen development shell, in case `nix develop` runs inside it.
+        # See "Nix" in manual/low-level/usage/cross-compilation.md.
         commonShellVars = {
           BINDGEN_EXTRA_CLANG_ARGS = "";
-          BINDGEN_BUILTIN_INCLUDE_DIR = "";
+          BINDGEN_BUILTIN_INCLUDE_DIR = "clang";
           LD_LIBRARY_PATH = "${pkgs.lib.getLib pkgs.llvmPackages.libclang}/lib";
         };
 
