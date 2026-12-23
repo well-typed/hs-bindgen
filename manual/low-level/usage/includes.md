@@ -59,10 +59,11 @@ and as a fallback in resolution of quote includes. Clang constructs it with the
 following order:
 
 1. Directories specified via `-I` command-line options
-2. Directories specified via `-isystem` command-line options
-3. Directories specified via environment variables
-4. Default include directories
-5. Directories specified via `-idirafter` command-line options
+2. Directories specified via environment variable `CPATH`
+3. Directories specified via `-isystem` command-line options
+4. Directories specified via environment variable `C_INCLUDE_PATH`
+5. Default include directories
+6. Directories specified via `-idirafter` command-line options
 
 The *quote C include search path* is only used in resolution of quote includes,
 where it takes precedence. Clang constructs it from `-iquote` command-line
@@ -98,7 +99,7 @@ Reference:
 
 Environment variable `C_INCLUDE_PATH` is a delimited list of directory paths to
 be added to the bracket C include search path.  Environment variable `CPATH`
-does the same.
+does the same, but its directories are searched earlier, as described above.
 
 Linux example:
 
