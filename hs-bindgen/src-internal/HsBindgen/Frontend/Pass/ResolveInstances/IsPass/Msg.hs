@@ -25,8 +25,14 @@ import HsBindgen.Util.Tracer
 -------------------------------------------------------------------------------}
 
 data DelayedResolveInstancesMsg =
-    ResolveInstancesEnumUnderlying EnumUnderlyingMissing
-  | ResolveInstancesFieldsLackInstances FieldsLackInstances
+    ResolveInstancesConstraintsNotImplemented Inst.TypeClass
+  | ResolveInstancesEnumUnderlying            EnumUnderlyingMissing
+  | ResolveInstancesFieldsLackInstances       FieldsLackInstances
+  | ResolveInstancesOmitNotImplemented        Inst.TypeClass
+  | ResolveInstancesRequireNotImplemented     Inst.TypeClass
+  | ResolveInstancesStrategyNotImplemented    Inst.TypeClass Inst.Strategy
+  | ResolveInstancesStrategyNotSupported      Inst.TypeClass Inst.Strategy
+  | ResolveInstancesTypeClassNotSupported     Inst.TypeClass
   deriving stock (Show, Generic)
 
 -- | The underlying type of an enum lacks instances that the @CEnum@ instance
@@ -78,71 +84,108 @@ data NotGenerated =
 
 instance PrettyForTrace DelayedResolveInstancesMsg where
   prettyForTrace = \case
-      ResolveInstancesEnumUnderlying x ->
-        PP.hsep [
-            "The underlying type of the enum has no"
-          , Inst.prettyInstances x.missing PP.>< ":"
-          , "no"
-          , Inst.prettyInstances x.instances
-          ]
-        PP.>< case x.constants of
-          PatternSynonyms   -> PP.empty
-          NoPatternSynonyms -> ", and no pattern synonyms for the constants"
-      ResolveInstancesFieldsLackInstances x ->
-        PP.hsep [
-            PP.enumerate (zipWith prettyGroup (True : repeat False) groups)
-            PP.>< ":"
-          , "no"
-          , case x.notGenerated of
-              StructInstances insts -> Inst.prettyInstances insts
-              UnionValueAccessors   -> PP.hsep [
-                  "HasField and HasFieldCompat instances for"
-                , if length x.fields == 1 then "the field" else "these fields"
-                ]
-          ]
-        PP.>< PP.hcat [
-            PP.hsep [
-                ", nor for"
-              , fieldsDoc lacks.through
-              , "through"
-              , prettyForTrace lacks.field
-              ]
-          | lacks <- toList x.fields
-          , not (null lacks.through)
-          ]
-        PP.>< (if Inst.Bitfield `elem` fmap (.missing) x.fields
-          then PP.hsep [
-              ";"
-            , "a type lacks Bitfield if it is, or is defined in terms of, an"
-            , "external type whose binding specification does not list Bitfield"
-            ]
-          else PP.empty)
-        where
-          groups :: [NonEmpty FieldLacks]
-          groups = NonEmpty.groupAllWith (.missing) (toList x.fields)
-
-          prettyGroup :: Bool -> NonEmpty FieldLacks -> PP.CtxDoc
-          prettyGroup isFirst group = PP.hsep [
-                if isFirst then "The" else "the"
-              , if one then "type of" else "types of"
-              , fieldsDoc (map (.field) (toList group))
-              , if one then "has no" else "have no"
-              , prettyForTrace (NonEmpty.head group).missing
-              , "instance"
-              ]
-            where
-              one :: Bool
-              one = length group == 1
-
-          fieldsDoc :: [C.ScopedName] -> PP.CtxDoc
-          fieldsDoc names = PP.hsep [
-                if length names == 1 then "field" else "fields"
-              , PP.enumerate (map prettyForTrace names)
-              ]
+    ResolveInstancesConstraintsNotImplemented typeClass -> PP.hsep [
+        "Prescriptive binding specification constraints not implemented:"
+      , prettyForTrace typeClass
+      ]
+    ResolveInstancesEnumUnderlying x ->
+      PP.hsep [
+          "The underlying type of the enum has no"
+        , Inst.prettyInstances x.missing PP.>< ":"
+        , "no"
+        , Inst.prettyInstances x.instances
+        ]
+      PP.>< case x.constants of
+        PatternSynonyms   -> PP.empty
+        NoPatternSynonyms -> ", and no pattern synonyms for the constants"
+    ResolveInstancesFieldsLackInstances x -> prettyFieldsLackInstances x
+    ResolveInstancesOmitNotImplemented typeClass -> PP.hsep [
+        "Prescriptive binding specification omit not implemented:"
+      , prettyForTrace typeClass
+      ]
+    ResolveInstancesRequireNotImplemented typeClass -> PP.hsep [
+        "Prescriptive binding specification require not implemented:"
+      , prettyForTrace typeClass
+      ]
+    ResolveInstancesStrategyNotImplemented typeClass strat -> PP.hsep [
+        "Prescriptive binding specification strategy"
+      , prettyForTrace strat
+      , "not implemented for type class:"
+      , prettyForTrace typeClass
+      ]
+    ResolveInstancesStrategyNotSupported typeClass strat -> PP.hsep [
+        "Prescriptive binding specification strategy"
+      , prettyForTrace strat
+      , "not supported for type class:"
+      , prettyForTrace typeClass
+      ]
+    ResolveInstancesTypeClassNotSupported typeClass -> PP.hsep [
+        "Prescriptive binding specification type class not supported for kind:"
+      , prettyForTrace typeClass
+      ]
 
 instance IsTrace Level DelayedResolveInstancesMsg where
   getDefaultLogLevel = \case
-      ResolveInstancesEnumUnderlying{}      -> Warning
-      ResolveInstancesFieldsLackInstances{} -> Warning
-  getSource  = const HsBindgen
-  getTraceId = const "resolve-instances"
+    ResolveInstancesConstraintsNotImplemented{} -> Warning
+    ResolveInstancesEnumUnderlying{}            -> Warning
+    ResolveInstancesFieldsLackInstances{}       -> Warning
+    ResolveInstancesOmitNotImplemented{}        -> Warning
+    ResolveInstancesRequireNotImplemented{}     -> Warning
+    ResolveInstancesStrategyNotImplemented{}    -> Warning
+    ResolveInstancesStrategyNotSupported{}      -> Warning
+    ResolveInstancesTypeClassNotSupported{}     -> Warning
+  getSource          = const HsBindgen
+  getTraceId         = const "resolve-instances"
+
+prettyFieldsLackInstances :: FieldsLackInstances -> PP.CtxDoc
+prettyFieldsLackInstances x =
+    PP.hsep [
+        PP.enumerate (zipWith prettyGroup (True : repeat False) groups)
+        PP.>< ":"
+      , "no"
+      , case x.notGenerated of
+          StructInstances insts -> Inst.prettyInstances insts
+          UnionValueAccessors   -> PP.hsep [
+              "HasField and HasFieldCompat instances for"
+            , if length x.fields == 1 then "the field" else "these fields"
+            ]
+      ]
+    PP.>< PP.hcat [
+        PP.hsep [
+            ", nor for"
+          , fieldsDoc lacks.through
+          , "through"
+          , prettyForTrace lacks.field
+          ]
+      | lacks <- toList x.fields
+      , not (null lacks.through)
+      ]
+    PP.>< (if Inst.Bitfield `elem` fmap (.missing) x.fields
+      then PP.hsep [
+          ";"
+        , "a type lacks Bitfield if it is, or is defined in terms of, an"
+        , "external type whose binding specification does not list Bitfield"
+        ]
+      else PP.empty)
+  where
+    groups :: [NonEmpty FieldLacks]
+    groups = NonEmpty.groupAllWith (.missing) (toList x.fields)
+
+    prettyGroup :: Bool -> NonEmpty FieldLacks -> PP.CtxDoc
+    prettyGroup isFirst group = PP.hsep [
+          if isFirst then "The" else "the"
+        , if one then "type of" else "types of"
+        , fieldsDoc (map (.field) (toList group))
+        , if one then "has no" else "have no"
+        , prettyForTrace (NonEmpty.head group).missing
+        , "instance"
+        ]
+      where
+        one :: Bool
+        one = length group == 1
+
+    fieldsDoc :: [C.ScopedName] -> PP.CtxDoc
+    fieldsDoc names = PP.hsep [
+          if length names == 1 then "field" else "fields"
+        , PP.enumerate (map prettyForTrace names)
+        ]

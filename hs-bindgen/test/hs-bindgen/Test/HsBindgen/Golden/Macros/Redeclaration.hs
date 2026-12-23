@@ -286,7 +286,7 @@ test_noguard =
 -- struct tag; @B@ expands to the field type. Only @B@ belongs to the field's
 -- reparse info, so no reparse-related messages should be emitted for the
 -- struct. The default predicate flags any such message as unexpected, so a
--- regression of the same-line mis-attribution fails this test.
+-- regression of the same-line misattribution fails this test.
 test_same_line_tag_field :: TestCase
 test_same_line_tag_field =
     defaultTest_custom "macros/redeclaration/same_line_tag_field"

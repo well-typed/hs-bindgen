@@ -47,6 +47,7 @@ instance IsTrace Level MangleNamesError where
       DetectClashesCollision{}            -> Warning
       DetectClashesDuplicateFieldName{}   -> Warning
       DetectClashesScopedNameNotMangled{} -> Warning
+      DetectClashesSpecSquashingNotImpl{} -> Warning
     MangleNamesResolutionError e -> case e of
       ResolveNamesUnderlyingDeclNotMangled{} -> Warning
       ResolveNamesScopedNameNotMangled{}     -> Warning
@@ -92,6 +93,8 @@ data MangleNamesCollisionError =
   | DetectClashesDuplicateFieldName Hs.SomeName [SingleLoc C.DeclPath]
     -- | A name scoped within a declaration was not mangled
   | DetectClashesScopedNameNotMangled C.DeclId C.ScopedName
+    -- | Prescriptive binding specification squashing not implemented
+  | DetectClashesSpecSquashingNotImpl C.DeclId
   deriving stock (Show, Eq, Ord)
 
 instance PrettyForTrace MangleNamesCollisionError where
@@ -121,6 +124,9 @@ instance PrettyForTrace MangleNamesCollisionError where
         , "not mangled:"
         , prettyForTrace scopedName
         ]
+      DetectClashesSpecSquashingNotImpl declId ->
+        "Prescriptive binding specification squashing not implemented:"
+          PP.<+> prettyForTrace declId
 
 {-------------------------------------------------------------------------------
   Traversal 3: resolve names

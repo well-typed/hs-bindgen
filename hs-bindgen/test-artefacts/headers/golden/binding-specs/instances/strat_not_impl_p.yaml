@@ -1,0 +1,16 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+
+hsmodule: Example
+
+ctypes:
+  - headers: binding-specs/instances/strat_not_impl.h
+    cname: struct pt
+    hsname: Pt
+
+hstypes:
+  - hsname: Pt
+    instances:
+      - class: Ord
+        strategy: stock

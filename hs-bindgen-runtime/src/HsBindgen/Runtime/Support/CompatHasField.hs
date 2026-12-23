@@ -4,7 +4,7 @@
 
 -- | Prelude required by generated bindings.
 --
--- This is a sub-mobule of "HsBindgen.Runtime.Support" that only exports
+-- This is a submodule of "HsBindgen.Runtime.Support" that only exports
 -- definitions from the @record-hasfield@ package. We do this because the
 -- 'HasField' name is not unique. The name is used for two separate classes the
 -- "GHC.Records" and "GHC.Records.Compat" modules, and we can't export the same

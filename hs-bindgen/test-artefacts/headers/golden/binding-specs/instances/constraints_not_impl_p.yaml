@@ -1,0 +1,19 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+
+hsmodule: Example
+
+ctypes:
+  - headers: binding-specs/instances/constraints_not_impl.h
+    cname: struct pt
+    hsname: Pt
+
+hstypes:
+  - hsname: Pt
+    instances:
+      - class: Show
+        constraints:
+          - class: Show
+            hsmodule: Some.Module
+            hsname: Foo

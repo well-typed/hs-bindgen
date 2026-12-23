@@ -792,11 +792,14 @@ More than one C type can be mapped to the same Haskell type.  Declaration
 `typedef struct pt { int x, y; } point;` introduces two C types: `struct pt` and
 `point`.  If `struct pt` is not used elsewhere, then `hs-bindgen` "squashes" the
 `typedef`, mapping both C types to a single Haskell record type named `Point`.
-Note that the `typedef` name is used to determine the Haskell type name.  If
-`struct pt` is used elsewhere, then `hs-bindgen` maps `struct pt` to a Haskell
-record type named `Pt` and maps `point` to a Haskell `newtype` named `Point`.
-To only generate a single Haskell type in this case, use a prescriptive binding
-specification that explicitly maps both C types to the same Haskell type.
+Note that the `typedef` name is used to determine the Haskell type name.
+
+If `struct pt` is used elsewhere, then `hs-bindgen` maps `struct pt` to a
+Haskell record type named `Pt` and maps `point` to a Haskell `newtype` named
+`Point`.  We plan on allowing use of a prescriptive binding specification to
+prescribe generation of a single type in this case, by explicitly mapping both
+C types to the same Haskell type as in the following example, but this feature
+is *not yet implemented*.
 
 ```yaml
 ctypes:
@@ -894,7 +897,8 @@ types of representations are supported:
   properties in a `record` object:
     * Key `constructor` specifies the constructor name, as a string.
     * Key `fields` specifies the field names, as an array of strings.  All
-      fields must be specified, in order.
+      fields must be specified, in order.  Note, however, that FLAM fields must
+      not be included.
 
 * Representation `newtype` is used for `typedef`, `enum`, and `macro` types.
   Use string `newtype` to just assert the representation, or specify the

@@ -263,7 +263,7 @@ dL $+$ dR = CtxDoc $ \ctx ->
 
 -- | Vertically join documents, separating by blank lines
 --
--- If there the context is nested the new line won't create unneded empty
+-- If there the context is nested the new line won't create unneeded empty
 -- spaces.
 vsep :: [CtxDoc] -> CtxDoc
 vsep = \case
@@ -362,7 +362,7 @@ hangs :: CtxDoc -> Int -> [CtxDoc] -> CtxDoc
 hangs dA n dBs = dA $$ vsep (nest n <$> dBs)
 
 -- | Hang multiple documents below another with the specified indentation,
--- do __not__ seprate by blank lines
+-- do __not__ separate by blank lines
 hangs' :: CtxDoc -> Int -> [CtxDoc] -> CtxDoc
 hangs' dA n dBs = dA $$ vcat (nest n <$> dBs)
 

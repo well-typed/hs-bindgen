@@ -80,7 +80,7 @@ exec global opts =
             [n | (n, v) <- Map.toList results1, Text.unpack n == v]
           results2 = foldr Map.delete results1 failedNames
       -- 4. Try to get stringified values for the failed macros by passing a
-      --    single paramater
+      --    single parameter
       paramResults <- getParamMacros tracerClang clangArgs failedNames
       -- 5. Compute the final results and the set of all names, with the
       --    parameterized macro names

@@ -4,8 +4,9 @@ module Test.HsBindgen.Golden.BindingSpecs (testCases) where
 import System.FilePath ((<.>), (</>))
 
 import HsBindgen.Config.Internal
-import HsBindgen.Frontend.DeclDB (PassFailure (ResolveInstancesFailed, TranslateTypesFailed))
+import HsBindgen.Frontend.DeclDB qualified as DeclDB
 import HsBindgen.Frontend.Pass.FunPtrInstances.IsPass.Msg
+import HsBindgen.Frontend.Pass.MangleNames.Error
 import HsBindgen.Frontend.Pass.ResolveInstances.Error (ResolveInstancesError (ResolveInstancesEnumConstant))
 import HsBindgen.Frontend.Pass.ResolveInstances.IsPass.Msg
 import HsBindgen.Frontend.Pass.Select.IsPass
@@ -41,14 +42,44 @@ testCases = [
     , test_name_squash_both
     , test_name_squash_struct
     , test_name_squash_typedef
+    , test_name_squash_not_impl
     , test_name_type
       -- * C @enum@ specification
     , test_enum_closed
     , test_enum_open
     , test_enum_mismatch
     , test_enum_external_underlying
+      -- * Representation: record
+    , test_rep_struct_constructor
+    , test_rep_struct_fields
+    , test_rep_union_constructor
+    , test_rep_union_fields
+      -- * Representation: newtype
+    , test_rep_typedef_constructor
+    , test_rep_typedef_field
+    , test_rep_enum_constructor
+    , test_rep_enum_field
+    , test_rep_macro_constructor
+    , test_rep_macro_field
       -- * Representation: emptydata
     , test_rep_emptydata_staticsize
+      -- * Representation mismatch
+    , test_rep_mismatch_record
+    , test_rep_mismatch_newtype
+    , test_rep_mismatch_typealias
+    , test_rep_struct_fields_mismatch
+    , test_rep_struct_fields_mismatch_flam
+    , test_rep_union_fields_mismatch
+      -- * Representation not implemented
+    , test_rep_not_impl_typealias
+      -- * Instances
+    , test_inst_class_not_supported
+    , test_inst_omit_not_impl
+    , test_inst_strat_not_supported
+    , test_inst_strat_not_impl
+    , test_inst_require_not_impl
+    , test_inst_constraints_not_impl
+    , test_inst_emptydata_omit_staticsize
       -- * Function arguments with typedefs
     , test_fun_arg_typedef_array
     , test_fun_arg_typedef_array_known_size
@@ -87,7 +118,7 @@ test_omit_type =
           Just "test-artefacts/headers/golden/binding-specs/omit_type_p.yaml"
 
 {-------------------------------------------------------------------------------
-  Compatibiity
+  Compatibility
 -------------------------------------------------------------------------------}
 
 -- | Both V1 and V2 external binding specifications can be parsed
@@ -168,6 +199,32 @@ test_name_squash_typedef =
       & #specPrescriptive .~
           Just "test-artefacts/headers/golden/binding-specs/name/squash_typedef_p.yaml"
 
+-- | Prescriptive squashing not implemented
+test_name_squash_not_impl :: TestCase
+test_name_squash_not_impl =
+    defaultTest "binding-specs/name/squash_not_impl"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/name/squash_not_impl_p.yaml"
+      & #tracePredicate .~ multiTracePredicate declsWithMsgs auxTrace
+  where
+    declsWithMsgs :: [(C.DeclName, String)]
+    declsWithMsgs = [
+        ("struct pt",   "squashing not impl")
+      , ("point",       "trans unusable")
+      , ("point",       "squashing not impl")
+      , ("struct rect", "trans unusable")
+      ]
+
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation (C.DeclName, String))
+    auxTrace = \case
+      MatchUnusable _name (DeclDB.PassFailed (DeclDB.MangleNamesFailed
+        (MangleNamesCollisionError
+          (DetectClashesSpecSquashingNotImpl cDeclId)))) ->
+            return $ Expected (cDeclId.name, "squashing not impl")
+      MatchSelect name (MatchTransMissing _details) ->
+        return $ Expected (name, "trans unusable")
+      _otherwise -> Nothing
+
 -- | Naming a type
 test_name_type :: TestCase
 test_name_type =
@@ -214,8 +271,9 @@ test_enum_external_underlying =
               , toList x.instances == [Inst.CEnum]
               , x.constants == PatternSynonyms ->
                   Just $ Expected name
-            MatchPassFailed name (ResolveInstancesFailed (ResolveInstancesEnumConstant _)) ->
-              Just $ Expected name
+            MatchPassFailed name (DeclDB.ResolveInstancesFailed
+              (ResolveInstancesEnumConstant _)) ->
+                Just $ Expected name
             _otherwise ->
               Nothing
           )
@@ -237,6 +295,74 @@ test_enum_mismatch =
         _otherwise -> Nothing
       guard $ name == "struct pt"
       return $ Expected ()
+
+{-------------------------------------------------------------------------------
+  Representation: record
+-------------------------------------------------------------------------------}
+
+test_rep_struct_constructor :: TestCase
+test_rep_struct_constructor =
+    defaultTest "binding-specs/rep/struct_constructor"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/struct_constructor_p.yaml"
+
+test_rep_struct_fields :: TestCase
+test_rep_struct_fields =
+    defaultTest "binding-specs/rep/struct_fields"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/struct_fields_p.yaml"
+
+test_rep_union_constructor :: TestCase
+test_rep_union_constructor =
+    defaultTest "binding-specs/rep/union_constructor"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/union_constructor_p.yaml"
+
+test_rep_union_fields :: TestCase
+test_rep_union_fields =
+    defaultTest "binding-specs/rep/union_fields"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/union_fields_p.yaml"
+
+{-------------------------------------------------------------------------------
+  Representation: newtype
+-------------------------------------------------------------------------------}
+
+test_rep_typedef_constructor :: TestCase
+test_rep_typedef_constructor =
+    defaultTest "binding-specs/rep/typedef_constructor"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/typedef_constructor_p.yaml"
+
+test_rep_typedef_field :: TestCase
+test_rep_typedef_field =
+    defaultTest "binding-specs/rep/typedef_field"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/typedef_field_p.yaml"
+
+test_rep_enum_constructor :: TestCase
+test_rep_enum_constructor =
+    defaultTest "binding-specs/rep/enum_constructor"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/enum_constructor_p.yaml"
+
+test_rep_enum_field :: TestCase
+test_rep_enum_field =
+    defaultTest "binding-specs/rep/enum_field"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/enum_field_p.yaml"
+
+test_rep_macro_constructor :: TestCase
+test_rep_macro_constructor =
+    defaultTest "binding-specs/rep/macro_constructor"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/macro_constructor_p.yaml"
+
+test_rep_macro_field :: TestCase
+test_rep_macro_field =
+    defaultTest "binding-specs/rep/macro_field"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/macro_field_p.yaml"
 
 {-------------------------------------------------------------------------------
   Representation: emptydata
@@ -265,6 +391,227 @@ test_rep_emptydata_staticsize =
           & #selectionPredicate .~ BIf (SelectHeader FromMainHeaders)
           & #programSlicing .~ EnableProgramSlicing
           )
+
+{-------------------------------------------------------------------------------
+  Representation mismatch
+-------------------------------------------------------------------------------}
+
+test_rep_mismatch_record :: TestCase
+test_rep_mismatch_record =
+    testTraceSimple "binding-specs/rep/record_mismatch" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/record_mismatch_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      name <- case traceMsg of
+        MatchResolveBindingSpecs name ResolveBindingSpecsPreRepMismatch ->
+          Just name
+        _otherwise -> Nothing
+      guard $ name == "sym"
+      return $ Expected ()
+
+test_rep_mismatch_newtype :: TestCase
+test_rep_mismatch_newtype =
+    testTraceSimple "binding-specs/rep/newtype_mismatch" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/newtype_mismatch_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      name <- case traceMsg of
+        MatchResolveBindingSpecs name ResolveBindingSpecsPreRepMismatch ->
+          Just name
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      return $ Expected ()
+
+test_rep_mismatch_typealias :: TestCase
+test_rep_mismatch_typealias =
+    testTraceSimple "binding-specs/rep/typealias_mismatch" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/typealias_mismatch_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      name <- case traceMsg of
+        MatchResolveBindingSpecs name ResolveBindingSpecsPreRepMismatch ->
+          Just name
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      return $ Expected ()
+
+test_rep_struct_fields_mismatch :: TestCase
+test_rep_struct_fields_mismatch =
+    testTraceSimple "binding-specs/rep/struct_fields_mismatch" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/struct_fields_mismatch_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      name <- case traceMsg of
+        MatchResolveBindingSpecs name ResolveBindingSpecsPreNumFieldsMismatch ->
+          Just name
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      return $ Expected ()
+
+test_rep_struct_fields_mismatch_flam :: TestCase
+test_rep_struct_fields_mismatch_flam =
+    testTraceSimple "binding-specs/rep/struct_fields_mismatch_flam" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/struct_fields_mismatch_flam_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      name <- case traceMsg of
+        MatchResolveBindingSpecs name ResolveBindingSpecsPreNumFieldsMismatch ->
+          Just name
+        _otherwise -> Nothing
+      guard $ name == "struct packet"
+      return $ Expected ()
+
+test_rep_union_fields_mismatch :: TestCase
+test_rep_union_fields_mismatch =
+    testTraceSimple "binding-specs/rep/union_fields_mismatch" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/union_fields_mismatch_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      name <- case traceMsg of
+        MatchResolveBindingSpecs name ResolveBindingSpecsPreNumFieldsMismatch ->
+          Just name
+        _otherwise -> Nothing
+      guard $ name == "union addr"
+      return $ Expected ()
+
+{-------------------------------------------------------------------------------
+  Not implemented
+-------------------------------------------------------------------------------}
+
+test_rep_not_impl_typealias :: TestCase
+test_rep_not_impl_typealias =
+    testTraceSimple "binding-specs/rep/typealias_not_impl" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/rep/typealias_not_impl_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      name <- case traceMsg of
+        MatchResolveBindingSpecs name ResolveBindingSpecsPreTypeAliasNotImpl ->
+          Just name
+        _otherwise -> Nothing
+      guard $ name == "point"
+      return $ Expected ()
+
+{-------------------------------------------------------------------------------
+  Instances
+-------------------------------------------------------------------------------}
+
+test_inst_class_not_supported :: TestCase
+test_inst_class_not_supported =
+    testTraceSimple "binding-specs/instances/class_not_supported" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/instances/class_not_supported_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      (name, typeClass) <- case traceMsg of
+        MatchDelayedResolveInstances name (ResolveInstancesTypeClassNotSupported typeClass) ->
+          Just (name, typeClass)
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      guard $ typeClass == Inst.Prim
+      return $ Expected ()
+
+test_inst_omit_not_impl :: TestCase
+test_inst_omit_not_impl =
+    testTraceSimple "binding-specs/instances/omit_not_impl" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/instances/omit_not_impl_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      (name, typeClass) <- case traceMsg of
+        MatchDelayedResolveInstances name (ResolveInstancesOmitNotImplemented typeClass) ->
+          Just (name, typeClass)
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      guard $ typeClass == Inst.Show
+      return $ Expected ()
+
+test_inst_strat_not_supported :: TestCase
+test_inst_strat_not_supported =
+    testTraceSimple "binding-specs/instances/strat_not_supported" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/instances/strat_not_supported_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      (name, typeClass, strat) <- case traceMsg of
+        MatchDelayedResolveInstances name (ResolveInstancesStrategyNotSupported typeClass strat) ->
+          Just (name, typeClass, strat)
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      guard $ typeClass == Inst.Storable
+      guard $ strat == Inst.Stock
+      return $ Expected ()
+
+test_inst_strat_not_impl :: TestCase
+test_inst_strat_not_impl =
+    testTraceSimple "binding-specs/instances/strat_not_impl" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/instances/strat_not_impl_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      (name, typeClass, strat) <- case traceMsg of
+        MatchDelayedResolveInstances name (ResolveInstancesStrategyNotImplemented typeClass strat) ->
+          Just (name, typeClass, strat)
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      guard $ typeClass == Inst.Ord
+      guard $ strat == Inst.Stock
+      return $ Expected ()
+
+test_inst_require_not_impl :: TestCase
+test_inst_require_not_impl =
+    testTraceSimple "binding-specs/instances/require_not_impl" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/instances/require_not_impl_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      (name, typeClass) <- case traceMsg of
+        MatchDelayedResolveInstances name (ResolveInstancesRequireNotImplemented typeClass) ->
+          Just (name, typeClass)
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      guard $ typeClass == Inst.Ord
+      return $ Expected ()
+
+test_inst_constraints_not_impl :: TestCase
+test_inst_constraints_not_impl =
+    testTraceSimple "binding-specs/instances/constraints_not_impl" auxTrace
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/instances/constraints_not_impl_p.yaml"
+  where
+    auxTrace :: TraceMsg -> Maybe (TraceExpectation ())
+    auxTrace traceMsg = do
+      (name, typeClass) <- case traceMsg of
+        MatchDelayedResolveInstances name (ResolveInstancesConstraintsNotImplemented typeClass) ->
+          Just (name, typeClass)
+        _otherwise -> Nothing
+      guard $ name == "struct pt"
+      guard $ typeClass == Inst.Show
+      return $ Expected ()
+
+test_inst_emptydata_omit_staticsize :: TestCase
+test_inst_emptydata_omit_staticsize =
+    defaultTest "binding-specs/instances/emptydata_omit_staticsize"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/instances/emptydata_omit_staticsize_p.yaml"
 
 {-------------------------------------------------------------------------------
   Function arguments with typedefs
@@ -336,10 +683,12 @@ test_fun_arg_typedef_no_ffitype :: TestCase
 test_fun_arg_typedef_no_ffitype =
     test_fun_arg_typedef "binding-specs/fun_arg/typedef/no_ffitype"
       & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
-            MatchDelayedTranslateTypes name (TranslateTypesFunctionFFITypes _ FFITypesExtBindingNotSpecified{}) ->
-              Just $ Expected name
-            MatchPassFailed name (TranslateTypesFailed (TranslateTypesFunctionError (FunPositionNoFFIType{} :| []))) ->
-              Just $ Expected name
+            MatchDelayedTranslateTypes name
+              (TranslateTypesFunctionFFITypes _ FFITypesExtBindingNotSpecified{}) ->
+                Just $ Expected name
+            MatchPassFailed name (DeclDB.TranslateTypesFailed
+              (TranslateTypesFunctionError (FunPositionNoFFIType{} :| []))) ->
+                Just $ Expected name
             _otherwise ->
               Nothing
           )

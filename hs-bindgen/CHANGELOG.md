@@ -59,7 +59,7 @@
   Previously, `void` would either be translated to an opaque Haskell type or a
   `Void` Haskell type. See [issue #1968][is-1968]. This also affects FFI types,
   and function pointer instances, which now use pointers to `()` instead of
-  pointers to `Void`. The changes are visibile in generated code and generated
+  pointers to `Void`. The changes are visible in generated code and generated
   external binding specifications.
 
 [is-1968]: https://github.com/well-typed/hs-bindgen/issues/1968
@@ -181,6 +181,33 @@
   included headers had no Doxygen comments. Program slicing adds no headers,
   so Doxygen still ignores the comments of a header whose declarations only
   slicing selects.
+
+* We now emit a warning when a prescriptive binding specification specifies a
+  representation that does match the kind of declaration, or if the list of
+  fields in a record representation specification does not match the number of
+  fields in the declaration.
+
+* A "not implemented" warning is emitted if the `typealias` representation is
+  specified in a prescriptive binding specification.
+
+* Record/`newtype` constructor and field names specified via a prescriptive
+  binding specification are now used.
+
+* When a type is given an `emptydata` representation in a prescriptive binding
+  specification, the `StaticSize` instance may be omitted.
+
+* A warning is emitted if a prescriptive binding specification specifies a
+  type class or strategy that is not supported for declaration kind.
+
+* A "not implemented" warning is emitted if a prescriptive binding specification
+  configures squashing that is not done by default.
+
+* A "not implemented" warning is emitted if a prescriptive binding specification
+  requires an instance that is not generated, omits an instance that is
+  generated, or specifies a strategy that is not used to generate the instance.
+
+* A "not implemented" warning is emitted if a prescriptive binding specification
+  specifies instance constraints.
 
 ### Bug fixes
 

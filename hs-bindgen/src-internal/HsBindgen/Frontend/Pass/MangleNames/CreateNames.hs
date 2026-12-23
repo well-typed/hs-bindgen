@@ -421,7 +421,7 @@ createNamesWithin ::
   -> C.Decl l ResolveBindingSpecs
   -> CreateNamesResult ([ScopedNamePair], C.Decl l CreateNames)
 createNamesWithin env hsName decl =
-    case runCreate env emptyCreateSt (createDeclKind hsName.text decl.kind) of
+    case runCreate env emptyCreateSt (createDeclKind hsName.text decl.ann decl.kind) of
       (Left err, _)   -> CnFailure $ toFailure decl (MangleNamesCreationError err)
       (Right kind, st) -> CnMangled decl.id hsName (
           st.scopedNames
@@ -431,26 +431,29 @@ createNamesWithin env hsName decl =
 createDeclKind ::
      Macro.HasTypes l
   => Text
+  -> PrescriptiveDeclSpec
   -> C.DeclKind l ResolveBindingSpecs
   -> CreateE (C.DeclKind l CreateNames)
-createDeclKind hsName = \case
-    C.DeclStruct               x -> C.DeclStruct               <$> createStruct hsName x
-    C.DeclUnion                x -> C.DeclUnion                <$> createUnion hsName x
-    C.DeclEnum                 x -> C.DeclEnum                 <$> createEnum hsName x
-    C.DeclUntaggedEnumConstant x -> C.DeclUntaggedEnumConstant <$> createUntaggedEnumConstant x
-    C.DeclTypedef              x -> C.DeclTypedef              <$> createTypedef hsName x
-    C.DeclFunction             x -> C.DeclFunction             <$> createFunction x
-    C.DeclMacro                x -> C.DeclMacro                <$> createMacro hsName x
-    C.DeclGlobal               x -> C.DeclGlobal               <$> createGlobal x
+createDeclKind hsName pdSpec = \case
+    C.DeclStruct               x -> C.DeclStruct               <$> createStruct  hsName pdSpec x
+    C.DeclUnion                x -> C.DeclUnion                <$> createUnion   hsName pdSpec x
+    C.DeclEnum                 x -> C.DeclEnum                 <$> createEnum    hsName pdSpec x
+    C.DeclUntaggedEnumConstant x -> C.DeclUntaggedEnumConstant <$> createUntaggedEnumConstant  x
+    C.DeclTypedef              x -> C.DeclTypedef              <$> createTypedef hsName pdSpec x
+    C.DeclFunction             x -> C.DeclFunction             <$> createFunction              x
+    C.DeclMacro                x -> C.DeclMacro                <$> createMacro   hsName pdSpec x
+    C.DeclGlobal               x -> C.DeclGlobal               <$> createGlobal                x
     C.DeclOpaque               x -> C.DeclOpaque               <$> pure (coercePass x)
 
 {-------------------------------------------------------------------------------
   Traversal 1b: name-bundle constructors
 -------------------------------------------------------------------------------}
 
-createStructNames :: Text -> CreateE StructNames
-createStructNames name = do
-    constr <- mkName (Proxy @Hs.NsConstr) name
+createStructNames :: Text -> PrescriptiveDeclSpec -> CreateE StructNames
+createStructNames name pdSpec = do
+    let mRecordRep  = getRecordRep pdSpec
+        mConstrSpec = (.constructor) =<< mRecordRep
+    constr <- maybe (mkName Proxy name) return mConstrSpec
     pure StructNames{
         constr = constr
       }
@@ -461,20 +464,30 @@ createStructNames name = do
 -- and carried inside the 'C.Flam' constructor alongside the field, so that name
 -- creation cannot diverge from code generation
 -- (<https://github.com/well-typed/hs-bindgen/issues/1925>).
-createFlam :: Text -> C.Flam ResolveBindingSpecs -> CreateE (C.Flam CreateNames)
-createFlam _      C.NoFlam        = pure C.NoFlam
+createFlam ::
+     Text
+  -> C.Flam ResolveBindingSpecs
+  -> CreateE (C.Flam CreateNames)
+createFlam _       C.NoFlam        = pure C.NoFlam
 createFlam hsName (C.Flam field _) = do
-    field'  <- createRegularField hsName field
+    field'  <- createRegularField hsName Nothing field
     auxName <- mkName (Proxy @Hs.NsTypeConstr) (hsName <> "_Aux")
     pure $ C.Flam field' FlamNames{ aux = auxName }
 
--- | Generic construction of newtype names, given only the type name
-createNewtypeNames :: FieldNamingStrategy -> Text -> CreateE NewtypeNames
-createNewtypeNames strategy name = do
-    dataConstr <- mkName (Proxy @Hs.NsConstr) name
-    field      <- mkName (Proxy @Hs.NsVar) $ case strategy of
-                    AddFieldPrefixes  -> "unwrap" <> name
-                    OmitFieldPrefixes -> "unwrap"
+-- | Generic construction of newtype names
+createNewtypeNames ::
+     FieldNamingStrategy
+  -> Text
+  -> Maybe (Hs.Name Hs.NsConstr)
+  -> Maybe (Hs.Name Hs.NsVar)
+  -> CreateE NewtypeNames
+createNewtypeNames strategy name mConstrSpec mFieldSpec = do
+    dataConstr <- maybe (mkName Proxy name) return mConstrSpec
+    field      <- case mFieldSpec of
+      Just fieldSpec -> return fieldSpec
+      Nothing        -> mkName Proxy $ case strategy of
+        AddFieldPrefixes  -> "unwrap" <> name
+        OmitFieldPrefixes -> "unwrap"
     pure NewtypeNames{
         dataConstr = dataConstr
       , field      = field
@@ -487,7 +500,7 @@ createNewtypeNames strategy name = do
 createAuxNames :: FieldNamingStrategy -> Text -> CreateE AuxNames
 createAuxNames strategy name = do
     typeConstr   <- mkName (Proxy @Hs.NsTypeConstr) $ name <> "_Aux"
-    newtypeNames <- createNewtypeNames strategy typeConstr.text
+    newtypeNames <- createNewtypeNames strategy typeConstr.text Nothing Nothing
     pure AuxNames{
         typeConstr   = typeConstr
       , newtypeNames = newtypeNames
@@ -497,17 +510,22 @@ createAuxNames strategy name = do
   Traversal 1b: scoped names
 -------------------------------------------------------------------------------}
 
-createFieldName :: Text -> C.ScopedName -> CreateE ScopedNamePair
-createFieldName hsName fieldCName = do
-    strategy <- asks (.fieldNamingStrategy)
-    let candidate :: Text
-        candidate = case strategy of
+createFieldName ::
+     Text
+  -> Maybe (Hs.Name Hs.NsVar)
+  -> C.ScopedName
+  -> CreateE ScopedNamePair
+createFieldName hsName mNameSpec fieldCName = do
+    fieldHsName <- case mNameSpec of
+      Just name -> return name
+      Nothing   -> do
+        strategy <- asks (.fieldNamingStrategy)
+        mkName Proxy $ case strategy of
           AddFieldPrefixes  -> hsName <> "_" <> fieldCName.text
           OmitFieldPrefixes -> fieldCName.text
-    name <- mkName (Proxy @Hs.NsVar) candidate
     let scopedNamePair = ScopedNamePair{
         cName  = fieldCName
-      , hsName = Hs.demoteNs name
+      , hsName = Hs.demoteNs fieldHsName
       }
     modify $ #scopedNames %~ (scopedNamePair:)
     pure scopedNamePair
@@ -546,11 +564,17 @@ createArgumentName argName = do
 -------------------------------------------------------------------------------}
 
 createStruct ::
-     Text -> C.Struct ResolveBindingSpecs -> CreateE (C.Struct CreateNames)
-createStruct hsName struct = do
-    fields <- mapM (createField hsName) struct.fields
+     Text
+  -> PrescriptiveDeclSpec
+  -> C.Struct ResolveBindingSpecs
+  -> CreateE (C.Struct CreateNames)
+createStruct hsName pdSpec struct = do
+    let mRecordRep = getRecordRep pdSpec
+        fieldSpecs = maybe (repeat Nothing) (map Just) $
+          (.fields) =<< mRecordRep
+    fields <- mapM (createField hsName) (zip fieldSpecs struct.fields)
     flam   <- createFlam hsName struct.flam
-    names  <- createStructNames hsName
+    names  <- createStructNames hsName pdSpec
     pure C.Struct{
         fields    = fields
       , flam      = flam
@@ -561,11 +585,18 @@ createStruct hsName struct = do
       }
 
 createUnion ::
-     Text -> C.Union ResolveBindingSpecs -> CreateE (C.Union CreateNames)
-createUnion hsName union = do
+     Text
+  -> PrescriptiveDeclSpec
+  -> C.Union ResolveBindingSpecs
+  -> CreateE (C.Union CreateNames)
+createUnion hsName pdSpec union = do
+    let mRecordRep  = getRecordRep pdSpec
+        mConstrSpec = (.constructor) =<< mRecordRep
+        fieldSpecs  = maybe (repeat Nothing) (map Just) $
+          (.fields) =<< mRecordRep
     strategy <- asks (.fieldNamingStrategy)
-    names    <- createNewtypeNames strategy hsName
-    fields   <- mapM (createField hsName) union.fields
+    names    <- createNewtypeNames strategy hsName mConstrSpec Nothing
+    fields   <- mapM (createField hsName) (zip fieldSpecs union.fields)
     pure C.Union{
         fields    = fields
       , instances = InstancesNotResolved
@@ -576,16 +607,21 @@ createUnion hsName union = do
 
 createField ::
      Text
-  -> C.Field ResolveBindingSpecs
+  -> (Maybe (Hs.Name Hs.NsVar), C.Field ResolveBindingSpecs)
   -> CreateE (C.Field CreateNames)
-createField hsName = C.mapMField (createRegularField hsName) (createImplicitField hsName)
+createField hsName (mNameSpec, field) =
+    C.mapMField
+      (createRegularField  hsName mNameSpec)
+      (createImplicitField hsName mNameSpec)
+      field
 
 createRegularField ::
      Text
+  -> Maybe (Hs.Name Hs.NsVar)
   -> C.RegularField ResolveBindingSpecs
   -> CreateE (C.RegularField CreateNames)
-createRegularField hsName field = do
-    name' <- createFieldName hsName field.info.name
+createRegularField hsName mNameSpec field = do
+    name' <- createFieldName hsName mNameSpec field.info.name
     pure C.RegularField{
         info   = C.FieldInfo{
                      loc     = field.info.loc
@@ -601,10 +637,11 @@ createRegularField hsName field = do
 
 createImplicitField ::
      Text
+  -> Maybe (Hs.Name Hs.NsVar)
   -> C.ImplicitField ResolveBindingSpecs
   -> CreateE (C.ImplicitField CreateNames)
-createImplicitField hsName field = do
-    name'     <- createFieldName hsName field.info.name
+createImplicitField hsName mNameSpec field = do
+    name'     <- createFieldName hsName mNameSpec field.info.name
     indirect' <- mapM (createIndirectField hsName) field.indirect
     pure C.ImplicitField{
         info = C.FieldInfo{
@@ -624,7 +661,7 @@ createIndirectField ::
   -> C.IndirectField ResolveBindingSpecs
   -> CreateE (C.IndirectField CreateNames)
 createIndirectField hsName field = do
-    name' <- createFieldName hsName field.info.name
+    name' <- createFieldName hsName Nothing field.info.name
     pure C.IndirectField{
         info = C.FieldInfo{
                    loc     = field.info.loc
@@ -639,10 +676,17 @@ createIndirectField hsName field = do
       , ann       = NoAnn
       }
 
-createEnum :: Text -> C.Enum ResolveBindingSpecs -> CreateE (C.Enum CreateNames)
-createEnum hsName enum = do
+createEnum ::
+     Text
+  -> PrescriptiveDeclSpec
+  -> C.Enum ResolveBindingSpecs
+  -> CreateE (C.Enum CreateNames)
+createEnum hsName pdSpec enum = do
+    let mNewtypeRep = getNewtypeRep pdSpec
+        mConstrSpec = (.constructor) =<< mNewtypeRep
+        mFieldSpec  = (.field) =<< mNewtypeRep
     strategy  <- asks (.fieldNamingStrategy)
-    names     <- createNewtypeNames strategy hsName
+    names     <- createNewtypeNames strategy hsName mConstrSpec mFieldSpec
     constants <- mapM createEnumConstant enum.constants
     pure C.Enum{
         typ       = coercePass enum.typ
@@ -678,10 +722,16 @@ createUntaggedEnumConstant enumConst = do
       }
 
 createTypedef ::
-     Text -> C.Typedef ResolveBindingSpecs -> CreateE (C.Typedef CreateNames)
-createTypedef hsName typedef = do
+     Text
+  -> PrescriptiveDeclSpec
+  -> C.Typedef ResolveBindingSpecs
+  -> CreateE (C.Typedef CreateNames)
+createTypedef hsName pdSpec typedef = do
+    let mNewtypeRep = getNewtypeRep pdSpec
+        mConstrSpec = (.constructor) =<< mNewtypeRep
+        mFieldSpec  = (.field) =<< mNewtypeRep
     strategy <- asks (.fieldNamingStrategy)
-    names    <- createNewtypeNames strategy hsName
+    names    <- createNewtypeNames strategy hsName mConstrSpec mFieldSpec
     typ'     <- case typedef.typ of
       C.TypedefFun sig NoAnn ->
         pure $ C.TypedefFun (C.coerceTypeFunSig sig) NoAnn
@@ -742,23 +792,38 @@ createGlobal global = pure C.Global{
 createMacro ::
      Macro.HasTypes l
   => Text
+  -> PrescriptiveDeclSpec
   -> TypecheckedMacro ResolveBindingSpecs l
   -> CreateE (TypecheckedMacro CreateNames l)
-createMacro hsName = \case
-    MacroType  typ -> MacroType <$> createMacroType hsName typ
+createMacro hsName pdSpec = \case
+    MacroType  typ -> MacroType <$> createMacroType hsName pdSpec typ
     MacroValue val -> pure $ MacroValue (coercePass val)
     MacroRaw   raw -> pure $ MacroRaw raw
 
 createMacroType ::
      Macro.HasTypes l
   => Text
+  -> PrescriptiveDeclSpec
   -> TypecheckedMacroType l ResolveBindingSpecs
   -> CreateE (TypecheckedMacroType l CreateNames)
-createMacroType hsName macroType = do
+createMacroType hsName pdSpec macroType = do
+    let mNewtypeRep = getNewtypeRep pdSpec
+        mConstrSpec = (.constructor) =<< mNewtypeRep
+        mFieldSpec  = (.field) =<< mNewtypeRep
     strategy <- asks (.fieldNamingStrategy)
-    names    <- createNewtypeNames strategy hsName
+    names    <- createNewtypeNames strategy hsName mConstrSpec mFieldSpec
     pure TypecheckedMacroType{
         body = macroType.body
       , deps = macroType.deps
       , ann  = names
       }
+
+getRecordRep :: PrescriptiveDeclSpec -> Maybe BindingSpec.HsRecordRep
+getRecordRep pdSpec = case (.hsRep) =<< pdSpec.hsSpec of
+    Just (BindingSpec.HsTypeRepRecord rep) -> Just rep
+    _otherwise                             -> Nothing
+
+getNewtypeRep :: PrescriptiveDeclSpec -> Maybe BindingSpec.HsNewtypeRep
+getNewtypeRep pdSpec = case (.hsRep) =<< pdSpec.hsSpec of
+    Just (BindingSpec.HsTypeRepNewtype rep) -> Just rep
+    _otherwise                              -> Nothing

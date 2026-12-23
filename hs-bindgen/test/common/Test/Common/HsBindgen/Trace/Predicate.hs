@@ -266,7 +266,7 @@ instance (Typeable a, IsTrace l a, Show a)
 -- Given a particular type of trace message (say, @a = TraceMsg@), we typically
 -- distill some info from this message (say, @b = C.DeclName@), and then compare
 -- that info against a list of expected info. There are then two main cases
--- (that is, main choses for @b@):
+-- (that is, main chooses for @b@):
 --
 -- * t'GotExpectedTrace': we either expect the trace message, or we don't; we
 --   don't expect to get more than one.

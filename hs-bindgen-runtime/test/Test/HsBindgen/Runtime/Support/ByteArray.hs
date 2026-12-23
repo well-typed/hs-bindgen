@@ -181,7 +181,7 @@ prop_setGetBits _ params =
 
 -- | Roundtrip: set after get should return the byte array to its original state
 --
--- See als 'prop_getSet'.
+-- See also 'prop_getSet'.
 prop_getSetBits ::
      forall a. Bitfield a
   => Proxy a -> SetGetBitsParams a -> Property
@@ -283,7 +283,7 @@ instance (Storable a, Show a, Arbitrary a) => Arbitrary (SetGetBitsParams a) whe
 class CheckInvariant a where
   -- | Check whether a value satisfies the type's invariant
   --
-  -- @Left msg@ if the invariant is not satisified, @Right _@ otherwise.
+  -- @Left msg@ if the invariant is not satisfied, @Right _@ otherwise.
   checkInvariant :: a -> Either String a
 
 -- | Like 'checkInvariant', but throws an error if the invariant is not

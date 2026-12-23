@@ -304,7 +304,7 @@ parseInclude path = \case
           if isIncludeNext
             then IncludeGraph.QuoteIncludeNext arg
             else IncludeGraph.QuoteInclude     arg
-      _otheriwse -> Nothing
+      _otherwise -> Nothing
 
     parseBracketIncludeArg :: Bool -> [Token p TokenSpelling] -> Maybe Include
     parseBracketIncludeArg isIncludeNext = \case

@@ -43,7 +43,7 @@ determineTHStatus tc
       = FixtureSkip "Complex configuration (program slicing, disabled stdlib)"
   -- Generated names clash with the names the TH module itself imports, such
   -- as its implicit "Prelude"; these are the user's responsibility, see
-  -- "Ambiguous ocurrence `reverse`" (#1571)
+  -- "Ambiguous occurrence `reverse`" (#1571)
   | tc.name `elem` userImportClashes
       = FixtureSkip "Generated names clash with the imports of the TH module"
   -- Windows-specific failures

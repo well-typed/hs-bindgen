@@ -33,7 +33,7 @@ testDirPolicy getTestResources = testCase "do not create output directory by def
                                                ]
                                                ""
     -- We specifically test for exit code 4 here; it means that `hs-bindgen` ran
-    -- to completion, but an error has ocurred.
+    -- to completion, but an error has occurred.
     exitCode @?= ExitFailure 4
 
 testFilePolicy :: IO TestResources -> TestTree
@@ -53,7 +53,7 @@ testFilePolicy getTestResources = testCase "do not overwrite existing files by d
                                                ]
                                                ""
     -- We specifically test for exit code 4 here; it means that `hs-bindgen` ran
-    -- to completion, but an error has ocurred.
+    -- to completion, but an error has occurred.
     exitCode @?= ExitFailure 4
 
 testOverwritePolicies :: IO TestResources -> TestTree

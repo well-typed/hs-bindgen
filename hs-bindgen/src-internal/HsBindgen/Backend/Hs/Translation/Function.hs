@@ -201,7 +201,7 @@ hsIO = \case
 
 -- | Construct a @wrapperC@ declaration
 --
--- See als 'functionDecs'.
+-- See also 'functionDecs'.
 getWrapperCDecl ::
      C.Decl l Final
   -> C.Function Final
@@ -260,7 +260,7 @@ getWrapperCFunDefn wrapperName sig origName
 
 -- | Construct a @wrapperImport@ declaration
 --
--- See als 'functionDecs'.
+-- See also 'functionDecs'.
 getWrapperImportDecl :: forall l.
      C.Decl l Final
   -> C.Function Final
@@ -347,7 +347,7 @@ getWrapperImportDecl decl originalC safety wrapperCName runInIO = wrapperImport
 
 -- | Construct a @restoreFun@ declaration
 --
--- See als 'functionDecs'.
+-- See also 'functionDecs'.
 getRestoreFunDecl :: forall l.
      C.Decl l Final
   -> C.Function Final

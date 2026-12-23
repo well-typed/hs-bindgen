@@ -182,7 +182,7 @@ are necessary at all.
 We will simplify and omit unnecessary details from Haskell code examples and
 `yaml` file examples. We will also only look at the `*.Safe` modules, because
 any generated bindings in the `*.Unsafe`, `*.FunPtr`, and `*.Global` modules
-would work similary.
+would work similarly.
 
 ### Example 1
 [t:example-1]: #example-1
@@ -308,7 +308,7 @@ hstypes:
       hsname: CInt
 ```
 
-Again, the binding specificiation lists that `B` has a `HasFFIType` class
+Again, the binding specification lists that `B` has a `HasFFIType` class
 instance and it lists `HsBindgen.Runtime.Support.CInt` as its FFI type, which it
 adopted from `A`. It could only adopt this FFI type because the external binding
 specification for `A` listed it.
@@ -429,7 +429,7 @@ hstypes:
       hsname: A
 ```
 
-Again, the binding specificiation lists that `B` has a `HasFFIType` class
+Again, the binding specification lists that `B` has a `HasFFIType` class
 instance, but in contrast to [Example 2][t:example-2], it now lists
 `Example3.A.A` as its FFI type, which it adopted from `A`. It could only adopt
 this FFI type because the external binding specification for `A` listed it.

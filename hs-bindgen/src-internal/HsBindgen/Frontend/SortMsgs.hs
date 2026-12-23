@@ -29,7 +29,7 @@ import HsBindgen.Util.Tracer
 -- include graph sort after those that have a location.
 --
 -- We do not know where to sort a message whose source is not in the include
--- graph, but a mis-sorted message is no reason to abort: we report the bug, one
+-- graph, but a missorted message is no reason to abort: we report the bug, one
 -- message per source, and sort the message to the back.
 sortMsgs ::
      HasCallStack

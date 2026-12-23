@@ -64,7 +64,7 @@ parseMembersWith ty ctx parseObject k =
           fails          = concatMap memberFailure declsPerMember
           successes      = foldMap memberInputs xs
           -- Always return all nested declarations, regardless of their parse
-          -- status. The @Select@ pass wil handle deselecting declarations if
+          -- status. The @Select@ pass will handle deselecting declarations if
           -- necessary.
           declMembers    = concat declsPerMember
       if

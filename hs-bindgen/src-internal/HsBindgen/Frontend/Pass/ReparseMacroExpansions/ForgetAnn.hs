@@ -20,7 +20,7 @@ type In  = PrepareReparse
 -- | Forget 'Ann'otations and coerce the remainder
 --
 -- When a declaration is not reparsed (because it does not contain any macro
--- expanions), we simply want to coerce the declaration to the next pass
+-- expansions), we simply want to coerce the declaration to the next pass
 -- parameter. Before we can coerce, we also have to forget 'Ann'otations.
 class ForgetAnn a where
   forgetAnn :: a In -> a ReparseMacroExpansions

@@ -472,7 +472,7 @@ sort graph = vs
     sccVs :: IntSet
     sccVs = IntMap.keysSet sccFromMap
 
-    -- The forward and reverse edges of this graph are non-distict.
+    -- The forward and reverse edges of this graph are non-distinct.
     sccFEdgeMap, sccREdgeMap :: IntMap IntSet
     (sccFEdgeMap, sccREdgeMap) =
         IntMap.foldrWithKey aux (IntMap.empty, IntMap.empty) graph.edgeMap

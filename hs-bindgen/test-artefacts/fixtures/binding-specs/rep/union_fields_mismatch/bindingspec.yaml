@@ -1,0 +1,26 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+hsmodule: Example
+ctypes:
+- headers: binding-specs/rep/union_fields_mismatch.h
+  cname: union addr
+  hsname: Addr
+hstypes:
+- hsname: Addr
+  representation:
+    newtype:
+      constructor: Addr
+      fields:
+      - unwrapAddr
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsUnion
+  - ReadRaw
+  - StaticSize
+  - Storable
+  - WriteRaw

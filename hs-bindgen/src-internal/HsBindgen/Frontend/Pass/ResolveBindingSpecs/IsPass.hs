@@ -104,8 +104,11 @@ data ResolveBindingSpecsMsg =
   | ResolveBindingSpecsExtType              C.DeclId
   | ResolveBindingSpecsPreRequire
   | ResolveBindingSpecsPreOmit
+  | ResolveBindingSpecsPreRepMismatch
+  | ResolveBindingSpecsPreNumFieldsMismatch
   | ResolveBindingSpecsPreEmptyData
   | ResolveBindingSpecsPreEmptyDataInvalid
+  | ResolveBindingSpecsPreTypeAliasNotImpl
   | ResolveBindingSpecsIndirectFieldDropped C.ScopedName
   deriving stock (Show)
 
@@ -135,10 +138,16 @@ instance PrettyForTrace ResolveBindingSpecsMsg where
         "Prescriptive binding specification found"
       ResolveBindingSpecsPreOmit ->
         "Declaration omitted by prescriptive binding specification"
+      ResolveBindingSpecsPreRepMismatch ->
+        "Incompatible representation in prescriptive binding specification"
+      ResolveBindingSpecsPreNumFieldsMismatch ->
+        "Number of fields in prescriptive binding specification does not match actual fields"
       ResolveBindingSpecsPreEmptyData ->
         "Declaration opaqued by prescriptive binding specification"
       ResolveBindingSpecsPreEmptyDataInvalid ->
         "Declaration opaqued by prescriptive binding specification invalid for kind"
+      ResolveBindingSpecsPreTypeAliasNotImpl ->
+        "Type alias specified by prescriptive binding specification not implemented"
       ResolveBindingSpecsIndirectFieldDropped cFieldName ->
         "Dropped an indirect field that points into a dropped declaration:"
           <+> prettyForTrace cFieldName
@@ -155,8 +164,11 @@ instance IsTrace Level ResolveBindingSpecsMsg where
     ResolveBindingSpecsExtType{}              -> Info
     ResolveBindingSpecsPreRequire{}           -> Info
     ResolveBindingSpecsPreOmit{}              -> Info
+    ResolveBindingSpecsPreRepMismatch{}       -> Warning
+    ResolveBindingSpecsPreNumFieldsMismatch{} -> Warning
     ResolveBindingSpecsPreEmptyData{}         -> Info
     ResolveBindingSpecsPreEmptyDataInvalid{}  -> Warning
+    ResolveBindingSpecsPreTypeAliasNotImpl{}  -> Warning
     ResolveBindingSpecsIndirectFieldDropped{} -> Warning
   getSource          = const HsBindgen
   getTraceId         = const "resolve-binding-specs"

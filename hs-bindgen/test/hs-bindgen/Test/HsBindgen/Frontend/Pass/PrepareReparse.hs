@@ -48,7 +48,7 @@ tests = testGroup "Test.HsBindgen.Frontend.Pass.PrepareReparse" [
 -------------------------------------------------------------------------------}
 
 -- | Test that AST types that are common to 'PreHeader' and 'PostHeader' can
--- rountrip through the printer, lexer, and parser.
+-- roundtrip through the printer, lexer, and parser.
 --
 -- \[
 --  \texttt{normalize} \dot \texttt{parse} \dot \texttt{lex} \dot \texttt{print}
