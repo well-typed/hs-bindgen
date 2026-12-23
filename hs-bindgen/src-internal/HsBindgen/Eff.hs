@@ -3,15 +3,9 @@ module HsBindgen.Eff (
   , Support -- opaque
   , wrapEff
   , unwrapEff
-  , runFoldIdentity
-  , runFoldReader
-  , runFoldState
   ) where
 
-import Control.Monad.Reader (MonadReader, Reader, ReaderT (..))
-import Control.Monad.State (MonadState (state), State)
-import Data.IORef (IORef, atomicModifyIORef, newIORef, readIORef)
-import Data.Tuple (swap)
+import Control.Monad.Reader (ReaderT (..))
 
 import HsBindgen.Imports
 
@@ -47,38 +41,3 @@ unwrapEff = runReaderT . getEff
 
 -- | 'Control.Monad.Reader.ReaderT' argument required to support @m@
 type family Support (m :: Star -> Star) :: Star
-
---
--- 'Identity'
---
-
-type instance Support Identity = ()
-
-runFoldIdentity :: Eff Identity a -> IO a
-runFoldIdentity = ($ ()) . unwrapEff
-
---
--- 'Reader'
---
-
-type instance Support (Reader r) = r
-
-deriving newtype instance MonadReader r (Eff (Reader r))
-
-runFoldReader :: r -> Eff (Reader r) a -> IO a
-runFoldReader env = ($ env) . unwrapEff
-
---
--- 'State'
---
-
-type instance Support (State s) = IORef s
-
-instance MonadState s (Eff (State s)) where
-  state f = wrapEff $ \ref -> atomicModifyIORef ref (swap . f)
-
-runFoldState :: s -> Eff (State s) a -> IO (a, s)
-runFoldState s f = do
-    ref <- newIORef s
-    a   <- unwrapEff f ref
-    (a,) <$> readIORef ref

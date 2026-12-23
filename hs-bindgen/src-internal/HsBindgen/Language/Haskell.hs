@@ -6,7 +6,6 @@
 module HsBindgen.Language.Haskell (
     -- * Module names
     ModuleName(..)
-  , moduleNameFromString
   , moduleNameToString
   , moduleNamePath
   , moduleNameBootPath
@@ -50,9 +49,6 @@ newtype ModuleName = ModuleName { text :: Text }
   deriving stock (Generic)
   -- 'Show' instance valid due to 'IsString' instance
   deriving newtype (Eq, IsString, Ord, Show)
-
-moduleNameFromString :: String -> ModuleName
-moduleNameFromString = ModuleName . Text.pack
 
 moduleNameToString :: ModuleName -> String
 moduleNameToString moduleName = Text.unpack moduleName.text

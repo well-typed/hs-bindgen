@@ -22,7 +22,6 @@ module HsBindgen.BindingSpec.Private.Common (
     -- * Omittable
   , Omittable(..)
   , AOmittable(..)
-  , AOmittable'
     -- * File API
   , Format(..)
   , getFormat
@@ -372,9 +371,6 @@ instance (Aeson.ToJSON o, Aeson.ToJSON r) => Aeson.ToJSON (AOmittable o r) where
   toJSON = \case
     ARequire x -> Aeson.toJSON x
     AOmit    x -> Aeson.object ["omit" .= x]
-
--- | Aeson representation of 'Omittable' with same omitted and required type
-type AOmittable' a = AOmittable a a
 
 {-------------------------------------------------------------------------------
   File API

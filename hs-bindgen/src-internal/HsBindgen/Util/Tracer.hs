@@ -7,8 +7,6 @@ module HsBindgen.Util.Tracer (
   , traceWith
   , WithCallStack(..)
   , withCallStack
-  , simpleTracer
-  , nullTracer
     -- * Data types and typeclasses useful for tracing
   , PrettyForTrace (..)
   , Level (..)
@@ -17,8 +15,6 @@ module HsBindgen.Util.Tracer (
   , TraceId (..)
   , IsTrace (..)
   , Verbosity (..)
-  , IsUserRequested (..)
-  , userRequestedIf
     -- * Tracer configuration
   , ShowCallStack (..)
   , AnsiColor (..)
@@ -33,7 +29,6 @@ module HsBindgen.Util.Tracer (
     -- * Tracers
   , withTracer
   , TracerState(..)
-  , checkTracerState
   , AnErrorHappened(..)
     -- * Safe tracers
   , withTracerSafe
@@ -46,7 +41,6 @@ module HsBindgen.Util.Tracer (
 
 import Control.Tracer (Contravariant (..))
 import Control.Tracer qualified as ContraTracer
-import Data.Bool (bool)
 import Data.IORef (IORef, modifyIORef', newIORef, readIORef)
 import Data.Kind (Type)
 import GHC.Generics as GHC
@@ -104,11 +98,7 @@ traceWith tracer =
 withCallStack :: HasCallStack => a -> WithCallStack a
 withCallStack = WithCallStack callStack
 
--- | Simple tracer that 'ContraTracer.emit's every message
-simpleTracer :: (e -> IO ()) -> Tracer e
-simpleTracer f = simpleWithCallStack (f . (.traceMsg))
-
--- | Generalization of 'simpleWithCallStack'
+-- | Simple tracer that 'ContraTracer.emit's every message with its callstack
 --
 -- This is internal API.
 simpleWithCallStack :: (WithCallStack e -> IO ()) -> Tracer e
@@ -123,9 +113,6 @@ squelchUnless p =
       Wrap
     . ContraTracer.squelchUnless (p . (.traceMsg))
     . unwrap
-
-nullTracer :: Tracer e
-nullTracer = Wrap ContraTracer.nullTracer
 
 {-------------------------------------------------------------------------------
   Data types and type classes useful for tracing
@@ -294,16 +281,6 @@ gGetTraceId' = gGetTraceId . GHC.from
 newtype Verbosity = Verbosity { level :: Level }
   deriving stock (Show, Eq)
   deriving Default via Level
-
--- | User requested status
---
--- The log level of some trace messages depend on if the user explicitly
--- requested something or not.
-data IsUserRequested = UserRequested | NotUserRequested
-  deriving stock (Show, Eq)
-
-userRequestedIf :: Bool -> IsUserRequested
-userRequestedIf = bool NotUserRequested UserRequested
 
 {-------------------------------------------------------------------------------
   Tracer configuration
@@ -626,17 +603,6 @@ withColor EnableAnsiColor    level = withColor' (getColorForLevel level)
           ]
         resetColor :: String
         resetColor = setSGRCode []
-
--- | Check a TracerState IORef for errors.
---
--- This is useful for checking for errors after forcing lazy computations that
--- trace to a tracer whose state is captured in the IORef.
-checkTracerState :: MonadIO m => IORef TracerState -> m (Maybe AnErrorHappened)
-checkTracerState ref = do
-  tracerState <- liftIO $ readIORef ref
-  pure $ case tracerState of
-    TracerState Error -> Just AnErrorHappened
-    _                 -> Nothing
 
 withIORef :: MonadIO m => b -> (IORef b -> m a) -> m (a, b)
 withIORef initialValue action = do
