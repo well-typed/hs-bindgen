@@ -96,9 +96,6 @@ logLevelFFITypesMsg :: FFITypesMsg -> Level
 logLevelFFITypesMsg = \case
     FFITypesExtBindingNotSpecified{} -> Warning
     FFITypesLookupSugarInfo _ ty     -> case ty of
-      -- TODO <https://github.com/well-typed/hs-bindgen/issues/2376>:
-      -- MissingSugarInfo should become Bug at some point when underlying types
-      -- are completely removed
       MissingSugarInfo{}      -> Debug
       RegSugarInfo Sugar{}    -> Debug
       RegSugarInfo NotSugar{} -> Debug
