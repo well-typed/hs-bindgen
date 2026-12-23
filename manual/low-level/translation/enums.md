@@ -326,7 +326,7 @@ The function `CEnum.readPrec` parses declared and undeclared values. For
 example,
 
 ```haskell
-read "Ok" :: HTTP_status == read "HTTP_status 200" :: HTTP_status
+(read "Ok" :: HTTP_status) == (read "HTTP_status 200" :: HTTP_status)
 ```
 
 evaluates to `True`.
