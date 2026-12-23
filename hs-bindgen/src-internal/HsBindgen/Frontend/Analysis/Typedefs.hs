@@ -10,9 +10,11 @@ module HsBindgen.Frontend.Analysis.Typedefs (
   , Squash(..)
   , fromDecls
   , squashedAlignment
+  , squashCandidate
   ) where
 
 import Data.Map.Strict qualified as Map
+import Data.Maybe (listToMaybe)
 
 import HsBindgen.Errors
 import HsBindgen.Frontend.Analysis.DeclUseGraph (DeclUseGraph, Dependency (..))
@@ -20,6 +22,7 @@ import HsBindgen.Frontend.Analysis.DeclUseGraph qualified as DeclUseGraph
 import HsBindgen.Frontend.Pass.ResolveBindingSpecs.IsPass (ResolveBindingSpecs)
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
+import HsBindgen.IR.Pass
 
 {-------------------------------------------------------------------------------
   Definition
@@ -134,6 +137,20 @@ squashedAlignment analysis targetId = do
     Squash    squash    <- Map.lookup typedefId analysis.map
     squash.typedefAlignment
 
+-- | The only declaration a typedef could be squashed into, if any
+--
+-- This is the tagged type (struct, union, enum) that the typedef is a direct
+-- alias of. Whether we do squash the typedef is a separate decision, see
+-- 'Squash'.
+squashCandidate ::
+     (PassTypes p, Id p ~ C.DeclId)
+  => C.Typedef p -> Maybe C.DeclId
+squashCandidate typedef = listToMaybe [
+      p.id
+    | p <- taggedPayloads (C.typedefType typedef.typ)
+    , p.isDirect
+    ]
+
 {-------------------------------------------------------------------------------
   Analysis proper
 -------------------------------------------------------------------------------}
@@ -161,17 +178,15 @@ analyseTypedef ::
   -> C.Typedef ResolveBindingSpecs
   -> TypedefAnalysis
 analyseTypedef placedTogether declUseGraph typedefDecl typedef =
-    case directPayload of
-      -- The typedef is a direct alias of a tagged type: a candidate for
-      -- squashing.
-      Just payload
-        | shouldSquash payload
+    case squashCandidate typedef of
+      Just targetId
+        | shouldSquash targetId
         -> mconcat [
                conclude typedefDecl.id $ Squash $ SquashTypedef {
-                   targetId         = payload.id
+                   targetId         = targetId
                  , typedefAlignment = typedef.alignment
                  }
-             , conclude payload.id $ UseNameOf typedefDecl.id
+             , conclude targetId $ UseNameOf typedefDecl.id
              ]
 
       -- Otherwise, suffix every tagged type that is referenced /within/ the
@@ -194,13 +209,6 @@ analyseTypedef placedTogether declUseGraph typedefDecl typedef =
     payloads :: [TaggedPayload]
     payloads = taggedPayloads (C.typedefType typedef.typ)
 
-    -- The tagged type the typedef is a direct alias of (the head of the type,
-    -- reached without any indirection), if any.
-    directPayload :: Maybe TaggedPayload
-    directPayload = case [ p | p <- payloads, p.isDirect ] of
-        p : _      -> Just p
-        _otherwise -> Nothing
-
     -- Tagged types referenced /through indirection/ within the typedef's type
     -- whose name clashes with the typedef itself.
     --
@@ -218,14 +226,14 @@ analyseTypedef placedTogether declUseGraph typedefDecl typedef =
         , placedTogether typedefDecl.id p.id
         ]
 
-    shouldSquash :: TaggedPayload -> Bool
-    shouldSquash payload = or [
-          payload.id.name.text == typedefName
+    shouldSquash :: C.DeclId -> Bool
+    shouldSquash targetId = or [
+          targetId.name.text == typedefName
         , length useSites == 1
         ]
       where
         useSites :: [(C.DeclId, Dependency)]
-        useSites = DeclUseGraph.getUseSitesNoSelfReferences declUseGraph payload.id
+        useSites = DeclUseGraph.getUseSitesNoSelfReferences declUseGraph targetId
 
     suffixClashingPayload :: TaggedPayload -> TypedefAnalysis
     suffixClashingPayload payload =
@@ -279,10 +287,10 @@ data TaggedPayload = TaggedPayload{
 -- See <https://github.com/well-typed/hs-bindgen/issues/1445>. Note that we
 -- recurse into /function/ types (both the result and the argument types), so a
 -- tagged type referenced there is detected as well.
-taggedPayloads :: C.Type ResolveBindingSpecs -> [TaggedPayload]
+taggedPayloads :: forall p. Id p ~ C.DeclId => C.Type p -> [TaggedPayload]
 taggedPayloads = go True
   where
-    go :: Bool -> C.Type ResolveBindingSpecs -> [TaggedPayload]
+    go :: Bool -> C.Type p -> [TaggedPayload]
     go direct = \case
         -- A tagged type that an external binding replaces gets no name in this
         -- @hs-bindgen@ run, so it cannot clash with the typedef ('RefExt').

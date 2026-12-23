@@ -43,6 +43,7 @@ testCases = [
     , test_name_squash_struct
     , test_name_squash_typedef
     , test_name_squash_not_impl
+    , test_name_clash
     , test_name_type
       -- * C @enum@ specification
     , test_enum_closed
@@ -224,6 +225,23 @@ test_name_squash_not_impl =
       MatchSelect name (MatchTransMissing _details) ->
         return $ Expected (name, "trans unusable")
       _otherwise -> Nothing
+
+-- | Two unrelated types with the same specified name clash; the message must not
+-- suggest that we could squash them
+test_name_clash :: TestCase
+test_name_clash =
+    defaultTest "binding-specs/name/clash"
+      & #specPrescriptive .~
+          Just "test-artefacts/headers/golden/binding-specs/name/clash_p.yaml"
+      & #tracePredicate .~ multiTracePredicate declsWithMsgs (\case
+            MatchPassFailed name (DeclDB.MangleNamesFailed
+              (MangleNamesCollisionError DetectClashesCollision{})) ->
+                Just $ Expected name
+            _otherwise -> Nothing
+          )
+  where
+    declsWithMsgs :: [C.DeclName]
+    declsWithMsgs = ["struct foo", "struct bar"]
 
 -- | Naming a type
 test_name_type :: TestCase

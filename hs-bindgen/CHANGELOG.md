@@ -189,7 +189,7 @@
   slicing selects.
 
 * We now emit a warning when a prescriptive binding specification specifies a
-  representation that does match the kind of declaration, or if the list of
+  representation that does not match the kind of declaration, or if the list of
   fields in a record representation specification does not match the number of
   fields in the declaration.
 
