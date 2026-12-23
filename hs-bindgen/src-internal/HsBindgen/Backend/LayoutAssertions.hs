@@ -42,8 +42,8 @@ data LayoutAssertions = LayoutAssertions{
 data SkippedAssertions =
     -- | All assertions about a type: the preprocessor would expand its name
     SkippedTypeIsMacro C.DeclName
-    -- | All assertions about a type: we have no bindings for the typedef of this
-    -- name, so we do not know if C has the tag
+    -- | All assertions about a type: there may be a typedef of this name without
+    -- bindings, so we do not know if C has the tag
   | SkippedTypedefNotActive C.DeclName
     -- | All assertions about a type: the typedef of this name is opaque in the
     -- bindings, so we do not know if C has the tag
@@ -320,13 +320,24 @@ typeNameC db squashedTypedef declId
           -- Not a typedef of this very type: that is always squashed, as it has
           -- the same name (see "HsBindgen.Frontend.Analysis.Typedefs").
           _otherwise     -> ownName
-        -- The entry does not say whether it is a typedef of this type.
-        Just DeclDB.External{}    -> notActive
-        Just DeclDB.NotSelected{} -> notActive
-        Just DeclDB.Unusable{}    -> notActive
+        Just (DeclDB.External replaced _) -> case replaced of
+          DeclDB.ReplacedDecl info  -> notActive info
+          DeclDB.ReplacedConflict{} -> skipNotActive
+        Just (DeclDB.NotSelected info _) -> notActive info
+        Just (DeclDB.Unusable unusable) -> case unusable of
+          DeclDB.UnusableDecl info _ -> notActive info
+          DeclDB.UnusableConflict{}  -> skipNotActive
 
-    notActive :: TypeNameC
-    notActive = SkipType $ SkippedTypedefNotActive ordinary
+    notActive :: C.DeclInfo -> TypeNameC
+    notActive info = case info.declaredAs of
+        -- The entry does not say whether it is a typedef of this type.
+        C.DeclaredTypedef -> skipNotActive
+        C.DeclaredOther   -> ownName
+
+    -- Also for a conflict, which does not say what is in conflict. It may be a
+    -- typedef of this type, as in @typedef struct {..} foo; typedef foo foo@.
+    skipNotActive :: TypeNameC
+    skipNotActive = SkipType $ SkippedTypedefNotActive ordinary
 
     ordinary :: C.DeclName
     ordinary = C.DeclName{

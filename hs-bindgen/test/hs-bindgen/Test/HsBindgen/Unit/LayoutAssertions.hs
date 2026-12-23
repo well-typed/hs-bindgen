@@ -16,6 +16,7 @@ import HsBindgen.Backend.Hs.CallConv (CWrapper (..))
 import HsBindgen.Backend.LayoutAssertions
 import HsBindgen.Config.Internal
 import HsBindgen.Frontend.DeclDB qualified as DeclDB
+import HsBindgen.Frontend.Predicate
 import HsBindgen.Frontend.TranslationUnit (TranslationUnit (..))
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
@@ -215,6 +216,22 @@ tests getTestResources = testGroup "Test.HsBindgen.Unit.LayoutAssertions" [
         , Test "same name as a function"
             (header ["struct s { char c; };", "int s(struct s *);"])
             (oneChar "struct s")
+        , Test "same name as a deselected function"
+            ( header ["struct s { char c; };", "int s(struct s *);"]
+                & #selection .~ deselect "^s$"
+            )
+            (oneChar "struct s")
+        , Test "same name as an external function"
+            ( header ["struct s { char c; };", "int s(struct s *);"]
+                & #external .~ Just (specFile "External" $ replace "s")
+            )
+            (oneChar "struct s")
+        , Test "same name as a function that fails to parse"
+            (header ["struct s { char c; };", "int s(struct s *, ...);"])
+            (oneChar "struct s")
+        , Test "same name as a global that fails to parse"
+            (header ["struct s { char c; };", "extern long double s;"])
+            (oneChar "struct s")
         ]
     , testGroup "no assertions" $ map (testNoAssertions getTestResources) [
           Test "opaque without a known size"
@@ -255,6 +272,17 @@ tests getTestResources = testGroup "Test.HsBindgen.Unit.LayoutAssertions" [
             ( header [
                   "typedef struct s { char c; } s __attribute__((unavailable));"
                 ]
+            )
+            []
+            [SkippedTypedefNotActive typedefS]
+        , SkipTest "typedef conflicting"
+            (header ["typedef struct { char c; } s;", "typedef s s;"])
+            []
+            [SkippedTypedefNotActive typedefS]
+        , SkipTest "typedef opaque and deselected"
+            ( header ["typedef struct { char c; } s;"]
+                & #prescriptive .~ Just (emptyData ["s"])
+                & #selection    .~ deselect "^s$"
             )
             []
             [SkippedTypedefNotActive typedefS]
@@ -362,11 +390,21 @@ data Input = Input{
     , prescriptive :: Maybe [String]
       -- | External binding specification
     , external     :: Maybe [String]
+    , selection    :: Boolean SelectionPredicate
     }
   deriving stock (Generic)
 
 header :: [String] -> Input
-header ls = Input{header = ls, prescriptive = Nothing, external = Nothing}
+header ls = Input{
+      header       = ls
+    , prescriptive = Nothing
+    , external     = Nothing
+    , selection    = def
+    }
+
+-- | Select everything but the declarations whose C name matches
+deselect :: Regex -> Boolean SelectionPredicate
+deselect = BNot . BIf . SelectDecl . DeclNameMatches
 
 headerName :: FilePath
 headerName = "layout.h"
@@ -566,3 +604,4 @@ withInput input k =
         & #tracePredicate   .~ tolerateAll
         & #specPrescriptive .~ prescriptive
         & #specExternal     .~ toList external
+        & #onFrontend       .~ ( #selectionPredicate .~ input.selection )

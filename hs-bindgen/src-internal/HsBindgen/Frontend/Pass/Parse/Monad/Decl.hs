@@ -268,7 +268,13 @@ getCursorDeclInfo :: SingleLoc C.DeclPath -> CXCursor -> ParseDecl CursorDeclInf
 getCursorDeclInfo declLoc curr = do
     origin        <- getOrigin
     sAvailability <- clang_getCursorAvailability curr
-    let mkInfo :: C.Deprecation -> C.DeclInfo
+    sKind         <- clang_getCursorKind curr
+    let declaredAs :: C.DeclaredAs
+        declaredAs = case fromSimpleEnum sKind of
+          Right CXCursor_TypedefDecl -> C.DeclaredTypedef
+          _otherwise                 -> C.DeclaredOther
+
+        mkInfo :: C.Deprecation -> C.DeclInfo
         mkInfo deprecation = C.DeclInfo{
               loc              = declLoc
               -- We initialize the source-order index to 'Nothing', and
@@ -277,6 +283,7 @@ getCursorDeclInfo declLoc curr = do
             , sourceOrderIndex = Nothing
             , origin           = origin
             , deprecation      = deprecation
+            , declaredAs       = declaredAs
             }
 
         notAttempted :: NotAttemptedReason -> CursorDeclInfo

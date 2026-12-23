@@ -13,6 +13,7 @@ module HsBindgen.IR.C.Decl (
   , Deprecation(..)
   , EnclosingRef(..)
   , DeclInfo(..)
+  , DeclaredAs(..)
   , DeclOrigin(..)
   , HeaderInfo(..)
   , FieldInfo(..)
@@ -122,7 +123,19 @@ data DeclInfo = DeclInfo{
     , sourceOrderIndex :: Maybe Natural
     , origin        :: DeclOrigin
     , deprecation   :: Deprecation
+    , declaredAs    :: DeclaredAs
     }
+  deriving stock (Eq, Generic, Show)
+
+-- | What the C source declares
+--
+-- The 'DeclKind' does not always tell: a declaration that is not active in the
+-- "HsBindgen.Frontend.DeclDB" has none, and a typedef that a binding
+-- specification makes opaque is a 'DeclOpaque'.
+data DeclaredAs =
+    DeclaredTypedef
+    -- | Anything but a typedef
+  | DeclaredOther
   deriving stock (Eq, Generic, Show)
 
 -- | Where a declaration comes from
