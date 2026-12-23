@@ -87,13 +87,11 @@
 - ignore: {name: "Use panicIO",   within: "C.**" }
 - ignore: {name: "Use panicIO",   within: "HsBindgen.Errors" }
 - ignore: {name: "Use panicIO",   within: "HsBindgen.Runtime.**" }
-- ignore: {name: "Use panicIO",   within: "HsBindgen.TestRuntime.**" }
 - ignore: {name: "Use panicIO",   within: "Main" }
 - ignore: {name: "Use panicIO",   within: "Test.**" }
 - ignore: {name: "Use panicPure", within: "C.**" }
 - ignore: {name: "Use panicPure", within: "HsBindgen.Errors" }
 - ignore: {name: "Use panicPure", within: "HsBindgen.Runtime.**" }
-- ignore: {name: "Use panicPure", within: "HsBindgen.TestRuntime.**" }
 - ignore: {name: "Use panicPure", within: "Main" }
 - ignore: {name: "Use panicPure", within: "Test.**" }
 

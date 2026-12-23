@@ -10,7 +10,6 @@ let
   hsBindgenPkgNames = [
     "hs-bindgen"
     "hs-bindgen-runtime"
-    "hs-bindgen-test-runtime"
   ];
   mkPkg = hpkgs: name: hpkgs.callPackage (./../generated + "/${name}.nix") { };
   mkHsBindgenPkgs = hpkgs: lib.genAttrs hsBindgenPkgNames (mkPkg hpkgs);
@@ -23,7 +22,7 @@ in
         hsBindgenPkgs = mkHsBindgenPkgs hfinal;
       in
       {
-        inherit (hsBindgenPkgs) hs-bindgen-runtime hs-bindgen-test-runtime;
+        inherit (hsBindgenPkgs) hs-bindgen-runtime;
         hs-bindgen = hlib.overrideCabal (drv: {
           # TODO: Test of `hs-bindgen` fails because it runs `hs-bindgen-cli`
           # which is a build output of `hs-bindgen` (chicken-egg problem).

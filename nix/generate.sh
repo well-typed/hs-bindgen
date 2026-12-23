@@ -55,7 +55,7 @@ for entry in "${HACKAGE_PACKAGES[@]}" ; do
 done
 
 # Our own packages, built from their in-repo directory.
-LOCAL_PACKAGES=(hs-bindgen hs-bindgen-runtime hs-bindgen-test-runtime)
+LOCAL_PACKAGES=(hs-bindgen hs-bindgen-runtime)
 
 # Every name this script knows how to generate: the two hardcoded lists above,
 # plus any git pin not already listed there.

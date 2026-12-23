@@ -236,7 +236,6 @@ jobs:
         package:
           - hs-bindgen
           - hs-bindgen-runtime
-          - hs-bindgen-test-runtime
 
     defaults:
       run:

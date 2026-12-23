@@ -11,7 +11,6 @@ hs-bindgen/
 ├── dev/
 ├── hs-bindgen/
 ├── hs-bindgen-runtime/
-├── hs-bindgen-test-runtime/
 ├── manual/
 └── scripts/
 ```
