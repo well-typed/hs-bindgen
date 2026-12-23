@@ -6,7 +6,7 @@ separately-generated bindings.
 
 A binding specification used to guide the generation of bindings is called a
 *prescriptive binding specification*.  A prescriptive binding specification can
-be used to do specify custom names, the representation of types, which instances
+be used to specify custom names, the representation of types, which instances
 to generate or derive, how instances should be generated/derived, etc.
 
 A binding specification used for compositionality is called an
@@ -294,7 +294,7 @@ Details:
   specifications, as the module being generated is always known.  If a binding
   specification is (also) used as an external binding specification, however,
   the `hsmodule` must be specified.  When using a type specified in an external
-  binding specification, `hs-bindgen` must known which module to import the type
+  binding specification, `hs-bindgen` must know which module to import the type
   from.
 * When writing a binding specification by hand, it is generally a good idea to
   use the versions for the version of `hs-bindgen` that you are using, which can
@@ -718,7 +718,7 @@ used to implement compatibility, as follows.
 * By default, `hs-bindgen` uses *strict binding specification compatibility*.
   It can load any binding specification that has the same major version and a
   minor version that is not greater than the current minor version.  It may be
-  able to load binding a specification with a smaller major version, as
+  able to load a binding specification with a smaller major version, as
   determined by the changes between those versions.
 * Users may optionally use *allow-newer binding specification compatibility*
   instead.  CLI users can use the `--binding-spec-allow-newer` option for this.
@@ -737,8 +737,8 @@ following compatibility:
 * With either compatibility mode, it may be loaded by a version of `hs-bindgen`
   associated with a binding specification version where the major version is
   greater than 3, as determined by implementation details for the version.
-* It may not be loaded by any version of associated with a binding specification
-  version where the major version is less than 3.
+* It may not be loaded by any version of `hs-bindgen` associated with a binding
+  specification version where the major version is less than 3.
 
 #### `hsmodule`
 
