@@ -201,9 +201,9 @@ declaredValuesList = Map.keys . declaredValueToIntegral
 --
 -- Examples for a hypothetical enumeration type, using generated defaults:
 --
--- > showCEnum StatusOK == "StatusOK"
+-- > CEnum.show StatusOK == "StatusOK"
 --
--- > showCEnum (StatusCode 418) == "StatusCode 418"
+-- > CEnum.show (StatusCode 418) == "StatusCode 418"
 show :: forall a. CEnum a => a -> String
 show x = shows 0 x ""
 
@@ -227,17 +227,17 @@ shows prec x =
 --
 -- Examples for a hypothetical enumeration type, using generated defaults:
 --
--- > (readEitherCEnum "StatusCode 200" :: StatusCode) == Right StatusOK
+-- > CEnum.readEither "StatusCode 200" == Right StatusOK
 --
--- > (readEitherCEnum "StatusOK" :: StatusCode) == Right StatusOK
+-- > CEnum.readEither "StatusOK" == Right StatusOK
 --
--- > (readEitherCEnum "StatusCode 123" :: StatusCode) == Right (StatusCode 123)
+-- > CEnum.readEither "StatusCode 123" == Right (StatusCode 123)
 readEither :: forall a. CEnum a => String -> Either String a
 readEither s =
   case [ x | (x,"") <- ReadPrec.readPrec_to_S read' minPrec s ] of
     [x] -> Right x
-    []  -> Left "readEitherCEnum: no parse"
-    _xs -> Left "readEitherCEnum: ambiguous parse"
+    []  -> Left "CEnum.readEither: no parse"
+    _xs -> Left "CEnum.readEither: ambiguous parse"
  where
   read' =
     do x <- readPrec
@@ -355,7 +355,7 @@ readPrecConstructorApp constructorName = Read.parens $ ReadPrec.prec appPrec $ d
 --
 -- For /declared/ values we have
 --
--- prop> toEnum   === coerce       . toCENum   . fromIntegral
+-- prop> toEnum   === coerce       . toCEnum   . fromIntegral
 -- prop> fromEnum === fromIntegral . fromCEnum . coerce
 --
 -- In addition we guarantee that where 'pred' or 'succ' are defined, we have
