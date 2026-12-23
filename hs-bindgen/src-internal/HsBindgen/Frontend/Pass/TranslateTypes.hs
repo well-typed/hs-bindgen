@@ -61,7 +61,6 @@ translateTypes macroLang unit = (unit{C.db = db}, st.sugars)
 
     globalEnv = GlobalEnv {
         macroLang = macroLang
-      , refTarget = (`DeclDB.refTarget` unit.db)
       }
 
 {-------------------------------------------------------------------------------
@@ -245,9 +244,8 @@ processMacroType ::
   -> DM l (TranslatedMacroType TranslateTypes)
 processMacroType macroType = do
     macroLang <- asks (.macroLang)
-    refTarget <- asks (.refTarget)
     let typ = macroLang.translateType $
-          fmap (Translation.refType refTarget) macroType.body
+          fmap Translation.refType macroType.body
     registerSugarInfoM $ Sugar typ
     ffiType <- runFFITypeM TranslateTypesMacroFFIType (FFIType.toFFITypeWithMsgs typ)
     pure TranslatedMacroType {
@@ -280,10 +278,9 @@ processFunctionArg ::
   -> C.FunctionArg MangleNames
   -> DM l (Either FunPositionError (C.FunctionArg TranslateTypes))
 processFunctionArg pos arg = do
-    refTarget <- asks (.refTarget)
     typ'      <- processType arg.typ
     eAnn <- classified pos $
-      classifyArgPassingMethod refTarget pos typ'.c.typ typ'.hs
+      classifyArgPassingMethod pos typ'.c.typ typ'.hs
     pure $ eAnn <&> \ann -> C.FunctionArg{
         name = arg.name
       , typ  = typ'
@@ -294,10 +291,9 @@ processFunctionRes ::
      C.FunctionRes MangleNames
   -> DM l (Either FunPositionError (C.FunctionRes TranslateTypes))
 processFunctionRes res = do
-    refTarget <- asks (.refTarget)
     typ'      <- processType res.typ
     eAnn <- classified FunPositionRes $
-      classifyResPassingMethod refTarget typ'.c typ'.hs
+      classifyResPassingMethod typ'.c typ'.hs
     pure $ eAnn <&> \ann -> C.FunctionRes{
         typ = typ'
       , ann = ann
@@ -333,16 +329,14 @@ processType ::
   => f MangleNames
   -> DM l (Translated f TranslateTypes)
 processType typ = do
-    refTarget <- asks (.refTarget)
     pure Translated{
         c  = coercePass typ
-      , hs = Translation.translateType refTarget typ
+      , hs = Translation.translateType typ
       }
 
 topLevel :: C.Type MangleNames -> DM l Hs.Type
 topLevel typ = do
-    refTarget <- asks (.refTarget)
-    pure $ Translation.translateType refTarget typ
+    pure $ Translation.translateType typ
 
 {-------------------------------------------------------------------------------
   FFI types
@@ -387,18 +381,15 @@ withEnv f (M k) = M (withReaderT f k)
 withDeclEnv :: DeclIdPair -> DM l a -> GM l a
 withDeclEnv declIdPair = withEnv $ \ge -> DeclEnv {
       macroLang  = ge.macroLang
-    , refTarget  = ge.refTarget
     , declIdPair = declIdPair
     }
 
 data GlobalEnv l = GlobalEnv {
     macroLang :: Macro.Lang l
-  , refTarget :: Translation.RefTarget
   }
 
 data DeclEnv l = DeclEnv {
     macroLang  :: Macro.Lang l
-  , refTarget  :: Translation.RefTarget
   , declIdPair :: DeclIdPair
   }
 

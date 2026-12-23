@@ -28,11 +28,10 @@ type Classified a = FFIType.M (Either FunPositionError a)
 -- | Classify how a function result is passed from C to Haskell
 classifyResPassingMethod ::
      (Translation.IsPassCompat p, Types p ~ TranslatedTypes p)
-  => Translation.RefTarget
-  -> C.Type p -- ^ Result type
+  => C.Type p -- ^ Result type
   -> Hs.Type  -- ^ Translation of the result type
   -> Classified (ResPassingMethod p)
-classifyResPassingMethod refTarget ty hsType
+classifyResPassingMethod ty hsType
   -- No value to pass
   | C.isCanonicalTypeVoid ty
   = second PassResVoid <$>
@@ -41,7 +40,7 @@ classifyResPassingMethod refTarget ty hsType
   -- through a buffer on the Haskell heap
   | isHeapType ty
   = pure $ Right $ PassResNonVoid $ PassSerialized
-      (serializedPointer refTarget ty)
+      (serializedPointer ty)
       (C.isErasedTypeConstQualified ty)
   -- Other types
   | otherwise
@@ -51,17 +50,16 @@ classifyResPassingMethod refTarget ty hsType
 -- | Classify how a function argument is passed from Haskell to C
 classifyArgPassingMethod ::
      (Translation.IsPassCompat p, Types p ~ TranslatedTypes p)
-  => Translation.RefTarget
-  -> FunPosition
+  => FunPosition
   -> C.Type p -- ^ Argument type
   -> Hs.Type  -- ^ Translation of the argument type
   -> Classified (PassingMethod p)
-classifyArgPassingMethod refTarget pos ty hsType
+classifyArgPassingMethod pos ty hsType
   -- Heap types: the Haskell FFI cannot pass them by value, so they cross it
   -- through a buffer on the Haskell heap
   | isHeapType ty
   = pure $ Right $ PassSerialized
-      (serializedPointer refTarget ty)
+      (serializedPointer ty)
       (C.isErasedTypeConstQualified ty)
   -- Other types
   | otherwise
@@ -77,12 +75,11 @@ isHeapType ty =
 -- | The pointer to a serialised value
 serializedPointer ::
      Translation.IsPassCompat p
-  => Translation.RefTarget
-  -> C.Type p
+  => C.Type p
   -> TranslatedTypes p
-serializedPointer refTarget ty = Translated{
+serializedPointer ty = Translated{
       c  = ty'
-    , hs = Translation.translateType refTarget ty'
+    , hs = Translation.translateType ty'
     }
   where
     ty' = C.TypePointers 1 ty
