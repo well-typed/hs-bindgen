@@ -8,7 +8,7 @@ header files:
 3. Template Haskell mode via the `HsBindgen.TH` module
 
 > [!NOTE]
-> This documentation is for `hs-bindgen` version 0.1.0.
+> This documentation is for `hs-bindgen` version 1.0.0.0.
 
 ## Command-line invocation
 

@@ -34,7 +34,7 @@ This part of the manual also includes information about
 
 * [GHC][] 9.4 through 9.14
 * [Cabal][] 3.0 or later
-* [LLVM/Clang][] 16 or later, currently tested through LLVM/Clang 23
+* [LLVM/Clang][] 14 or later, currently tested through LLVM/Clang 23
 
 > [!NOTE]
 > We maintain a [Nix flake][] for using `hs-bindgen` with Nix.  We also provide
@@ -318,7 +318,7 @@ inconsistencies on the command line.  Example:
 ```bash
 $ hs-bindgen-cli --version
 hs-bindgen 1.0.0.0
-binding specification 1.0
+binding specification 2.0
 clang compile time version: clang version 21.1.8
 clang runtime version:      clang version 21.1.8
 $ clang --version
