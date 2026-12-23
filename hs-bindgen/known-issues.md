@@ -11,30 +11,36 @@ quickly scan through and see if any are relevant to them. It does not replace
 the [issue tracker][issue-tracker]: bugs should be reported and discussed there,
 and the details of each bug can be found there also.
 
-## Return-by-value of const-struct results in invalid code
+## Return-by-value of const-struct or const-union results in invalid code
 
 > https://github.com/well-typed/hs-bindgen/issues/1514
 
 Related to #1515, but even more obscure: we generate invalid code for functions
-that return a struct _by value_ which is _itself_ marked `const`:
+that return a struct/union _by value_ which is _itself_ marked `const`:
 
 ```c
 struct S { int x; };
 const struct S f1();
+
+struct U { int x; };
+const union U f1();
 ```
 
 Note that this `const` qualifier here is pointless anyway.
 
-## Return-by-value of struct-of-const results in invalid code
+## Return-by-value of struct-of-const or union-of-const results in invalid code
 
 > https://github.com/well-typed/hs-bindgen/issues/1515
 
-We generate invalid code for functions that return a struct _by value_ where
-that struct has _const_ fields:
+We generate invalid code for functions that return a struct/union _by value_ where
+that struct/union has _const_ fields:
 
 ```c
 struct S { const int x; int y; };
 struct S f1();
+
+union U { const int x; int y; };
+union U f2();
 ```
 
 ## Literate mode fails to detect changes in dependent C files
