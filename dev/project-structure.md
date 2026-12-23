@@ -8,14 +8,12 @@ help new developers understand how the codebase is organized.
 ```text
 hs-bindgen/
 ├── alternatives/
-├── clang/
 ├── dev/
 ├── hs-bindgen/
 ├── hs-bindgen-runtime/
 ├── hs-bindgen-test-runtime/
 ├── manual/
-├── scripts/
-└── userland-capi/
+└── scripts/
 ```
 
 ### Code Organization

@@ -18,7 +18,6 @@ tested-with:
    || ==9.14.1
 
 extra-source-files:
-  bootstrap/*.h
   musl-include/**/*.h
   musl-include/COPYRIGHT
   musl-include/VERSION
