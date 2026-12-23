@@ -340,6 +340,66 @@ splits the functionality of `Storable` into three separate classes:
 `StaticSize` are available, but not for `WriteRaw`, as we'd have no way to
 populate the non-standard fields. `CTm` itself is defined using `hsc2hs`.
 
+## Detecting a layout mismatch
+[t:detecting]: #detecting-a-layout-mismatch
+
+Bindings contain sizes, alignments and field offsets as literals. If they are
+compiled for a platform, or against a version of the header, with another memory
+layout, `peek` and `poke` silently access the wrong bytes.
+
+With the option `--assert-layout`, `hs-bindgen` also generates C assertions of
+these literals. Consider this header:
+
+```c
+struct rec { long id; int count; };
+```
+
+For a 32-bit platform, the generated C code then contains, among others:
+
+```c
+_Static_assert(sizeof(struct rec) == 8, "hs-bindgen: the size of 'struct rec' differs from the bindings; regenerate them for this platform and header");
+```
+
+The C compiler that `ghc` uses checks the assertions when it compiles the
+bindings. On a 64-bit platform, where the size is 16, it rejects them with this
+message.
+
+This does not make the bindings portable; it only turns a silent mismatch into a
+compile-time error. It also detects the case that `libclang` and the C compiler
+that `ghc` uses disagree on the layout.
+
+The assertions cover the size and alignment of each `struct`, `union` and
+`enum`, and the offset and size of each field. They do not detect everything:
+
+* Two types of the same size, such as `int` and `float`, look the same.
+* Of bit-fields, neither position nor width is checked, only the size and
+  alignment of the enclosing type.
+* Types without a name in C are not checked, such as that of `pos` in
+  `struct s { struct { int x; } pos; };`. The size and offset of `pos` itself
+  are.
+* The signatures of functions and the values of `enum` constants are not part of
+  the memory layout.
+
+`hs-bindgen` skips an assertion, with a notice, if it might not compile, or might
+fail although the bindings are right:
+
+* if a macro has the name of the type or field;
+* if the only name of the type in C may be a `typedef` for which there are no
+  bindings, or which a binding specification makes opaque;
+* if a `typedef` that is the only name of the type lowers its alignment.
+
+There are some things to keep in mind:
+
+* Every module with types now contains C code that includes the header. The
+  header must therefore compile with the C compiler that `ghc` uses, also if it
+  declares no functions. A `-D` option passed only to `hs-bindgen` is missing
+  there; see [C stages][manual:c-stages].
+* A field with the attribute `unavailable` breaks the assertions: C compilers
+  reject any mention of it.
+* The assertions are only checked when `ghc` compiles the module. `ghc` does not
+  notice that a header has changed, except in [Template Haskell
+  mode][manual:invocation-th], so after an update of the C library, rebuild the
+  bindings from scratch.
 
 
 <!-- footnotes -->
@@ -353,6 +413,7 @@ populate the non-standard fields. `CTm` itself is defined using `hsc2hs`.
 [clang:compatibility]: https://clang.llvm.org/compatibility.html
 [github:issue-tracker]: https://github.com/well-typed/hs-bindgen/issues
 [hackage:c2hsc]: https://hackage.haskell.org/package/c2hsc
+[manual:c-stages]: ../usage/c-stages.md
 [manual:ffi-types]: ../translation/ffi-types.md
 [manual:invocation-lhs]: ../usage/invocation.md#cabal-preprocessor-integration
 [manual:invocation-th]: ../usage/invocation.md#template-haskell-mode

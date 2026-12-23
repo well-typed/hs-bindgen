@@ -161,6 +161,10 @@ instance F.Storable Example where
   -- field offsets: l=0, ptr=4, i=8, c=12
 ```
 
+If the bindings are compiled for another target than they were generated for, the
+code silently accesses the wrong bytes. With `--assert-layout`, it does not
+compile instead; see [Detecting a layout mismatch][manual:portability-detecting].
+
 ### Working example
 
 A comprehensive working example is available at
@@ -755,6 +759,7 @@ Verify the binary architecture with `file ./your-app`.
 [ghc:wiki:external-interpreter]: https://gitlab.haskell.org/ghc/ghc/-/wikis/commentary/compiler/external-interpreter
 [hackage:zlib]: https://hackage.haskell.org/package/zlib
 [hackage:zlib-clib]: https://hackage.haskell.org/package/zlib-clib
+[manual:portability-detecting]: portability.md#detecting-a-layout-mismatch
 [qemu:docs:user-mode-emulation]: https://www.qemu.org/docs/master/user/main.html
 [source:Discover.hs]: ../../../hs-bindgen/src-internal/HsBindgen/Clang/Discover.hs
 [source:Test01.hs]: ../../../hs-bindgen/test/th/Test/TH/Test01.hs
