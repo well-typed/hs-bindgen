@@ -52,8 +52,19 @@ hs-bindgen-cli preprocess \
 
 Clang options may also be set using the `BINDGEN_EXTRA_CLANG_ARGS` environment
 variable.  This is particularly useful when setting environment-specific
-configuration that may not be hard-coded in the source code.  Options specified
-via the CLI or the Template Haskell API take precedence.
+configuration that may not be hard-coded in the source code.
+
+As the order above shows, these options come after those specified via
+`--clang-option` (`argsInner` in the Template Haskell API) and before those
+specified via `--clang-option-after` (`argsAfter`). Which one takes precedence
+depends on the option:
+
+* When Clang uses the last occurrence of an option, as it does for `-std` and
+  `--target`, the environment variable overrides `--clang-option`. Use
+  `--clang-option-after` to override the environment variable.
+* Clang searches `-I` directories in the order in which they are specified.
+  Directories specified via `-I` or `--clang-option` are therefore searched
+  before those in the environment variable.
 
 Values are split into command-line arguments, respecting shell escapes.  For
 example, the following two values parse to the same arguments:
