@@ -9,9 +9,13 @@ ctypes:
     cname: struct packet
     hsname: Packet
 
+# FLAM fields must not be included in prescriptive fields specs.  The following
+# is invalid.
+
 hstypes:
   - hsname: Packet
     representation:
       record:
         fields:
-          - length
+          - pLength
+          - pData

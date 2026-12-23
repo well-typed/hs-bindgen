@@ -16,7 +16,6 @@ import Control.Monad.Except (ExceptT, MonadError (..), liftEither, runExcept,
 import Control.Monad.Reader (Reader, asks, runReader)
 import Control.Monad.State (StateT (runStateT), modify)
 import Data.Foldable qualified as Foldable
-import Data.List.Compat (unsnoc)
 import Data.List.NonEmpty (nonEmpty)
 import Data.Map qualified as Map
 import Data.Proxy
@@ -467,12 +466,11 @@ createStructNames name pdSpec = do
 -- (<https://github.com/well-typed/hs-bindgen/issues/1925>).
 createFlam ::
      Text
-  -> Maybe (Hs.Name Hs.NsVar)
   -> C.Flam ResolveBindingSpecs
   -> CreateE (C.Flam CreateNames)
-createFlam _      _          C.NoFlam        = pure C.NoFlam
-createFlam hsName mNameSpec (C.Flam field _) = do
-    field'  <- createRegularField hsName mNameSpec field
+createFlam _       C.NoFlam        = pure C.NoFlam
+createFlam hsName (C.Flam field _) = do
+    field'  <- createRegularField hsName Nothing field
     auxName <- mkName (Proxy @Hs.NsTypeConstr) (hsName <> "_Aux")
     pure $ C.Flam field' FlamNames{ aux = auxName }
 
@@ -572,13 +570,10 @@ createStruct ::
   -> CreateE (C.Struct CreateNames)
 createStruct hsName pdSpec struct = do
     let mRecordRep = getRecordRep pdSpec
-        (fieldSpecs, flamSpec) = case struct.flam of
-          C.NoFlam -> (, Nothing) . maybe (repeat Nothing) (map Just) $
-            (.fields) =<< mRecordRep
-          C.Flam{} -> maybe (repeat Nothing, Nothing) (bimap (map Just) Just) $
-            unsnoc =<< (.fields) =<< mRecordRep
+        fieldSpecs = maybe (repeat Nothing) (map Just) $
+          (.fields) =<< mRecordRep
     fields <- mapM (createField hsName) (zip fieldSpecs struct.fields)
-    flam   <- createFlam hsName flamSpec struct.flam
+    flam   <- createFlam hsName struct.flam
     names  <- createStructNames hsName pdSpec
     pure C.Struct{
         fields    = fields

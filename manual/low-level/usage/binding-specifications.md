@@ -894,7 +894,8 @@ types of representations are supported:
   properties in a `record` object:
     * Key `constructor` specifies the constructor name, as a string.
     * Key `fields` specifies the field names, as an array of strings.  All
-      fields must be specified, in order.
+      fields must be specified, in order.  Note, however, that FLAM fields must
+      not be included.
 
 * Representation `newtype` is used for `typedef`, `enum`, and `macro` types.
   Use string `newtype` to just assert the representation, or specify the

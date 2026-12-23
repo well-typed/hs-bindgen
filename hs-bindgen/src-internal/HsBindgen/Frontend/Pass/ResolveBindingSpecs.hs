@@ -333,10 +333,8 @@ applyPrescriptive decl cTypeSpec mHsTypeSpec = runMaybeT $ do
          BindingSpec.HsRecordRep
       -> MaybeT (M l) (C.Decl l PreviousPass, Maybe BindingSpec.HsTypeRep)
     auxRecord recordRep = fmap (decl,) $ case decl.kind of
-      C.DeclStruct struct -> checkFields $
-        length struct.fields + case struct.flam of
-          C.NoFlam -> 0
-          C.Flam{} -> 1
+      -- NOTE: FLAM fields must /not/ be included in prescriptive fields specs
+      C.DeclStruct struct -> checkFields $ length struct.fields
       C.DeclUnion union -> checkFields $ length union.fields
       _otherwise -> do
         lift $ insertTrace decl.id ResolveBindingSpecsPreRepMismatch
