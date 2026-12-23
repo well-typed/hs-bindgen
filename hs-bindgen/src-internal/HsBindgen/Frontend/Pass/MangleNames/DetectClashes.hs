@@ -5,12 +5,12 @@ module HsBindgen.Frontend.Pass.MangleNames.DetectClashes (
 import Data.Either (partitionEithers)
 import Data.Foldable qualified as Foldable
 import Data.Map qualified as Map
-import Data.Set qualified as Set
 
 import Clang.HighLevel.Types
 
 import HsBindgen.BindingSpec qualified as BindingSpec
 import HsBindgen.Config.Prelims (BaseModuleName, FieldNamingStrategy (..))
+import HsBindgen.Frontend.Analysis.Typedefs qualified as TypedefAnalysis
 import HsBindgen.Frontend.Pass.MangleNames.CreateNames
 import HsBindgen.Frontend.Pass.MangleNames.Error
 import HsBindgen.Frontend.Pass.MangleNames.IsPass
@@ -85,41 +85,34 @@ detectClashes nameBaseModule strategy nameMap decls =
 
     -- TODO <https://github.com/well-typed/hs-bindgen/issues/1436>
     -- Make squashing of typedefs configurable
+    --
+    -- Only a typedef and the type it could be squashed into fail here; any other
+    -- declarations with the same specified name merely collide.
     specSquashFailures :: [MangleNamesFailure]
-    specSquashFailures =
-        -- 3. Put in order (module, Haskell name, C name)
-          concat
-        . reverse
-        -- 2. Create failures for those that collide
-        . Map.foldlWithKey' step []
-        -- 1. Create a map of declarations where the same Haskell name is
-        -- specified for more than one C declaration in a prescriptive binding
-        -- specification:
-        . Map.filter ((> 1) . Set.size)
-        $ Map.fromListWith Set.union
-            [ ((nameBaseModule decl.id, hsName), Set.singleton decl.id)
-            | decl <- decls
-            , Just cTypeSpec <- [decl.ann.cSpec]
-            , Just hsName <- [cTypeSpec.hsName]
-            ]
-      where
-        step ::
-            [[MangleNamesFailure]]
-          -> (BaseModuleName, Hs.Name Hs.NsTypeConstr)
-          -> Set C.DeclId
-          -> [[MangleNamesFailure]]
-        step acc (baseModuleName, name) cDeclIds =
-          let inScope = (== (BaseModuleScope baseModuleName)) . (.scope)
-          in  case filter inScope <$> lookupTypeConstr name registry of
-                Just origins | length origins > 1 ->
-                  [ MangleNamesFailure{
-                        id  = cDeclId
-                      , err = MangleNamesCollisionError $
-                          DetectClashesSpecSquashingNotImpl cDeclId
-                      }
-                  | cDeclId <- Set.toAscList cDeclIds
-                  ] : acc
-                _otherwise -> acc
+    specSquashFailures = [
+          MangleNamesFailure{
+              id  = declId
+            , err = MangleNamesCollisionError $
+                DetectClashesSpecSquashingNotImpl declId
+            }
+        | decl <- decls
+        , C.DeclTypedef typedef <- [decl.kind]
+        , Just targetId         <- [TypedefAnalysis.squashCandidate typedef]
+        , Just name             <- [Map.lookup decl.id  specifiedNames]
+        , Just targetName       <- [Map.lookup targetId specifiedNames]
+        , name == targetName
+        , declId <- [targetId, decl.id]
+        ]
+
+    -- The names that a prescriptive binding specification gives, with the base
+    -- modules that define them
+    specifiedNames :: Map C.DeclId (BaseModuleName, Hs.Name Hs.NsTypeConstr)
+    specifiedNames = Map.fromList [
+          (decl.id, (nameBaseModule decl.id, hsName))
+        | decl           <- decls
+        , Just cTypeSpec <- [decl.ann.cSpec]
+        , Just hsName    <- [cTypeSpec.hsName]
+        ]
 
 -- | Looking up created names for scoped names can fail
 type DerivedNamesResult = Either MangleNamesFailure (NameRole, Scope, SingleLoc C.DeclPath, Hs.SomeName)
