@@ -51,6 +51,7 @@ libraryTests = [
     , test_layout_module_names
       -- * Import cycles
     , test_cycles_boot_files
+    , test_cycles_boot_files_assert_layout
     , test_cycles_include_cycle
     , test_cycles_vendor_cycle
       -- * Typedefs
@@ -153,6 +154,14 @@ test_cycles_boot_files :: LibraryTest
 test_cycles_boot_files =
     libraryTest "cycles" "boot_files"
       & #libraryTraces          .~ expectLibraryTraces [bootFiles]
+
+-- | Types modules in an import cycle, each with the layout assertions for its
+-- own header
+test_cycles_boot_files_assert_layout :: LibraryTest
+test_cycles_boot_files_assert_layout =
+    test_cycles_boot_files
+      & libraryVariant 1 "assert_layout"
+      & #test % #onBackend      .~ ( #assertLayout .~ AssertLayout )
 
 -- | Headers that include each other without an import cycle
 test_cycles_include_cycle :: LibraryTest

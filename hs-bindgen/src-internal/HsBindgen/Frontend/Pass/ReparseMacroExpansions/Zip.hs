@@ -157,11 +157,15 @@ instance ZipReparsed C.RegularField where
       typ'    <- zipType      fieldPre.typ    field.typ
       offset' <- checkEq      fieldPre.offset field.offset
       width'  <- checkEq      fieldPre.width  field.width
+      size'   <- checkEq      fieldPre.size   field.size
+      availability' <- checkEq fieldPre.availability field.availability
       success C.RegularField{
           info      = info'
         , typ       = typ'
         , offset    = offset'
         , width     = width'
+        , size      = size'
+        , availability = availability'
         , accessors = InstancesNotResolved
         , ann       = NoAnn
         }
@@ -172,12 +176,16 @@ instance ZipReparsed C.IndirectField where
       typ'    <- zipType            fieldPre.typ    field.typ
       offset' <- checkEq            fieldPre.offset field.offset
       width'  <- checkEq            fieldPre.width  field.width
+      size'   <- checkEq            fieldPre.size   field.size
+      availability' <- checkEq      fieldPre.availability field.availability
       path'   <- zipList zipAnonRef fieldPre.path field.path
       success C.IndirectField{
           info      = info'
         , typ       = typ'
         , offset    = offset'
         , width     = width'
+        , size      = size'
+        , availability = availability'
         , path      = path'
         , accessors = InstancesNotResolved
         , ann       = NoAnn

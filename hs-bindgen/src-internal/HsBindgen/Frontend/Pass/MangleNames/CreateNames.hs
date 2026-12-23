@@ -631,6 +631,8 @@ createRegularField hsName mNameSpec field = do
       , typ       = coercePass field.typ
       , offset    = field.offset
       , width     = field.width
+      , size      = field.size
+      , availability = field.availability
       , accessors = InstancesNotResolved
       , ann       = field.ann
       }
@@ -671,6 +673,8 @@ createIndirectField hsName field = do
       , typ       = coercePass field.typ
       , offset    = field.offset
       , width     = field.width
+      , size      = field.size
+      , availability = field.availability
       , path      = map coercePass field.path
       , accessors = InstancesNotResolved
       , ann       = NoAnn

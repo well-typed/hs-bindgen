@@ -246,6 +246,7 @@ parseConfig = Config
     <*> parseFieldNamingStrategy
     <*> parseEmptyMacros
     <*> parseMacroFallback
+    <*> parseAssertLayout
 
 {-------------------------------------------------------------------------------
   Binding specifications
@@ -525,6 +526,17 @@ parseUniqueId = fmap UniqueId . strOption $ mconcat [
         , " (default: empty string)"
         ]
     ]
+
+parseAssertLayout :: Parser AssertLayout
+parseAssertLayout =
+    flag DoNotAssertLayout AssertLayout $ mconcat [
+        long "assert-layout"
+      , help $ concat [
+            "Generate C assertions of the sizes, alignments and field offsets"
+          , " in the bindings, so that bindings generated for another platform"
+          , " or another version of the header fail to compile"
+          ]
+      ]
 
 {-------------------------------------------------------------------------------
   Module option

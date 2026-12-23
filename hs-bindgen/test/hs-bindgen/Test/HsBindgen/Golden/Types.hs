@@ -78,6 +78,7 @@ testCases = [
     , test_anonymous_edge_cases_multi_nesting
     , test_anonymous_edge_cases_multi_nesting_omit_field_prefixes
     , test_anonymous_edge_cases_reparse
+    , test_assert_layout
     , test_long_double
     , test_primitives_bool_c23
     , test_primitives_bool_macro_override
@@ -139,6 +140,16 @@ test_indirect_fields = [
 {-------------------------------------------------------------------------------
   Individual test definitions
 -------------------------------------------------------------------------------}
+
+-- | C assertions of the layout of the generated types
+--
+-- "Test.HsBindgen.Unit.LayoutAssertions" tests which assertions we generate, and
+-- which we skip. Here, a C compiler checks them when it compiles the fixture.
+test_assert_layout :: TestCase
+test_assert_layout =
+    defaultTest "types/assert_layout"
+      & #cStandard .~ c11
+      & #onBackend .~ ( #assertLayout .~ AssertLayout )
 
 -- | Test that indirect fields are dropped if they would cross an external
 -- binding spec abstraction boundary

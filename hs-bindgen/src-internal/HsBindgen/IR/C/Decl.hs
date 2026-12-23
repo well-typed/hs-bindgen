@@ -13,6 +13,7 @@ module HsBindgen.IR.C.Decl (
   , Deprecation(..)
   , EnclosingRef(..)
   , DeclInfo(..)
+  , DeclaredAs(..)
   , DeclOrigin(..)
   , HeaderInfo(..)
   , FieldInfo(..)
@@ -52,6 +53,7 @@ module HsBindgen.IR.C.Decl (
   , RegularField(..)
   , ImplicitField(..)
   , IndirectField(..)
+  , FieldAvailability(..)
     -- ** Comments
   , Comment(..)
   , CommentRef(..)
@@ -122,7 +124,19 @@ data DeclInfo = DeclInfo{
     , sourceOrderIndex :: Maybe Natural
     , origin        :: DeclOrigin
     , deprecation   :: Deprecation
+    , declaredAs    :: DeclaredAs
     }
+  deriving stock (Eq, Generic, Show)
+
+-- | What the C source declares
+--
+-- The 'DeclKind' does not always tell: a declaration that is not active in the
+-- "HsBindgen.Frontend.DeclDB" has none, and a typedef that a binding
+-- specification makes opaque is a 'DeclOpaque'.
+data DeclaredAs =
+    DeclaredTypedef
+    -- | Anything but a typedef
+  | DeclaredOther
   deriving stock (Eq, Generic, Show)
 
 -- | Where a declaration comes from
@@ -590,6 +604,9 @@ data RegularField p = RegularField {
       -- | Offset in bits
     , offset    :: Int
     , width     :: Maybe Int
+      -- | Size in bytes; C has none for a bit-field or a flexible array member
+    , size      :: Maybe Int
+    , availability :: FieldAvailability
       -- | Whether we generate the value accessors of the field
     , accessors :: FieldAccessors p
     , ann       :: Ann "RegularField" p
@@ -631,6 +648,9 @@ data IndirectField p = IndirectField {
       -- | Offset in bits
     , offset :: Int
     , width  :: Maybe Int
+      -- | Size in bytes; C has none for a bit-field or a flexible array member
+    , size   :: Maybe Int
+    , availability :: FieldAvailability
       -- | The path of recursively nested anonymous structs\/unions that
       -- eventually leads to the origin of the indirect field
       --
@@ -646,6 +666,13 @@ data IndirectField p = IndirectField {
     , ann       :: Ann "IndirectField" p
     }
     deriving stock (Generic)
+
+-- | Does the C compiler accept a use of the field?
+data FieldAvailability =
+    -- | Perhaps with a warning, if the field is deprecated
+    FieldAvailable
+  | FieldUnavailable
+  deriving stock (Eq, Show)
 
 {-------------------------------------------------------------------------------
   Comments
@@ -840,6 +867,8 @@ instance (
       , typ = coercePassTypes (Proxy @'(p, p')) field.typ
       , offset = field.offset
       , width = field.width
+      , size  = field.size
+      , availability = field.availability
       , accessors = field.accessors
       , ann = field.ann
       }
@@ -872,6 +901,8 @@ instance (
       , typ = coercePassTypes (Proxy @'(p, p')) field.typ
       , offset = field.offset
       , width = field.width
+      , size  = field.size
+      , availability = field.availability
       , path = fmap (coercePassAnonRef (Proxy @'(p, p'))) field.path
       , accessors = field.accessors
       , ann = coercePassAnn (Proxy @'("IndirectField", p, p')) field.ann

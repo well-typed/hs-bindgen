@@ -23,6 +23,7 @@ import HsBindgen.Frontend.Placement
 import HsBindgen.Frontend.TranslationUnit (TranslationUnit (..))
 import HsBindgen.Imports
 import HsBindgen.IR.C qualified as C
+import HsBindgen.IR.Translation (DeclIdPair (..), ScopedNamePair (..))
 import HsBindgen.Macro
 import HsBindgen.Macro qualified as Macro
 import HsBindgen.Macro.Syntax (MacroInvocation (..))
@@ -42,6 +43,7 @@ tests getTestResources = testGroup "Test.HsBindgen.Unit.Frontend" [
           testParseSourceOrder getTestResources
         , testParseReparseInvocations getTestResources
         , testParseEachDeclOnce getTestResources
+        , testParseFieldSizes getTestResources
         ]
     , testGroup "Final" [
           testFinalTypedefAlignments getTestResources
@@ -213,6 +215,61 @@ testParseEachDeclOnce getTestResources =
           , C.prelimDeclIdNameKind enc == C.NameKindOrdinary
           ]
     assertEqual "enclosed by a variable or function" [] enclosedByVarOrFun
+
+-- | The size of a field, from @Parse@ to the last pass
+testParseFieldSizes :: IO TestResources -> TestTree
+testParseFieldSizes getTestResources = testCase "ParseFieldSizes" $
+    withSystemTempDirectory "hs-bindgen-test" $ \tmpDir -> do
+      writeFile (tmpDir </> "field_sizes.h") $ unlines [
+          "#define INT int"
+        , "typedef char bytes[];"
+        , "struct a_rec {"
+        , "  int bits : 3;"
+        , "  short array[5];"
+        , "  INT macro;"
+        , "  struct { double indirect; int indirect_bits : 2; };"
+        , "};"
+        , "struct b_flam { int len; char data[]; };"
+        , "struct c_typedef_flam { int len; bytes data; };"
+        ]
+      unit <-
+        execFrontend getTestResources c11 [tmpDir] "field_sizes.h" $
+          getCached . (.final)
+      assertEqual "field sizes" expected [
+          (decl.id.declId.name.text, structFieldSizes struct)
+        | (_, DeclDB.Active decl) <- DeclDB.toList unit.db
+        , not decl.id.declId.isUnnamed
+        , C.DeclStruct struct <- [decl.kind]
+        ]
+  where
+    expected :: [(Text, [(Text, Maybe Int)])]
+    expected = [
+          ("a_rec", [
+              ("bits"         , Nothing)
+            , ("array"        , Just 10)
+            , ("macro"        , Just 4)
+            , ("indirect"     , Just 8)
+            , ("indirect_bits", Nothing)
+            ])
+        , ("b_flam"        , [("len", Just 4), ("data", Nothing)])
+        , ("c_typedef_flam", [("len", Just 4), ("data", Nothing)])
+        ]
+
+    structFieldSizes :: C.Struct Final -> [(Text, Maybe Int)]
+    structFieldSizes struct =
+        concatMap fieldSizes struct.fields
+          ++ map regularSize (toList $ C.flamStructField struct.flam)
+
+    fieldSizes :: C.Field Final -> [(Text, Maybe Int)]
+    fieldSizes = \case
+        C.FieldRegular  field -> [regularSize field]
+        C.FieldImplicit field -> map indirectSize field.indirect
+
+    regularSize :: C.RegularField Final -> (Text, Maybe Int)
+    regularSize field = (field.info.name.cName.text, field.size)
+
+    indirectSize :: C.IndirectField Final -> (Text, Maybe Int)
+    indirectSize field = (field.info.name.cName.text, field.size)
 
 {-------------------------------------------------------------------------------
   Tests of the final translation unit

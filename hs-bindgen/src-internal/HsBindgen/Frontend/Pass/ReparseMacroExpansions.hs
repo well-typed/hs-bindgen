@@ -210,6 +210,8 @@ processRegularField field =
         , typ       = ty
         , offset    = field.offset
         , width     = field.width
+        , size      = field.size
+        , availability = field.availability
         , accessors = InstancesNotResolved
         , ann       = NoAnn
         }
@@ -243,6 +245,8 @@ processIndirectField field =
         , typ       = ty
         , offset    = field.offset
         , width     = field.width
+        , size      = field.size
+        , availability = field.availability
         , path      = fmap coercePass field.path
         , accessors = InstancesNotResolved
         , ann       = NoAnn

@@ -77,7 +77,19 @@
 
 [is-22]: https://github.com/well-typed/hs-bindgen/issues/22
 
+* `Config` has a new field, `assertLayout`; see "New features". Code that builds
+  a `Config` without `def` must now set it, for example to `DoNotAssertLayout`.
+
 ### New features
+
+* With the new option `--assert-layout`, or the field `assertLayout` of `Config`
+  in Template Haskell mode, the bindings contain C assertions of their sizes,
+  alignments and field offsets. Bindings generated for another platform, or
+  another version of the header, then fail to compile if the memory layout
+  differs; previously, they silently accessed the wrong bytes. The option is off
+  by default. See the [portability][manual-portability] manual page.
+
+[manual-portability]: https://github.com/well-typed/hs-bindgen/blob/main/manual/low-level/usage/portability.md#detecting-a-layout-mismatch
 
 - Macro fallback: macros that the macro language fails to handle can be
   exported as their tokens instead of being dropped. Which macros fall back is

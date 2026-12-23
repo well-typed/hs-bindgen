@@ -7,6 +7,9 @@ module HsBindgen.Config.Prelims (
     -- * Field naming strategy
   , FieldNamingStrategy(..)
 
+    -- * Layout assertions
+  , AssertLayout(..)
+
     -- * Qualified style
   , QualifiedStyle(..)
 
@@ -73,6 +76,29 @@ data FieldNamingStrategy =
 
 instance Default FieldNamingStrategy where
   def = AddFieldPrefixes
+
+{-------------------------------------------------------------------------------
+  Layout assertions
+-------------------------------------------------------------------------------}
+
+-- | Assert the memory layout of the generated types in C?
+--
+-- The bindings contain the sizes, alignments and field offsets that
+-- @hs-bindgen@ computed. The assertions are checked by the C compiler that
+-- builds the bindings, so that bindings generated for another platform, or for
+-- another version of the header, fail to compile.
+data AssertLayout =
+    -- | Generate a @_Static_assert@ for each size, alignment and field offset
+    --
+    -- Every module with types gains a C translation unit.
+    AssertLayout
+
+    -- | Do not generate layout assertions
+  | DoNotAssertLayout
+  deriving stock (Show, Eq, Generic)
+
+instance Default AssertLayout where
+  def = DoNotAssertLayout
 
 {-------------------------------------------------------------------------------
   Qualified style

@@ -136,6 +136,15 @@ have this shape. With `--parse-empty-macros`, such macros are passed to the
 macro language, and the ones it declines are reported like any other macro that
 failed to translate. See [Macros][manual:macros] for details.
 
+#### Layout assertions
+
+- `--assert-layout` - Generate C assertions of the sizes, alignments and field
+  offsets in the bindings
+
+With `--assert-layout`, bindings generated for another platform, or another
+version of the header, fail to compile if the memory layout differs. See
+[Detecting a layout mismatch][manual:portability-detecting] for details.
+
 ### Example
 
 The following example is adapted from `examples/libpcap/generate.sh`:
@@ -360,6 +369,8 @@ The `Config` type configures binding generation.  Common fields:
 - `#clang % #cStandard` - C standard (e.g., `C99`, `C11`)
 - `#selectionPredicate` - Select a subset of declarations
 - `#programSlicing`     - Use or do not use program slicing
+- `#assertLayout` - [Layout assertions](#layout-assertions) (`AssertLayout` or
+  `DoNotAssertLayout`)
 
 See the `HsBindgen.TH` module documentation for all configuration options.
 
@@ -568,4 +579,5 @@ In file included from /tmp/ghc2319546_0/ghc_1.c:1:0: error:
 [manual:installation-clang-vs-gcc]: ../../installation.md#clang-vs-gcc
 [manual:library-mode]: library-mode.md
 [manual:macros]: ../translation/macros.md
+[manual:portability-detecting]: portability.md#detecting-a-layout-mismatch
 [manual:selecting-and-program-slicing]: selecting-and-program-slicing.md

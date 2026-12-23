@@ -7,6 +7,7 @@ module HsBindgen.Util.Tracer (
   , traceWith
   , WithCallStack(..)
   , withCallStack
+  , nullTracer
     -- * Data types and typeclasses useful for tracing
   , PrettyForTrace (..)
   , Level (..)
@@ -113,6 +114,9 @@ squelchUnless p =
       Wrap
     . ContraTracer.squelchUnless (p . (.traceMsg))
     . unwrap
+
+nullTracer :: Tracer e
+nullTracer = Wrap ContraTracer.nullTracer
 
 {-------------------------------------------------------------------------------
   Data types and type classes useful for tracing

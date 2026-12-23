@@ -1,0 +1,532 @@
+version:
+  hs_bindgen: 1.0.0.0
+  binding_specification: '2.0'
+hsmodule: Example
+ctypes:
+- headers: types/assert_layout.h
+  cname: struct regular
+  hsname: Regular
+- headers: types/assert_layout.h
+  cname: union number
+  hsname: Number
+- headers: types/assert_layout.h
+  cname: enum color
+  hsname: Color
+  enum: open
+- headers: types/assert_layout.h
+  cname: struct packed
+  hsname: Packed
+- headers: types/assert_layout.h
+  cname: struct with_regular
+  hsname: With_regular
+- headers: types/assert_layout.h
+  cname: struct bitfields
+  hsname: Bitfields
+- headers: types/assert_layout.h
+  cname: struct flexible
+  hsname: Flexible_Aux
+- headers: types/assert_layout.h
+  cname: struct flexible
+  hsname: Flexible
+- headers: types/assert_layout.h
+  cname: struct indirect
+  hsname: Indirect
+- headers: types/assert_layout.h
+  cname: struct @indirect_anon'y
+  hsname: Indirect_anon'y
+- headers: types/assert_layout.h
+  cname: union @indirect_anon'y_anon'i
+  hsname: Indirect_anon'y_anon'i
+- headers: types/assert_layout.h
+  cname: struct @indirect_named
+  hsname: Indirect_named
+- headers: types/assert_layout.h
+  cname: struct only_typedef
+  hsname: Only_typedef
+- headers: types/assert_layout.h
+  cname: only_typedef
+  hsname: Only_typedef
+- headers: types/assert_layout.h
+  cname: struct same_name
+  hsname: Same_name
+- headers: types/assert_layout.h
+  cname: same_name
+  hsname: Same_name
+- headers: types/assert_layout.h
+  cname: struct tag
+  hsname: Other_name
+- headers: types/assert_layout.h
+  cname: other_name
+  hsname: Other_name
+- headers: types/assert_layout.h
+  cname: struct aligned_typedef
+  hsname: Aligned_typedef
+- headers: types/assert_layout.h
+  cname: aligned_typedef
+  hsname: Aligned_typedef
+- headers: types/assert_layout.h
+  cname: struct aligned_tag
+  hsname: Aligned_other_name
+- headers: types/assert_layout.h
+  cname: aligned_other_name
+  hsname: Aligned_other_name
+- headers: types/assert_layout.h
+  cname: struct lowered_typedef
+  hsname: Lowered_typedef
+- headers: types/assert_layout.h
+  cname: lowered_typedef
+  hsname: Lowered_typedef
+- headers: types/assert_layout.h
+  cname: struct @const_typedef_Aux
+  hsname: Const_typedef
+- headers: types/assert_layout.h
+  cname: const_typedef
+  hsname: Const_typedef
+- headers: types/assert_layout.h
+  cname: struct deprecated_struct
+  hsname: Deprecated_struct
+- headers: types/assert_layout.h
+  cname: struct deprecated_field
+  hsname: Deprecated_field
+- headers: types/assert_layout.h
+  cname: struct macro_type
+  hsname: Macro_type
+- headers: types/assert_layout.h
+  cname: struct macro_field
+  hsname: Macro_field
+hstypes:
+- hsname: Aligned_other_name
+  representation:
+    record:
+      constructor: Aligned_other_name
+      fields:
+      - aligned_other_name_x
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Aligned_typedef
+  representation:
+    record:
+      constructor: Aligned_typedef
+      fields:
+      - aligned_typedef_x
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Bitfields
+  representation:
+    record:
+      constructor: Bitfields
+      fields:
+      - bitfields_a
+      - bitfields_b
+      - bitfields_c
+  instances:
+  - Eq
+  - Generic
+  - HasCBitfield
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Color
+  representation:
+    newtype:
+      constructor: Color
+      fields:
+      - unwrapColor
+  instances:
+  - Bitfield
+  - CEnum
+  - Eq
+  - Generic
+  - HasCField
+  - class: HasFFIType
+    associated:
+    - type: FFIType
+      hsmodule: HsBindgen.Runtime.Support
+      hsname: CUInt
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - Ord
+  - Prim
+  - Read
+  - ReadRaw
+  - SequentialCEnum
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Const_typedef
+  representation:
+    record:
+      constructor: Const_typedef
+      fields:
+      - const_typedef_x
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Deprecated_field
+  representation:
+    record:
+      constructor: Deprecated_field
+      fields:
+      - deprecated_field_x
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Deprecated_struct
+  representation:
+    record:
+      constructor: Deprecated_struct
+      fields:
+      - deprecated_struct_x
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Flexible
+  representation: typealias
+- hsname: Flexible_Aux
+  representation:
+    record:
+      constructor: Flexible
+      fields:
+      - flexible_len
+  instances:
+  - Eq
+  - Flam_Offset
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Indirect
+  representation:
+    record:
+      constructor: Indirect
+      fields:
+      - indirect_x
+      - indirect_anon'y
+      - indirect_named
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Indirect_anon'y
+  representation:
+    record:
+      constructor: Indirect_anon'y
+      fields:
+      - indirect_anon'y_y
+      - indirect_anon'y_anon'i
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Indirect_anon'y_anon'i
+  representation:
+    newtype:
+      constructor: Indirect_anon'y_anon'i
+      fields:
+      - unwrapIndirect_anon'y_anon'i
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsUnion
+  - ReadRaw
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Indirect_named
+  representation:
+    record:
+      constructor: Indirect_named
+      fields:
+      - indirect_named_z
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Lowered_typedef
+  representation:
+    record:
+      constructor: Lowered_typedef
+      fields:
+      - lowered_typedef_x
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Macro_field
+  representation:
+    record:
+      constructor: Macro_field
+      fields:
+      - macro_field_kept
+      - macro_field_skipped
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Macro_type
+  representation:
+    record:
+      constructor: Macro_type
+      fields:
+      - macro_type_x
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Number
+  representation:
+    newtype:
+      constructor: Number
+      fields:
+      - unwrapNumber
+  instances:
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsUnion
+  - ReadRaw
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Only_typedef
+  representation:
+    record:
+      constructor: Only_typedef
+      fields:
+      - only_typedef_x
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Other_name
+  representation:
+    record:
+      constructor: Other_name
+      fields:
+      - other_name_x
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Packed
+  representation:
+    record:
+      constructor: Packed
+      fields:
+      - packed_c
+      - packed_d
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Regular
+  representation:
+    record:
+      constructor: Regular
+      fields:
+      - regular_c
+      - regular_d
+      - regular_p
+      - regular_a
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: Same_name
+  representation:
+    record:
+      constructor: Same_name
+      fields:
+      - same_name_x
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw
+- hsname: With_regular
+  representation:
+    record:
+      constructor: With_regular
+      fields:
+      - with_regular_c
+      - with_regular_r
+  instances:
+  - Eq
+  - Generic
+  - HasCField
+  - HasField
+  - HasFieldCompat
+  - HasFieldPtr
+  - IsStruct
+  - ReadRaw
+  - Show
+  - StaticSize
+  - Storable
+  - WriteRaw

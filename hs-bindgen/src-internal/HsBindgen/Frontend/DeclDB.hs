@@ -13,6 +13,7 @@ module HsBindgen.Frontend.DeclDB (
     -- * Entry
   , Entry(..)
   , SquashTarget(..)
+  , Replaced(..)
   , NotSelectedReason(..)
   , Unusable(..)
   , UnusableReason(..)
@@ -164,10 +165,7 @@ data Entry l p =
     -- | We intend to generate a binding for the squash target only
   | Squashed C.DeclInfo SquashTarget
     -- | Defined elsewhere: an external binding replaces the declaration
-  | External
-      C.DeclLocs
-      -- ^ The locations of the declaration the binding replaced
-      ResolvedExtBinding
+  | External Replaced ResolvedExtBinding
     -- | The configuration does not ask for a binding, or we cannot select a
     -- transitive dependency (see 'NotSelectedReason')
   | NotSelected C.DeclInfo NotSelectedReason
@@ -185,6 +183,15 @@ data SquashTarget = SquashTarget{
     , typedefAlignment :: Maybe Int
     }
   deriving stock (Show, Eq, Generic)
+
+-- | What an external binding replaced
+--
+-- Not necessarily a type: a binding specification refers to a declaration by
+-- name, which may be that of a function or global.
+data Replaced =
+    ReplacedDecl     C.DeclInfo
+  | ReplacedConflict C.Conflict
+  deriving stock (Show, Generic)
 
 data NotSelectedReason =
     -- | By a prescriptive binding specification
@@ -268,11 +275,13 @@ instance IsTrace Level PassFailure where
 
 entryToLoc :: Entry l p -> C.DeclLocs
 entryToLoc = \case
-    Active   decl      -> C.DeclLoc decl.info.loc
-    Squashed info _    -> C.DeclLoc info.loc
-    External locs _    -> locs
-    NotSelected info _ -> C.DeclLoc info.loc
-    Unusable unusable  -> unusableToLoc unusable
+    Active   decl       -> C.DeclLoc decl.info.loc
+    Squashed info _     -> C.DeclLoc info.loc
+    External replaced _ -> case replaced of
+      ReplacedDecl     info     -> C.DeclLoc info.loc
+      ReplacedConflict conflict -> C.DeclLocsConflict conflict
+    NotSelected info _  -> C.DeclLoc info.loc
+    Unusable unusable   -> unusableToLoc unusable
 
 -- | Fall back to 'C.NotDeprecated' for conflicts and externals
 entryToDeprecation :: Entry l p -> C.Deprecation
@@ -947,7 +956,7 @@ splitActive :: Entry l p -> Either (C.Decl l p) (Entry l p')
 splitActive = \case
     Active      decl     -> Left decl
     Squashed    info t   -> Right $ Squashed info t
-    External    locs b   -> Right $ External locs b
+    External    r b      -> Right $ External r b
     NotSelected info r   -> Right $ NotSelected info r
     Unusable    unusable -> Right $ Unusable unusable
 
@@ -1055,8 +1064,12 @@ externalize bindings db
     step declId entry = case Map.lookup declId bindings of
       Nothing      -> entry
       Just binding -> case entry of
-        Active{}   -> External (entryToLoc entry) binding
-        Unusable{} -> External (entryToLoc entry) binding
+        Active decl ->
+          External (ReplacedDecl decl.info) binding
+        Unusable (UnusableDecl info _) ->
+          External (ReplacedDecl info) binding
+        Unusable (UnusableConflict conflict) ->
+          External (ReplacedConflict conflict) binding
         _otherwise ->
           panicPure $
             "externalize: unexpected " ++ entryKind entry ++ " entry "

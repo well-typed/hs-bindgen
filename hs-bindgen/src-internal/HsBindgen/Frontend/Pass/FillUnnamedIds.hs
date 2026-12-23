@@ -233,6 +233,8 @@ instance UpdateUseSites C.RegularField where
           , typ       = typ'
           , offset    = field.offset
           , width     = field.width
+          , size      = field.size
+          , availability = field.availability
           , accessors = InstancesNotResolved
           , ann       = field.ann
           }
@@ -279,6 +281,8 @@ instance UpdateUseSites C.IndirectField where
           , typ = typ'
           , offset = field.offset
           , width = field.width
+          , size  = field.size
+          , availability = field.availability
           , path = path'
           , accessors = InstancesNotResolved
           , ann = field.ann

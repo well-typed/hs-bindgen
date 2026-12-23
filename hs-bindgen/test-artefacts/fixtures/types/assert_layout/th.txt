@@ -1,0 +1,1314 @@
+-- addDependentFile test-artefacts/headers/golden/types/assert_layout.h
+-- #include <types/assert_layout.h>
+-- #pragma GCC diagnostic push
+-- #pragma GCC diagnostic ignored <-Wdeprecated-declarations>
+-- _Static_assert(sizeof(struct regular) == 40, <hs-bindgen: the size of 'struct regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(struct regular) == 8, <hs-bindgen: the alignment of 'struct regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct regular, c) == 0, <hs-bindgen: the offset of 'c' in 'struct regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct regular *)0)->c) == 1, <hs-bindgen: the size of 'c' in 'struct regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct regular, d) == 8, <hs-bindgen: the offset of 'd' in 'struct regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct regular *)0)->d) == 8, <hs-bindgen: the size of 'd' in 'struct regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct regular, p) == 16, <hs-bindgen: the offset of 'p' in 'struct regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct regular *)0)->p) == 8, <hs-bindgen: the size of 'p' in 'struct regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct regular, a) == 24, <hs-bindgen: the offset of 'a' in 'struct regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct regular *)0)->a) == 12, <hs-bindgen: the size of 'a' in 'struct regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(union number) == 8, <hs-bindgen: the size of 'union number' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(union number) == 8, <hs-bindgen: the alignment of 'union number' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(union number, c) == 0, <hs-bindgen: the offset of 'c' in 'union number' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((union number *)0)->c) == 1, <hs-bindgen: the size of 'c' in 'union number' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(union number, d) == 0, <hs-bindgen: the offset of 'd' in 'union number' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((union number *)0)->d) == 8, <hs-bindgen: the size of 'd' in 'union number' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(enum color) == 4, <hs-bindgen: the size of 'enum color' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(enum color) == 4, <hs-bindgen: the alignment of 'enum color' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(struct packed) == 9, <hs-bindgen: the size of 'struct packed' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(struct packed) == 1, <hs-bindgen: the alignment of 'struct packed' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct packed, c) == 0, <hs-bindgen: the offset of 'c' in 'struct packed' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct packed *)0)->c) == 1, <hs-bindgen: the size of 'c' in 'struct packed' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct packed, d) == 1, <hs-bindgen: the offset of 'd' in 'struct packed' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct packed *)0)->d) == 8, <hs-bindgen: the size of 'd' in 'struct packed' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(struct with_regular) == 48, <hs-bindgen: the size of 'struct with_regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(struct with_regular) == 8, <hs-bindgen: the alignment of 'struct with_regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct with_regular, c) == 0, <hs-bindgen: the offset of 'c' in 'struct with_regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct with_regular *)0)->c) == 1, <hs-bindgen: the size of 'c' in 'struct with_regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct with_regular, r) == 8, <hs-bindgen: the offset of 'r' in 'struct with_regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct with_regular *)0)->r) == 40, <hs-bindgen: the size of 'r' in 'struct with_regular' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(struct bitfields) == 8, <hs-bindgen: the size of 'struct bitfields' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(struct bitfields) == 4, <hs-bindgen: the alignment of 'struct bitfields' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct bitfields, c) == 4, <hs-bindgen: the offset of 'c' in 'struct bitfields' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct bitfields *)0)->c) == 4, <hs-bindgen: the size of 'c' in 'struct bitfields' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(struct flexible) == 4, <hs-bindgen: the size of 'struct flexible' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(struct flexible) == 4, <hs-bindgen: the alignment of 'struct flexible' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct flexible, len) == 0, <hs-bindgen: the offset of 'len' in 'struct flexible' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct flexible *)0)->len) == 4, <hs-bindgen: the size of 'len' in 'struct flexible' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct flexible, data) == 4, <hs-bindgen: the offset of 'data' in 'struct flexible' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(struct indirect) == 16, <hs-bindgen: the size of 'struct indirect' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(struct indirect) == 4, <hs-bindgen: the alignment of 'struct indirect' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct indirect, x) == 0, <hs-bindgen: the offset of 'x' in 'struct indirect' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct indirect *)0)->x) == 4, <hs-bindgen: the size of 'x' in 'struct indirect' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct indirect, y) == 4, <hs-bindgen: the offset of 'y' in 'struct indirect' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct indirect *)0)->y) == 4, <hs-bindgen: the size of 'y' in 'struct indirect' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct indirect, i) == 8, <hs-bindgen: the offset of 'i' in 'struct indirect' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct indirect *)0)->i) == 4, <hs-bindgen: the size of 'i' in 'struct indirect' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct indirect, f) == 8, <hs-bindgen: the offset of 'f' in 'struct indirect' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct indirect *)0)->f) == 4, <hs-bindgen: the size of 'f' in 'struct indirect' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct indirect, named) == 12, <hs-bindgen: the offset of 'named' in 'struct indirect' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct indirect *)0)->named) == 4, <hs-bindgen: the size of 'named' in 'struct indirect' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(only_typedef) == 4, <hs-bindgen: the size of 'only_typedef' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(only_typedef) == 4, <hs-bindgen: the alignment of 'only_typedef' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(only_typedef, x) == 0, <hs-bindgen: the offset of 'x' in 'only_typedef' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((only_typedef *)0)->x) == 4, <hs-bindgen: the size of 'x' in 'only_typedef' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(same_name) == 4, <hs-bindgen: the size of 'same_name' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(same_name) == 4, <hs-bindgen: the alignment of 'same_name' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(same_name, x) == 0, <hs-bindgen: the offset of 'x' in 'same_name' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((same_name *)0)->x) == 4, <hs-bindgen: the size of 'x' in 'same_name' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(struct tag) == 4, <hs-bindgen: the size of 'struct tag' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(other_name) == 4, <hs-bindgen: the alignment of 'other_name' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct tag, x) == 0, <hs-bindgen: the offset of 'x' in 'struct tag' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct tag *)0)->x) == 4, <hs-bindgen: the size of 'x' in 'struct tag' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(aligned_typedef) == 4, <hs-bindgen: the size of 'aligned_typedef' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(aligned_typedef) == 16, <hs-bindgen: the alignment of 'aligned_typedef' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(aligned_typedef, x) == 0, <hs-bindgen: the offset of 'x' in 'aligned_typedef' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((aligned_typedef *)0)->x) == 4, <hs-bindgen: the size of 'x' in 'aligned_typedef' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(struct aligned_tag) == 4, <hs-bindgen: the size of 'struct aligned_tag' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(aligned_other_name) == 16, <hs-bindgen: the alignment of 'aligned_other_name' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct aligned_tag, x) == 0, <hs-bindgen: the offset of 'x' in 'struct aligned_tag' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct aligned_tag *)0)->x) == 4, <hs-bindgen: the size of 'x' in 'struct aligned_tag' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(lowered_typedef) == 4, <hs-bindgen: the size of 'lowered_typedef' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(lowered_typedef, x) == 0, <hs-bindgen: the offset of 'x' in 'lowered_typedef' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((lowered_typedef *)0)->x) == 4, <hs-bindgen: the size of 'x' in 'lowered_typedef' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(const_typedef) == 4, <hs-bindgen: the size of 'const_typedef' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(const_typedef) == 4, <hs-bindgen: the alignment of 'const_typedef' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(const_typedef, x) == 0, <hs-bindgen: the offset of 'x' in 'const_typedef' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((const_typedef *)0)->x) == 4, <hs-bindgen: the size of 'x' in 'const_typedef' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(struct deprecated_struct) == 4, <hs-bindgen: the size of 'struct deprecated_struct' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(struct deprecated_struct) == 4, <hs-bindgen: the alignment of 'struct deprecated_struct' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct deprecated_struct, x) == 0, <hs-bindgen: the offset of 'x' in 'struct deprecated_struct' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct deprecated_struct *)0)->x) == 4, <hs-bindgen: the size of 'x' in 'struct deprecated_struct' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(struct deprecated_field) == 4, <hs-bindgen: the size of 'struct deprecated_field' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(struct deprecated_field) == 4, <hs-bindgen: the alignment of 'struct deprecated_field' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct deprecated_field, x) == 0, <hs-bindgen: the offset of 'x' in 'struct deprecated_field' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct deprecated_field *)0)->x) == 4, <hs-bindgen: the size of 'x' in 'struct deprecated_field' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(struct macro_field) == 8, <hs-bindgen: the size of 'struct macro_field' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(_Alignof(struct macro_field) == 4, <hs-bindgen: the alignment of 'struct macro_field' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(__builtin_offsetof(struct macro_field, kept) == 0, <hs-bindgen: the offset of 'kept' in 'struct macro_field' differs from the bindings; regenerate them for this platform and header>);
+-- _Static_assert(sizeof(((struct macro_field *)0)->kept) == 4, <hs-bindgen: the size of 'kept' in 'struct macro_field' differs from the bindings; regenerate them for this platform and header>);
+-- #pragma GCC diagnostic pop
+-- signed int hs_bindgen_8bffa7d5fd4f3135 (
+--   struct regular *arg1
+-- )
+-- {
+--   return (total)(arg1);
+-- }
+-- signed int hs_bindgen_e49388da1fa55716 (
+--   struct regular *arg1
+-- )
+-- {
+--   return (total)(arg1);
+-- }
+-- /* test_typesassert_layout_Example_get_total */
+-- __attribute__ ((const))
+-- signed int (*hs_bindgen_3814148fae15922a (void)) (
+--   struct regular *arg1
+-- )
+-- {
+--   return &total;
+-- }
+{-| __C declaration:__ @struct regular@
+
+    __defined at:__ @types\/assert_layout.h 6:8@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Regular
+    = Regular {regular_c :: CChar
+               {- ^ __C declaration:__ @c@
+
+                    __defined at:__ @types\/assert_layout.h 6:23@
+
+                    __exported by:__ @types\/assert_layout.h@
+               -},
+               regular_d :: CDouble
+               {- ^ __C declaration:__ @d@
+
+                    __defined at:__ @types\/assert_layout.h 6:33@
+
+                    __exported by:__ @types\/assert_layout.h@
+               -},
+               regular_p :: (Ptr CInt)
+               {- ^ __C declaration:__ @p@
+
+                    __defined at:__ @types\/assert_layout.h 6:41@
+
+                    __exported by:__ @types\/assert_layout.h@
+               -},
+               regular_a :: (ConstantArray 3 CInt)
+               {- ^ __C declaration:__ @a@
+
+                    __defined at:__ @types\/assert_layout.h 6:48@
+
+                    __exported by:__ @types\/assert_layout.h@
+               -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Regular
+    where staticSizeOf = \_ -> 40 :: Int
+          staticAlignment = \_ -> 8 :: Int
+instance ReadRaw Regular
+    where readRaw = \ptr_0 -> (((pure Regular <*> readRaw (Proxy @"regular_c") ptr_0) <*> readRaw (Proxy @"regular_d") ptr_0) <*> readRaw (Proxy @"regular_p") ptr_0) <*> readRaw (Proxy @"regular_a") ptr_0
+instance WriteRaw Regular
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Regular regular_c_2
+                                               regular_d_3
+                                               regular_p_4
+                                               regular_a_5 -> writeRaw (Proxy @"regular_c") ptr_0 regular_c_2 >> (writeRaw (Proxy @"regular_d") ptr_0 regular_d_3 >> (writeRaw (Proxy @"regular_p") ptr_0 regular_p_4 >> writeRaw (Proxy @"regular_a") ptr_0 regular_a_5))
+deriving via (EquivStorable Regular) instance Storable Regular
+deriving via (IsStructViaReadRaw Regular) instance IsStruct Regular
+instance (~) ty CChar => HasField "regular_c" Regular ty
+    where hasField = \x_0 -> (\y_1 -> Regular{regular_c = y_1,
+                                              regular_d = getField @"regular_d" x_0,
+                                              regular_p = getField @"regular_p" x_0,
+                                              regular_a = getField @"regular_a" x_0},
+                              getField @"regular_c" x_0)
+instance (~) ty CChar =>
+         HasField "regular_c" (Ptr Regular) (Ptr ty)
+    where getField = fromPtr (Proxy @"regular_c")
+instance HasCField Regular "regular_c"
+    where type CFieldType Regular "regular_c" = CChar
+          offset# = \_ -> \_ -> 0
+instance (~) ty CDouble => HasField "regular_d" Regular ty
+    where hasField = \x_0 -> (\y_1 -> Regular{regular_d = y_1,
+                                              regular_c = getField @"regular_c" x_0,
+                                              regular_p = getField @"regular_p" x_0,
+                                              regular_a = getField @"regular_a" x_0},
+                              getField @"regular_d" x_0)
+instance (~) ty CDouble =>
+         HasField "regular_d" (Ptr Regular) (Ptr ty)
+    where getField = fromPtr (Proxy @"regular_d")
+instance HasCField Regular "regular_d"
+    where type CFieldType Regular "regular_d" = CDouble
+          offset# = \_ -> \_ -> 8
+instance (~) ty (Ptr CInt) => HasField "regular_p" Regular ty
+    where hasField = \x_0 -> (\y_1 -> Regular{regular_p = y_1,
+                                              regular_c = getField @"regular_c" x_0,
+                                              regular_d = getField @"regular_d" x_0,
+                                              regular_a = getField @"regular_a" x_0},
+                              getField @"regular_p" x_0)
+instance (~) ty (Ptr CInt) =>
+         HasField "regular_p" (Ptr Regular) (Ptr ty)
+    where getField = fromPtr (Proxy @"regular_p")
+instance HasCField Regular "regular_p"
+    where type CFieldType Regular "regular_p" = Ptr CInt
+          offset# = \_ -> \_ -> 16
+instance (~) ty (ConstantArray 3 CInt) =>
+         HasField "regular_a" Regular ty
+    where hasField = \x_0 -> (\y_1 -> Regular{regular_a = y_1,
+                                              regular_c = getField @"regular_c" x_0,
+                                              regular_d = getField @"regular_d" x_0,
+                                              regular_p = getField @"regular_p" x_0},
+                              getField @"regular_a" x_0)
+instance (~) ty (ConstantArray 3 CInt) =>
+         HasField "regular_a" (Ptr Regular) (Ptr ty)
+    where getField = fromPtr (Proxy @"regular_a")
+instance HasCField Regular "regular_a"
+    where type CFieldType Regular "regular_a" = ConstantArray 3 CInt
+          offset# = \_ -> \_ -> 24
+{-| __C declaration:__ @union number@
+
+    __defined at:__ @types\/assert_layout.h 8:7@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+newtype Number
+    = Number {unwrapNumber :: ByteArray}
+    deriving stock Generic
+deriving via (SizedByteArray 8 8) instance StaticSize Number
+deriving via (SizedByteArray 8 8) instance ReadRaw Number
+deriving via (SizedByteArray 8 8) instance WriteRaw Number
+deriving via (EquivStorable Number) instance Storable Number
+deriving via (SizedByteArray 8 8) instance IsUnion Number
+instance (~) ty CChar => HasField "number_c" Number ty
+    where getField = getUnionPayload
+instance (~) ty CChar => HasField "number_c" Number ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"number_c" x_0)
+instance (~) ty CChar => HasField "number_c" (Ptr Number) (Ptr ty)
+    where getField = fromPtr (Proxy @"number_c")
+instance HasCField Number "number_c"
+    where type CFieldType Number "number_c" = CChar
+          offset# = \_ -> \_ -> 0
+instance (~) ty CDouble => HasField "number_d" Number ty
+    where getField = getUnionPayload
+instance (~) ty CDouble => HasField "number_d" Number ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"number_d" x_0)
+instance (~) ty CDouble =>
+         HasField "number_d" (Ptr Number) (Ptr ty)
+    where getField = fromPtr (Proxy @"number_d")
+instance HasCField Number "number_d"
+    where type CFieldType Number "number_d" = CDouble
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @enum color@
+
+    __defined at:__ @types\/assert_layout.h 10:6@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+newtype Color
+    = Color {unwrapColor :: CUInt}
+    deriving stock (Eq, Generic, Ord)
+    deriving newtype (Bitfield, HasFFIType)
+instance StaticSize Color
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Color
+    where readRaw = \ptr_0 -> pure Color <*> readRawByteOff ptr_0 (0 :: Int)
+instance WriteRaw Color
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Color unwrapColor_2 -> writeRawByteOff ptr_0 (0 :: Int) unwrapColor_2
+deriving via (EquivStorable Color) instance Storable Color
+deriving via CUInt instance Prim Color
+instance CEnum Color
+    where type CEnumZ Color = CUInt
+          toCEnum = Color
+          fromCEnum = getField @"unwrapColor"
+          declaredValues = \_ -> declaredValuesFromList [(0,
+                                                          singleton "RED"),
+                                                         (1, singleton "GREEN"),
+                                                         (2, singleton "BLUE")]
+          showsUndeclared = showsWrappedUndeclared "Color"
+          readPrecUndeclared = readPrecWrappedUndeclared "Color"
+          isDeclared = seqIsDeclared
+          mkDeclared = seqMkDeclared
+instance SequentialCEnum Color
+    where minDeclaredValue = RED
+          maxDeclaredValue = BLUE
+instance Show Color
+    where showsPrec = shows
+instance Read Color
+    where readPrec = readPrec
+          readList = readListDefault
+          readListPrec = readListPrecDefault
+instance (~) ty CUInt => HasField "unwrapColor" Color ty
+    where hasField = \x_0 -> (\y_1 -> Color{unwrapColor = y_1},
+                              getField @"unwrapColor" x_0)
+instance (~) ty CUInt =>
+         HasField "unwrapColor" (Ptr Color) (Ptr ty)
+    where getField = fromPtr (Proxy @"unwrapColor")
+instance HasCField Color "unwrapColor"
+    where type CFieldType Color "unwrapColor" = CUInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @RED@
+
+    __defined at:__ @types\/assert_layout.h 10:14@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+pattern RED :: Color
+pattern RED = Color 0
+{-| __C declaration:__ @GREEN@
+
+    __defined at:__ @types\/assert_layout.h 10:19@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+pattern GREEN :: Color
+pattern GREEN = Color 1
+{-| __C declaration:__ @BLUE@
+
+    __defined at:__ @types\/assert_layout.h 10:26@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+pattern BLUE :: Color
+pattern BLUE = Color 2
+{-| __C declaration:__ @struct packed@
+
+    __defined at:__ @types\/assert_layout.h 12:32@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Packed
+    = Packed {packed_c :: CChar
+              {- ^ __C declaration:__ @c@
+
+                   __defined at:__ @types\/assert_layout.h 12:46@
+
+                   __exported by:__ @types\/assert_layout.h@
+              -},
+              packed_d :: CDouble
+              {- ^ __C declaration:__ @d@
+
+                   __defined at:__ @types\/assert_layout.h 12:56@
+
+                   __exported by:__ @types\/assert_layout.h@
+              -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Packed
+    where staticSizeOf = \_ -> 9 :: Int
+          staticAlignment = \_ -> 1 :: Int
+instance ReadRaw Packed
+    where readRaw = \ptr_0 -> (pure Packed <*> readRaw (Proxy @"packed_c") ptr_0) <*> readRaw (Proxy @"packed_d") ptr_0
+instance WriteRaw Packed
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Packed packed_c_2
+                                              packed_d_3 -> writeRaw (Proxy @"packed_c") ptr_0 packed_c_2 >> writeRaw (Proxy @"packed_d") ptr_0 packed_d_3
+deriving via (EquivStorable Packed) instance Storable Packed
+deriving via (IsStructViaReadRaw Packed) instance IsStruct Packed
+instance (~) ty CChar => HasField "packed_c" Packed ty
+    where hasField = \x_0 -> (\y_1 -> Packed{packed_c = y_1,
+                                             packed_d = getField @"packed_d" x_0},
+                              getField @"packed_c" x_0)
+instance (~) ty CChar => HasField "packed_c" (Ptr Packed) (Ptr ty)
+    where getField = fromPtr (Proxy @"packed_c")
+instance HasCField Packed "packed_c"
+    where type CFieldType Packed "packed_c" = CChar
+          offset# = \_ -> \_ -> 0
+instance (~) ty CDouble => HasField "packed_d" Packed ty
+    where hasField = \x_0 -> (\y_1 -> Packed{packed_d = y_1,
+                                             packed_c = getField @"packed_c" x_0},
+                              getField @"packed_d" x_0)
+instance (~) ty CDouble =>
+         HasField "packed_d" (Ptr Packed) (Ptr ty)
+    where getField = fromPtr (Proxy @"packed_d")
+instance HasCField Packed "packed_d"
+    where type CFieldType Packed "packed_d" = CDouble
+          offset# = \_ -> \_ -> 1
+{-| __C declaration:__ @struct with_regular@
+
+    __defined at:__ @types\/assert_layout.h 14:8@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data With_regular
+    = With_regular {with_regular_c :: CChar
+                    {- ^ __C declaration:__ @c@
+
+                         __defined at:__ @types\/assert_layout.h 14:28@
+
+                         __exported by:__ @types\/assert_layout.h@
+                    -},
+                    with_regular_r :: Regular
+                    {- ^ __C declaration:__ @r@
+
+                         __defined at:__ @types\/assert_layout.h 14:46@
+
+                         __exported by:__ @types\/assert_layout.h@
+                    -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize With_regular
+    where staticSizeOf = \_ -> 48 :: Int
+          staticAlignment = \_ -> 8 :: Int
+instance ReadRaw With_regular
+    where readRaw = \ptr_0 -> (pure With_regular <*> readRaw (Proxy @"with_regular_c") ptr_0) <*> readRaw (Proxy @"with_regular_r") ptr_0
+instance WriteRaw With_regular
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       With_regular with_regular_c_2
+                                                    with_regular_r_3 -> writeRaw (Proxy @"with_regular_c") ptr_0 with_regular_c_2 >> writeRaw (Proxy @"with_regular_r") ptr_0 with_regular_r_3
+deriving via (EquivStorable With_regular) instance Storable With_regular
+deriving via (IsStructViaReadRaw With_regular) instance IsStruct With_regular
+instance (~) ty CChar => HasField "with_regular_c" With_regular ty
+    where hasField = \x_0 -> (\y_1 -> With_regular{with_regular_c = y_1,
+                                                   with_regular_r = getField @"with_regular_r" x_0},
+                              getField @"with_regular_c" x_0)
+instance (~) ty CChar =>
+         HasField "with_regular_c" (Ptr With_regular) (Ptr ty)
+    where getField = fromPtr (Proxy @"with_regular_c")
+instance HasCField With_regular "with_regular_c"
+    where type CFieldType With_regular "with_regular_c" = CChar
+          offset# = \_ -> \_ -> 0
+instance (~) ty Regular =>
+         HasField "with_regular_r" With_regular ty
+    where hasField = \x_0 -> (\y_1 -> With_regular{with_regular_r = y_1,
+                                                   with_regular_c = getField @"with_regular_c" x_0},
+                              getField @"with_regular_r" x_0)
+instance (~) ty Regular =>
+         HasField "with_regular_r" (Ptr With_regular) (Ptr ty)
+    where getField = fromPtr (Proxy @"with_regular_r")
+instance HasCField With_regular "with_regular_r"
+    where type CFieldType With_regular "with_regular_r" = Regular
+          offset# = \_ -> \_ -> 8
+{-| __C declaration:__ @struct bitfields@
+
+    __defined at:__ @types\/assert_layout.h 18:8@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Bitfields
+    = Bitfields {bitfields_a :: CUInt
+                 {- ^ __C declaration:__ @a@
+
+                      __defined at:__ @types\/assert_layout.h 18:29@
+
+                      __exported by:__ @types\/assert_layout.h@
+                 -},
+                 bitfields_b :: CUInt
+                 {- ^ __C declaration:__ @b@
+
+                      __defined at:__ @types\/assert_layout.h 18:45@
+
+                      __exported by:__ @types\/assert_layout.h@
+                 -},
+                 bitfields_c :: CInt
+                 {- ^ __C declaration:__ @c@
+
+                      __defined at:__ @types\/assert_layout.h 18:56@
+
+                      __exported by:__ @types\/assert_layout.h@
+                 -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Bitfields
+    where staticSizeOf = \_ -> 8 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Bitfields
+    where readRaw = \ptr_0 -> ((pure Bitfields <*> peek (Proxy @"bitfields_a") ptr_0) <*> peek (Proxy @"bitfields_b") ptr_0) <*> readRaw (Proxy @"bitfields_c") ptr_0
+instance WriteRaw Bitfields
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Bitfields bitfields_a_2
+                                                 bitfields_b_3
+                                                 bitfields_c_4 -> poke (Proxy @"bitfields_a") ptr_0 bitfields_a_2 >> (poke (Proxy @"bitfields_b") ptr_0 bitfields_b_3 >> writeRaw (Proxy @"bitfields_c") ptr_0 bitfields_c_4)
+deriving via (EquivStorable Bitfields) instance Storable Bitfields
+deriving via (IsStructViaReadRaw Bitfields) instance IsStruct Bitfields
+instance (~) ty CUInt => HasField "bitfields_a" Bitfields ty
+    where hasField = \x_0 -> (\y_1 -> Bitfields{bitfields_a = y_1,
+                                                bitfields_b = getField @"bitfields_b" x_0,
+                                                bitfields_c = getField @"bitfields_c" x_0},
+                              getField @"bitfields_a" x_0)
+instance (~) ty CUInt =>
+         HasField "bitfields_a" (Ptr Bitfields) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"bitfields_a")
+instance HasCBitfield Bitfields "bitfields_a"
+    where type CBitfieldType Bitfields "bitfields_a" = CUInt
+          bitfieldOffset# = \_ -> \_ -> 0
+          bitfieldWidth# = \_ -> \_ -> 3
+instance (~) ty CUInt => HasField "bitfields_b" Bitfields ty
+    where hasField = \x_0 -> (\y_1 -> Bitfields{bitfields_b = y_1,
+                                                bitfields_a = getField @"bitfields_a" x_0,
+                                                bitfields_c = getField @"bitfields_c" x_0},
+                              getField @"bitfields_b" x_0)
+instance (~) ty CUInt =>
+         HasField "bitfields_b" (Ptr Bitfields) (BitfieldPtr ty)
+    where getField = toPtr (Proxy @"bitfields_b")
+instance HasCBitfield Bitfields "bitfields_b"
+    where type CBitfieldType Bitfields "bitfields_b" = CUInt
+          bitfieldOffset# = \_ -> \_ -> 3
+          bitfieldWidth# = \_ -> \_ -> 5
+instance (~) ty CInt => HasField "bitfields_c" Bitfields ty
+    where hasField = \x_0 -> (\y_1 -> Bitfields{bitfields_c = y_1,
+                                                bitfields_a = getField @"bitfields_a" x_0,
+                                                bitfields_b = getField @"bitfields_b" x_0},
+                              getField @"bitfields_c" x_0)
+instance (~) ty CInt =>
+         HasField "bitfields_c" (Ptr Bitfields) (Ptr ty)
+    where getField = fromPtr (Proxy @"bitfields_c")
+instance HasCField Bitfields "bitfields_c"
+    where type CFieldType Bitfields "bitfields_c" = CInt
+          offset# = \_ -> \_ -> 4
+{-| __C declaration:__ @struct flexible@
+
+    __defined at:__ @types\/assert_layout.h 20:8@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Flexible_Aux
+    = Flexible {flexible_len :: CInt
+                {- ^ __C declaration:__ @len@
+
+                     __defined at:__ @types\/assert_layout.h 20:23@
+
+                     __exported by:__ @types\/assert_layout.h@
+                -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Flexible_Aux
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Flexible_Aux
+    where readRaw = \ptr_0 -> pure Flexible <*> readRaw (Proxy @"flexible_len") ptr_0
+instance WriteRaw Flexible_Aux
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Flexible flexible_len_2 -> writeRaw (Proxy @"flexible_len") ptr_0 flexible_len_2
+deriving via (EquivStorable Flexible_Aux) instance Storable Flexible_Aux
+deriving via (IsStructViaReadRaw Flexible_Aux) instance IsStruct Flexible_Aux
+instance (~) ty CInt => HasField "flexible_len" Flexible_Aux ty
+    where hasField = \x_0 -> (\y_1 -> Flexible{flexible_len = y_1},
+                              getField @"flexible_len" x_0)
+instance (~) ty CInt =>
+         HasField "flexible_len" (Ptr Flexible_Aux) (Ptr ty)
+    where getField = fromPtr (Proxy @"flexible_len")
+instance HasCField Flexible_Aux "flexible_len"
+    where type CFieldType Flexible_Aux "flexible_len" = CInt
+          offset# = \_ -> \_ -> 0
+instance Offset CChar Flexible_Aux
+    where offset = \_proxy_0 -> 4
+type Flexible = WithFlam CChar Flexible_Aux
+{-| __C declaration:__ @union \@indirect_anon\'y_anon\'i@
+
+    __defined at:__ @types\/assert_layout.h 26:5@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+newtype Indirect_anon'y_anon'i
+    = Indirect_anon'y_anon'i {unwrapIndirect_anon'y_anon'i :: ByteArray}
+    deriving stock Generic
+deriving via (SizedByteArray 4
+                             4) instance StaticSize Indirect_anon'y_anon'i
+deriving via (SizedByteArray 4
+                             4) instance ReadRaw Indirect_anon'y_anon'i
+deriving via (SizedByteArray 4
+                             4) instance WriteRaw Indirect_anon'y_anon'i
+deriving via (EquivStorable Indirect_anon'y_anon'i) instance Storable Indirect_anon'y_anon'i
+deriving via (SizedByteArray 4
+                             4) instance IsUnion Indirect_anon'y_anon'i
+instance (~) ty CInt =>
+         HasField "indirect_anon'y_anon'i_i" Indirect_anon'y_anon'i ty
+    where getField = getUnionPayload
+instance (~) ty CInt =>
+         HasField "indirect_anon'y_anon'i_i" Indirect_anon'y_anon'i ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"indirect_anon'y_anon'i_i" x_0)
+instance (~) ty CInt =>
+         HasField "indirect_anon'y_anon'i_i"
+                  (Ptr Indirect_anon'y_anon'i)
+                  (Ptr ty)
+    where getField = fromPtr (Proxy @"indirect_anon'y_anon'i_i")
+instance HasCField Indirect_anon'y_anon'i
+                   "indirect_anon'y_anon'i_i"
+    where type CFieldType Indirect_anon'y_anon'i
+                          "indirect_anon'y_anon'i_i" = CInt
+          offset# = \_ -> \_ -> 0
+instance (~) ty CFloat =>
+         HasField "indirect_anon'y_anon'i_f" Indirect_anon'y_anon'i ty
+    where getField = getUnionPayload
+instance (~) ty CFloat =>
+         HasField "indirect_anon'y_anon'i_f" Indirect_anon'y_anon'i ty
+    where hasField = \x_0 -> (\y_1 -> setUnionPayload y_1 x_0,
+                              getField @"indirect_anon'y_anon'i_f" x_0)
+instance (~) ty CFloat =>
+         HasField "indirect_anon'y_anon'i_f"
+                  (Ptr Indirect_anon'y_anon'i)
+                  (Ptr ty)
+    where getField = fromPtr (Proxy @"indirect_anon'y_anon'i_f")
+instance HasCField Indirect_anon'y_anon'i
+                   "indirect_anon'y_anon'i_f"
+    where type CFieldType Indirect_anon'y_anon'i
+                          "indirect_anon'y_anon'i_f" = CFloat
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct \@indirect_anon\'y@
+
+    __defined at:__ @types\/assert_layout.h 24:3@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Indirect_anon'y
+    = Indirect_anon'y {indirect_anon'y_y :: CInt
+                       {- ^ __C declaration:__ @y@
+
+                            __defined at:__ @types\/assert_layout.h 25:9@
+
+                            __exported by:__ @types\/assert_layout.h@
+                       -},
+                       indirect_anon'y_anon'i :: Indirect_anon'y_anon'i
+                       {- ^ __C declaration:__ @anon\'i@
+
+                            __defined at:__ @types\/assert_layout.h 26:5@
+
+                            __exported by:__ @types\/assert_layout.h@
+                       -}}
+    deriving stock Generic
+instance StaticSize Indirect_anon'y
+    where staticSizeOf = \_ -> 8 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Indirect_anon'y
+    where readRaw = \ptr_0 -> (pure Indirect_anon'y <*> readRaw (Proxy @"indirect_anon'y_y") ptr_0) <*> readRaw (Proxy @"indirect_anon'y_anon'i") ptr_0
+instance WriteRaw Indirect_anon'y
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Indirect_anon'y indirect_anon'y_y_2
+                                                       indirect_anon'y_anon'i_3 -> writeRaw (Proxy @"indirect_anon'y_y") ptr_0 indirect_anon'y_y_2 >> writeRaw (Proxy @"indirect_anon'y_anon'i") ptr_0 indirect_anon'y_anon'i_3
+deriving via (EquivStorable Indirect_anon'y) instance Storable Indirect_anon'y
+deriving via (IsStructViaReadRaw Indirect_anon'y) instance IsStruct Indirect_anon'y
+instance (~) ty CInt =>
+         HasField "indirect_anon'y_y" Indirect_anon'y ty
+    where hasField = \x_0 -> (\y_1 -> Indirect_anon'y{indirect_anon'y_y = y_1,
+                                                      indirect_anon'y_anon'i = getField @"indirect_anon'y_anon'i" x_0},
+                              getField @"indirect_anon'y_y" x_0)
+instance (~) ty CInt =>
+         HasField "indirect_anon'y_y" (Ptr Indirect_anon'y) (Ptr ty)
+    where getField = fromPtr (Proxy @"indirect_anon'y_y")
+instance HasCField Indirect_anon'y "indirect_anon'y_y"
+    where type CFieldType Indirect_anon'y "indirect_anon'y_y" = CInt
+          offset# = \_ -> \_ -> 0
+instance (~) ty Indirect_anon'y_anon'i =>
+         HasField "indirect_anon'y_anon'i" Indirect_anon'y ty
+    where hasField = \x_0 -> (\y_1 -> Indirect_anon'y{indirect_anon'y_anon'i = y_1,
+                                                      indirect_anon'y_y = getField @"indirect_anon'y_y" x_0},
+                              getField @"indirect_anon'y_anon'i" x_0)
+instance (~) ty Indirect_anon'y_anon'i =>
+         HasField "indirect_anon'y_anon'i" (Ptr Indirect_anon'y) (Ptr ty)
+    where getField = fromPtr (Proxy @"indirect_anon'y_anon'i")
+instance HasCField Indirect_anon'y "indirect_anon'y_anon'i"
+    where type CFieldType Indirect_anon'y
+                          "indirect_anon'y_anon'i" = Indirect_anon'y_anon'i
+          offset# = \_ -> \_ -> 4
+instance (~) ty CInt =>
+         HasField "indirect_anon'y_i" Indirect_anon'y ty
+    where getField = \x_0 -> getField @"indirect_anon'y_anon'i_i" (getField @"indirect_anon'y_anon'i" x_0)
+instance (~) ty CInt =>
+         HasField "indirect_anon'y_i" Indirect_anon'y ty
+    where hasField = \x_0 -> (\y_1 -> modifyField @"indirect_anon'y_anon'i" x_0 (\z_2 -> setField @"indirect_anon'y_anon'i_i" z_2 y_1),
+                              getField @"indirect_anon'y_i" x_0)
+instance (~) ty CInt =>
+         HasField "indirect_anon'y_i" (Ptr Indirect_anon'y) (Ptr ty)
+    where getField = fromPtr (Proxy @"indirect_anon'y_i")
+instance HasCField Indirect_anon'y "indirect_anon'y_i"
+    where type CFieldType Indirect_anon'y "indirect_anon'y_i" = CInt
+          offset# = \_ -> \_ -> 4
+instance (~) ty CFloat =>
+         HasField "indirect_anon'y_f" Indirect_anon'y ty
+    where getField = \x_0 -> getField @"indirect_anon'y_anon'i_f" (getField @"indirect_anon'y_anon'i" x_0)
+instance (~) ty CFloat =>
+         HasField "indirect_anon'y_f" Indirect_anon'y ty
+    where hasField = \x_0 -> (\y_1 -> modifyField @"indirect_anon'y_anon'i" x_0 (\z_2 -> setField @"indirect_anon'y_anon'i_f" z_2 y_1),
+                              getField @"indirect_anon'y_f" x_0)
+instance (~) ty CFloat =>
+         HasField "indirect_anon'y_f" (Ptr Indirect_anon'y) (Ptr ty)
+    where getField = fromPtr (Proxy @"indirect_anon'y_f")
+instance HasCField Indirect_anon'y "indirect_anon'y_f"
+    where type CFieldType Indirect_anon'y "indirect_anon'y_f" = CFloat
+          offset# = \_ -> \_ -> 4
+{-| __C declaration:__ @struct \@indirect_named@
+
+    __defined at:__ @types\/assert_layout.h 28:3@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Indirect_named
+    = Indirect_named {indirect_named_z :: CInt
+                      {- ^ __C declaration:__ @z@
+
+                           __defined at:__ @types\/assert_layout.h 28:16@
+
+                           __exported by:__ @types\/assert_layout.h@
+                      -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Indirect_named
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Indirect_named
+    where readRaw = \ptr_0 -> pure Indirect_named <*> readRaw (Proxy @"indirect_named_z") ptr_0
+instance WriteRaw Indirect_named
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Indirect_named indirect_named_z_2 -> writeRaw (Proxy @"indirect_named_z") ptr_0 indirect_named_z_2
+deriving via (EquivStorable Indirect_named) instance Storable Indirect_named
+deriving via (IsStructViaReadRaw Indirect_named) instance IsStruct Indirect_named
+instance (~) ty CInt =>
+         HasField "indirect_named_z" Indirect_named ty
+    where hasField = \x_0 -> (\y_1 -> Indirect_named{indirect_named_z = y_1},
+                              getField @"indirect_named_z" x_0)
+instance (~) ty CInt =>
+         HasField "indirect_named_z" (Ptr Indirect_named) (Ptr ty)
+    where getField = fromPtr (Proxy @"indirect_named_z")
+instance HasCField Indirect_named "indirect_named_z"
+    where type CFieldType Indirect_named "indirect_named_z" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct indirect@
+
+    __defined at:__ @types\/assert_layout.h 22:8@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Indirect
+    = Indirect {indirect_x :: CInt
+                {- ^ __C declaration:__ @x@
+
+                     __defined at:__ @types\/assert_layout.h 23:7@
+
+                     __exported by:__ @types\/assert_layout.h@
+                -},
+                indirect_anon'y :: Indirect_anon'y
+                {- ^ __C declaration:__ @anon\'y@
+
+                     __defined at:__ @types\/assert_layout.h 24:3@
+
+                     __exported by:__ @types\/assert_layout.h@
+                -},
+                indirect_named :: Indirect_named
+                {- ^ __C declaration:__ @named@
+
+                     __defined at:__ @types\/assert_layout.h 28:21@
+
+                     __exported by:__ @types\/assert_layout.h@
+                -}}
+    deriving stock Generic
+instance StaticSize Indirect
+    where staticSizeOf = \_ -> 16 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Indirect
+    where readRaw = \ptr_0 -> ((pure Indirect <*> readRaw (Proxy @"indirect_x") ptr_0) <*> readRaw (Proxy @"indirect_anon'y") ptr_0) <*> readRaw (Proxy @"indirect_named") ptr_0
+instance WriteRaw Indirect
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Indirect indirect_x_2
+                                                indirect_anon'y_3
+                                                indirect_named_4 -> writeRaw (Proxy @"indirect_x") ptr_0 indirect_x_2 >> (writeRaw (Proxy @"indirect_anon'y") ptr_0 indirect_anon'y_3 >> writeRaw (Proxy @"indirect_named") ptr_0 indirect_named_4)
+deriving via (EquivStorable Indirect) instance Storable Indirect
+deriving via (IsStructViaReadRaw Indirect) instance IsStruct Indirect
+instance (~) ty CInt => HasField "indirect_x" Indirect ty
+    where hasField = \x_0 -> (\y_1 -> Indirect{indirect_x = y_1,
+                                               indirect_anon'y = getField @"indirect_anon'y" x_0,
+                                               indirect_named = getField @"indirect_named" x_0},
+                              getField @"indirect_x" x_0)
+instance (~) ty CInt =>
+         HasField "indirect_x" (Ptr Indirect) (Ptr ty)
+    where getField = fromPtr (Proxy @"indirect_x")
+instance HasCField Indirect "indirect_x"
+    where type CFieldType Indirect "indirect_x" = CInt
+          offset# = \_ -> \_ -> 0
+instance (~) ty Indirect_anon'y =>
+         HasField "indirect_anon'y" Indirect ty
+    where hasField = \x_0 -> (\y_1 -> Indirect{indirect_anon'y = y_1,
+                                               indirect_x = getField @"indirect_x" x_0,
+                                               indirect_named = getField @"indirect_named" x_0},
+                              getField @"indirect_anon'y" x_0)
+instance (~) ty Indirect_anon'y =>
+         HasField "indirect_anon'y" (Ptr Indirect) (Ptr ty)
+    where getField = fromPtr (Proxy @"indirect_anon'y")
+instance HasCField Indirect "indirect_anon'y"
+    where type CFieldType Indirect "indirect_anon'y" = Indirect_anon'y
+          offset# = \_ -> \_ -> 4
+instance (~) ty CInt => HasField "indirect_y" Indirect ty
+    where getField = \x_0 -> getField @"indirect_anon'y_y" (getField @"indirect_anon'y" x_0)
+instance (~) ty CInt => HasField "indirect_y" Indirect ty
+    where hasField = \x_0 -> (\y_1 -> modifyField @"indirect_anon'y" x_0 (\z_2 -> setField @"indirect_anon'y_y" z_2 y_1),
+                              getField @"indirect_y" x_0)
+instance (~) ty CInt =>
+         HasField "indirect_y" (Ptr Indirect) (Ptr ty)
+    where getField = fromPtr (Proxy @"indirect_y")
+instance HasCField Indirect "indirect_y"
+    where type CFieldType Indirect "indirect_y" = CInt
+          offset# = \_ -> \_ -> 4
+instance (~) ty CInt => HasField "indirect_i" Indirect ty
+    where getField = \x_0 -> getField @"indirect_anon'y_i" (getField @"indirect_anon'y" x_0)
+instance (~) ty CInt => HasField "indirect_i" Indirect ty
+    where hasField = \x_0 -> (\y_1 -> modifyField @"indirect_anon'y" x_0 (\z_2 -> setField @"indirect_anon'y_i" z_2 y_1),
+                              getField @"indirect_i" x_0)
+instance (~) ty CInt =>
+         HasField "indirect_i" (Ptr Indirect) (Ptr ty)
+    where getField = fromPtr (Proxy @"indirect_i")
+instance HasCField Indirect "indirect_i"
+    where type CFieldType Indirect "indirect_i" = CInt
+          offset# = \_ -> \_ -> 8
+instance (~) ty CFloat => HasField "indirect_f" Indirect ty
+    where getField = \x_0 -> getField @"indirect_anon'y_f" (getField @"indirect_anon'y" x_0)
+instance (~) ty CFloat => HasField "indirect_f" Indirect ty
+    where hasField = \x_0 -> (\y_1 -> modifyField @"indirect_anon'y" x_0 (\z_2 -> setField @"indirect_anon'y_f" z_2 y_1),
+                              getField @"indirect_f" x_0)
+instance (~) ty CFloat =>
+         HasField "indirect_f" (Ptr Indirect) (Ptr ty)
+    where getField = fromPtr (Proxy @"indirect_f")
+instance HasCField Indirect "indirect_f"
+    where type CFieldType Indirect "indirect_f" = CFloat
+          offset# = \_ -> \_ -> 8
+instance (~) ty Indirect_named =>
+         HasField "indirect_named" Indirect ty
+    where hasField = \x_0 -> (\y_1 -> Indirect{indirect_named = y_1,
+                                               indirect_x = getField @"indirect_x" x_0,
+                                               indirect_anon'y = getField @"indirect_anon'y" x_0},
+                              getField @"indirect_named" x_0)
+instance (~) ty Indirect_named =>
+         HasField "indirect_named" (Ptr Indirect) (Ptr ty)
+    where getField = fromPtr (Proxy @"indirect_named")
+instance HasCField Indirect "indirect_named"
+    where type CFieldType Indirect "indirect_named" = Indirect_named
+          offset# = \_ -> \_ -> 12
+{-| __C declaration:__ @struct only_typedef@
+
+    __defined at:__ @types\/assert_layout.h 33:9@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Only_typedef
+    = Only_typedef {only_typedef_x :: CInt
+                    {- ^ __C declaration:__ @x@
+
+                         __defined at:__ @types\/assert_layout.h 33:22@
+
+                         __exported by:__ @types\/assert_layout.h@
+                    -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Only_typedef
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Only_typedef
+    where readRaw = \ptr_0 -> pure Only_typedef <*> readRaw (Proxy @"only_typedef_x") ptr_0
+instance WriteRaw Only_typedef
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Only_typedef only_typedef_x_2 -> writeRaw (Proxy @"only_typedef_x") ptr_0 only_typedef_x_2
+deriving via (EquivStorable Only_typedef) instance Storable Only_typedef
+deriving via (IsStructViaReadRaw Only_typedef) instance IsStruct Only_typedef
+instance (~) ty CInt => HasField "only_typedef_x" Only_typedef ty
+    where hasField = \x_0 -> (\y_1 -> Only_typedef{only_typedef_x = y_1},
+                              getField @"only_typedef_x" x_0)
+instance (~) ty CInt =>
+         HasField "only_typedef_x" (Ptr Only_typedef) (Ptr ty)
+    where getField = fromPtr (Proxy @"only_typedef_x")
+instance HasCField Only_typedef "only_typedef_x"
+    where type CFieldType Only_typedef "only_typedef_x" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct same_name@
+
+    __defined at:__ @types\/assert_layout.h 35:16@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Same_name
+    = Same_name {same_name_x :: CInt
+                 {- ^ __C declaration:__ @x@
+
+                      __defined at:__ @types\/assert_layout.h 35:32@
+
+                      __exported by:__ @types\/assert_layout.h@
+                 -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Same_name
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Same_name
+    where readRaw = \ptr_0 -> pure Same_name <*> readRaw (Proxy @"same_name_x") ptr_0
+instance WriteRaw Same_name
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Same_name same_name_x_2 -> writeRaw (Proxy @"same_name_x") ptr_0 same_name_x_2
+deriving via (EquivStorable Same_name) instance Storable Same_name
+deriving via (IsStructViaReadRaw Same_name) instance IsStruct Same_name
+instance (~) ty CInt => HasField "same_name_x" Same_name ty
+    where hasField = \x_0 -> (\y_1 -> Same_name{same_name_x = y_1},
+                              getField @"same_name_x" x_0)
+instance (~) ty CInt =>
+         HasField "same_name_x" (Ptr Same_name) (Ptr ty)
+    where getField = fromPtr (Proxy @"same_name_x")
+instance HasCField Same_name "same_name_x"
+    where type CFieldType Same_name "same_name_x" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct tag@
+
+    __defined at:__ @types\/assert_layout.h 37:16@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Other_name
+    = Other_name {other_name_x :: CInt
+                  {- ^ __C declaration:__ @x@
+
+                       __defined at:__ @types\/assert_layout.h 37:26@
+
+                       __exported by:__ @types\/assert_layout.h@
+                  -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Other_name
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Other_name
+    where readRaw = \ptr_0 -> pure Other_name <*> readRaw (Proxy @"other_name_x") ptr_0
+instance WriteRaw Other_name
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Other_name other_name_x_2 -> writeRaw (Proxy @"other_name_x") ptr_0 other_name_x_2
+deriving via (EquivStorable Other_name) instance Storable Other_name
+deriving via (IsStructViaReadRaw Other_name) instance IsStruct Other_name
+instance (~) ty CInt => HasField "other_name_x" Other_name ty
+    where hasField = \x_0 -> (\y_1 -> Other_name{other_name_x = y_1},
+                              getField @"other_name_x" x_0)
+instance (~) ty CInt =>
+         HasField "other_name_x" (Ptr Other_name) (Ptr ty)
+    where getField = fromPtr (Proxy @"other_name_x")
+instance HasCField Other_name "other_name_x"
+    where type CFieldType Other_name "other_name_x" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct aligned_typedef@
+
+    __defined at:__ @types\/assert_layout.h 40:9@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Aligned_typedef
+    = Aligned_typedef {aligned_typedef_x :: CInt
+                       {- ^ __C declaration:__ @x@
+
+                            __defined at:__ @types\/assert_layout.h 40:22@
+
+                            __exported by:__ @types\/assert_layout.h@
+                       -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Aligned_typedef
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 16 :: Int
+instance ReadRaw Aligned_typedef
+    where readRaw = \ptr_0 -> pure Aligned_typedef <*> readRaw (Proxy @"aligned_typedef_x") ptr_0
+instance WriteRaw Aligned_typedef
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Aligned_typedef aligned_typedef_x_2 -> writeRaw (Proxy @"aligned_typedef_x") ptr_0 aligned_typedef_x_2
+deriving via (EquivStorable Aligned_typedef) instance Storable Aligned_typedef
+deriving via (IsStructViaReadRaw Aligned_typedef) instance IsStruct Aligned_typedef
+instance (~) ty CInt =>
+         HasField "aligned_typedef_x" Aligned_typedef ty
+    where hasField = \x_0 -> (\y_1 -> Aligned_typedef{aligned_typedef_x = y_1},
+                              getField @"aligned_typedef_x" x_0)
+instance (~) ty CInt =>
+         HasField "aligned_typedef_x" (Ptr Aligned_typedef) (Ptr ty)
+    where getField = fromPtr (Proxy @"aligned_typedef_x")
+instance HasCField Aligned_typedef "aligned_typedef_x"
+    where type CFieldType Aligned_typedef "aligned_typedef_x" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct aligned_tag@
+
+    __defined at:__ @types\/assert_layout.h 42:16@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Aligned_other_name
+    = Aligned_other_name {aligned_other_name_x :: CInt
+                          {- ^ __C declaration:__ @x@
+
+                               __defined at:__ @types\/assert_layout.h 42:34@
+
+                               __exported by:__ @types\/assert_layout.h@
+                          -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Aligned_other_name
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 16 :: Int
+instance ReadRaw Aligned_other_name
+    where readRaw = \ptr_0 -> pure Aligned_other_name <*> readRaw (Proxy @"aligned_other_name_x") ptr_0
+instance WriteRaw Aligned_other_name
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Aligned_other_name aligned_other_name_x_2 -> writeRaw (Proxy @"aligned_other_name_x") ptr_0 aligned_other_name_x_2
+deriving via (EquivStorable Aligned_other_name) instance Storable Aligned_other_name
+deriving via (IsStructViaReadRaw Aligned_other_name) instance IsStruct Aligned_other_name
+instance (~) ty CInt =>
+         HasField "aligned_other_name_x" Aligned_other_name ty
+    where hasField = \x_0 -> (\y_1 -> Aligned_other_name{aligned_other_name_x = y_1},
+                              getField @"aligned_other_name_x" x_0)
+instance (~) ty CInt =>
+         HasField "aligned_other_name_x" (Ptr Aligned_other_name) (Ptr ty)
+    where getField = fromPtr (Proxy @"aligned_other_name_x")
+instance HasCField Aligned_other_name "aligned_other_name_x"
+    where type CFieldType Aligned_other_name
+                          "aligned_other_name_x" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct lowered_typedef@
+
+    __defined at:__ @types\/assert_layout.h 46:9@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Lowered_typedef
+    = Lowered_typedef {lowered_typedef_x :: CInt
+                       {- ^ __C declaration:__ @x@
+
+                            __defined at:__ @types\/assert_layout.h 46:22@
+
+                            __exported by:__ @types\/assert_layout.h@
+                       -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Lowered_typedef
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Lowered_typedef
+    where readRaw = \ptr_0 -> pure Lowered_typedef <*> readRaw (Proxy @"lowered_typedef_x") ptr_0
+instance WriteRaw Lowered_typedef
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Lowered_typedef lowered_typedef_x_2 -> writeRaw (Proxy @"lowered_typedef_x") ptr_0 lowered_typedef_x_2
+deriving via (EquivStorable Lowered_typedef) instance Storable Lowered_typedef
+deriving via (IsStructViaReadRaw Lowered_typedef) instance IsStruct Lowered_typedef
+instance (~) ty CInt =>
+         HasField "lowered_typedef_x" Lowered_typedef ty
+    where hasField = \x_0 -> (\y_1 -> Lowered_typedef{lowered_typedef_x = y_1},
+                              getField @"lowered_typedef_x" x_0)
+instance (~) ty CInt =>
+         HasField "lowered_typedef_x" (Ptr Lowered_typedef) (Ptr ty)
+    where getField = fromPtr (Proxy @"lowered_typedef_x")
+instance HasCField Lowered_typedef "lowered_typedef_x"
+    where type CFieldType Lowered_typedef "lowered_typedef_x" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct \@const_typedef_Aux@
+
+    __defined at:__ @types\/assert_layout.h 48:15@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Const_typedef
+    = Const_typedef {const_typedef_x :: CInt
+                     {- ^ __C declaration:__ @x@
+
+                          __defined at:__ @types\/assert_layout.h 48:28@
+
+                          __exported by:__ @types\/assert_layout.h@
+                     -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Const_typedef
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Const_typedef
+    where readRaw = \ptr_0 -> pure Const_typedef <*> readRaw (Proxy @"const_typedef_x") ptr_0
+instance WriteRaw Const_typedef
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Const_typedef const_typedef_x_2 -> writeRaw (Proxy @"const_typedef_x") ptr_0 const_typedef_x_2
+deriving via (EquivStorable Const_typedef) instance Storable Const_typedef
+deriving via (IsStructViaReadRaw Const_typedef) instance IsStruct Const_typedef
+instance (~) ty CInt => HasField "const_typedef_x" Const_typedef ty
+    where hasField = \x_0 -> (\y_1 -> Const_typedef{const_typedef_x = y_1},
+                              getField @"const_typedef_x" x_0)
+instance (~) ty CInt =>
+         HasField "const_typedef_x" (Ptr Const_typedef) (Ptr ty)
+    where getField = fromPtr (Proxy @"const_typedef_x")
+instance HasCField Const_typedef "const_typedef_x"
+    where type CFieldType Const_typedef "const_typedef_x" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct deprecated_struct@
+
+    __defined at:__ @types\/assert_layout.h 52:36@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Deprecated_struct
+    = Deprecated_struct {deprecated_struct_x :: CInt
+                         {- ^ __C declaration:__ @x@
+
+                              __defined at:__ @types\/assert_layout.h 52:60@
+
+                              __exported by:__ @types\/assert_layout.h@
+                         -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Deprecated_struct
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Deprecated_struct
+    where readRaw = \ptr_0 -> pure Deprecated_struct <*> readRaw (Proxy @"deprecated_struct_x") ptr_0
+instance WriteRaw Deprecated_struct
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Deprecated_struct deprecated_struct_x_2 -> writeRaw (Proxy @"deprecated_struct_x") ptr_0 deprecated_struct_x_2
+deriving via (EquivStorable Deprecated_struct) instance Storable Deprecated_struct
+deriving via (IsStructViaReadRaw Deprecated_struct) instance IsStruct Deprecated_struct
+instance (~) ty CInt =>
+         HasField "deprecated_struct_x" Deprecated_struct ty
+    where hasField = \x_0 -> (\y_1 -> Deprecated_struct{deprecated_struct_x = y_1},
+                              getField @"deprecated_struct_x" x_0)
+instance (~) ty CInt =>
+         HasField "deprecated_struct_x" (Ptr Deprecated_struct) (Ptr ty)
+    where getField = fromPtr (Proxy @"deprecated_struct_x")
+instance HasCField Deprecated_struct "deprecated_struct_x"
+    where type CFieldType Deprecated_struct
+                          "deprecated_struct_x" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct deprecated_field@
+
+    __defined at:__ @types\/assert_layout.h 54:8@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Deprecated_field
+    = Deprecated_field {deprecated_field_x :: CInt
+                        {- ^ __C declaration:__ @x@
+
+                             __defined at:__ @types\/assert_layout.h 54:31@
+
+                             __exported by:__ @types\/assert_layout.h@
+                        -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Deprecated_field
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Deprecated_field
+    where readRaw = \ptr_0 -> pure Deprecated_field <*> readRaw (Proxy @"deprecated_field_x") ptr_0
+instance WriteRaw Deprecated_field
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Deprecated_field deprecated_field_x_2 -> writeRaw (Proxy @"deprecated_field_x") ptr_0 deprecated_field_x_2
+deriving via (EquivStorable Deprecated_field) instance Storable Deprecated_field
+deriving via (IsStructViaReadRaw Deprecated_field) instance IsStruct Deprecated_field
+instance (~) ty CInt =>
+         HasField "deprecated_field_x" Deprecated_field ty
+    where hasField = \x_0 -> (\y_1 -> Deprecated_field{deprecated_field_x = y_1},
+                              getField @"deprecated_field_x" x_0)
+instance (~) ty CInt =>
+         HasField "deprecated_field_x" (Ptr Deprecated_field) (Ptr ty)
+    where getField = fromPtr (Proxy @"deprecated_field_x")
+instance HasCField Deprecated_field "deprecated_field_x"
+    where type CFieldType Deprecated_field "deprecated_field_x" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @struct macro_type@
+
+    __defined at:__ @types\/assert_layout.h 58:8@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Macro_type
+    = Macro_type {macro_type_x :: CInt
+                  {- ^ __C declaration:__ @x@
+
+                       __defined at:__ @types\/assert_layout.h 58:25@
+
+                       __exported by:__ @types\/assert_layout.h@
+                  -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Macro_type
+    where staticSizeOf = \_ -> 4 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Macro_type
+    where readRaw = \ptr_0 -> pure Macro_type <*> readRaw (Proxy @"macro_type_x") ptr_0
+instance WriteRaw Macro_type
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Macro_type macro_type_x_2 -> writeRaw (Proxy @"macro_type_x") ptr_0 macro_type_x_2
+deriving via (EquivStorable Macro_type) instance Storable Macro_type
+deriving via (IsStructViaReadRaw Macro_type) instance IsStruct Macro_type
+instance (~) ty CInt => HasField "macro_type_x" Macro_type ty
+    where hasField = \x_0 -> (\y_1 -> Macro_type{macro_type_x = y_1},
+                              getField @"macro_type_x" x_0)
+instance (~) ty CInt =>
+         HasField "macro_type_x" (Ptr Macro_type) (Ptr ty)
+    where getField = fromPtr (Proxy @"macro_type_x")
+instance HasCField Macro_type "macro_type_x"
+    where type CFieldType Macro_type "macro_type_x" = CInt
+          offset# = \_ -> \_ -> 0
+{-| __C declaration:__ @macro macro_type@
+
+    __defined at:__ @types\/assert_layout.h 59:9@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+macro_type :: CInt
+{-| __C declaration:__ @macro macro_type@
+
+    __defined at:__ @types\/assert_layout.h 59:9@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+macro_type = 1 :: CInt
+{-| __C declaration:__ @struct macro_field@
+
+    __defined at:__ @types\/assert_layout.h 61:8@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+data Macro_field
+    = Macro_field {macro_field_kept :: CInt
+                   {- ^ __C declaration:__ @kept@
+
+                        __defined at:__ @types\/assert_layout.h 61:26@
+
+                        __exported by:__ @types\/assert_layout.h@
+                   -},
+                   macro_field_skipped :: CInt
+                   {- ^ __C declaration:__ @skipped@
+
+                        __defined at:__ @types\/assert_layout.h 61:36@
+
+                        __exported by:__ @types\/assert_layout.h@
+                   -}}
+    deriving stock (Eq, Generic, Show)
+instance StaticSize Macro_field
+    where staticSizeOf = \_ -> 8 :: Int
+          staticAlignment = \_ -> 4 :: Int
+instance ReadRaw Macro_field
+    where readRaw = \ptr_0 -> (pure Macro_field <*> readRaw (Proxy @"macro_field_kept") ptr_0) <*> readRaw (Proxy @"macro_field_skipped") ptr_0
+instance WriteRaw Macro_field
+    where writeRaw = \ptr_0 -> \s_1 -> case s_1 of
+                                       Macro_field macro_field_kept_2
+                                                   macro_field_skipped_3 -> writeRaw (Proxy @"macro_field_kept") ptr_0 macro_field_kept_2 >> writeRaw (Proxy @"macro_field_skipped") ptr_0 macro_field_skipped_3
+deriving via (EquivStorable Macro_field) instance Storable Macro_field
+deriving via (IsStructViaReadRaw Macro_field) instance IsStruct Macro_field
+instance (~) ty CInt => HasField "macro_field_kept" Macro_field ty
+    where hasField = \x_0 -> (\y_1 -> Macro_field{macro_field_kept = y_1,
+                                                  macro_field_skipped = getField @"macro_field_skipped" x_0},
+                              getField @"macro_field_kept" x_0)
+instance (~) ty CInt =>
+         HasField "macro_field_kept" (Ptr Macro_field) (Ptr ty)
+    where getField = fromPtr (Proxy @"macro_field_kept")
+instance HasCField Macro_field "macro_field_kept"
+    where type CFieldType Macro_field "macro_field_kept" = CInt
+          offset# = \_ -> \_ -> 0
+instance (~) ty CInt =>
+         HasField "macro_field_skipped" Macro_field ty
+    where hasField = \x_0 -> (\y_1 -> Macro_field{macro_field_skipped = y_1,
+                                                  macro_field_kept = getField @"macro_field_kept" x_0},
+                              getField @"macro_field_skipped" x_0)
+instance (~) ty CInt =>
+         HasField "macro_field_skipped" (Ptr Macro_field) (Ptr ty)
+    where getField = fromPtr (Proxy @"macro_field_skipped")
+instance HasCField Macro_field "macro_field_skipped"
+    where type CFieldType Macro_field "macro_field_skipped" = CInt
+          offset# = \_ -> \_ -> 4
+{-| __C declaration:__ @macro skipped@
+
+    __defined at:__ @types\/assert_layout.h 62:9@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+skipped :: CInt
+{-| __C declaration:__ @macro skipped@
+
+    __defined at:__ @types\/assert_layout.h 62:9@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+skipped = 2 :: CInt
+-- __unique:__ @test_typesassert_layout_Example_Safe_total@
+foreign import ccall safe "hs_bindgen_8bffa7d5fd4f3135" hs_bindgen_8bffa7d5fd4f3135_base ::
+    Ptr ()
+ -> IO CInt
+-- __unique:__ @test_typesassert_layout_Example_Safe_total@
+hs_bindgen_8bffa7d5fd4f3135 :: Ptr Regular -> IO CInt
+-- __unique:__ @test_typesassert_layout_Example_Safe_total@
+hs_bindgen_8bffa7d5fd4f3135 = \x_0 -> fmap fromFFIType (hs_bindgen_8bffa7d5fd4f3135_base (toFFIType x_0))
+{-| __C declaration:__ @total@
+
+    __defined at:__ @types\/assert_layout.h 66:5@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+total_safe :: Ptr Regular -> IO CInt
+{-| __C declaration:__ @total@
+
+    __defined at:__ @types\/assert_layout.h 66:5@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+total_safe = hs_bindgen_8bffa7d5fd4f3135
+-- __unique:__ @test_typesassert_layout_Example_Unsafe_total@
+foreign import ccall unsafe "hs_bindgen_e49388da1fa55716" hs_bindgen_e49388da1fa55716_base ::
+    Ptr ()
+ -> IO CInt
+-- __unique:__ @test_typesassert_layout_Example_Unsafe_total@
+hs_bindgen_e49388da1fa55716 :: Ptr Regular -> IO CInt
+-- __unique:__ @test_typesassert_layout_Example_Unsafe_total@
+hs_bindgen_e49388da1fa55716 = \x_0 -> fmap fromFFIType (hs_bindgen_e49388da1fa55716_base (toFFIType x_0))
+{-| __C declaration:__ @total@
+
+    __defined at:__ @types\/assert_layout.h 66:5@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+total_unsafe :: Ptr Regular -> IO CInt
+{-| __C declaration:__ @total@
+
+    __defined at:__ @types\/assert_layout.h 66:5@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+total_unsafe = hs_bindgen_e49388da1fa55716
+-- __unique:__ @test_typesassert_layout_Example_get_total@
+foreign import ccall unsafe "hs_bindgen_3814148fae15922a" hs_bindgen_3814148fae15922a_base ::
+    IO (FunPtr ())
+-- __unique:__ @test_typesassert_layout_Example_get_total@
+hs_bindgen_3814148fae15922a :: IO (FunPtr (Ptr Regular -> IO CInt))
+-- __unique:__ @test_typesassert_layout_Example_get_total@
+hs_bindgen_3814148fae15922a = fmap fromFFIType hs_bindgen_3814148fae15922a_base
+{-# NOINLINE total_funptr #-}
+{-| __C declaration:__ @total@
+
+    __defined at:__ @types\/assert_layout.h 66:5@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+total_funptr :: FunPtr (Ptr Regular -> IO CInt)
+{-| __C declaration:__ @total@
+
+    __defined at:__ @types\/assert_layout.h 66:5@
+
+    __exported by:__ @types\/assert_layout.h@
+-}
+total_funptr = unsafePerformIO hs_bindgen_3814148fae15922a
