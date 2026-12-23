@@ -131,13 +131,16 @@ selectSliceFooter = Help.vcat [
         ]
     ]
 
+-- | Exit codes set by 'exceptionHandler' (1), 'execCliParser' (2), and
+-- 'HsBindgen.hsBindgenMacroLang' (3 and 4)
 exitCodeFooter :: Help.Doc
 exitCodeFooter = Help.vcat [
       "Exit codes:"
     , "  0: Success"
-    , "  1: Other errors (panics)"
-    , "  2: Invocation of `libclang` has failed"
-    , "  3: An `hs-bindgen`-specific error has happened"
+    , "  1: Unexpected errors (panics)"
+    , "  2: CLI usage errors"
+    , "  3: Invocation of `libclang` has failed"
+    , "  4: An `hs-bindgen`-specific error has happened"
     ]
 
 li :: Text -> Help.Doc
