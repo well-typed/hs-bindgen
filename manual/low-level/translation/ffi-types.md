@@ -193,7 +193,7 @@ binding specifications are used at all. All bindings are generated in one go.
 The bindings for types `A` and `B` go into module `Example1`:
 
 ```hs
-module Example1 ( A(..), B(..) )
+module Example1 ( A(..), B(..) ) where
 
 newtype A = A { unwrapA :: CInt }
   deriving newtype HasFFIType
@@ -240,7 +240,7 @@ using default-generated external binding specifications as as inputs.
 First, we generate bindings just for `A` and put them in module `Example2.A`:
 
 ```hs
-module Example2.A ( A(..) )
+module Example2.A ( A(..) ) where
 
 newtype A = A { unwrapA :: CInt }
   deriving newtype HasFFIType
@@ -276,11 +276,11 @@ Now, we generate bindings for `B` using `A`'s external binding specification as
 input, and we put the bindings in module `Example2.B`:
 
 ```hs
-module Example2.B ( B(..) )
+module Example2.B ( B(..) ) where
 
 import qualified Example2.A
 
-newtype B { unwrapB :: Example2.A.A }
+newtype B = B { unwrapB :: Example2.A.A }
   deriving newtype HasFFIType
 ```
 
@@ -397,11 +397,11 @@ input, and we put the bindings in module `Example3.B`:
 
 
 ```hs
-module Example3.B ( B(..) )
+module Example3.B ( B(..) ) where
 
 import qualified Example3.A
 
-newtype B { unwrapB :: Example3.A.A }
+newtype B = B { unwrapB :: Example3.A.A }
   deriving newtype HasFFIType
 ```
 

@@ -129,7 +129,7 @@ typedef const int ConstInt;
 static ConstInt anotherGlobalConstant = 123;
 ```
 
-`hs-bindgen` uses `PtrConst` instead of `Ptr` for these non-constant global
+`hs-bindgen` uses `PtrConst` instead of `Ptr` for these constant global
 variables. Moreover, if a constant points to a value with a `Storable` instance,
 we generate additional utility functions that return the value of the constants
 directly:
@@ -493,9 +493,9 @@ Constant:
 c2 :: Triplet
 ```
 
-# Arrays of unknown size: `int[]`
+### Arrays of unknown size: `int[]`
 
-The approach is here is exactly the same as for arrays of known size. The
+The approach here is exactly the same as for arrays of known size. The
 difference is only in the types: we use `IncompleteArray` instead of
 `ConstantArray`.
 
@@ -547,7 +547,7 @@ Constant:
 -- d2@, we would /not/ generate the following. It would fail to compile because
 -- 'IncompleteArray' does not have a 'Storable' instance, and therefore neither
 -- does the 'List' newtype.
-{-# NOINLINE 2 #-}
+{-# NOINLINE d2 #-}
 d2 :: List -- ERROR
 ```
 
