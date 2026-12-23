@@ -37,6 +37,7 @@ instance ForgetAnn C.RegularField where
         , offset    = field.offset
         , width     = field.width
         , size      = field.size
+        , availability = field.availability
         , info      = coercePass field.info
         }
 
@@ -48,6 +49,7 @@ instance ForgetAnn C.IndirectField where
         , offset    = field.offset
         , width     = field.width
         , size      = field.size
+        , availability = field.availability
         , path      = fmap coercePass field.path
         , info      = coercePass field.info
         }

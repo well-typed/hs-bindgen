@@ -561,6 +561,7 @@ instance Resolve C.RegularField l where
         , offset    = field.offset
         , width     = field.width
         , size      = field.size
+        , availability = field.availability
         , accessors = InstancesNotResolved
         , ann       = field.ann
         }
@@ -624,6 +625,7 @@ resolveIndirectField ctx field = do
       , offset    = field.offset
       , width     = field.width
       , size      = field.size
+      , availability = field.availability
       , path      = path'
       , accessors = InstancesNotResolved
       , ann       = field.ann

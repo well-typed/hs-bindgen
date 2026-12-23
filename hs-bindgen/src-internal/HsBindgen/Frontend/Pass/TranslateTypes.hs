@@ -140,6 +140,7 @@ processRegularField field = do
       , offset    = field.offset
       , width     = field.width
       , size      = field.size
+      , availability = field.availability
       , accessors = InstancesNotResolved
       , ann       = field.ann
       }
@@ -167,6 +168,7 @@ processIndirectField field = do
       , offset    = field.offset
       , width     = field.width
       , size      = field.size
+      , availability = field.availability
       , path      = path'
       , accessors = InstancesNotResolved
       , ann       = coercePassAnn (Proxy @'("IndirectField", MangleNames, TranslateTypes)) field.ann

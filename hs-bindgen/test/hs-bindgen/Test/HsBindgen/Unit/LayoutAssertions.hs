@@ -119,6 +119,10 @@ tests getTestResources = testGroup "Test.HsBindgen.Unit.LayoutAssertions" [
             , "__builtin_offsetof(struct s, f) == 12"
             , "sizeof(((struct s *)0)->f) == 4"
             ]
+          -- C compilers accept uses of the fields of the member.
+        , Test "unavailable anonymous member"
+            (header ["struct s { __attribute__((unavailable)) struct { char c; }; };"])
+            (oneChar "struct s")
         ]
     , testGroup "C names" $ map (testConditions getTestResources) [
           Test "unnamed"
@@ -316,6 +320,59 @@ tests getTestResources = testGroup "Test.HsBindgen.Unit.LayoutAssertions" [
             [ SkippedFieldIsMacro $ C.ScopedName "d"
             , SkippedFieldIsMacro $ C.ScopedName "e"
             ]
+        , SkipTest "unavailable field"
+            ( header [
+                  "#define INT int"
+                , "struct s {"
+                , "  char c;"
+                , "  char d __attribute__((unavailable));"
+                , "  INT reparsed __attribute__((unavailable));"
+                , "  int bits : 3 __attribute__((unavailable));"
+                , "  char flam[] __attribute__((unavailable));"
+                , "};"
+                ]
+            )
+            [ "sizeof(struct s) == 12"
+            , "_Alignof(struct s) == 4"
+            , "__builtin_offsetof(struct s, c) == 0"
+            , "sizeof(((struct s *)0)->c) == 1"
+            ]
+            [ SkippedFieldUnavailable $ C.ScopedName "d"
+            , SkippedFieldUnavailable $ C.ScopedName "reparsed"
+            , SkippedFieldUnavailable $ C.ScopedName "flam"
+            ]
+        , SkipTest "unavailable indirect field"
+            ( header [
+                  "#define INT int"
+                , "struct s {"
+                , "  struct {"
+                , "    char c;"
+                , "    char d __attribute__((unavailable));"
+                , "    union { INT reparsed __attribute__((unavailable)); };"
+                , "  };"
+                , "};"
+                ]
+            )
+            [ "sizeof(struct s) == 8"
+            , "_Alignof(struct s) == 4"
+            , "__builtin_offsetof(struct s, c) == 0"
+            , "sizeof(((struct s *)0)->c) == 1"
+            ]
+            [ SkippedFieldUnavailable $ C.ScopedName "d"
+            , SkippedFieldUnavailable $ C.ScopedName "reparsed"
+            ]
+        , SkipTest "unavailable field that is also a macro"
+            ( header [
+                  "struct s { char c; char d __attribute__((unavailable)); };"
+                , "#define d 1"
+                ]
+            )
+            [ "sizeof(struct s) == 2"
+            , "_Alignof(struct s) == 1"
+            , "__builtin_offsetof(struct s, c) == 0"
+            , "sizeof(((struct s *)0)->c) == 1"
+            ]
+            [SkippedFieldIsMacro $ C.ScopedName "d"]
         , SkipTest "typedef lowers the alignment"
             (header ["typedef struct s { int x; } s __attribute__((aligned(2)));"])
             [ "sizeof(s) == 4"

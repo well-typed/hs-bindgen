@@ -7,9 +7,12 @@ module HsBindgen.Frontend.Pass.Parse.Decl.Field (
 import Control.Exception (try)
 import Control.Monad.IO.Class (MonadIO, liftIO)
 
+import Clang.Enum.Simple (fromSimpleEnum)
 import Clang.HighLevel qualified as HighLevel
-import Clang.LowLevel.Core (CXCursor, CallFailed, clang_Cursor_getOffsetOfField,
+import Clang.LowLevel.Core (CXAvailabilityKind (..), CXCursor, CallFailed,
+                            clang_Cursor_getOffsetOfField,
                             clang_Cursor_isBitField, clang_Type_getSizeOf,
+                            clang_getCursorAvailability,
                             clang_getCursorDisplayName, clang_getCursorType,
                             clang_getFieldDeclBitWidth)
 
@@ -28,6 +31,7 @@ regularFieldDecl ctx = \curr -> do
     offset <- fromIntegral <$> clang_Cursor_getOffsetOfField curr
     width  <- getFieldWidth curr
     size   <- getFieldSize curr width
+    availability <- getFieldAvailability curr
     ann    <- getReparseInfo curr
     pure C.RegularField{
         info      = info
@@ -35,6 +39,7 @@ regularFieldDecl ctx = \curr -> do
       , offset    = offset
       , width     = width
       , size      = size
+      , availability = availability
       , accessors = InstancesNotResolved
       , ann       = ann
       }
@@ -53,6 +58,17 @@ getFieldSize curr = \case
     Nothing        -> liftIO $ do
       res <- try @CallFailed $ clang_Type_getSizeOf =<< clang_getCursorType curr
       return $ either (const Nothing) (Just . fromIntegral) res
+
+getFieldAvailability :: MonadIO m => CXCursor -> m C.FieldAvailability
+getFieldAvailability = \curr -> do
+    sAvailability <- clang_getCursorAvailability curr
+    return $ case fromSimpleEnum sAvailability of
+      Right CXAvailability_Available     -> C.FieldAvailable
+      Right CXAvailability_Deprecated    -> C.FieldAvailable
+      Right CXAvailability_NotAvailable  -> C.FieldUnavailable
+      Right CXAvailability_NotAccessible -> C.FieldUnavailable
+      -- A missing layout assertion is better than one that does not compile.
+      Left _unknown                      -> C.FieldUnavailable
 
 -- | Get field info from a cursor
 --

@@ -96,6 +96,13 @@ tests getTestResources = testGroup "Integration.LayoutAssertions" $
                 "'old' is deprecated [-Werror,-Wdeprecated-declarations]"
               ]
           }
+      , Test{
+            name         = "unavailable fields"
+          , assertLayout = AssertLayout
+          , generate     = Input{target = x86_64, header = unavailable}
+          , compile      = Input{target = x86_64, header = unavailable}
+          , expected     = []
+          }
       ]
   where
     record, longerRecord, function :: String
@@ -111,6 +118,14 @@ tests getTestResources = testGroup "Integration.LayoutAssertions" $
       , "enum __attribute__((deprecated)) old_enum { OLD };"
       ]
     deprecatedUse = [deprecatedRecord "int", "struct user { struct old o; };"]
+
+    unavailable :: [String]
+    unavailable = [
+        "struct partly_unavailable {"
+      , "  int x __attribute__((unavailable));"
+      , "  struct { int y __attribute__((unavailable)); int z; };"
+      , "};"
+      ]
 
     -- The argument is the type of the field.
     deprecatedRecord :: String -> String

@@ -396,6 +396,7 @@ getIndirectField encObj _decl anonRef field = do
         , offset = offset
         , width =  either (.width) (.width) field
         , size = either (.size) (.size) field
+        , availability = either (.availability) (.availability) field
         , path = either (const [anonRef]) ((anonRef:) . (.path)) field
         , accessors = InstancesNotResolved
         , ann = either (.ann) (.ann) field

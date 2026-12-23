@@ -384,6 +384,7 @@ The assertions cover the size and alignment of each `struct`, `union` and
 fail although the bindings are right:
 
 * if a macro has the name of the type or field;
+* if the field has the attribute `unavailable`, since C compilers reject its use;
 * if the only name of the type in C may be a `typedef` for which there are no
   bindings, or which a binding specification makes opaque;
 * if a `typedef` that is the only name of the type lowers its alignment.
@@ -394,8 +395,6 @@ There are some things to keep in mind:
   header must therefore compile with the C compiler that `ghc` uses, also if it
   declares no functions. A `-D` option passed only to `hs-bindgen` is missing
   there; see [C stages][manual:c-stages].
-* A field with the attribute `unavailable` breaks the assertions: C compilers
-  reject any mention of it.
 * The assertions are only checked when `ghc` compiles the module. `ghc` does not
   notice that a header has changed, except in [Template Haskell
   mode][manual:invocation-th], so after an update of the C library, rebuild the

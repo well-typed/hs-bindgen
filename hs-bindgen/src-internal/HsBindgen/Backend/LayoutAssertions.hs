@@ -53,6 +53,9 @@ data SkippedAssertions =
   | SkippedAlignment TypedefAlignment
     -- | All assertions about a field: the preprocessor would expand its name
   | SkippedFieldIsMacro C.ScopedName
+    -- | All assertions about a field: C compilers reject a use of it (clang
+    -- accepts @__builtin_offsetof@, gcc does not)
+  | SkippedFieldUnavailable C.ScopedName
   deriving stock (Show, Eq)
 
 -- | A typedef that lowers the alignment of its type
@@ -93,6 +96,11 @@ instance PrettyForTrace SkippedAssertions where
           "Skipped the layout assertions of the field"
         , prettyForTrace field >< ":"
         , "there is also a macro of this name"
+        ]
+      SkippedFieldUnavailable field -> PP.hsep [
+          "Skipped the layout assertions of the field"
+        , prettyForTrace field >< ":"
+        , "it is unavailable"
         ]
 
 instance IsTrace SafeLevel SkippedAssertions where
@@ -185,9 +193,11 @@ declAssertions db squashedTypedefs decl = case declLayout decl.kind of
          C.DeclName -> FieldLayout -> [Either SkippedAssertions Assertion]
     fieldAssertions typ field
       | isMacro db field.name.text = [Left $ SkippedFieldIsMacro field.name]
-      | otherwise = map Right $
-             Assertion (FieldOffset typ field.name) field.offset
-          :  map (Assertion (FieldSize typ field.name)) (toList field.sizeof)
+      | otherwise = case field.availability of
+          C.FieldUnavailable -> [Left $ SkippedFieldUnavailable field.name]
+          C.FieldAvailable   -> map Right $
+               Assertion (FieldOffset typ field.name) field.offset
+            :  map (Assertion (FieldSize typ field.name)) (toList field.sizeof)
 
 {-------------------------------------------------------------------------------
   Layout
@@ -200,11 +210,12 @@ data Layout = Layout{
     }
 
 data FieldLayout = FieldLayout{
-      name   :: C.ScopedName
+      name         :: C.ScopedName
       -- | Offset in bytes
-    , offset :: Int
-      -- | 'Nothing' if @sizeof@ does not accept the field
-    , sizeof :: Maybe Int
+    , offset       :: Int
+      -- | 'Nothing' if @sizeof@ does not accept the type of the field
+    , sizeof       :: Maybe Int
+    , availability :: C.FieldAvailability
     }
 
 declLayout :: C.DeclKind l Final -> Maybe Layout
@@ -247,11 +258,11 @@ fieldLayouts = \case
 
 regularFieldLayout :: C.RegularField Final -> [FieldLayout]
 regularFieldLayout field =
-    fieldLayout field.info field.offset field.width field.size
+    fieldLayout field.info field.offset field.width field.size field.availability
 
 indirectFieldLayout :: C.IndirectField Final -> [FieldLayout]
 indirectFieldLayout field =
-    fieldLayout field.info field.offset field.width field.size
+    fieldLayout field.info field.offset field.width field.size field.availability
 
 -- | None for a bit-field: C has neither @offsetof@ nor @sizeof@ for it
 fieldLayout ::
@@ -259,14 +270,16 @@ fieldLayout ::
   -> Int       -- ^ Offset in bits
   -> Maybe Int -- ^ Width in bits
   -> Maybe Int -- ^ Size in bytes
+  -> C.FieldAvailability
   -> [FieldLayout]
-fieldLayout info offset width size = case width of
+fieldLayout info offset width size availability = case width of
     Just _  -> []
     Nothing -> [
         FieldLayout{
-            name   = info.name.cName
-          , offset = offset `div` 8
-          , sizeof = size
+            name         = info.name.cName
+          , offset       = offset `div` 8
+          , sizeof       = size
+          , availability = availability
           }
       ]
 

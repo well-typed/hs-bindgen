@@ -258,6 +258,7 @@ instance Resolve C.RegularField where
       , offset    = field.offset
       , width     = field.width
       , size      = field.size
+      , availability = field.availability
       , accessors = InstancesNotResolved
       , ann       = field.ann
       }
@@ -295,6 +296,7 @@ resolveIndirectField ownerId anonRef field = do
       , offset    = field.offset
       , width     = field.width
       , size      = field.size
+      , availability = field.availability
       , path      = path'
       , accessors = InstancesNotResolved
       , ann       = ann'
