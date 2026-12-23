@@ -40,7 +40,7 @@ hs_bindgen_a00185fdfc403c08 =
 {-# NOINLINE a #-}
 {-| __C declaration:__ @a@
 
-    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 7:6@
+    __defined at:__ @functions\/fun_ptr_instances\/array_typedef_param.h 10:6@
 
     __exported by:__ @functions\/fun_ptr_instances\/array_typedef_param.h@
 -}
