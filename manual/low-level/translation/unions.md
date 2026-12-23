@@ -225,3 +225,4 @@ union forced_width {
 [manual:record-dot-syntax-zero-values]: record-dot-syntax.md#zero-values
 [manual:structs-bit-fields]: structs.md#bit-fields
 [manual:unions/nesting]: unions/nesting.md
+[wikipedia:bit-field]: https://en.wikipedia.org/wiki/Bit_field

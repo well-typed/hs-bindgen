@@ -211,7 +211,7 @@ binding of a structure with FLAM,
     -- We need to allocate an array, we do that using the "IncompleteArray"
     -- module, also available in the `hs-bindgen` runtime.
     let arr = IA.fromList $ fmap FC.castCharToCChar "Rich"
-    bracket (IsA.withElemPtr arr $ \ptr -> surname_alloc (ConstPtr ptr)) surname_free $
+    bracket (IsA.withElemPtr arr $ \ptr -> surname_alloc (PtrConst.unsafeFromPtr ptr)) surname_free $
       \ptr -> do
         surname <- readRaw ptr
         putStrLn $ "The length of the surname is: " <> show (FLAM.numElems surname.aux)
@@ -227,7 +227,7 @@ For example,
 ```c
 struct square;
 
-struct square create_square(double side_length);
+struct square *create_square(double side_length);
 ```
 
 Consequently, `hs-bindgen` generates an opaque data type, while also generating

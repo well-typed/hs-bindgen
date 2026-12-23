@@ -114,7 +114,7 @@ data DoorC = DoorC
   }
 
 data RoomC = RoomC
-  { roomC_door1 :: DooC
+  { roomC_door1 :: DoorC
   , roomC_door2 :: DoorC
   }
 ```
@@ -141,8 +141,8 @@ this:
 
 ```haskell
 data RoomD_door1 = RoomD_door1
-  { RoomD_door1_height :: CFloat
-  , RoomD_door1_width  :: CFloat
+  { roomD_door1_height :: CFloat
+  , roomD_door1_width  :: CFloat
   }
 
 data RoomD = RoomD
@@ -193,8 +193,8 @@ the *newly assigned* field name. This leads to the following Haskell bindings:
 
 ```haskell
 data RoomE_anon'height = RoomE_anon'height
-  { RoomE_anon'height_height :: CFloat
-  , RoomE_anon'height_width  :: CFloat
+  { roomE_anon'height_height :: CFloat
+  , roomE_anon'height_width  :: CFloat
   }
 
 data RoomE = RoomE
@@ -221,8 +221,8 @@ providing class instances for such *indirect* fields as if they were any other d
 field. For example, `HasField` instances such as:
 
 ```hs
-instance HasField "ShapeE_height" RoomE CFloat
-instance HasField "ShapeE_width" RoomE CFloat
+instance HasField "roomE_height" RoomE CFloat
+instance HasField "roomE_width" RoomE CFloat
 ```
 
 Indirect fields are not represented in the Haskell datatype that is generated
