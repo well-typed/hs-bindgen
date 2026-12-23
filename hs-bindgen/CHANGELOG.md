@@ -71,6 +71,12 @@
   `HasFieldCompat` instances for the bit-field, which previously needed
   `Storable` of its type, not `Bitfield`. See [issue #1621][is-1621].
 
+* Remove the command `hs-bindgen-cli gen-tests`. It never worked: every
+  invocation failed with an error. Generating tests remains planned; see [issue
+  #22][is-22].
+
+[is-22]: https://github.com/well-typed/hs-bindgen/issues/22
+
 ### New features
 
 - Macro fallback: macros that the macro language fails to handle can be

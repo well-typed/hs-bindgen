@@ -27,7 +27,6 @@ module HsBindgen.App (
   , parseExecutionMode
   , parseGenBindingSpec
   , parseGenBindingSpecDir
-  , parseGenTestsOutput
     -- ** Input arguments
   , parseInputs
 
@@ -625,16 +624,6 @@ parseGenBindingSpecDir = strOption $ mconcat [
       long "gen-binding-spec-dir"
     , metavar "DIR"
     , help "Directory for per-module binding specifications (library mode)"
-    ]
-
-parseGenTestsOutput :: Parser FilePath
-parseGenTestsOutput = strOption $ mconcat [
-      short 'o'
-    , long "output"
-    , metavar "PATH"
-    , showDefault
-    , value "test-hs-bindgen"
-    , help "Output directory for the test suite"
     ]
 
 {-------------------------------------------------------------------------------
