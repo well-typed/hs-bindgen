@@ -6,7 +6,6 @@
 module HsBindgen.Frontend.Pass.TranslateTypes.Translation (
     -- * Translate types
     IsPassCompat
-  , RefTarget
   , TranslateType(..)
     -- * Helper functions
   , funType
@@ -47,36 +46,31 @@ type IsPassCompat p = (
   , MacroUnderlying p ~ C.Type p
   )
 
--- | The target of a reference ('HsBindgen.Frontend.DeclDB.refTarget'), which
--- a 'Hs.TypRef' names
-type RefTarget = DeclIdPair -> DeclIdPair
-
 class TranslateType a where
-  translateType :: HasCallStack => RefTarget -> a -> Hs.Type
+  translateType :: HasCallStack => a -> Hs.Type
 
 instance IsPassCompat p => TranslateType (C.Type p) where
   translateType = translateTypeImpl
 
 instance IsPassCompat p => TranslateType (C.TypeFunArg p) where
-  translateType refTarget arg = funArg refTarget arg.typ
+  translateType arg = funArg arg.typ
 
 instance IsPassCompat p => TranslateType (C.AnonRef p) where
-  translateType refTarget = translateType refTarget . C.anonRefType
+  translateType = translateType . C.anonRefType
 
 instance IsPassCompat p => TranslateType (C.FunctionArg p) where
-  translateType refTarget arg =
-    translateType refTarget (cTypeFunArg (Proxy @p) arg.typ)
+  translateType arg =
+    translateType (cTypeFunArg (Proxy @p) arg.typ)
 
 instance IsPassCompat p => TranslateType (C.FunctionRes p) where
-  translateType refTarget res =
-    translateType refTarget (cType (Proxy @p) res.typ)
+  translateType res =
+    translateType (cType (Proxy @p) res.typ)
 
 translateTypeImpl ::
      (HasCallStack, IsPassCompat p)
-  => RefTarget
-  -> C.Type p
+  => C.Type p
   -> Hs.Type
-translateTypeImpl refTarget = go
+translateTypeImpl = go
   where
     go :: IsPassCompat p => C.Type p -> Hs.Type
     go = \case
@@ -84,10 +78,10 @@ translateTypeImpl refTarget = go
         Hs.PrimType (translateCPrimType p)
       C.TypeComplex p ->
         Hs.ComplexType (translateCPrimType p)
-      C.TypeRef ref -> refType refTarget ref
-      C.TypeEnum ref -> refType refTarget ref.name
-      C.TypeMacro ref -> refType refTarget ref.name
-      C.TypeTypedef ref -> refType refTarget ref.name
+      C.TypeRef ref -> refType ref
+      C.TypeEnum ref -> refType ref.name
+      C.TypeMacro ref -> refType ref.name
+      C.TypeTypedef ref -> refType ref.name
       C.TypePointers n ty ->
         pointers n (pointee ty) (go ty)
       C.TypeConstArray n ty ->
@@ -95,7 +89,7 @@ translateTypeImpl refTarget = go
       C.TypeIncompleteArray ty ->
         Hs.IncompleteArray (go ty)
       C.TypeFun sig ->
-        funType $ bimap (translateType refTarget) go sig
+        funType $ bimap translateType go sig
       C.TypeVoid ->
         Hs.PrimType Hs.PrimUnit
       C.TypeBlock ty ->
@@ -111,12 +105,11 @@ translateTypeImpl refTarget = go
 --
 -- An external binding gives its Haskell type directly.
 refType ::
-     RefTarget
-  -> DeclRef BindingSpec.ResolvedExtBinding DeclIdPair
+     DeclRef BindingSpec.ResolvedExtBinding DeclIdPair
      -- ^ A reference from a C type, from name mangling on (see 'IsPassCompat')
   -> Hs.Type
-refType refTarget = \case
-    RefLocal declIdPair -> Hs.TypRef (Hs.TypeRefDecl (refTarget declIdPair))
+refType = \case
+    RefLocal declIdPair -> Hs.TypRef (Hs.TypeRefDecl declIdPair)
     RefExt   ext        -> Hs.ExtBinding ext.hsName ext.cSpec ext.hsSpec
 
 -- | Haskell type of a function type
@@ -225,17 +218,16 @@ indirectionsType indirections fun = go (toList indirections)
 -- See 'adjustFunArg'.
 funArg ::
      (HasCallStack, IsPassCompat p)
-  => RefTarget
-  -> C.Type p
+  => C.Type p
   -> Hs.Type
-funArg refTarget ty = case adjustFunArg ty of
+funArg ty = case adjustFunArg ty of
     AdjustArray
       | C.isErasedTypeConstQualified ty ->
-          Hs.PtrConstArrayElem (translateType refTarget ty)
+          Hs.PtrConstArrayElem (translateType ty)
       | otherwise ->
-          Hs.PtrArrayElem (translateType refTarget ty)
-    AdjustFunction -> translateType refTarget (C.TypePointers 1 ty)
-    NoAdjust -> translateType refTarget ty
+          Hs.PtrArrayElem (translateType ty)
+    AdjustFunction -> translateType (C.TypePointers 1 ty)
+    NoAdjust -> translateType ty
 
 -- | Adjust function argument types
 --

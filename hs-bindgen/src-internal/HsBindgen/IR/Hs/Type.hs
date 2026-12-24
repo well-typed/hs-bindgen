@@ -24,6 +24,7 @@ module HsBindgen.IR.Hs.Type (
   , ffiExtRef
   ) where
 
+import Data.Function (on)
 import Data.Functor.Const (Const (..))
 import Data.Monoid (Any (..))
 
@@ -145,10 +146,100 @@ typeRefIdent = \case
 --   expansion of the synonym compare unequal, and so do two 'ExtBinding's of
 --   the same type through different modules.
 newtype Nominal = Nominal Type
-  deriving newtype (Eq, Ord, Show)
+  deriving newtype (Show)
+
+instance Ord Nominal where
+  compare (Nominal x) (Nominal y)
+    | x =~= y   = EQ
+    | x <= y    = LT
+    | otherwise = GT
+
+instance Eq Nominal where
+  (==) = (=~=) `on` nominalType
+
+infix 4 =~=
+(=~=) :: Type -> Type -> Bool
+(=~=) = nominalEq
+
+-- | Nominal equality on types
+--
+-- If the types contain unreduced type synonyms or type families, then
+-- 'nominalEq' returns 'False'.
+--
+-- NOTE: 'False' can mean either that two types are nominally inequal, or that
+-- we failed to decide nominal equality. It might be nicer to make the
+-- difference explicit, returning @'Maybe' 'Bool'@ for example.
+nominalEq :: Type -> Type -> Bool
+nominalEq ty1 ty2 = case (ty1, ty2) of
+    (PrimType pt1        , PrimType pt2          ) -> pt1 == pt2
+    -- Local type references are nominally equal if the Haskell names match.
+    -- Multiple C names may map to the same Hs name (for example, squashed
+    -- typedefs), so the C name is ignored.
+    --
+    -- NOTE: this assumes that local types are not themselves type synonyms/type
+    -- families that can be reduced.
+    (TypRef  ref1        , TypRef ref2           ) -> goTypeRef ref1 ref2
+    (ConstArray n1 a1    , ConstArray n2 a2      ) -> n1 == n2 && a1 =~= a2
+    (IncompleteArray a1  , IncompleteArray a2    ) -> a1 =~= a2
+    -- Unreduced @Elem@ type families are not nominally equal
+    (PtrArrayElem{}      , PtrArrayElem{}        ) -> False
+    (PtrConstArrayElem{} , PtrConstArrayElem{}   ) -> False
+    (Ptr a1              , Ptr a2                ) -> a1 =~= a2
+    (FunPtr a1           , FunPtr a2             ) -> a1 =~= a2
+    (PtrConst a1         , PtrConst a2           ) -> a1 =~= a2
+    (IO a1               , IO a2                 ) -> a1 =~= a2
+    (Fun a1 b1           , Fun a2 b2             ) -> a1 =~= a2 && b1 =~= b2
+    -- Type references are nominally equal if the Haskell names match.
+    --
+    -- NOTE: this assumes that external types are not themselves type
+    -- synonyms/type families that can be reduced.
+    (ExtBinding ref1 _ _ , ExtBinding ref2 _ _   ) -> ref1 == ref2
+    (ByteArray           , ByteArray             ) -> True
+    (SizedByteArray n1 m1, SizedByteArray n2 m2  ) -> n1 == n2 && m1 == m2
+    (Block a1            , Block a2              ) -> a1 =~= a2
+    (ComplexType pt1     , ComplexType pt2       ) -> pt1 == pt2
+    (StrLit s1           , StrLit s2             ) -> s1 == s2
+    (WithFlam a1 id1     , WithFlam a2 id2       ) -> a1 =~= a2 && id1 == id2
+    (EquivStorable a1    , EquivStorable a2      ) -> a1 =~= a2
+    (IsStructViaReadRaw a1, IsStructViaReadRaw a2) -> a1 =~= a2
+    _                                              -> False
+  where
+    goTypeRef :: TypeRef -> TypeRef -> Bool
+    goTypeRef ref1 ref2 = case (ref1, ref2) of
+        (TypeRefDecl pair1, TypeRefDecl pair2) -> pair1.hsIdent == pair2.hsIdent
+        (TypeRefAux  id1  , TypeRefAux  id2  ) -> id1           == id2
+        _                                      -> False
+      where
+        _covered :: TypeRef -> ()
+        _covered = \case
+            TypeRefDecl{} -> ()
+            TypeRefAux{}  -> ()
+
+    _covered :: Type -> ()
+    _covered = \case
+        PrimType{}           -> ()
+        TypRef{}             -> ()
+        ConstArray{}         -> ()
+        IncompleteArray{}    -> ()
+        PtrArrayElem{}       -> ()
+        PtrConstArrayElem{}  -> ()
+        Ptr{}                -> ()
+        FunPtr{}             -> ()
+        PtrConst{}           -> ()
+        IO{}                 -> ()
+        Fun{}                -> ()
+        ExtBinding{}         -> ()
+        ByteArray{}          -> ()
+        SizedByteArray{}     -> ()
+        Block{}              -> ()
+        ComplexType{}        -> ()
+        StrLit{}             -> ()
+        WithFlam{}           -> ()
+        EquivStorable{}      -> ()
+        IsStructViaReadRaw{} -> ()
 
 -- | Reduce @Elem@ ('PtrArrayElem', 'PtrConstArrayElem') of array types
-nominal :: Type -> Nominal
+nominal ::  Type -> Nominal
 nominal = Nominal . go
   where
     go :: Type -> Type
