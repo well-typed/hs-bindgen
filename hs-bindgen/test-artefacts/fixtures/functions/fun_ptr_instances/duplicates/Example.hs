@@ -244,39 +244,3 @@ instance BG.ToFunPtr (BG.Ptr S -> IO ()) where
 instance BG.FromFunPtr (BG.Ptr S -> IO ()) where
 
   fromFunPtr = hs_bindgen_16b157993d4d5b48
-
--- __unique:__ @instance ToFunPtr (BG.Ptr S -> IO ())@
-foreign import ccall safe "wrapper" hs_bindgen_3a11d92b7d8961e6_base ::
-     (BG.Ptr () -> IO ())
-  -> IO (BG.FunPtr (BG.Ptr () -> IO ()))
-
--- __unique:__ @instance ToFunPtr (BG.Ptr S -> IO ())@
-hs_bindgen_3a11d92b7d8961e6 ::
-     (BG.Ptr S -> IO ())
-  -> IO (BG.FunPtr (BG.Ptr S -> IO ()))
-hs_bindgen_3a11d92b7d8961e6 =
-  \fun0 ->
-    fmap BG.castFunPtr (hs_bindgen_3a11d92b7d8961e6_base (\x1 ->
-                                                            fmap BG.toFFIType (fun0 (BG.fromFFIType x1))))
-
--- __unique:__ @instance FromFunPtr (BG.Ptr S -> IO ())@
-foreign import ccall safe "dynamic" hs_bindgen_16b157993d4d5b48_base ::
-     BG.FunPtr (BG.Ptr () -> IO ())
-  -> BG.Ptr () -> IO ()
-
--- __unique:__ @instance FromFunPtr (BG.Ptr S -> IO ())@
-hs_bindgen_16b157993d4d5b48 ::
-     BG.FunPtr (BG.Ptr S -> IO ())
-  -> BG.Ptr S -> IO ()
-hs_bindgen_16b157993d4d5b48 =
-  \funPtr0 ->
-    \x1 ->
-      fmap BG.fromFFIType (hs_bindgen_16b157993d4d5b48_base (BG.castFunPtr funPtr0) (BG.toFFIType x1))
-
-instance BG.ToFunPtr (BG.Ptr S -> IO ()) where
-
-  toFunPtr = hs_bindgen_3a11d92b7d8961e6
-
-instance BG.FromFunPtr (BG.Ptr S -> IO ()) where
-
-  fromFunPtr = hs_bindgen_16b157993d4d5b48
